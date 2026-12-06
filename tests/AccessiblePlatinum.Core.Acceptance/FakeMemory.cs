@@ -18,6 +18,9 @@ public sealed class FakeMemory : IMemory
 
     public void Write(uint address, byte value) => _bytes[address] = value;
 
+    /// <summary>Takes a byte out, so reading it fails while the rest stays readable.</summary>
+    public void Forget(uint address) => _bytes.Remove(address);
+
     /// <summary>A synthetic ROM header: the game code and revision, the rest zeros.</summary>
     public void WriteRomHeader(string gameCode, byte revision)
     {

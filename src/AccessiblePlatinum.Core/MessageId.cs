@@ -3,7 +3,6 @@ namespace AccessiblePlatinum.Core;
 /// <summary>The project's own messages; their text, per language, is in <see cref="Messages"/>.</summary>
 public enum MessageId
 {
-    Ready,
     MemoryUnreadable,
     SpeechUnavailable,
 
@@ -15,4 +14,12 @@ public enum MessageId
     ChooseRom,
     RomNotChosen,
     EmulatorNotStarted,
+
+    /// <summary>Arguments: the game's name, the language's name.</summary>
+    VersionReady,
+
+    /// <summary>Arguments: the game code, spelled letter by letter; the revision.</summary>
+    VersionUnsupported,
+    GamePlatinum,
+    LanguageSpanish,
 }

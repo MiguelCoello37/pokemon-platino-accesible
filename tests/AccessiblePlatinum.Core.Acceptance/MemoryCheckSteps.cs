@@ -7,7 +7,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 public sealed class MemoryCheckSteps
 {
     private readonly FakeMemory _memory;
-    private SpeechEvent? _spoken;
+    private RomHeader? _header;
 
     public MemoryCheckSteps(FakeMemory memory) => _memory = memory;
 
@@ -18,11 +18,11 @@ public sealed class MemoryCheckSteps
     public void GivenTheMemoryCantBeRead() => _memory.Readable = false;
 
     [When("the memory check runs")]
-    public void WhenTheMemoryCheckRuns() => _spoken = MemoryCheck.Run(_memory);
+    public void WhenTheMemoryCheckRuns() => _header = RomHeader.Read(_memory);
 
     [Then("the check finds the memory readable")]
-    public void ThenTheMemoryIsReadable() => Assert.That(_spoken?.Message, Is.EqualTo(MessageId.Ready));
+    public void ThenTheMemoryIsReadable() => Assert.That(_header, Is.Not.Null);
 
     [Then("the check finds the memory unreadable")]
-    public void ThenTheMemoryIsUnreadable() => Assert.That(_spoken?.Message, Is.EqualTo(MessageId.MemoryUnreadable));
+    public void ThenTheMemoryIsUnreadable() => Assert.That(_header, Is.Null);
 }

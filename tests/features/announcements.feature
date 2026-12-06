@@ -1,19 +1,7 @@
 Feature: Announcements
-  When the tool starts it says, in the player's language, whether it can
-  read the game's memory.
-
-  # ST-02: AC 3, 6
-  Scenario Outline: The memory can be read
-    Given the game's memory holds the ROM header
-    And the Windows display language is "<language>"
-    When the tool starts
-    Then the player hears "<text>"
-
-    Examples:
-      | language | text  |
-      | es       | Listo |
-      | en       | Ready |
-      | fr       | Ready |
+  When the tool starts it says, in the player's language, that it can't read
+  the game's memory, when that is so. What it says once it can is in
+  rom-version.feature.
 
   # ST-02: AC 3, 6
   Scenario Outline: The memory can't be read
