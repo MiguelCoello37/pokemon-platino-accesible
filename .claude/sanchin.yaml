@@ -56,7 +56,7 @@ models:
 plans:
   directory: docs/plans
   rules_since: '2026-12-06'
-  legacy: []
+  legacy: [docs/plans/core/st-01-solution-skeleton.md]
   legacy_names: []
   required_sections:
     in_progress: [Current state, Design, Steps]
