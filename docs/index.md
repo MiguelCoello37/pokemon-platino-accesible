@@ -1,0 +1,17 @@
+# Pokémon Platino accesible — docs
+
+The project's wiki: every decision lives here, written by the role that
+took it.
+
+| Document | What it contains | When to read it |
+|---|---|---|
+| [vision.md](vision.md) | Mission, users, the incremental path and the design principles. | Before writing or judging any story; when unsure whether a feature fits. |
+| [stack.md](stack.md) | Languages, emulator, speech output, test runner. Not decided yet. | Before planning or writing code; when proposing gates. |
+| [glossary.md](glossary.md) | Domain terms and the synonyms to avoid. | When naming anything in a story, plan or code. |
+| [architecture/index.md](architecture/index.md) | The constitution: decision records, standards and design smells. | When planning a story or reviewing code against the rules in force. |
+| [stories/index.md](stories/index.md) | The stories catalog. | When looking for what to build, or what was built. |
+| [plans/index.md](plans/index.md) | One technical plan per story and component. | When implementing or reviewing a story. |
+| [issues/index.md](issues/index.md) | Known bugs, in the bug lane. | When fixing a bug or touching an area with known problems. |
+| [proposals/index.md](proposals/index.md) | Ideas not yet turned into stories. | When looking for what could come next. |
+| [templates/index.md](templates/index.md) | Starting points for stories, plans and issues. | When creating one of those. |
+| [process-log.md](process-log.md) | The coach's runs: process signals and changes made. | When changing the process, or after a monthly coach run. |

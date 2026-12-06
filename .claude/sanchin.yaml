@@ -1,0 +1,63 @@
+# Sanchin adapter for pokemon-platino-accesible.
+# Full reference: docs/adapter.md in the sanchin package.
+# The stack is not decided yet: `components`, `code_reference_globs`,
+# `scenarios.globs`, `acceptance` and `gates` are placeholders to revisit
+# once docs/stack.md says what the project is built with.
+version: 1
+language: en
+terms: {story: story}
+layers: []
+components: [app]
+merge: local
+
+base_docs:
+  mission_vision: docs/vision.md
+  stack: docs/stack.md
+  constitution: docs/architecture/index.md
+  glossary: docs/glossary.md
+  decisions: docs/architecture/decisions/
+  issues: docs/issues/
+  proposals: docs/proposals/
+  templates: docs/templates/
+  process_log: docs/process-log.md
+
+docs:
+  root: docs
+  index: docs/index.md
+  navigation_line: '^\[Docs\]\('
+  unindexed_catalogs: []
+  code_reference_globs: ['src/**/*']
+
+stories:
+  directory: docs/stories
+  glob: 'st-*.md'
+  states: {pending: pending, ready: ready, planned: planned, in_progress: in progress, implemented: implemented}
+  rules_since: '2026-12-06'
+  legacy: []
+  increment: 2 days   # a story fits this, from ready to merged
+
+scenarios:
+  globs: ['tests/features/**/*.feature']
+  pending_tag: '@pending'   # the test runner, once chosen, must skip it
+
+models:
+  product_owner: opus
+  tech_lead: opus
+  architect: opus
+  maintainer: opus
+  coach: opus
+  developer: sonnet
+  reviewer: sonnet
+
+plans:
+  directory: docs/plans
+  rules_since: '2026-12-06'
+  legacy: []
+  legacy_names: []
+  required_sections:
+    in_progress: [Current state, Design, Steps]
+    implemented: [Current state, Design, Steps, Implementation, Review]
+  constitution:
+    globs: [docs/architecture/smells/*.md, docs/architecture/standards/*.md]
+
+gates: []

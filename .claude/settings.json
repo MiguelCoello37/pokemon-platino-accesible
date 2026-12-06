@@ -1,0 +1,20 @@
+{
+  "enabledPlugins": {
+    "sanchin@sanchin": true,
+    "mattpocock-skills@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
+    },
+    "sanchin": {
+      "source": {
+        "source": "github",
+        "repo": "rai22474/sanchin"
+      }
+    }
+  }
+}

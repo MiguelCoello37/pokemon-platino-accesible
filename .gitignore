@@ -1,0 +1,12 @@
+# Game files: copyrighted, never committed or distributed (docs/vision.md, principle 3).
+*.nds
+*.sav
+*.dsv
+*.ds?
+*.mc?
+
+# Local state
+.claude/settings.local.json
+
+# Per-machine link to the sanchin checkout scripts/sanchin uses from WSL
+.agents/sanchin
