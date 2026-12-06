@@ -19,7 +19,7 @@ whatever form the number takes (hex, a sum, a shifted mask).
 ## What to do
 
 Give it a name, put it in the ROM version's address table, and cite its
-source beside it. `MemoryCheck.HeaderAddress` is the shape: named,
+source beside it. `RomHeader.Address` is the shape: named,
 documented.
 
 ## In a plan

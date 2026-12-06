@@ -108,20 +108,21 @@ WSL gate can't see.
    the melonDS core.
 2. Open *Tools > External Tool > Accessible Platinum*. After each rebuild
    BizHawk asks once whether to trust the tool: answer *Yes*.
-3. The tool says "Listo" (or "Ready", in English Windows) and its window
-   shows it, in a read-only text box with the focus. It says it again
-   whenever a ROM is loaded or closed.
+3. The tool says "Listo. Platino, español" (in the ROM's language, whatever
+   Windows shows) and its window shows it, in a read-only text box with the
+   focus. It says it again whenever a ROM is loaded or closed.
 
 ### Check it by hand
 
 Until ST-04 automates it, a change to the tool is checked by ear:
 
 1. With NVDA running, open the tool with the ROM running: NVDA says
-   "Listo"; the window shows it.
+   "Listo. Platino, español"; the window shows it.
 2. Close NVDA and reopen the tool: the same message is heard through SAPI.
 3. Close the ROM (*File > Close ROM*) with the tool open: "No puedo leer la
-   memoria del juego"; open the ROM again: "Listo".
-4. With the Windows display language in English: "Ready".
+   memoria del juego"; open the ROM again: "Listo. Platino, español".
+4. With the Windows display language in English: still "Listo. Platino, español"
+   (the ROM's language wins); with the ROM closed, "Can't read the game's memory".
 
 ## The launcher on Windows
 
@@ -158,7 +159,7 @@ tool: the launcher installs the copy in its own `Tool\`.
    works.
 2. Run `AccessiblePlatinum.Launcher.exe` and choose the ROM (a `.nds` file) in
    the dialog; it is asked on every start.
-3. BizHawk opens with the ROM and the tool, and the tool says "Listo".
+3. BizHawk opens with the ROM and the tool, and the tool says "Listo. Platino, español".
 4. The focus is in the tool's window, and BizHawk gives the game no keys
    from there: switch to BizHawk's main window (Alt+Tab) to play
    ([ISSUE-01](issues/issue-01-game-keyboard-focus.md), open).
@@ -176,11 +177,11 @@ Until ST-04 automates it, a change to the launcher is checked by ear:
 2. The same with NVDA closed: SAPI says it whole, and the launcher exits.
 3. Cancel the dialog: "No has elegido ninguna ROM", uncut.
 4. BizHawk freshly extracted, no `config.ini`: choose the ROM; BizHawk asks
-   nothing and "Listo" is heard. Then press a game key (X, Enter) and note
+   nothing and "Listo. Platino, español" is heard. Then press a game key (X, Enter) and note
    whether the game reacts: until ISSUE-01 is fixed it doesn't.
 5. Build the launcher with a changed tool (`-p:Version=1.0.1` is enough)
    while BizHawk is open and run it: it asks to close BizHawk. Close it and
-   run the launcher again: no question, "Listo", and in `config.ini` only the
+   run the launcher again: no question, "Listo. Platino, español", and in `config.ini` only the
    tool's hash changed.
 6. An `EmuHawk.exe` of another version in `BizHawk\` (any program with file
    version 2.10.0 will do): both versions are said and nothing starts.
