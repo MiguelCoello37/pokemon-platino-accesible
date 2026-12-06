@@ -1,0 +1,176 @@
+# Plan — Solution, core library and its acceptance suite with the pending and e2e tags (ST-01)
+
+[Docs](../../index.md) · [Plans](../index.md)
+
+**Story:** [ST-01 — Solution skeleton with the core, its acceptance suite and the pending tag](../../stories/st-01-solution-skeleton.md) · **Other plans:** none
+
+## 1. Current state
+
+No code yet: the repository holds only docs, `scripts/sanchin` and the
+adapter. The adapter's code-related fields are placeholders
+(`.claude/sanchin.yaml:5-8` says so): `components: [app]`,
+`code_reference_globs: ['src/**/*']`, `gates: []`, no `acceptance`.
+[stack.md](../../stack.md) still reads "Not decided yet".
+
+Environment facts, checked on 2026-12-06:
+
+- WSL has the .NET SDK 8.0.134 (`/usr/lib/dotnet/sdk`); Windows has the
+  .NET SDK 10.0.201.
+- A throwaway spike confirmed that a `net8.0` test project with
+  `Reqnroll.NUnit` 3.3.4 and `NUnit` 4.6.1 compiles feature files outside
+  its own folder (`<ReqnrollFeatureFiles Include="..\features\**\*.feature" />`),
+  references a `netstandard2.0` library, and that a `[BeforeScenario]` hook
+  calling `Assert.Ignore` reports `@pending` and `@e2e` scenarios as
+  skipped while `dotnet test` passes.
+
+## 2. Design
+
+### Layout
+
+```
+AccessiblePlatinum.sln
+global.json                      SDK 8.0.100, rollForward latestMajor (D5)
+Directory.Build.props            Nullable, LangVersion latest, TreatWarningsAsErrors (D5)
+Directory.Packages.props         central package versions (D5)
+.editorconfig                    the style dotnet format enforces
+src/AccessiblePlatinum.Core/     netstandard2.0; no BizHawk, no Tolk
+tests/AccessiblePlatinum.Core.Acceptance/   net8.0; NUnit 4 + Reqnroll.NUnit 3
+tests/features/                  Gherkin, by capability
+```
+
+Later stories add `src/AccessiblePlatinum.Tool/` (ST-02) and
+`src/AccessiblePlatinum.Launcher/` (ST-06); the adapter's components name
+those three folders (D6).
+
+### Core
+
+- `IMemory` — `bool TryReadByte(uint address, out byte value)`. Addresses
+  are the DS ARM9 bus; the core knows no emulator names (D3). The BizHawk
+  tool will implement it in ST-02.
+- `MessageId` — enum of the project's own messages: `Ready`,
+  `MemoryUnreadable`. Text and language are not the core's concern here;
+  ST-02 adds the string table.
+- `SpeechEvent` — immutable class carrying a `MessageId`. The core's only
+  output type; ST-02 and ST-03 may extend it (interrupt, arguments).
+- `MemoryCheck` — `SpeechEvent Run(IMemory memory)`: reads one byte at
+  `MemoryCheck.HeaderAddress = 0x027FFE00` (where the DS keeps its copy of
+  the ROM header); success → `Ready`, failure → `MemoryUnreadable` (D2, D3).
+
+### Acceptance suite
+
+- `tests/features/memory-check.feature` — two scenarios, not `@pending`:
+  readable memory → `Ready`; unreadable memory → `MemoryUnreadable`. A
+  `FakeMemory : IMemory` in the test project is the synthetic memory: a
+  dictionary of address → byte, or "unreadable".
+- `TagHooks` — one `[BeforeScenario]` hook: a scenario carrying `@pending`
+  (on itself, its rule or its feature: `ScenarioInfo.CombinedTags`) is
+  ignored with `Assert.Ignore("pending")`; one carrying `@e2e` is ignored
+  unless the environment variable `ACCESSIBLE_PLATINUM_E2E` is `1` (D4).
+- The decision logic of the hook lives in a small static method
+  (`TagPolicy.SkipReason(tags, environment)`) so NUnit unit tests cover
+  criteria 4 and 5 directly, without feature files that would themselves
+  have to carry the tags.
+
+## 3. Constitution checklist
+
+The constitution has no rules yet ([architecture/index.md](../../architecture/index.md#rules-in-force)).
+
+- decision 0001, point 7 (core is pure, knows neither BizHawk nor Tolk): ok
+- decision 0001, point 8 (NUnit + Reqnroll, two levels, `@pending` via `Assert.Ignore`): ok
+- decision 0001, point 9 (core and its tests build and run in WSL): ok
+
+## 4. Risks
+
+- **Runtime on Windows.** The test project targets `net8.0`; Windows has
+  SDK 10 only. Building works there (roll-forward), running the tests may
+  need the .NET 8 runtime or `RollForward=Major` on the test project. ST-01
+  is checked in WSL only; this surfaces in ST-02.
+- **`TreatWarningsAsErrors` with nullable on `netstandard2.0`.** Some
+  nullable attributes are missing from that target; if one is needed, add
+  it as an internal polyfill rather than lowering the setting.
+- **`dotnet format` and generated code.** Reqnroll's generated code-behind
+  lives in `obj/`; the gate must run on the solution, which excludes it.
+
+## 5. Tests
+
+- `tests/features/memory-check.feature` (acceptance, criterion 3):
+  - readable memory at the header address → a `Ready` speech event;
+  - unreadable memory → a `MemoryUnreadable` speech event.
+- `TagPolicyTests` (NUnit unit tests in the acceptance project, criteria 4
+  and 5): `@pending` → skip; `@pending` on the feature only → skip; `@e2e`
+  without the variable → skip; `@e2e` with `ACCESSIBLE_PLATINUM_E2E=1` →
+  run; no tag → run.
+- A manual check for criterion 4 end to end: temporarily tag one scenario
+  `@pending`, run `dotnet test`, see it reported as skipped; revert.
+- Criterion 1: `AccessiblePlatinum.Core.csproj` targets `netstandard2.0` and
+  has no package or project references.
+- Criterion 6: `scripts/sanchin check` passes.
+
+## 6. Steps
+
+- [ ] 1 — `global.json`, `Directory.Build.props`, `Directory.Packages.props`,
+  `.editorconfig`, the solution and the empty core project; `dotnet build`
+  green in WSL.
+- [ ] 2 — The acceptance project with Reqnroll, feature files linked from
+  `tests/features/`; `memory-check.feature` red (no core types yet).
+- [ ] 3 — `IMemory`, `MessageId`, `SpeechEvent`, `MemoryCheck`; steps and
+  `FakeMemory`; both scenarios green.
+- [ ] 4 — `TagPolicy` and its hook, with `TagPolicyTests` red then green;
+  the manual `@pending` check.
+- [ ] 5 — `dotnet format --verify-no-changes` clean.
+- [ ] 6 — Adapter: `components: [core, tool, launcher]`,
+  `code_reference_globs: ['src/**/*.cs', 'tests/**/*.cs']`,
+  `acceptance: {run: 'dotnet test', costly: false}`, gates
+  `{name: format, run: 'dotnet format --verify-no-changes', level: pre-commit}`
+  and `{name: test, run: 'dotnet test', level: pre-push, timeout: 600}`;
+  `scripts/sanchin trust`, then `scripts/sanchin check` green.
+- [ ] 7 — [stack.md](../../stack.md): what decision 0001 chose, the layout,
+  the tags and the variable, and how to build and test in WSL.
+
+## 7. Open questions
+
+## 8. Decisions
+
+- **D1** — Root name `AccessiblePlatinum` for the solution, projects and
+  namespaces.
+- **D2** — The smoke behaviour is the memory check ST-02 needs: the core
+  reads one byte and emits `Ready` or `MemoryUnreadable`, as message ids
+  without text. ST-02 then only wires BizHawk and Tolk to it.
+- **D3** — `IMemory.TryReadByte(uint address, out byte value)` over the
+  ARM9 bus; a failed read is an expected outcome (BizHawk issue #3329), not
+  an exception. The check reads `0x027FFE00`, the RAM copy of the ROM
+  header, the same area ST-03 reads.
+- **D4** — `@pending` and `@e2e` are skipped by one Reqnroll hook with
+  `Assert.Ignore`; `@e2e` runs only with `ACCESSIBLE_PLATINUM_E2E=1`, which
+  ST-04 sets. Chosen over a `.runsettings` filter, which wasn't verified.
+- **D5** — Strict build for every project: nullable, `LangVersion latest`,
+  warnings as errors, central package versions; `global.json` pins SDK
+  8.0.100 with `rollForward: latestMajor` so Windows' SDK 10 builds too.
+- **D6** — Adapter components `core`, `tool`, `launcher`, one per project
+  under `src/`; plans live in `docs/plans/<component>/`. Gates:
+  `dotnet format --verify-no-changes` at pre-commit, `dotnet test` at
+  pre-push; no edit-level gate, a .NET build per edit being too slow.
+
+## 9. Implementation
+
+## 10. Review
+
+## 11. Retro
+
+### Planning
+
+- Corrections: the user chose `AccessiblePlatinum` over the recommended
+  `PlatinoAccesible` as root name.
+- Repeated questions: none.
+- Escaped: none found in the cross-check.
+- Gates: none yet; this story creates them.
+- Friction: none; a spike settled whether Reqnroll compiles feature files
+  outside the test project before any question was asked.
+
+### Delivery
+
+- Corrections:
+- Repeated questions:
+- Escaped:
+- Gates:
+- Friction:

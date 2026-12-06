@@ -3,12 +3,15 @@ id: ST-01
 state: ready
 holder: tl
 kind: technical
+plan: docs/plans/core/st-01-solution-skeleton.md
 ---
 # ST-01 — Solution skeleton with the core, its acceptance suite and the pending tag
 
 [Docs](../index.md) · [Stories](index.md)
 
 Implements [decision 0001](../architecture/decisions/0001-stack.md), points 7, 8 and 9.
+
+**Plan:** [core](../plans/core/st-01-solution-skeleton.md)
 
 ## Acceptance criteria
 
