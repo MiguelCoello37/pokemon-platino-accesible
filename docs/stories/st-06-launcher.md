@@ -1,7 +1,6 @@
 ---
 id: ST-06
-state: ready
-holder: tl
+state: planned
 kind: technical
 plan: docs/plans/core/st-06-launcher.md, docs/plans/tool/st-06-launcher.md, docs/plans/launcher/st-06-launcher.md
 ---
