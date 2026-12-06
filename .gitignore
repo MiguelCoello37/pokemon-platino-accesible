@@ -10,3 +10,8 @@
 
 # Per-machine link to the sanchin checkout scripts/sanchin uses from WSL
 .agents/sanchin
+
+# .NET build output
+bin/
+obj/
+TestResults/
