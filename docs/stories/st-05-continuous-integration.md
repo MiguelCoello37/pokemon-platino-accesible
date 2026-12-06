@@ -3,6 +3,7 @@ id: ST-05
 state: ready
 holder: tl
 kind: technical
+plan: docs/plans/core/st-05-continuous-integration.md
 ---
 # ST-05 — Continuous integration runs the core's acceptance suite
 
@@ -11,6 +12,8 @@ kind: technical
 Implements [decision 0001](../architecture/decisions/0001-stack.md),
 point 8 and its consequence "CI can only run the core's acceptance suite".
 Depends on ST-01.
+
+**Plan:** [core](../plans/core/st-05-continuous-integration.md)
 
 ## Acceptance criteria
 

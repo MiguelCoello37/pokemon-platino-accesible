@@ -1,0 +1,11 @@
+# Plans — core
+
+[Docs](../../index.md) · [Plans](../index.md)
+
+When to consult: when implementing or reviewing a story that touches the
+core, or the project's CI; one plan per story, named after it.
+
+| Plan | Story |
+|---|---|
+| [st-01-solution-skeleton](st-01-solution-skeleton.md) | [ST-01](../../stories/st-01-solution-skeleton.md) |
+| [st-05-continuous-integration](st-05-continuous-integration.md) | [ST-05](../../stories/st-05-continuous-integration.md) |
