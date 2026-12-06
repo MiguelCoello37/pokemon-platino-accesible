@@ -1,7 +1,6 @@
 ---
 id: ST-07
-state: ready
-holder: st-07
+state: pending
 scenarios: tests/features/text-boxes.feature
 ---
 # ST-07 — Hear Professor Rowan's speech as it appears
