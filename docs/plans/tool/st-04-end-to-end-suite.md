@@ -98,8 +98,8 @@ It builds the tool first, which installs it into `BIZHAWK_HOME`, and its
   `PK`), because BizHawk ignores it silently; `EmuHawk.exe` not there or not
   2.11.1.
 - `BizHawkRun` — one run of BizHawk, disposable. It makes a temporary folder
-  with `config.ini` (§1's settings, then `BizHawkConfig.Trust`), the game's save
-  folder and the speech record; starts `EmuHawk.exe` with the variable set and
+  with `config.ini` (§1's settings without `SoundEnabled`, so the game sounds
+  (D7); then `BizHawkConfig.Trust`), the game's save folder and the speech record; starts `EmuHawk.exe` with the variable set and
   the BizHawk folder as working directory; and waits for a text in the record. On
   `Dispose` it waits 3 s if something was said (D3), kills BizHawk if it is still
   open and deletes the folder.
@@ -206,8 +206,7 @@ By hand:
   command builds the tool and runs the suite, with no script, and WSL and CI
   never see it.
 - **D3** — 3 s between the last check and closing BizHawk, because closing it
-  moves the focus and would cut what NVDA is saying. The game's own sound is off
-  during the run.
+  moves the focus and would cut what NVDA is saying.
 - **D4** — `BizHawkConfig.cs` is compiled in as a linked source, as the launcher
   does with the tool's Tolk classes (ST-06, launcher plan, D3): the trust format
   stays written once.
@@ -215,6 +214,8 @@ By hand:
   dialog needs someone to answer it. The launcher is still checked by ear.
 - **D6** — A file for the record, not a pipe or a socket: it needs no thread in
   the tool, and can be opened to see what was said.
+- **D7** — The game's sound stays on during the run, at BizHawk's default volume
+  (the user's choice).
 
 ## 9. Implementation
 
@@ -225,7 +226,8 @@ By hand:
 ### Planning
 
 - Corrections: the user chose visible windows with NVDA; the recommendation was
-  hidden and silent.
+  hidden and silent. The first version of this plan turned the game's sound off
+  without asking; the user wants it on (D7).
 - Repeated questions: none.
 - Escaped: the cross-check found that decision 0001 says "headless" while the
   story doesn't; a dated note in step 4 settles it.
