@@ -1,5 +1,3 @@
-using System;
-
 namespace AccessiblePlatinum.Core;
 
 /// <summary>Checks that the game's memory can be read, and says so.</summary>
@@ -10,6 +8,8 @@ public static class MemoryCheck
 
     public static SpeechEvent Run(IMemory memory)
     {
-        throw new NotImplementedException();
+        return memory.TryReadByte(HeaderAddress, out _)
+            ? new SpeechEvent(MessageId.Ready)
+            : new SpeechEvent(MessageId.MemoryUnreadable);
     }
 }

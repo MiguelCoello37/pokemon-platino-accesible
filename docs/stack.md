@@ -2,20 +2,58 @@
 
 [Docs](index.md)
 
-**Not decided yet.** The architect closes it with a decision record in
-[architecture/decisions/](architecture/decisions/index.md) before the first
-story is planned. Then this page lists what was chosen and
-`.claude/sanchin.yaml` is updated (components, scenario globs, acceptance
-command, gates).
+Chosen by [decision 0001](architecture/decisions/0001-stack.md); read it
+for the reasons and the alternatives.
 
-## To decide
+## What the project is built with
 
-- **How the game runs and is read** — a script inside an emulator (for
-  example Lua in melonDS, BizHawk or DeSmuME), an external process reading
-  the emulator's memory, or something else. Bounded by
-  [vision principle 3](vision.md#design-principles): the ROM stays intact.
-- **Speech output** — the player's screen reader (NVDA, JAWS, Orca), the
-  OS text-to-speech, or both.
-- **Platforms** — which operating systems blind players will use.
-- **Language and test runner** — including how acceptance scenarios
-  (Gherkin) run against the game, and how the runner skips `@pending`.
+- **Platform:** Windows, with NVDA, JAWS or another screen reader.
+- **Emulator:** BizHawk 2.11.1 (its NDS core is melonDS). The project is a
+  BizHawk external tool written in C#.
+- **Information source:** the game's RAM, read while it runs; never OCR,
+  never a modified ROM.
+- **Speech:** Tolk (the running screen reader, SAPI as fallback), behind
+  the project's `ISpeech` interface.
+- **Launch:** a small accessible launcher opens BizHawk with the player's
+  ROM and the tool loaded.
+- **Language:** C#. Tests with NUnit and Reqnroll (Gherkin).
+
+## Layout
+
+| Path | What it is | Target |
+|---|---|---|
+| `src/AccessiblePlatinum.Core/` | Pure logic: memory bytes in, speech events out. Knows neither BizHawk nor Tolk. Component `core`. | `netstandard2.0` |
+| `src/AccessiblePlatinum.Tool/` | The BizHawk external tool (ST-02). Component `tool`. | what BizHawk 2.11.1 requires |
+| `src/AccessiblePlatinum.Launcher/` | The launcher (ST-06). Component `launcher`. | — |
+| `tests/AccessiblePlatinum.Core.Acceptance/` | Acceptance scenarios on the core, step bindings, unit tests. | `net8.0` |
+| `tests/features/` | Gherkin feature files, organized by capability. | — |
+
+Every project builds with nullable on, the latest C# version and warnings
+as errors (`Directory.Build.props`); package versions live in
+`Directory.Packages.props`. `global.json` asks for the .NET 8 SDK and rolls
+forward to a newer major, so Windows' SDK 10 builds too.
+
+## Tags
+
+| Tag | Meaning | Default `dotnet test` |
+|---|---|---|
+| `@pending` | Written ahead of its code. | skipped; runs with `ACCESSIBLE_PLATINUM_RUN_PENDING=1` |
+| `@e2e` | Needs Windows, BizHawk and the player's own ROM. | skipped; runs with `ACCESSIBLE_PLATINUM_E2E=1` |
+
+Both are skipped by one Reqnroll hook (`TagHooks`) that reports them as
+ignored.
+
+## Build and test in WSL
+
+Needs the .NET 8 SDK (`dotnet --list-sdks` shows an `8.0.x`).
+
+```sh
+dotnet build
+dotnet test                                        # the default run
+ACCESSIBLE_PLATINUM_RUN_PENDING=1 dotnet test      # include @pending, to see them red
+dotnet format --verify-no-changes                  # the pre-commit gate
+```
+
+The tool, the launcher and the end-to-end suite build and run on Windows
+from the same repository; their instructions come with ST-02, ST-06 and
+ST-04.
