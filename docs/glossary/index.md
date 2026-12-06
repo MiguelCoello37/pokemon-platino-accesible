@@ -26,3 +26,7 @@ create its file and add its row here.
 | [display language](display-language.md) | The language Windows shows its own interface in; the project's messages follow it until the ROM's language is known. | locale, culture |
 | [launcher](launcher.md) | The program the player runs to play: it checks BizHawk, asks for the ROM and starts BizHawk with both the ROM and the tool loaded. | starter, loader, installer |
 | [emulator](emulator.md) | The program that runs the ROM and loads the tool: BizHawk 2.11.1, which the player puts next to the launcher. | player, console |
+| [ROM version](rom-version.md) | Which release of the game a ROM is, told by its game code and its revision; each supported one has its own address table. | edition, build, release |
+| [game code](game-code.md) | The four letters in the ROM's header that name the game and its language ("CPUS": Platinum, Spanish); said letter by letter. | game ID, serial |
+| [revision](revision.md) | The number in the ROM's header that tells apart corrected releases with the same game code; a new revision can move addresses, so it counts as a different ROM version. | version (ambiguous with ROM version), patch |
+| [address table](address-table.md) | Where things live in one ROM version's memory, one entry for each thing a story needs to read; empty until a story adds its entry. | memory map, offsets, pointers |

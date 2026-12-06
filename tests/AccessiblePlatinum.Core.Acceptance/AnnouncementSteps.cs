@@ -42,7 +42,7 @@ public sealed class AnnouncementSteps
         Assert.That(_speech.Said.Select(s => s.Text), Does.Not.Contain(text));
     }
 
-    [Then("the player heard {int} messages")]
+    [Then("the player heard {int} message(s)")]
     public void ThenThePlayerHeardMessages(int count) => Assert.That(_speech.Said, Has.Count.EqualTo(count));
 
     [Then("every message interrupted the previous one")]

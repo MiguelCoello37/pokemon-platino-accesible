@@ -12,7 +12,7 @@ public sealed class MemoryCheckSteps
     public MemoryCheckSteps(FakeMemory memory) => _memory = memory;
 
     [Given("the game's memory holds the ROM header")]
-    public void GivenTheMemoryHoldsTheRomHeader() => _memory.Write(MemoryCheck.HeaderAddress, (byte)'P');
+    public void GivenTheMemoryHoldsTheRomHeader() => _memory.WriteRomHeader("CPUS", 0);
 
     [Given("the game's memory can't be read")]
     public void GivenTheMemoryCantBeRead() => _memory.Readable = false;

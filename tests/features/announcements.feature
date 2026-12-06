@@ -39,7 +39,7 @@ Feature: Announcements
 
   # ST-02: core plan D4 (with no speech, the tool's window is the only output)
   Scenario Outline: Speech fails
-    Given the game's memory holds the ROM header
+    Given the game's memory can't be read
     And the Windows display language is "<language>"
     And the speech can't speak
     When the tool starts
