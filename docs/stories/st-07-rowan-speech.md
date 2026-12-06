@@ -27,13 +27,10 @@ Plans: [core](../plans/core/st-07-rowan-speech.md),
 
 1. As soon as the game starts writing a page, the player hears the whole
    page, without waiting for the game to finish writing it.
-2. Each page is heard once: not again while the game finishes writing it or
-   waits for A, nor when the player presses A to hurry the writing, which
-   doesn't cut it either. The same text on a later page is heard again.
-   [DOUBT: NVDA itself cuts the speech at every key press, so hurrying with the
-   keyboard cuts the page, and the tool can't avoid it. The user chose on
-   2026-12-06 to leave NVDA as it is (core plan, D1). How does this criterion
-   say it: that the tool doesn't cut the page, although NVDA may?]
+2. The tool says each page once: not again while the game finishes writing
+   it or waits for A, nor when the player presses A to hurry the writing,
+   and the tool doesn't cut it then either. The same text on a later page is
+   heard again.
 3. When a line of the previous page stays on screen, the player hears only
    the text the new page adds.
 4. When the player presses A to go on while a page is still being spoken,
@@ -68,6 +65,10 @@ Plans: [core](../plans/core/st-07-rowan-speech.md),
   (ST-14).
 - A text box already on screen when the tool starts.
 - What the voice does when a text box closes with nothing after it.
+- NVDA's own silence at every key press: hurrying the writing with the
+  keyboard cuts the page being spoken, and it can't be repeated until ST-08.
+  With a gamepad, or without NVDA, it isn't cut. The user chose on 2026-12-06
+  to leave NVDA's settings as they are, and not to say the page again.
 
 ## Retro
 
@@ -78,7 +79,9 @@ Plans: [core](../plans/core/st-07-rowan-speech.md),
 - Repeated questions: none.
 - Escaped: nothing in the vision or decision 0001 foresaw that the new game
   can't go on without the touch screen; found by reading the decompilation
-  before splitting the stories (ST-10).
+  before splitting the stories (ST-10). Criterion 2 promised
+  that hurrying never cuts the page, without checking what NVDA does at a
+  key press; the tech lead found it and the story came back once.
 - Gates: the validator reads only the first line of a criterion, so
   "(no scenario: …)" has to be there; the first draft had it at the end.
 - Friction: ST-04 was being delivered in the main checkout meanwhile, so
