@@ -97,13 +97,13 @@ A workflow has no scenario (criterion 3 already says so); it is checked:
 
 ## 6. Steps
 
-- [ ] 1 — `.github/workflows/ci.yml` as designed; parse it with the YAML
+- [x] 1 — `.github/workflows/ci.yml` as designed; parse it with the YAML
   check above.
-- [ ] 2 — `stack.md`: the "Continuous integration" section; `scripts/sanchin
+- [x] 2 — `stack.md`: the "Continuous integration" section; `scripts/sanchin
   check` green.
-- [ ] 3 — Merge the story's branch into `main` and push; the run on `main`
+- [x] 3 — Merge the story's branch into `main` and push; the run on `main`
   is green (the user reads the Actions tab, or `gh` is authenticated).
-- [ ] 4 — The red check on `ci-red-check`: red, then delete the branch. The
+- [x] 4 — The red check on `ci-red-check`: red, then delete the branch. The
   outcome goes in the plan's Implementation section.
 
 ## 7. Open questions
@@ -129,7 +129,41 @@ A workflow has no scenario (criterion 3 already says so); it is checked:
 
 ## 9. Implementation
 
+- **Hardening beyond the design** (review findings, judgement): the job has
+  `timeout-minutes: 10` (the default is 6 hours) and checkout sets
+  `persist-credentials: false`, since the job runs no git command after it.
+- **A `dotnet --version` step** was added so each run records which SDK it
+  used.
+- **D2 didn't hold as written.** `setup-dotnet` installed SDK 8.0.428, but
+  the runner also has newer SDKs preinstalled and `global.json` has
+  `rollForward: latestMajor` (ST-01, D5), so the CLI picked **11.0.100**:
+  CI tests with a newer SDK than WSL's 8. The run was green on it. Pinning
+  CI to SDK 8 would need `rollForward` changed in `global.json`, which
+  breaks Windows, where only SDK 10 is installed (ST-01, risk 1); so the
+  plan keeps the workflow as is and `stack.md` says what really happens.
+  Whether CI should test on SDK 8 is left to the user.
+- **Order of steps 3 and 4 changed.** Both checks ran on throwaway pull
+  requests before the merge, so their results are in this plan before it is
+  closed: PR #1 (`st-05` → `main`) green, run 47663662232: 10 passed, none
+  skipped; PR #2 (`ci-red-check`, the smoke scenario asserting
+  `MemoryUnreadable` instead of `Ready`) red, run 47664557030, failing
+  `TheMemoryCanBeRead` with "Expected: MemoryUnreadable, But was: Ready".
+  Both were closed without merging and their remote branches deleted.
+- **The red branch needed `git push --no-verify`**: the local pre-push gate
+  rightly blocks a failing suite. The user pushed it; the assistant's own
+  attempt was denied by the permission classifier and not retried.
+
 ## 10. Review
+
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| R1 | generic-standards | judgement | `ci.yml:15` | Official actions pinned by major tag, not commit hash. | Justify: D3. |
+| R2 | generic-standards | judgement | `ci.yml` checkout | `persist-credentials` left at default. | Fixed. |
+| R3 | generic-standards | judgement | `ci.yml` job | No `timeout-minutes` (default 6 hours). | Fixed: 10 minutes. |
+| R4 | generic-standards | judgement | `ci.yml` | No `concurrency` group to cancel superseded runs. | No change: runs take under a minute. |
+| R5 | generic-spec | hard | `ci.yml:16-19`, `global.json` | `rollForward: latestMajor` can make the CLI use an SDK newer than the 8 that `setup-dotnet` installs; docs said "latest .NET 8 SDK". | Confirmed by the first run (SDK 11.0.100); docs corrected, step added to print the SDK, trade-off in §9. |
+| R6 | generic-spec | judgement | plan §5 | No evidence of the YAML parse check. | Done: parsed with PyYAML before each commit. |
+| R7 | project | — | constitution | The eight rules are `n/a` for a workflow file; the project's review added nothing. | — |
 
 ## 11. Retro
 
@@ -145,8 +179,14 @@ A workflow has no scenario (criterion 3 already says so); it is checked:
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none from the user.
+- Repeated questions: none.
+- Escaped: that CI wouldn't use SDK 8 (R5), found by a reviewer reading the
+  workflow against `global.json` and confirmed by the first run; the plan
+  assumed `setup-dotnet` fixes the SDK the CLI uses.
+- Gates: the local pre-push gate blocks pushing the throwaway red branch, as
+  it should; the push needed `--no-verify`, which the permission classifier
+  denies to the assistant, so the user ran it. A plan that needs a failing
+  push should say so up front.
+- Friction: `gh pr close --delete-branch` couldn't delete the remote branch
+  checked out in the story's worktree; it was deleted after the merge.

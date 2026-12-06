@@ -1,6 +1,7 @@
 ---
 id: ST-05
-state: in progress
+state: implemented
+date: 2026-12-06
 kind: technical
 plan: docs/plans/core/st-05-continuous-integration.md
 ---
