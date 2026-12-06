@@ -9,7 +9,7 @@
 - `Startup.Run(memory, speech, languageCode)` says "Listo" if one byte of the
   header can be read, whatever that byte is
   (`src/AccessiblePlatinum.Core/Startup.cs:11-17`,
-  `src/AccessiblePlatinum.Core/MemoryCheck.cs:9-14`). Any DS game gets "Listo".
+  `src/AccessiblePlatinum.Core/MemoryCheck.cs`, deleted by this story). Any DS game gets "Listo".
 - `SpeechEvent` has one user, `MemoryCheck`
   (`src/AccessiblePlatinum.Core/SpeechEvent.cs`).
 - `Messages.Text` takes arguments and falls back to English

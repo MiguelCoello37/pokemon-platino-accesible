@@ -191,7 +191,7 @@ no project standards exist yet, and the code follows decision 0001 points
 | R5 | generic-standards, generic-spec | judgement | `MemoryCheckSteps.cs:23-24` | Gherkin text compared to `MessageId.ToString()`: renaming an enum member silently changes the spec text. | Justify for now: ST-02 brings message text and the steps will assert it. |
 | R6 | generic-standards | judgement | `FakeMemory.cs:2`, `MemoryCheckSteps.cs:1` | `using AccessiblePlatinum.Core;` is redundant inside `AccessiblePlatinum.Core.Acceptance`. | Fixed. |
 | R7 | generic-standards | judgement | `TagPolicyTests.cs:13-38` | Repeated `n => With(Variable, "1", n)` lambdas; odd parameter order. | Fixed. |
-| R8 | generic-standards | judgement | `MemoryCheck.cs:9` | `Run` says little about its result. | No change: `MemoryCheck.Run` reads whole at the call site. |
+| R8 | generic-standards | judgement | `MemoryCheck.cs` (deleted in ST-03) | `Run` says little about its result. | No change: `MemoryCheck.Run` reads whole at the call site. |
 | R9 | generic-standards | judgement | `IMemory.cs:13` | Raw `uint` for an address (primitive obsession). | No change now; revisit with the address tables (ST-03). |
 | R10 | generic-spec | judgement | plan §6 step 6 | `scripts/sanchin trust` not run: the edit hook skips the new gates. | The user's to run (approving commands is never the agent's); recorded in §9. |
 

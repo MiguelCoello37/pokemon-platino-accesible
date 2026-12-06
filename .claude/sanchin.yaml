@@ -32,7 +32,7 @@ stories:
   glob: 'st-*.md'
   states: {pending: pending, ready: ready, planned: planned, in_progress: in progress, implemented: implemented}
   rules_since: '2026-12-06'
-  legacy: []
+  legacy: [docs/stories/st-02-walking-skeleton.md]   # its plan cites MemoryCheck.cs, deleted by ST-03
   increment: 2 days   # a story fits this, from ready to merged
 
 scenarios:

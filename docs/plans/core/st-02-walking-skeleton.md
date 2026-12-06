@@ -13,7 +13,7 @@ The core has the memory check and nothing that says it aloud:
 
 - `MemoryCheck.Run(IMemory)` reads one byte at `HeaderAddress` and returns
   `SpeechEvent(MessageId.Ready)` or `SpeechEvent(MessageId.MemoryUnreadable)`
-  (`src/AccessiblePlatinum.Core/MemoryCheck.cs:9-13`).
+  (`src/AccessiblePlatinum.Core/MemoryCheck.cs`, deleted in ST-03).
 - `MessageId` has those two members and no text
   (`src/AccessiblePlatinum.Core/MessageId.cs`); no module holds text or a
   language, and there is no `ISpeech`.
@@ -171,7 +171,7 @@ are in the [tool plan](../tool/st-02-walking-skeleton.md#10-review).
 | C7 | standards-core | judgement (reviewer: hard) | `Startup.cs` | Counted as three reasons to change (sequence, wording, speech failure). | Justify: one reason, what is said at start (§2); wording lives in `Messages`, the check in `MemoryCheck`. |
 | C8 | standards-core | judgement | `Messages.cs` | Two reasons: the wording, and the language fallback, which ST-03 changes (vision principle 5). | Justify now; ST-03's plan decides whether the fallback moves out. |
 | C9 | generic-standards | judgement | `Startup.Run`, `Messages.Text` | The language is a bare `string` (primitive obsession); `Messages.Text(null)` throws. | Justify: one parameter today; ST-03 changes where the language comes from. |
-| C10 | standards-core | judgement | `MemoryCheck.cs:6-7`, `MemoryCheckSteps.cs:15` | `HeaderAddress` cites no source table; the step writes `(byte)'P'`. Not changed by this story. | Justify: a DS hardware address, documented; ST-03 brings the address table. |
+| C10 | standards-core | judgement | `MemoryCheck.cs` (deleted in ST-03), `MemoryCheckSteps.cs:15` | `HeaderAddress` cites no source table; the step writes `(byte)'P'`. Not changed by this story. | Justify: a DS hardware address, documented; ST-03 brings the address table. |
 
 **Outcome (the user, 2026-12-06):** C1, C2, C4, C5 and C6 fixed in the close
 commit. C3 justified: D4 stands — with no speech there is nothing to hear, and
