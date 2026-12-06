@@ -3,6 +3,7 @@ id: ST-04
 state: ready
 holder: st-04
 kind: technical
+plan: docs/plans/tool/st-04-end-to-end-suite.md
 ---
 # ST-04 — Local end-to-end suite against the real game
 
@@ -10,6 +11,8 @@ kind: technical
 
 Implements [decision 0001](../architecture/decisions/0001-stack.md), point 8
 (end-to-end level). Depends on ST-03.
+
+**Plan:** [tool](../plans/tool/st-04-end-to-end-suite.md)
 
 ## Acceptance criteria
 
