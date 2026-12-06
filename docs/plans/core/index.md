@@ -12,3 +12,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-02-walking-skeleton](st-02-walking-skeleton.md) | [ST-02](../../stories/st-02-walking-skeleton.md) |
 | [st-06-launcher](st-06-launcher.md) | [ST-06](../../stories/st-06-launcher.md) |
 | [st-03-rom-version-detection](st-03-rom-version-detection.md) | [ST-03](../../stories/st-03-rom-version-detection.md) |
+| [st-07-rowan-speech](st-07-rowan-speech.md) | [ST-07](../../stories/st-07-rowan-speech.md) |

@@ -15,6 +15,9 @@ A [page](../glossary/page.md) is the text a text box adds between one stop
 and the next. [ISSUE-01](../issues/issue-01-game-keyboard-focus.md) goes
 first, so that the player can press A without switching windows.
 
+Plans: [core](../plans/core/st-07-rowan-speech.md),
+[tool](../plans/tool/st-07-rowan-speech.md).
+
 ## Gherkin
 
 - [tests/features/text-boxes.feature](../../tests/features/text-boxes.feature)
@@ -26,6 +29,10 @@ first, so that the player can press A without switching windows.
 2. Each page is heard once: not again while the game finishes writing it or
    waits for A, nor when the player presses A to hurry the writing, which
    doesn't cut it either. The same text on a later page is heard again.
+   [DOUBT: NVDA itself cuts the speech at every key press, so hurrying with the
+   keyboard cuts the page, and the tool can't avoid it. The user chose on
+   2026-12-06 to leave NVDA as it is (core plan, D1). How does this criterion
+   say it: that the tool doesn't cut the page, although NVDA may?]
 3. When a line of the previous page stays on screen, the player hears only
    the text the new page adds.
 4. When the player presses A to go on while a page is still being spoken,

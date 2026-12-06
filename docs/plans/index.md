@@ -19,3 +19,5 @@ Per-component indexes: [core](core/index.md), [tool](tool/index.md),
 | [st-06-launcher](launcher/st-06-launcher.md) | launcher | [ST-06](../stories/st-06-launcher.md) |
 | [st-03-rom-version-detection](core/st-03-rom-version-detection.md) | core | [ST-03](../stories/st-03-rom-version-detection.md) |
 | [st-04-end-to-end-suite](tool/st-04-end-to-end-suite.md) | tool | [ST-04](../stories/st-04-end-to-end-suite.md) |
+| [st-07-rowan-speech](core/st-07-rowan-speech.md) | core | [ST-07](../stories/st-07-rowan-speech.md) |
+| [st-07-rowan-speech](tool/st-07-rowan-speech.md) | tool | [ST-07](../stories/st-07-rowan-speech.md) |
