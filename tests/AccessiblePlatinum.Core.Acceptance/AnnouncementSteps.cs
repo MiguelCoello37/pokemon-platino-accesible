@@ -8,20 +8,25 @@ namespace AccessiblePlatinum.Core.Acceptance;
 public sealed class AnnouncementSteps
 {
     private readonly FakeMemory _memory;
-    private readonly FakeSpeech _speech = new();
-    private string _language = "en";
+    private readonly FakeSpeech _speech;
+    private readonly DisplayLanguage _language;
     private string _toolWindowText = string.Empty;
 
-    public AnnouncementSteps(FakeMemory memory) => _memory = memory;
+    public AnnouncementSteps(FakeMemory memory, FakeSpeech speech, DisplayLanguage language)
+    {
+        _memory = memory;
+        _speech = speech;
+        _language = language;
+    }
 
     [Given("the Windows display language is {string}")]
-    public void GivenTheLanguage(string language) => _language = language;
+    public void GivenTheLanguage(string language) => _language.Code = language;
 
     [Given("the speech can't speak")]
     public void GivenTheSpeechCantSpeak() => _speech.CanSpeak = false;
 
     [When("the tool starts")]
-    public void WhenTheToolStarts() => _toolWindowText = Startup.Run(_memory, _speech, _language);
+    public void WhenTheToolStarts() => _toolWindowText = Startup.Run(_memory, _speech, _language.Code);
 
     [Then("the player hears {string}")]
     public void ThenThePlayerHears(string text)

@@ -24,3 +24,5 @@ create its file and add its row here.
 | [message](message.md) | Something the project itself says (not the game's text): a fixed text with one translation per language, such as "Listo". | string, announcement |
 | [game's memory](games-memory.md) | The running game's RAM, which the tool reads; never the ROM file. | RAM (in scenarios), buffer, bytes |
 | [display language](display-language.md) | The language Windows shows its own interface in; the project's messages follow it until the ROM's language is known. | locale, culture |
+| [launcher](launcher.md) | The program the player runs to play: it checks BizHawk, asks for the ROM and starts BizHawk with both the ROM and the tool loaded. | starter, loader, installer |
+| [emulator](emulator.md) | The program that runs the ROM and loads the tool: BizHawk 2.11.1, which the player puts next to the launcher. | player, console |
