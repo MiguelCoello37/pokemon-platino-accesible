@@ -5,7 +5,8 @@
 When to consult: when implementing or reviewing a story — one plan per
 component it touches, named after the story.
 
-Per-component indexes: [core](core/index.md), [tool](tool/index.md).
+Per-component indexes: [core](core/index.md), [tool](tool/index.md),
+[launcher](launcher/index.md).
 
 | Plan | Component | Story |
 |---|---|---|
@@ -13,3 +14,6 @@ Per-component indexes: [core](core/index.md), [tool](tool/index.md).
 | [st-05-continuous-integration](core/st-05-continuous-integration.md) | core | [ST-05](../stories/st-05-continuous-integration.md) |
 | [st-02-walking-skeleton](core/st-02-walking-skeleton.md) | core | [ST-02](../stories/st-02-walking-skeleton.md) |
 | [st-02-walking-skeleton](tool/st-02-walking-skeleton.md) | tool | [ST-02](../stories/st-02-walking-skeleton.md) |
+| [st-06-launcher](core/st-06-launcher.md) | core | [ST-06](../stories/st-06-launcher.md) |
+| [st-06-launcher](tool/st-06-launcher.md) | tool | [ST-06](../stories/st-06-launcher.md) |
+| [st-06-launcher](launcher/st-06-launcher.md) | launcher | [ST-06](../stories/st-06-launcher.md) |

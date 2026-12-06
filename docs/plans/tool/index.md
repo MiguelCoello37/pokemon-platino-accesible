@@ -8,3 +8,4 @@ BizHawk tool; one plan per story, named after it.
 | Plan | Story |
 |---|---|
 | [st-02-walking-skeleton](st-02-walking-skeleton.md) | [ST-02](../../stories/st-02-walking-skeleton.md) |
+| [st-06-launcher](st-06-launcher.md) | [ST-06](../../stories/st-06-launcher.md) |

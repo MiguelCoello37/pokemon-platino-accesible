@@ -1,0 +1,195 @@
+# Plan — The launcher prepares BizHawk and starts it with the ROM and the tool (ST-06)
+
+[Docs](../../index.md) · [Plans](../index.md)
+
+**Story:** [ST-06 — The launcher opens the player's ROM in BizHawk with the tool loaded](../../stories/st-06-launcher.md) · **Other plans:** [core](../core/st-06-launcher.md), [tool](../tool/st-06-launcher.md)
+
+The contracts this plan consumes are written in the
+[core plan](../core/st-06-launcher.md#2-design) (`Launch.Run`, `IEmulator`,
+`IRomChooser`) and the [tool plan](../tool/st-06-launcher.md#2-design)
+(`WaitUntilSaid`).
+
+## 1. Current state
+
+There is no launcher. The tool's build installs it only into the developer's
+BizHawk (`src/AccessiblePlatinum.Tool/AccessiblePlatinum.Tool.csproj:39-45`).
+
+Run on 2026-12-06 with a copy of BizHawk 2.11.1 without `config.ini` or saves,
+as `EmuHawk.exe --open-ext-tool-dll AccessiblePlatinum.Tool "<rom>"`:
+
+- **Issue #3329 doesn't fail on 2.11.1.** With the ROM and the tool requested
+  on the command line, the tool's window showed "Listo". Upstream closed the
+  issue as fixed in 2.9. No alternative is needed (criterion 5).
+- **BizHawk asks "Trust this external tool to run on your device?"** (window
+  "Confirm loading") when the DLL isn't trusted; this breaks criterion 4. Trust
+  is an entry in `config.ini`, `TrustedExtTools`: the DLL's full path →
+  `SHA512:` plus its hash in upper-case hex.
+- **With a `config.ini` holding only `LastWrittenFrom: "2.11.1"` and that
+  entry, no dialog appeared**: ROM and tool opened by themselves, with no DS
+  firmware files. BizHawk fills in the rest of its settings.
+- The keyboard focus ended in the tool's window. Whether the game takes the
+  keyboard from there wasn't checked (§4).
+
+Read in the 2.11.1 source: BizHawk opens the requested tool after the ROM; if
+it can't, it only writes to the console. `EmuHawk.exe` has file version
+`2.11.1.0`.
+
+## 2. Design
+
+### The project and the player's folder
+
+`src/AccessiblePlatinum.Launcher/`: `net48`, `WinExe`, x64, outside
+`AccessiblePlatinum.sln` (D1). The build leaves a folder ready to use:
+
+```
+AccessiblePlatinum\
+  AccessiblePlatinum.Launcher.exe, AccessiblePlatinum.Core.dll,
+  Newtonsoft.Json.dll, Tolk.dll, nvdaControllerClient64.dll
+  Tool\       what goes into BizHawk: the tool, the core, Tolk's DLLs
+  BizHawk\    the player extracts BizHawk 2.11.1 here
+```
+
+The folder is `$(LauncherDir)`, by default `%USERPROFILE%\AccessiblePlatinum\`
+(D5). The project builds the tool first (a `ProjectReference` with
+`ReferenceOutputAssembly="false"`). The build never touches `BizHawk\`.
+
+### The classes
+
+- `Program` — `[STAThread]`; wires everything, passes Windows' display
+  language, calls `Launch.Run`. A returned text goes to a `MessageBox`;
+  otherwise `WaitUntilSaid(20 s)`, and exits. After a good start nothing was
+  said, and that wait is one unnoticed second.
+- `RomDialog : IRomChooser` — the standard `OpenFileDialog`, filter `*.nds`,
+  with the prompt as title. On cancel it waits 300 ms before returning, so
+  the screen reader's focus announcement doesn't cut the message.
+- `BizHawkEmulator : IEmulator` — `Folder` "BizHawk", `RequiredVersion`
+  "2.11.1". `FindVersion` reads the file version of `BizHawk\EmuHawk.exe` as
+  `major.minor.build`. `TryStart` calls the installer and starts `EmuHawk.exe`
+  with the ROM's quoted full path last, and the BizHawk folder as working
+  directory.
+- `ToolInstaller` — copies from `Tool\` to `BizHawk\ExternalTools\` each file
+  that is missing or whose content differs, then has `BizHawkConfig` record
+  the trust.
+- `BizHawkConfig` — adds or updates the one `TrustedExtTools` entry of
+  `AccessiblePlatinum.Tool.dll` and keeps everything else. The hash is of the
+  launcher's own copy in `Tool\`, never of whatever was in `ExternalTools\`.
+  Nothing is written when the entry is already right. A missing `config.ini`
+  is created with that entry and `LastWrittenFrom`. It writes to a temporary
+  file and replaces the original, so a failure never leaves half a file.
+
+`IOException`, `UnauthorizedAccessException`, `Win32Exception` and
+`JsonException` are caught in `BizHawkEmulator.TryStart` and become `false`.
+
+## 3. Constitution checklist
+
+- atdd: exception → D6
+- core-puro: n/a — the core isn't touched by this plan
+- adaptadores-finos: ok — sequence and messages are in `Launch.Run`; copying files and recording trust are how BizHawk is started, not what is said
+- lenguaje-del-dominio: ok — "launcher" enters the glossary with the core plan
+- fallos-esperados-sin-excepciones: ok — file, process and config failures become `false` and end in `EmulatorNotStarted`
+- god-module: ok — dialog, emulator, installer and config are separate classes
+- magic-address: n/a — reads no memory
+- literal-speech-text: ok — the dialog's title and every message come from the core; the dialog filter is the file pattern "*.nds"
+
+## 4. Risks
+
+- **The launcher answers BizHawk's security prompt for the player** (D2). It is
+  limited to one DLL, by the hash of the launcher's own copy.
+- **The game may not get the keyboard** while the tool's window has the focus.
+  Check 4 finds out. If it doesn't, the story still meets its criteria and the
+  finding goes to the product owner as an issue.
+- **An open BizHawk** locks the tool's DLLs; with a changed tool the copy fails
+  and the player is told to close it. With an unchanged tool a second BizHawk
+  opens.
+- **BizHawk's own dialogs** remain in cases the launcher doesn't control: a
+  file that isn't a ROM, an outdated Windows, a missing Visual C++ runtime, a
+  `config.ini` from another BizHawk version, running as administrator, a `;`
+  in the path.
+- **A stale `Tool\`**: building only the tool and then running the launcher puts
+  the older copy back. `stack.md` says to build the launcher, which builds both.
+- The launcher's `.cs` files are outside the WSL format gate; `dotnet format`
+  runs on Windows, as for the tool.
+
+## 5. Tests
+
+What is decided in the core has its scenarios in the
+[core plan](../core/st-06-launcher.md#5-tests). On Windows, by hand until
+ST-04; the procedure goes to `stack.md` and the user listens:
+
+1. Without `BizHawk\`: NVDA says the missing message (AC 1).
+2. The same with NVDA closed: SAPI says it whole, and the launcher exits (AC 1).
+3. Cancel the dialog: NVDA says no ROM was chosen, uncut (AC 3).
+4. BizHawk freshly extracted, no `config.ini`: choose the ROM; no BizHawk
+   window asks anything; "Listo" is heard (AC 4, 5). Then press a game key and
+   note whether the game reacts.
+5. Run it again, and once more after rebuilding the tool: no trust prompt, and
+   the settings in `config.ini` are kept (AC 4).
+6. Another BizHawk version's `EmuHawk.exe` in the folder: both versions are
+   said and nothing starts (AC 2). If the user prefers not to download one,
+   the core's scenario covers it and §9 says so.
+
+## 6. Steps
+
+After the core plan and the tool plan:
+
+- [ ] 1 — The project, its folder layout and `Program` with `RomDialog` and
+  `FindVersion`; checks 1, 2, 3 and 6.
+- [ ] 2 — `ToolInstaller`, `BizHawkConfig`, `TryStart`; checks 4 and 5.
+- [ ] 3 — `stack.md`: where the player puts BizHawk, how to build and run the
+  launcher, the checks, and the launcher's target in the layout table;
+  decision 0001's risk gets a dated note that #3329 doesn't fail on 2.11.1.
+  `dotnet format` on Windows and `scripts/sanchin check` clean.
+
+## 7. Open questions
+
+## 8. Decisions
+
+- **D1** — `net48`: Windows 10 and 11 include it, so the player installs no
+  runtime, and the tool's Tolk classes compile unchanged. Outside the
+  solution, because it builds the tool, which needs BizHawk.
+- **D2** — The launcher records the trust in `config.ini` (the user's choice).
+  Letting the player answer would break criterion 4.
+- **D3** — `NativeTolk.cs` and `TolkSpeech.cs` are compiled into the launcher
+  as linked sources. A shared library would add a DLL and a fourth project to
+  decision 0001's layout for two small files.
+- **D4** — The launcher installs the tool into BizHawk on each start when it
+  changed (the user's choice), so updating means replacing the launcher's
+  folder.
+- **D5** — The build leaves the launcher on a Windows folder and not in the
+  repository: BizHawk must sit next to it and shouldn't run from a WSL path.
+- **D6** — No scenario for what exists only with Windows, BizHawk and a screen
+  reader; checked by hand until ST-04, as in ST-02 (tool plan, D7).
+- **D7** — Failures are spoken with no window, and the launcher then exits (the
+  user's choice, and the story's text). The `MessageBox` is only for when
+  speech itself fails.
+- **D8** — `Newtonsoft.Json` edits `config.ini`: BizHawk writes it with the same
+  library, and .NET Framework's own serializer doesn't promise to keep
+  settings it doesn't know. Date parsing is off, so strings stay as they are.
+
+## 9. Implementation
+
+## 10. Review
+
+## 11. Retro
+
+### Planning
+
+- Corrections: none; the user took the four recommendations.
+- Repeated questions: none.
+- Escaped: the story doesn't say how the tool gets into the player's BizHawk
+  nor mentions the trust prompt, though ST-02's delivery had found it. Both
+  were settled in the grill without changing a criterion. The cross-check
+  found one mismatch, fixed: `Program` skipped the wait after a good start,
+  which `Launch.Run`'s result can't tell it. Every criterion has a scenario, a
+  manual check or a documentation step.
+- Gates: none; no code.
+- Friction: none. Running BizHawk before the grill settled #3329 and the trust
+  prompt with facts.
+
+### Delivery
+
+- Corrections:
+- Repeated questions:
+- Escaped:
+- Gates:
+- Friction:

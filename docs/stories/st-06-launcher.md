@@ -3,6 +3,7 @@ id: ST-06
 state: ready
 holder: tl
 kind: technical
+plan: docs/plans/core/st-06-launcher.md, docs/plans/tool/st-06-launcher.md, docs/plans/launcher/st-06-launcher.md
 ---
 # ST-06 — The launcher opens the player's ROM in BizHawk with the tool loaded
 
@@ -12,6 +13,8 @@ Implements [decision 0001](../architecture/decisions/0001-stack.md), point
 5, and settles its risk about BizHawk issue
 [#3329](https://github.com/TASEmulators/BizHawk/issues/3329). Depends on
 ST-02.
+
+**Plans:** [core](../plans/core/st-06-launcher.md) · [tool](../plans/tool/st-06-launcher.md) · [launcher](../plans/launcher/st-06-launcher.md)
 
 ## Acceptance criteria
 
