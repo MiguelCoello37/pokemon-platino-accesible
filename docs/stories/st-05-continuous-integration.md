@@ -1,6 +1,6 @@
 ---
 id: ST-05
-state: pending
+state: ready
 kind: technical
 ---
 # ST-05 — Continuous integration runs the core's acceptance suite
