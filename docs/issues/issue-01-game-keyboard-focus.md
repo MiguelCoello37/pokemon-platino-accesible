@@ -1,6 +1,6 @@
 ---
 id: ISSUE-01
-state: open
+state: in progress
 date: 2026-12-06
 ---
 # ISSUE-01 — The game ignores the keyboard while the tool's window has the focus

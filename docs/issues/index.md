@@ -7,4 +7,4 @@ have known problems.
 
 | Issue | Symptom | State |
 |---|---|---|
-| [ISSUE-01](issue-01-game-keyboard-focus.md) | The game ignores the keyboard while the tool's window has the focus. | open |
+| [ISSUE-01](issue-01-game-keyboard-focus.md) | The game ignores the keyboard while the tool's window has the focus. | in progress |
