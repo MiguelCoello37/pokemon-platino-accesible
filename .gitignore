@@ -17,3 +17,8 @@ obj/
 /build/
 TestResults/
 *.feature.cs
+
+# End-to-end suite: the player's save states and the local setup pointing at them (ST-04)
+*.State
+*.State.bak
+/e2e.local.json

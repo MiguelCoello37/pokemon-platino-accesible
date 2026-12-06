@@ -1,6 +1,6 @@
 ---
 id: ST-04
-state: planned
+state: in progress
 kind: technical
 plan: docs/plans/tool/st-04-end-to-end-suite.md
 ---

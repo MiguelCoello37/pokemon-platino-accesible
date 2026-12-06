@@ -26,8 +26,9 @@ for the reasons and the alternatives.
 | `src/AccessiblePlatinum.Tool/` | The BizHawk external tool (ST-02). Component `tool`. Built on Windows only; not in `AccessiblePlatinum.sln`. | `net48`: EmuHawk 2.11.1 runs on .NET Framework 4.8 |
 | `third_party/tolk/` | Tolk's `Tolk.dll` (built from source) and NVDA's controller client, with their licenses. | x64 native |
 | `src/AccessiblePlatinum.Launcher/` | The launcher (ST-06). Component `launcher`. Built on Windows only; not in `AccessiblePlatinum.sln`. | `net48`: comes with Windows 10 and 11 |
+| `tests/AccessiblePlatinum.EndToEnd/` | The end-to-end suite (ST-04): starts BizHawk with the tool, the ROM and a save state, and reads what the tool said. Built on Windows only; not in `AccessiblePlatinum.sln`. | `net8.0-windows` |
 | `tests/AccessiblePlatinum.Core.Acceptance/` | Acceptance scenarios on the core, step bindings, unit tests. | `net8.0` |
-| `tests/features/` | Gherkin feature files, organized by capability. | — |
+| `tests/features/` | Gherkin feature files, organized by capability; `end-to-end/` belongs to the end-to-end suite, the rest to the acceptance project. | — |
 
 Every project builds with nullable on, the latest C# version and warnings
 as errors (`Directory.Build.props`); package versions live in
@@ -39,7 +40,7 @@ forward to a newer major, so Windows' SDK 10 builds too.
 | Tag | Meaning | Default `dotnet test` |
 |---|---|---|
 | `@pending` | Written ahead of its code. | skipped; runs with `ACCESSIBLE_PLATINUM_RUN_PENDING=1` |
-| `@e2e` | Needs Windows, BizHawk and the player's own ROM. | skipped; runs with `ACCESSIBLE_PLATINUM_E2E=1` |
+| `@e2e` | Needs Windows, BizHawk and the player's own ROM. | not compiled into the acceptance project; the end-to-end suite runs it (its `.runsettings` sets `ACCESSIBLE_PLATINUM_E2E=1`) |
 
 Both are skipped by one Reqnroll hook (`TagHooks`) that reports them as
 ignored.
@@ -57,7 +58,7 @@ dotnet format --verify-no-changes                  # the pre-commit gate
 
 The tool, the launcher and the end-to-end suite build and run on Windows
 from the same repository; the tool's and the launcher's instructions
-follow, the end-to-end suite's come with ST-04.
+follow, then the end-to-end suite's.
 
 ## The tool on Windows
 
@@ -114,7 +115,7 @@ WSL gate can't see.
 
 ### Check it by hand
 
-Until ST-04 automates it, a change to the tool is checked by ear:
+The end-to-end suite checks that the tool says "Listo. Platino, español" with the real game, not that it is heard. A change to the tool is also checked by ear:
 
 1. With NVDA running, open the tool with the ROM running: NVDA says
    "Listo. Platino, español"; the window shows it.
@@ -171,7 +172,7 @@ open and the tool changed, the launcher asks the player to close it.
 
 ### Check the launcher by hand
 
-Until ST-04 automates it, a change to the launcher is checked by ear:
+The end-to-end suite starts BizHawk itself, not the launcher. A change to the launcher is checked by ear:
 
 1. Without `BizHawk\`, NVDA running: the missing message, whole.
 2. The same with NVDA closed: SAPI says it whole, and the launcher exits.
@@ -185,6 +186,57 @@ Until ST-04 automates it, a change to the launcher is checked by ear:
    tool's hash changed.
 6. An `EmuHawk.exe` of another version in `BizHawk\` (any program with file
    version 2.10.0 will do): both versions are said and nothing starts.
+
+## The end-to-end suite on Windows
+
+It plays no game: it starts BizHawk 2.11.1 with the tool, your ROM and a
+save state, with no interaction with any window, and reads what the tool
+said. BizHawk opens in sight, takes the focus and speaks through your
+screen reader while a scenario runs, so don't type meanwhile. It needs
+`BIZHAWK_HOME` ([install BizHawk](#install-bizhawk-2111-once)), and the
+repository's own `BizHawk\` next to the launcher doesn't matter.
+
+### Set it up (once per checkout)
+
+1. Make a [save state](glossary/save-state.md): in BizHawk, with your ROM
+   running, press Shift+F1 (slot 1). It lands in
+   `%BIZHAWK_HOME%\NDS\State\`. Copy it anywhere, for example to the
+   repository's root as `start.State`.
+2. Create `e2e.local.json` at the repository's root, with absolute paths:
+
+   ```json
+   { "rom": "C:\\...\\Pokémon Platino.nds", "saveState": "C:\\...\\start.State" }
+   ```
+
+Git ignores `*.State`, `*.State.bak`, `*.nds` and `e2e.local.json`. A
+worktree is another checkout: copy both files into it.
+
+### Run it
+
+Close EmuHawk first (it locks the tool's DLLs), then, from PowerShell:
+
+```powershell
+dotnet test \\wsl.localhost\ubuntu\home\<user>\projects\pokemon-platino-accesible\tests\AccessiblePlatinum.EndToEnd
+dotnet format \\wsl.localhost\ubuntu\home\<user>\projects\pokemon-platino-accesible\tests\AccessiblePlatinum.EndToEnd\AccessiblePlatinum.EndToEnd.csproj --verify-no-changes
+```
+
+The test builds the tool, which installs it into `BIZHAWK_HOME`, and runs the
+`@e2e` scenarios. Each run uses a temporary folder for its `config.ini`
+(the tool is trusted there), the game's save and the speech record, so your
+BizHawk's own settings and saves are never touched. The second command is
+the format gate for the suite.
+
+Without `e2e.local.json`, a path that doesn't exist, a file that isn't a
+save state or `BIZHAWK_HOME` unset, the scenario fails and lists what is
+missing; it doesn't skip.
+
+### How it hears the tool
+
+When the variable `ACCESSIBLE_PLATINUM_SPEECH_FILE` holds a path, the tool
+appends to that file each text it said, one per line, once Tolk accepted it.
+The player's run never sets it. The suite waits up to 60 s for the text it
+expects; if it doesn't come, the failure says what was heard and BizHawk's
+window title.
 
 ## Rebuild Tolk (only to check or update it)
 

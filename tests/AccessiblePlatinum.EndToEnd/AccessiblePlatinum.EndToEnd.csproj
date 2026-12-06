@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The end-to-end suite (plan tool/st-04, D2): Windows only, with BizHawk 2.11.1
+    and the player's own ROM; not in AccessiblePlatinum.sln. One `dotnet test`
+    builds the tool, which installs it into BIZHAWK_HOME, and runs the @e2e scenarios.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RunSettingsFilePath>$(MSBuildProjectDirectory)\.runsettings</RunSettingsFilePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Newtonsoft.Json" />
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="NUnit3TestAdapter" />
+    <PackageReference Include="Reqnroll.NUnit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ReqnrollFeatureFiles Include="..\features\end-to-end\**\*.feature" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Built first, not referenced: the tool is net48 and only has to be installed (D2). -->
+    <ProjectReference Include="..\..\src\AccessiblePlatinum.Tool\AccessiblePlatinum.Tool.csproj"
+                      ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
+  </ItemGroup>
+
+  <!-- The same @pending/@e2e policy as the acceptance suite, and the trust format written once (D4). -->
+  <ItemGroup>
+    <Compile Include="..\AccessiblePlatinum.Core.Acceptance\TagHooks.cs" Link="Shared\TagHooks.cs" />
+    <Compile Include="..\AccessiblePlatinum.Core.Acceptance\TagPolicy.cs" Link="Shared\TagPolicy.cs" />
+    <Compile Include="..\..\src\AccessiblePlatinum.Launcher\BizHawkConfig.cs" Link="Shared\BizHawkConfig.cs" />
+  </ItemGroup>
+
+</Project>

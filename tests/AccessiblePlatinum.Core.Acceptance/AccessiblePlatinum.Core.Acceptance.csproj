@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ReqnrollFeatureFiles Include="..\features\**\*.feature" />
+    <ReqnrollFeatureFiles Include="..\features\**\*.feature" Exclude="..\features\end-to-end\**" />
   </ItemGroup>
 
   <ItemGroup>

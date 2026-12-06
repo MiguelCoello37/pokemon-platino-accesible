@@ -62,6 +62,10 @@ The project needs a stack before its first story can be planned
 
    Scenarios tagged `@pending` are skipped by a Reqnroll hook that calls
    `Assert.Ignore`.
+
+   *Note, 2026-12-06 (ST-04):* "headless" became "with no interaction with
+   any window": BizHawk runs in sight and speaks through the screen reader,
+   and the tool records what it said (plan tool/st-04, D1).
 9. **Development: the core and its tests build and run in WSL** with the
    .NET SDK; the BizHawk tool, the launcher and the end-to-end suite build
    and run on Windows, from the same repository.

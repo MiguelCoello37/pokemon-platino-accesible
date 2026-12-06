@@ -30,3 +30,4 @@ create its file and add its row here.
 | [game code](game-code.md) | The four letters in the ROM's header that name the game and its language ("CPUS": Platinum, Spanish); said letter by letter. | game ID, serial |
 | [revision](revision.md) | The number in the ROM's header that tells apart corrected releases with the same game code; a new revision can move addresses, so it counts as a different ROM version. | version (ambiguous with ROM version), patch |
 | [address table](address-table.md) | Where things live in one ROM version's memory, one entry for each thing a story needs to read; empty until a story adds its entry. | memory map, offsets, pointers |
+| [save state](save-state.md) | A file in which the emulator keeps the running game at one moment, to resume from there; the end-to-end suite starts from one. Not the game's own save. | snapshot, savegame, save |

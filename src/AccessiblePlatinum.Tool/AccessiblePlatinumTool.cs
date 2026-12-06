@@ -19,6 +19,7 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
     private const string ToolName = "Accessible Platinum";
 
     private readonly TolkSpeech _speech = new();
+    private readonly ISpeech _spoken;
 
     private readonly TextBox _lastMessage = new()
     {
@@ -30,6 +31,9 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
 
     public AccessiblePlatinumTool()
     {
+        // Only the end-to-end suite sets the variable; the player's run is unchanged.
+        var record = Environment.GetEnvironmentVariable(RecordedSpeech.RecordVariable);
+        _spoken = string.IsNullOrEmpty(record) ? _speech : new RecordedSpeech(_speech, record!);
         ClientSize = new System.Drawing.Size(400, 120);
         Controls.Add(_lastMessage);
     }
@@ -43,7 +47,7 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
     public override void Restart()
     {
         var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        _lastMessage.Text = Startup.Run(new BizHawkMemory(MemoryApi!), _speech, language);
+        _lastMessage.Text = Startup.Run(new BizHawkMemory(MemoryApi!), _spoken, language);
     }
 
     protected override void OnShown(EventArgs e)

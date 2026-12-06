@@ -176,21 +176,21 @@ By hand:
 
 ## 6. Steps
 
-- [ ] 1 — The project, the feature, the `save state` glossary term, the
+- [x] 1 — The project, the feature, the `save state` glossary term, the
   acceptance project's exclusion and `.gitignore`; `LocalSetup` with its unit
   tests. `dotnet test` in WSL runs the same tests as before.
-- [ ] 2 — `BizHawkRun` and `EndToEndSteps`. The developer makes a state with the
+- [x] 2 — `BizHawkRun` and `EndToEndSteps`. The developer makes a state with the
   Lua script of §1 and writes `e2e.local.json` with it and the user's ROM; both
   stay out of git. With `ACCESSIBLE_PLATINUM_RUN_PENDING=1` the scenario is red:
   nothing recorded.
-- [ ] 3 — `RecordedSpeech` in the tool; the scenario is green. The dates of
+- [x] 3 — `RecordedSpeech` in the tool; the scenario is green. The dates of
   `config.ini` and `NDS\SaveRAM\` in `BIZHAWK_HOME` haven't changed.
-- [ ] 4 — Docs. `stack.md`: how to set up the suite (the file, making a state in
+- [x] 4 — Docs. `stack.md`: how to set up the suite (the file, making a state in
   BizHawk with Shift+F1 and where it lands, copying the file into a worktree) and
   run it, the layout table, the `@e2e` row, and the two "Until ST-04 automates
   it" lines: the checks by ear stay, except the plain "Listo" one. Decision 0001,
   point 8, gets a dated note: not headless, but with no interaction (D1).
-- [ ] 5 — `dotnet format --verify-no-changes` on Windows for the tool and the
+- [x] 5 — `dotnet format --verify-no-changes` on Windows for the tool and the
   suite; build the launcher; the checks by hand of §5 with the user listening.
 
 ## 7. Open questions
@@ -218,6 +218,23 @@ By hand:
   (the user's choice).
 
 ## 9. Implementation
+
+- Steps 1-5 done on 2026-12-06. `tests/AccessiblePlatinum.EndToEnd/` holds
+  `LocalSetup` (9 unit tests), `BizHawkRun`, `EndToEndSteps` and `.runsettings`;
+  the tool got `RecordedSpeech` and reads `ACCESSIBLE_PLATINUM_SPEECH_FILE`.
+- Red first, for the right reason: with `RUN_PENDING=1` BizHawk opened and the
+  scenario failed after 60 s with "the tool said nothing". Green after
+  `RecordedSpeech`, in about 8 s. `config.ini` and `NDS\SaveRAM` in `BIZHAWK_HOME`
+  kept their dates.
+- AC 3: `git check-ignore -v` lists `e2e.local.json`, `*.State`, `*.State.bak`
+  and `*.nds`. AC 4: with the file renamed, the scenario fails and names it.
+- The state (`start.State`, 600 frames from boot) was made with the Lua script of
+  §1, with BizHawk's sound off and a temporary config.
+- Gates: `dotnet test` in WSL, 80 passed, as before; `dotnet format` clean in WSL
+  and on Windows for the tool and the suite; the launcher builds.
+- `@pending` is dropped from the scenario. `scripts/sanchin check` still asks for
+  it until the story is `implemented`, which waits for the review.
+- Not done: the by-ear checks of §5 (the user, with NVDA).
 
 ## 10. Review
 
