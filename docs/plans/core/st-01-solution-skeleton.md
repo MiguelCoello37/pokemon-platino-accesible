@@ -108,23 +108,23 @@ The constitution has no rules yet ([architecture/index.md](../../architecture/in
 
 ## 6. Steps
 
-- [ ] 1 — `global.json`, `Directory.Build.props`, `Directory.Packages.props`,
+- [x] 1 — `global.json`, `Directory.Build.props`, `Directory.Packages.props`,
   `.editorconfig`, the solution and the empty core project; `dotnet build`
   green in WSL.
-- [ ] 2 — The acceptance project with Reqnroll, feature files linked from
+- [x] 2 — The acceptance project with Reqnroll, feature files linked from
   `tests/features/`; `memory-check.feature` red (no core types yet).
-- [ ] 3 — `IMemory`, `MessageId`, `SpeechEvent`, `MemoryCheck`; steps and
+- [x] 3 — `IMemory`, `MessageId`, `SpeechEvent`, `MemoryCheck`; steps and
   `FakeMemory`; both scenarios green.
-- [ ] 4 — `TagPolicy` and its hook, with `TagPolicyTests` red then green;
+- [x] 4 — `TagPolicy` and its hook, with `TagPolicyTests` red then green;
   the manual `@pending` check.
-- [ ] 5 — `dotnet format --verify-no-changes` clean.
-- [ ] 6 — Adapter: `components: [core, tool, launcher]`,
+- [x] 5 — `dotnet format --verify-no-changes` clean.
+- [x] 6 — Adapter: `components: [core, tool, launcher]`,
   `code_reference_globs: ['src/**/*.cs', 'tests/**/*.cs']`,
   `acceptance: {run: 'dotnet test', costly: false}`, gates
   `{name: format, run: 'dotnet format --verify-no-changes', level: pre-commit}`
   and `{name: test, run: 'dotnet test', level: pre-push, timeout: 600}`;
   `scripts/sanchin trust`, then `scripts/sanchin check` green.
-- [ ] 7 — [stack.md](../../stack.md): what decision 0001 chose, the layout,
+- [x] 7 — [stack.md](../../stack.md): what decision 0001 chose, the layout,
   the tags and the variable, and how to build and test in WSL.
 
 ## 7. Open questions
@@ -152,6 +152,29 @@ The constitution has no rules yet ([architecture/index.md](../../architecture/in
   pre-push; no edit-level gate, a .NET build per edit being too slow.
 
 ## 9. Implementation
+
+- **Running `@pending` on purpose.** The process runs a story's scenarios
+  red while they still carry `@pending`; D4's hook skipped them with no way
+  back. `TagPolicy` also reads `ACCESSIBLE_PLATINUM_RUN_PENDING=1`, and the
+  adapter's `scenarios.run_pending` names that command. A pending `@e2e`
+  scenario stays skipped in an e2e run.
+- **Order of steps 3 and 4 swapped.** With `TagPolicy` unimplemented the
+  hook threw before any step, so the scenarios were red for the wrong
+  reason; `TagPolicy` went green first, then the scenarios were red on
+  `MemoryCheck`'s `NotImplementedException` and green after.
+- **Criterion 4's manual check** became unnecessary: the two scenarios of
+  this story carry `@pending` until the close commit, and the default run
+  reported them skipped while 8 unit tests passed.
+- **Gates need a `glob`** in this validator version: `format` on `*.cs`,
+  `test` on `*`. `scripts/sanchin trust` was not run: approving gates is the
+  user's decision (it only affects the Claude Code edit hook; `sanchin
+  gates` and the git hooks run them regardless).
+- **Reqnroll writes `*.feature.cs` next to linked feature files**, not in
+  `obj/`; it is git-ignored.
+- Package versions: `Microsoft.NET.Test.Sdk` 17.14.1, `NUnit` 4.6.1,
+  `NUnit3TestAdapter` 5.2.0, `Reqnroll.NUnit` 3.3.4.
+- `ImplicitUsings` is off in `Directory.Build.props`, so `netstandard2.0`
+  and `net8.0` projects read the same.
 
 ## 10. Review
 
