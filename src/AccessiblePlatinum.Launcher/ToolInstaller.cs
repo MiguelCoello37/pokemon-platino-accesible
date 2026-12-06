@@ -29,16 +29,26 @@ internal sealed class ToolInstaller
     public void Install()
     {
         Directory.CreateDirectory(_externalTools);
+        byte[]? tool = null;
         foreach (var file in Directory.GetFiles(_source))
         {
+            var content = File.ReadAllBytes(file);
             var installed = Path.Combine(_externalTools, Path.GetFileName(file));
-            if (!File.Exists(installed) || !File.ReadAllBytes(file).SequenceEqual(File.ReadAllBytes(installed)))
+            if (!File.Exists(installed) || !content.SequenceEqual(File.ReadAllBytes(installed)))
             {
-                File.Copy(file, installed, overwrite: true);
+                File.WriteAllBytes(installed, content);
+            }
+
+            if (Path.GetFileName(file) == ToolDll)
+            {
+                tool = content;
             }
         }
 
         // The trust is for the launcher's own copy, never for whatever was in ExternalTools\.
-        _config.Trust(Path.Combine(_externalTools, ToolDll), File.ReadAllBytes(Path.Combine(_source, ToolDll)));
+        if (tool is not null)
+        {
+            _config.Trust(Path.Combine(_externalTools, ToolDll), tool);
+        }
     }
 }

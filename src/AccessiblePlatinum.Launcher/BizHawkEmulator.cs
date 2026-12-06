@@ -30,13 +30,21 @@ internal sealed class BizHawkEmulator : IEmulator
 
     public string? FindVersion()
     {
-        if (!File.Exists(_executable))
+        try
         {
+            if (!File.Exists(_executable))
+            {
+                return null;
+            }
+
+            var version = FileVersionInfo.GetVersionInfo(_executable);
+            return $"{version.FileMajorPart}.{version.FileMinorPart}.{version.FileBuildPart}";
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // An EmuHawk.exe that can't be read is as good as none: the player hears where BizHawk must go.
             return null;
         }
-
-        var version = FileVersionInfo.GetVersionInfo(_executable);
-        return $"{version.FileMajorPart}.{version.FileMinorPart}.{version.FileBuildPart}";
     }
 
     public bool TryStart(string romPath)

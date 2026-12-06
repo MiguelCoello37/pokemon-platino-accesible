@@ -139,8 +139,10 @@ launch that never ran.
 
 As planned. The 11 cases of `launch.feature` were red first ("nothing was
 said", no ROM asked for, nothing started), then green. The glossary split was
-still uncommitted in its worktree, so "launcher" went to `docs/glossary.md`;
-the split has to carry it over.
+still uncommitted in its worktree, so "launcher" first went to
+`docs/glossary.md`. The split reached `main` before the merge and the rebase
+conflicted there: "launcher" and "emulator" (C2) became
+`docs/glossary/launcher.md` and `emulator.md`, with their rows in the index.
 
 ## 10. Review
 
@@ -160,6 +162,11 @@ commit.
 | C2 | standards-core | judgement | `docs/glossary.md`; `IEmulator.cs` | `lenguaje-del-dominio`: "emulator" names a type and is used in the messages' vocabulary, but the glossary has "launcher" only. | Fix: add "emulator" to the glossary (BizHawk is the one the project uses). |
 | C3 | generic-standards | judgement | `Messages.cs:46`, `Launch.cs:23` | `Messages.Text(..., params object[])` doesn't tie the argument count to the `MessageId`; a mismatch is a runtime `FormatException`. `Launch.Start` is a loose name. | Justify: a wrong count is a programmer error, and every call is covered by a scenario; ST-03 reuses the same shape. |
 
+Outcome (the user, 2026-12-06): "fix all". C1, C2 fixed (the step added to the three
+scenarios; "emulator" in the glossary). C3: a unit test, `MessagesTests`,
+formats every message in es, en and fr with two arguments, and the private
+`Launch.Start` is now `StartOrExplain`.
+
 ## 11. Retro
 
 ### Planning
@@ -172,8 +179,22 @@ commit.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+For the three plans.
+
+- Corrections: none on direction; the user chose to fix every review finding,
+  and two of them stayed untouched because fixing them changes the design (L2)
+  or belongs to the product owner (ISSUE-01).
+- Repeated questions: none.
+- Escaped: to the reviews, 13 findings, none a bug in a scenario: one spec gap
+  (the "interrupting" rule asserted in one scenario of four), one glossary
+  term, and one failure that crashed silently (L1, an unreadable `EmuHawk.exe`),
+  which the plan's checklist marked `fallos-esperados: ok` because it looked at
+  `TryStart` and not at `FindVersion`. ISSUE-01 reached the user at the first
+  run with the game, though the plan's §4 had named it as a risk to check.
+- Gates: `dotnet format` and `dotnet test` in WSL were enough for the core; the
+  launcher's build and format run by hand on Windows. A perl substitution
+  swallowed a `$"` in the launcher while fixing L1 and was caught by reading the
+  result, not by a gate.
+- Friction: the user had to be present for six hearing checks and one more
+  after the fixes. Building a stand-in `EmuHawk.exe` of another version and
+  driving BizHawk's windows with UI Automation saved downloading anything.

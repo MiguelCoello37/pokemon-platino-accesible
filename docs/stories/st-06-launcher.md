@@ -1,6 +1,7 @@
 ---
 id: ST-06
-state: in progress
+state: implemented
+date: 2026-12-06
 kind: technical
 plan: docs/plans/core/st-06-launcher.md, docs/plans/tool/st-06-launcher.md, docs/plans/launcher/st-06-launcher.md
 ---

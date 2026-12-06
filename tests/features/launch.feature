@@ -1,4 +1,3 @@
-@pending
 Feature: Launch
   The launcher checks the player's BizHawk, asks for the ROM and starts
   BizHawk with it, saying in the player's language whatever goes wrong.
@@ -25,6 +24,7 @@ Feature: Launch
     And the Windows display language is "<language>"
     When the launcher runs
     Then the player hears "<text>"
+    And every message interrupted the previous one
     And the player isn't asked for a ROM
     And BizHawk isn't started
 
@@ -40,6 +40,7 @@ Feature: Launch
     When the launcher runs
     Then the player is asked for a ROM with "<prompt>"
     And the player hears "<text>"
+    And every message interrupted the previous one
     And BizHawk isn't started
 
     Examples:
@@ -60,6 +61,7 @@ Feature: Launch
     And the Windows display language is "<language>"
     When the launcher runs
     Then the player hears "<text>"
+    And every message interrupted the previous one
 
     Examples:
       | language | text                                                                   |

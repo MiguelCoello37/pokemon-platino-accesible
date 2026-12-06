@@ -185,6 +185,13 @@ listened to all six checks:
 
 Deviations:
 
+- After the reviews (L1, L6, L7, L8): `FindVersion` returns null on an
+  `IOException` or `UnauthorizedAccessException`; the ROM dialog offers `*.*`
+  after `*.nds`; `ToolInstaller` reads each file once; `BizHawkConfig` deletes
+  its temporary file in a `finally`. Run again by the user on 2026-12-06: the
+  launcher rebuilt with the tool changed (BizHawk open: the message; closed:
+  no question, "Listo").
+
 - The launcher's folder also holds `AccessiblePlatinum.Launcher.exe.config`,
   which the build generates.
 - `Newtonsoft.Json` is 13.0.3, the version BizHawk 2.11.1 ships.
@@ -207,6 +214,17 @@ Over `09621ea...bbe64f5`. Sources: `generic-standards` and `generic-spec`
 | L8 | generic-standards | judgement | `ToolInstaller.cs:30-44` | `Install` reads each file twice (to compare, then the tool's DLL again to hash), and `BizHawkEmulator` only delegates to `ToolInstaller` for the install (Middle Man). Versions travel as strings (Primitive Obsession). | Justify: about a dozen small files once per start; the string version is what BizHawk's file version gives. |
 | L9 | spec | judgement | `docs/issues/issue-01-game-keyboard-focus.md` | The root cause rests on reading BizHawk's source (`FormBase.BlocksInputWhenFocused` defaults to true and `ToolFormBase` doesn't override it); no fix was tried. | Justify: the issue says so itself; the fix is the product owner's call. |
 
+Outcome (the user, 2026-12-06): "fix all". Fixed: L1 (`FindVersion` returns null when
+`EmuHawk.exe` can't be read, so the player hears where BizHawk must go), L3
+(`stack.md`: the keyboard step in the checks and the run steps, linking
+ISSUE-01), L4 (§9). L6, L7, L8 fixed where cheap: the dialog also offers
+`*.*`; `config.ini.new` is deleted if the replace fails; each file is read once
+(L8, the Middle Man note stays). **Not changed:** L2, because telling "already
+open" from a failed config or a second BizHawk needs messages the core plan's
+D3 and §4 ruled out, and L9, the keyboard, which is ISSUE-01 for the product
+owner; L5 (the product name, as in ST-02 T1) and the stale trust entries and
+whole-file rewrite of L7 stay justified as proposed.
+
 ## 11. Retro
 
 ### Planning
@@ -225,8 +243,4 @@ Over `09621ea...bbe64f5`. Sources: `generic-standards` and `generic-spec`
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+See the [core plan](../core/st-06-launcher.md#delivery).

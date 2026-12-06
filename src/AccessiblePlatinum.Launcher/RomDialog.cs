@@ -9,6 +9,7 @@ namespace AccessiblePlatinum.Launcher;
 internal sealed class RomDialog : IRomChooser
 {
     private const string RomFiles = "*.nds";
+    private const string AllFiles = "*.*";
 
     /// <summary>
     /// Lets the screen reader announce where the focus goes when the dialog
@@ -18,7 +19,7 @@ internal sealed class RomDialog : IRomChooser
 
     public string? ChooseRom(string prompt)
     {
-        using var dialog = new OpenFileDialog { Title = prompt, Filter = $"{RomFiles}|{RomFiles}" };
+        using var dialog = new OpenFileDialog { Title = prompt, Filter = $"{RomFiles}|{RomFiles}|{AllFiles}|{AllFiles}" };
         if (dialog.ShowDialog() == DialogResult.OK)
         {
             return dialog.FileName;

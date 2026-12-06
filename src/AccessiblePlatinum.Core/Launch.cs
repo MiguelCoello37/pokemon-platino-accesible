@@ -11,12 +11,12 @@ public static class Launch
     /// </summary>
     public static string? Run(IEmulator emulator, IRomChooser romChooser, ISpeech speech, string languageCode)
     {
-        var failure = Start(emulator, romChooser, languageCode);
+        var failure = StartOrExplain(emulator, romChooser, languageCode);
         return failure is null || speech.Speak(failure, interrupt: true) ? null : failure;
     }
 
     /// <summary>Returns null when the emulator started, or the text of what went wrong.</summary>
-    private static string? Start(IEmulator emulator, IRomChooser romChooser, string languageCode)
+    private static string? StartOrExplain(IEmulator emulator, IRomChooser romChooser, string languageCode)
     {
         var version = emulator.FindVersion();
         if (version is null)

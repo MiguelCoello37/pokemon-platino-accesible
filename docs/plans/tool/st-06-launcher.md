@@ -83,6 +83,9 @@ loaded and from one thread).
 |---|---|---|---|---|---|
 | T1 | generic-standards | judgement | `TolkSpeech.cs:27` | `adaptadores-finos`: the wait's timing (one second for SAPI to start, then until it stops) lives in the adapter. A SAPI that finishes inside the first 20 ms poll makes the start wait run out its second. | Justify: it is how the engine behaves, not what is said or when; the cost is a second of delay, heard in check 2. |
 
+Outcome (the user, 2026-12-06): "fix all". T1 stays justified: it is how the engine
+behaves, and the cost is a second of delay.
+
 ## 11. Retro
 
 ### Planning
@@ -95,8 +98,4 @@ loaded and from one thread).
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+See the [core plan](../core/st-06-launcher.md#delivery).

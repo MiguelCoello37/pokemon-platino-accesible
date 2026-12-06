@@ -64,14 +64,21 @@ internal sealed class BizHawkConfig
     private void Write(JObject config)
     {
         var temporary = _path + ".new";
-        File.WriteAllText(temporary, config.ToString(Formatting.Indented));
-        if (File.Exists(_path))
+        try
         {
-            File.Replace(temporary, _path, destinationBackupFileName: null);
+            File.WriteAllText(temporary, config.ToString(Formatting.Indented));
+            if (File.Exists(_path))
+            {
+                File.Replace(temporary, _path, destinationBackupFileName: null);
+            }
+            else
+            {
+                File.Move(temporary, _path);
+            }
         }
-        else
+        finally
         {
-            File.Move(temporary, _path);
+            File.Delete(temporary);
         }
     }
 }
