@@ -53,7 +53,7 @@ By ear, in the [launcher plan](../launcher/st-06-launcher.md#5-tests), check 2.
 
 ## 6. Steps
 
-- [ ] 1 — `Tolk_IsSpeaking` and `WaitUntilSaid`; the tool builds on Windows and
+- [x] 1 — `Tolk_IsSpeaking` and `WaitUntilSaid`; the tool builds on Windows and
   still says "Listo".
 
 ## 7. Open questions
@@ -64,6 +64,10 @@ By ear, in the [launcher plan](../launcher/st-06-launcher.md#5-tests), check 2.
   checked by ear until ST-04, as in ST-02 (tool plan, D7).
 
 ## 9. Implementation
+
+As planned. With NVDA closed, SAPI said the longest message whole and the
+launcher exited after 7.7 s; with NVDA it exits after about one second and NVDA
+goes on. The tool still says "Listo".
 
 ## 10. Review
 

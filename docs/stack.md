@@ -25,7 +25,7 @@ for the reasons and the alternatives.
 | `src/AccessiblePlatinum.Core/` | Pure logic: memory bytes in, speech events out. Knows neither BizHawk nor Tolk. Component `core`. | `netstandard2.0` |
 | `src/AccessiblePlatinum.Tool/` | The BizHawk external tool (ST-02). Component `tool`. Built on Windows only; not in `AccessiblePlatinum.sln`. | `net48`: EmuHawk 2.11.1 runs on .NET Framework 4.8 |
 | `third_party/tolk/` | Tolk's `Tolk.dll` (built from source) and NVDA's controller client, with their licenses. | x64 native |
-| `src/AccessiblePlatinum.Launcher/` | The launcher (ST-06). Component `launcher`. | — |
+| `src/AccessiblePlatinum.Launcher/` | The launcher (ST-06). Component `launcher`. Built on Windows only; not in `AccessiblePlatinum.sln`. | `net48`: comes with Windows 10 and 11 |
 | `tests/AccessiblePlatinum.Core.Acceptance/` | Acceptance scenarios on the core, step bindings, unit tests. | `net8.0` |
 | `tests/features/` | Gherkin feature files, organized by capability. | — |
 
@@ -56,8 +56,8 @@ dotnet format --verify-no-changes                  # the pre-commit gate
 ```
 
 The tool, the launcher and the end-to-end suite build and run on Windows
-from the same repository; the tool's instructions follow, the launcher's
-and the end-to-end suite's come with ST-06 and ST-04.
+from the same repository; the tool's and the launcher's instructions
+follow, the end-to-end suite's come with ST-04.
 
 ## The tool on Windows
 
@@ -123,7 +123,65 @@ Until ST-04 automates it, a change to the tool is checked by ear:
    memoria del juego"; open the ROM again: "Listo".
 4. With the Windows display language in English: "Ready".
 
-### Rebuild Tolk (only to check or update it)
+## The launcher on Windows
+
+The launcher is what the player runs. It checks BizHawk's version, asks for
+the ROM, installs the tool into BizHawk and starts BizHawk with both. It
+lives in a folder of its own, outside the repository:
+
+```
+AccessiblePlatinum\
+  AccessiblePlatinum.Launcher.exe   what the player runs (its DLLs sit beside it)
+  Tool\                             what the launcher installs into BizHawk
+  BizHawk\                          BizHawk 2.11.1, put there by the player
+```
+
+### Build the launcher
+
+Close EmuHawk first. It needs `BIZHAWK_HOME`, because it builds the tool too:
+
+```powershell
+dotnet build \\wsl.localhost\ubuntu\home\<user>\projects\pokemon-platino-accesible\src\AccessiblePlatinum.Launcher
+dotnet format \\wsl.localhost\ubuntu\home\<user>\projects\pokemon-platino-accesible\src\AccessiblePlatinum.Launcher\AccessiblePlatinum.Launcher.csproj --verify-no-changes
+```
+
+The build leaves that folder in `%USERPROFILE%\AccessiblePlatinum\`
+(another one with `-p:LauncherDir=<folder>`) and never touches its
+`BizHawk\`. After changing the tool, build the launcher and not only the
+tool: the launcher installs the copy in its own `Tool\`.
+
+### Put BizHawk next to it and run it
+
+1. Extract `BizHawk-2.11.1-win-x64.zip` ([where to download it](#install-bizhawk-2111-once))
+   into the `BizHawk` folder next to the launcher, so that
+   `AccessiblePlatinum\BizHawk\EmuHawk.exe` exists. No other BizHawk version
+   works.
+2. Run `AccessiblePlatinum.Launcher.exe` and choose the ROM (a `.nds` file) in
+   the dialog; it is asked on every start.
+3. BizHawk opens with the ROM and the tool, and the tool says "Listo".
+
+On each start the launcher copies the tool into `BizHawk\ExternalTools\` if
+it changed, and records in BizHawk's `config.ini` that this exact copy is
+trusted, so BizHawk doesn't ask. The other settings are kept. If BizHawk is
+open and the tool changed, the launcher asks the player to close it.
+
+### Check the launcher by hand
+
+Until ST-04 automates it, a change to the launcher is checked by ear:
+
+1. Without `BizHawk\`, NVDA running: the missing message, whole.
+2. The same with NVDA closed: SAPI says it whole, and the launcher exits.
+3. Cancel the dialog: "No has elegido ninguna ROM", uncut.
+4. BizHawk freshly extracted, no `config.ini`: choose the ROM; BizHawk asks
+   nothing and "Listo" is heard.
+5. Build the launcher with a changed tool (`-p:Version=1.0.1` is enough)
+   while BizHawk is open and run it: it asks to close BizHawk. Close it and
+   run the launcher again: no question, "Listo", and in `config.ini` only the
+   tool's hash changed.
+6. An `EmuHawk.exe` of another version in `BizHawk\` (any program with file
+   version 2.10.0 will do): both versions are said and nothing starts.
+
+## Rebuild Tolk (only to check or update it)
 
 `third_party/tolk/` holds the DLLs already built, so building the tool
 doesn't need this. To rebuild `Tolk.dll` from its pinned commit, install

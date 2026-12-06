@@ -113,10 +113,10 @@ launch that never ran.
 
 ## 6. Steps
 
-- [ ] 1 — `launch.feature`, `LaunchSteps`, the fakes, "launcher" in the
+- [x] 1 — `launch.feature`, `LaunchSteps`, the fakes, "launcher" in the
   glossary; empty types so the scenarios fail on behaviour, not compilation.
-- [ ] 2 — Arguments in `Messages.Text` and the five messages.
-- [ ] 3 — `Launch.Run`; all green; `dotnet test` and
+- [x] 2 — Arguments in `Messages.Text` and the five messages.
+- [x] 3 — `Launch.Run`; all green; `dotnet test` and
   `dotnet format --verify-no-changes` clean.
 
 ## 7. Open questions
@@ -136,6 +136,11 @@ launch that never ran.
   fix, and the launcher has no window that stays open.
 
 ## 9. Implementation
+
+As planned. The 11 cases of `launch.feature` were red first ("nothing was
+said", no ROM asked for, nothing started), then green. The glossary split was
+still uncommitted in its worktree, so "launcher" went to `docs/glossary.md`;
+the split has to carry it over.
 
 ## 10. Review
 

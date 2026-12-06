@@ -132,10 +132,10 @@ ST-04; the procedure goes to `stack.md` and the user listens:
 
 After the core plan and the tool plan:
 
-- [ ] 1 — The project, its folder layout and `Program` with `RomDialog` and
+- [x] 1 — The project, its folder layout and `Program` with `RomDialog` and
   `FindVersion`; checks 1, 2, 3 and 6.
-- [ ] 2 — `ToolInstaller`, `BizHawkConfig`, `TryStart`; checks 4 and 5.
-- [ ] 3 — `stack.md`: where the player puts BizHawk, how to build and run the
+- [x] 2 — `ToolInstaller`, `BizHawkConfig`, `TryStart`; checks 4 and 5.
+- [x] 3 — `stack.md`: where the player puts BizHawk, how to build and run the
   launcher, the checks, and the launcher's target in the layout table;
   decision 0001's risk gets a dated note that #3329 doesn't fail on 2.11.1.
   `dotnet format` on Windows and `scripts/sanchin check` clean.
@@ -167,6 +167,27 @@ After the core plan and the tool plan:
   settings it doesn't know. Date parsing is off, so strings stay as they are.
 
 ## 9. Implementation
+
+Checked on Windows 11 in Spanish with BizHawk 2.11.1 (2026-12-06); the user
+listened to all six checks:
+
+- **1, 2, 3** — the missing message whole with NVDA and with SAPI; the dialog's
+  title read, and "No has elegido ninguna ROM" uncut.
+- **4** — a copy of BizHawk without `config.ini`, `ExternalTools\` or saves:
+  no question, "Listo" heard. **The game doesn't react to the keyboard** while
+  the tool's window has the focus (§4's risk):
+  [ISSUE-01](../../issues/issue-01-game-keyboard-focus.md).
+- **5** — the tool rebuilt with another version while BizHawk was open: "No
+  puedo abrir BizHawk…" heard. With BizHawk closed: no question, "Listo", and
+  the only line that changed in the 106 KB `config.ini` was the tool's hash.
+- **6** — with a small program of file version 2.10.0 named `EmuHawk.exe`, not
+  a real older BizHawk: both versions heard, and it wasn't started.
+
+Deviations:
+
+- The launcher's folder also holds `AccessiblePlatinum.Launcher.exe.config`,
+  which the build generates.
+- `Newtonsoft.Json` is 13.0.3, the version BizHawk 2.11.1 ships.
 
 ## 10. Review
 

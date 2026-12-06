@@ -108,6 +108,8 @@ The project needs a stack before its first story can be planned
   loaded with `--open-ext-tool-dll`. The first technical story checks it
   on 2.11.1. If it still fails, the launcher needs another way to open
   the tool, and this record gets a dated revision.
+  **2026-12-06 (ST-06):** it doesn't fail on 2.11.1; the launcher uses
+  `--open-ext-tool-dll` with the ROM, and the tool reads memory.
 - `.claude/sanchin.yaml` gets its components (core, BizHawk tool,
   launcher), scenario globs, acceptance command and gates once the
   solution exists.

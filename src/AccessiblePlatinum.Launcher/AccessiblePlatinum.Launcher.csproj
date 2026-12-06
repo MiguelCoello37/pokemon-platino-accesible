@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The launcher. Builds on Windows only, because it builds the tool first; it is
+    not in AccessiblePlatinum.sln (plan launcher/st-06, D1). net48 comes with
+    Windows 10 and 11, so the player installs no runtime.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <PlatformTarget>x64</PlatformTarget>
+    <LauncherDir Condition="'$(LauncherDir)' == ''">$(USERPROFILE)\AccessiblePlatinum\</LauncherDir>
+    <LauncherDir>$([MSBuild]::EnsureTrailingSlash('$(LauncherDir)'))</LauncherDir>
+    <TolkDir>$(MSBuildThisFileDirectory)..\..\third_party\tolk\</TolkDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" PrivateAssets="all" />
+    <PackageReference Include="Newtonsoft.Json" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AccessiblePlatinum.Core\AccessiblePlatinum.Core.csproj" />
+    <!-- Built first, not referenced: the launcher only carries its files. -->
+    <ProjectReference Include="..\AccessiblePlatinum.Tool\AccessiblePlatinum.Tool.csproj"
+                      ReferenceOutputAssembly="false" OutputItemType="BuiltTool" />
+  </ItemGroup>
+
+  <!-- The tool's Tolk classes, compiled here too (D3). -->
+  <ItemGroup>
+    <Compile Include="..\AccessiblePlatinum.Tool\NativeTolk.cs" Link="Tolk\NativeTolk.cs" />
+    <Compile Include="..\AccessiblePlatinum.Tool\TolkSpeech.cs" Link="Tolk\TolkSpeech.cs" />
+  </ItemGroup>
+
+  <!--
+    Leaves a folder ready to use (D5): the launcher, and in Tool\ what it installs
+    into BizHawk. Never touches BizHawk\, which is the player's.
+  -->
+  <Target Name="CopyToLauncherDir" AfterTargets="Build">
+    <ItemGroup>
+      <TolkFiles Include="$(TolkDir)*.dll" />
+      <LauncherFiles Include="$(OutDir)*.exe;$(OutDir)*.exe.config;$(OutDir)*.dll;@(TolkFiles)" />
+      <ToolFiles Include="@(BuiltTool);@(BuiltTool->'%(RootDir)%(Directory)AccessiblePlatinum.Core.dll');@(TolkFiles)" />
+    </ItemGroup>
+    <Copy SourceFiles="@(LauncherFiles)" DestinationFolder="$(LauncherDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(ToolFiles)" DestinationFolder="$(LauncherDir)Tool\" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>
