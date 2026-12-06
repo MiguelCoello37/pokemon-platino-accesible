@@ -5,7 +5,6 @@ Feature: ROM version
   language. With any other it says so and nothing else.
 
   # ST-03: AC 1, 2, 3, 4, 6
-  @pending
   Scenario Outline: A supported ROM version is ready
     Given the game's memory holds a ROM header with game code "CPUS" and revision 0
     And the Windows display language is "<language>"
@@ -20,7 +19,6 @@ Feature: ROM version
       | fr       |
 
   # ST-03: AC 1, 5, 6
-  @pending
   Scenario Outline: A ROM version that isn't supported is said, and nothing else
     Given the game's memory holds a ROM header with game code "<code>" and revision <revision>
     And the Windows display language is "<language>"
@@ -36,7 +34,6 @@ Feature: ROM version
       | CPUS | 1        | es       | Versión no compatible: C P U S, revisión 1    |
 
   # ST-03: core plan D4 (a memory with no ROM header isn't an unsupported version)
-  @pending
   Scenario: A memory that holds no ROM header is not a ROM version
     Given the game's memory holds no ROM header
     And the Windows display language is "es"

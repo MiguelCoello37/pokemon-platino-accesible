@@ -12,6 +12,10 @@ public sealed class RomHeader
     private const int GameCodeLength = 4;
     private const uint RevisionOffset = 0x1E;
 
+    // ASCII from space to tilde: what a screen reader can spell.
+    private const byte FirstPrintable = 0x20;
+    private const byte LastPrintable = 0x7E;
+
     private RomHeader(string gameCode, byte revision)
     {
         GameCode = gameCode;
@@ -39,7 +43,7 @@ public sealed class RomHeader
             }
 
             allZero &= letter == 0;
-            letters[i] = letter is >= 0x20 and <= 0x7E ? (char)letter : '?';
+            letters[i] = letter is >= FirstPrintable and <= LastPrintable ? (char)letter : '?';
         }
 
         if (allZero || !memory.TryReadByte(Address + RevisionOffset, out var revision))

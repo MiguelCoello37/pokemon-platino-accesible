@@ -161,19 +161,19 @@ from the launcher, with their ROM.
 
 ## 6. Steps
 
-- [ ] 1 — `rom-version.feature` and its steps, the four glossary terms; empty
+- [x] 1 — `rom-version.feature` and its steps, the four glossary terms; empty
   types so the scenarios fail on behaviour, not compilation.
-- [ ] 2 — `RomHeader`, `AddressTable`, `RomVersion`, `RomVersions`, with their
+- [x] 2 — `RomHeader`, `AddressTable`, `RomVersion`, `RomVersions`, with their
   unit tests.
-- [ ] 3 — The messages, `Messages.HasTranslation`, `MessageLanguage` and its
+- [x] 3 — The messages, `Messages.HasTranslation`, `MessageLanguage` and its
   unit test.
-- [ ] 4 — `Startup.Run`; the existing scenarios changed as in §5;
+- [x] 4 — `Startup.Run`; the existing scenarios changed as in §5;
   `MemoryCheck`, `SpeechEvent` and `Ready` deleted; `dotnet test` and
   `dotnet format --verify-no-changes` clean.
-- [ ] 5 — Docs: every "Listo" / "Ready" the tool says in `stack.md` (with a
+- [x] 5 — Docs: every "Listo" / "Ready" the tool says in `stack.md` (with a
   Spanish ROM, English Windows no longer changes it), and the example in the
   `magic-address` smell, now `RomHeader.Address`.
-- [ ] 6 — Build the launcher on Windows (it builds the tool and the core); the
+- [x] 6 — Build the launcher on Windows (it builds the tool and the core); the
   user runs it and listens.
 
 ## 7. Open questions
@@ -203,7 +203,52 @@ The user delegated D1–D6 to the recommendations. D4, and keeping
 
 ## 9. Implementation
 
+As planned, with these deviations:
+
+- Steps 2 and 3 went in one commit: `RomVersion` points at `GamePlatinum` and
+  `LanguageSpanish`, so the messages had to exist with it.
+- The scenario delta's removal ("The memory can be read") and the
+  `# ST-03: AC 4` trace on "Speech fails" are in the close commit, not in
+  step 4: the validator expects the removed scenario to exist, and the traced
+  one to be `@pending`, until the story reads implemented. Between step 4 and
+  the close, `scripts/sanchin check` fails on that one delta line; the removed
+  scenario was deleted with the code that made it false, so `dotnet test`
+  stays green. "Speech fails" got its new first step in step 1.
+- `FakeMemory` gained `WriteRomHeader` (header offsets written as plain
+  numbers on purpose, so a wrong offset in the core can't hide behind a shared
+  constant) and `Forget` (for the revision-only unit test).
+- `RomHeader.Read` also returns null when the game code is four zero bytes
+  (D4), as the plan's decision says; the plan's §2 comment only named the
+  unreadable case.
+- Citations to the deleted `MemoryCheck.cs` in earlier plans stopped
+  validating. With the user's approval, ST-02's story is in `stories.legacy`
+  (so the frozen-plan rule skips it) and the line numbers of the dead
+  citations in the ST-01, ST-02 and this plan were dropped, marked "deleted in
+  ST-03".
+- Step 6: the launcher was built on Windows (`dotnet build` of the launcher
+  project with `BIZHAWK_HOME`, which also built the tool and the core); it
+  installed to `%USERPROFILE%\AccessiblePlatinum\`. Listening to it is the
+  user's.
+
 ## 10. Review
+
+Over `919b80a...HEAD`. Sources: `generic-standards` and `generic-spec` (a
+separate pass by the reviewer, no sub-agents), `standards-core` and `spec`
+(the project's review). The tool and the launcher don't change.
+
+| # | Source | Kind | Where | Finding | Proposed action | Outcome |
+|---|---|---|---|---|---|---|
+| R1 | standards-core | judgement | `RomHeader.cs:46` | `0x20` and `0x7E` are loose numbers (the printable range). | Name them. | Fixed: `FirstPrintable`, `LastPrintable`. |
+| R2 | spec | judgement | `docs/glossary/message.md:5`, `docs/glossary/index.md:24` | The example of a message is "Listo", which no message says any more. | Use a message that exists. | Fixed: "No puedo leer la memoria del juego". |
+| R3 | spec | judgement | `announcements.feature`, "The memory can't be read", `<ready>` column | It asserts the player doesn't hear "Listo" / "Ready", texts no message has now, so it can't fail. It belongs to ST-02 and isn't in this story's delta. | Justify here; a story that touches that scenario can drop the column. | Justified: still true, harmless, outside the delta. |
+| R4 | spec | judgement | `RomVersionsTests.cs:10` | AC 2 ("maps to an address table") is covered by `Addresses` not being null, which an empty class always satisfies. | Justify: there is nothing to assert until the first entry (plan §5). | Justified. |
+| R5 | spec | hard | plan §9 | Deviations not recorded. | Write them. | Fixed: §9 above. |
+
+Generic review (`generic-standards`, `generic-spec`): nothing besides R1 and
+R5. Checked: reading the header byte by byte, the `allZero` and revision
+order, the language rule's four cases, `Messages.Text` with two arguments for
+every new message (`MessagesTests`), and that nothing in the tool or the
+launcher still calls the deleted types.
 
 ## 11. Retro
 
@@ -223,8 +268,18 @@ The user delegated D1–D6 to the recommendations. D4, and keeping
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none on direction; the user approved the claim, the commits
+  and the way out of the frozen-plan conflict (ST-02 to `stories.legacy`).
+- Repeated questions: none.
+- Escaped: to the review, 2 findings, neither a bug (a loose `0x20`/`0x7E`,
+  a stale example in the glossary). To the plan: it deletes `MemoryCheck.cs`
+  while two implemented plans cite it with line numbers, and the validator
+  forbids editing an implemented plan; and the delta's removal and trace can't
+  be committed before the close (see §9). Both stopped `check`, not the tests.
+- Gates: `dotnet test` green on every commit; `scripts/sanchin check` red
+  from step 4 to the close on the delta line, and on the dead citations until
+  they were fixed.
+- Friction: git doesn't run from the Windows view of the repository, so every
+  git or `dotnet` step went through a script run in WSL. The plan
+  was easy to follow; what it lacked is a step for a story that deletes a file:
+  who cites it.

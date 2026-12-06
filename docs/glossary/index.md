@@ -21,7 +21,7 @@ create its file and add its row here.
 | [overworld](overworld.md) | The map the player walks around in, outside menus and battles. | world, map screen |
 | [tool](tool.md) | The project as the player runs it: the BizHawk external tool, opened from BizHawk's menu or by the launcher. It "starts" when opened and again whenever a ROM is loaded or closed. | plugin, mod, addon |
 | [tool's window](tools-window.md) | The tool's own window in BizHawk, holding the last message said, for a screen reader to find. | form, dialog; not "text box", which is the game's |
-| [message](message.md) | Something the project itself says (not the game's text): a fixed text with one translation per language, such as "Listo". | string, announcement |
+| [message](message.md) | Something the project itself says (not the game's text): a fixed text with one translation per language, such as "No puedo leer la memoria del juego". | string, announcement |
 | [game's memory](games-memory.md) | The running game's RAM, which the tool reads; never the ROM file. | RAM (in scenarios), buffer, bytes |
 | [display language](display-language.md) | The language Windows shows its own interface in; the project's messages follow it until the ROM's language is known. | locale, culture |
 | [launcher](launcher.md) | The program the player runs to play: it checks BizHawk, asks for the ROM and starts BizHawk with both the ROM and the tool loaded. | starter, loader, installer |

@@ -26,6 +26,7 @@ Feature: Announcements
     And every message interrupted the previous one
 
   # ST-02: core plan D4 (with no speech, the tool's window is the only output)
+  # ST-03: AC 4
   Scenario Outline: Speech fails
     Given the game's memory can't be read
     And the Windows display language is "<language>"
