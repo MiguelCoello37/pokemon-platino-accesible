@@ -1,6 +1,7 @@
 ---
 id: ST-01
 state: pending
+holder: po
 kind: technical
 ---
 # ST-01 — Solution skeleton with the core, its acceptance suite and the pending tag
