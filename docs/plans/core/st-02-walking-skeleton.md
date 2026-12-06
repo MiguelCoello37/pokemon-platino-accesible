@@ -111,13 +111,13 @@ ran (the step asserts an utterance was recorded) so they can't pass empty.
 
 ## 6. Steps
 
-- [ ] 1 — `announcements.feature` and its steps, `FakeSpeech`; run with
+- [x] 1 — `announcements.feature` and its steps, `FakeSpeech`; run with
   `ACCESSIBLE_PLATINUM_RUN_PENDING=1`: red because `ISpeech`, `Messages` and
   `Startup` don't exist yet (the project doesn't compile — add empty types so
   they fail on behaviour, not compilation).
-- [ ] 2 — `ISpeech`, `MessageId.SpeechUnavailable`, `Messages` with both
+- [x] 2 — `ISpeech`, `MessageId.SpeechUnavailable`, `Messages` with both
   languages; the "every message has a text" and language scenarios green.
-- [ ] 3 — `Startup.Run`; the remaining scenarios green; default run
+- [x] 3 — `Startup.Run`; the remaining scenarios green; default run
   (`dotnet test`) and `dotnet format --verify-no-changes` clean.
 
 ## 7. Open questions
@@ -139,6 +139,16 @@ ran (the step asserts an utterance was recorded) so they can't pass empty.
   only the window's text for a screen reader to find.
 
 ## 9. Implementation
+
+Done in WSL, 19/19 scenarios green with `@pending` still on, format clean.
+Deviations:
+
+- The new feature reuses the steps "the game's memory holds the ROM header" and
+  "can't be read", already bound in `MemoryCheckSteps`. Reqnroll refused the
+  duplicate binding, so `FakeMemory` is now shared by constructor injection in
+  `MemoryCheckSteps` and `AnnouncementSteps`.
+- Step 1's empty types returned `string.Empty`; the red run failed on behaviour
+  ("nothing was said", empty texts), not on compilation.
 
 ## 10. Review
 

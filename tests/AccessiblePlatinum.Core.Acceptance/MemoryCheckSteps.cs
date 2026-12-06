@@ -6,8 +6,10 @@ namespace AccessiblePlatinum.Core.Acceptance;
 [Binding]
 public sealed class MemoryCheckSteps
 {
-    private readonly FakeMemory _memory = new();
+    private readonly FakeMemory _memory;
     private SpeechEvent? _spoken;
+
+    public MemoryCheckSteps(FakeMemory memory) => _memory = memory;
 
     [Given("the game's memory holds the ROM header")]
     public void GivenTheMemoryHoldsTheRomHeader() => _memory.Write(MemoryCheck.HeaderAddress, (byte)'P');

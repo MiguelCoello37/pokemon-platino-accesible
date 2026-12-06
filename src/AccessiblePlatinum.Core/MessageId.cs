@@ -5,4 +5,5 @@ public enum MessageId
 {
     Ready,
     MemoryUnreadable,
+    SpeechUnavailable,
 }
