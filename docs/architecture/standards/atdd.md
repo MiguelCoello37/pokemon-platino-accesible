@@ -9,7 +9,7 @@ hear or do.
 
 - Every behaviour the player perceives is specified first by a Gherkin
   scenario, written in the project's domain language
-  ([glossary](../../glossary.md)), run against the core's **public**
+  ([glossary](../../glossary/index.md)), run against the core's **public**
   surface with synthetic memory. The scenario is red for the right reason
   before the code exists, then green.
 - A unit test is allowed for pure logic with many cases (for example

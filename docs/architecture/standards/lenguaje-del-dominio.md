@@ -7,7 +7,7 @@
 ## The rule
 
 Scenarios, steps and the names of types and members use the terms of the
-[glossary](../../glossary.md) (player, speech, text box, menu, navigation
+[glossary](../../glossary/index.md) (player, speech, text box, menu, navigation
 aid…), and the terms it says to avoid don't appear. Steps don't say bytes,
 offsets or buffers: the memory is set up through a step that names what it
 holds ("the text box says …"). A new term goes to the glossary in the same

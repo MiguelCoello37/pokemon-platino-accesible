@@ -1,0 +1,26 @@
+# Glossary
+
+[Docs](../index.md)
+
+**When to consult:** when naming anything in a story, plan, scenario or
+code, and before inventing a word for something the project may already
+name.
+
+Domain terms and the synonyms to avoid, one term per file; to add one,
+create its file and add its row here.
+
+| Term | Meaning | Avoid |
+|---|---|---|
+| [player](player.md) | The person playing, blind, the product's user. | user (ambiguous with the game's characters), trainer |
+| [ROM](rom.md) | The player's own copy of Pokémon Platinum, never modified or shipped. | game file, image |
+| [speech](speech.md) | What the project makes the player hear, through a screen reader or text-to-speech. | voice, audio (audio is also the game's own sound) |
+| [verbosity](verbosity.md) | How much speech a given event produces, chosen by the player. | detail level |
+| [text box](text-box.md) | A window where the game shows dialogue or a sign's text. | dialog, popup |
+| [menu](menu.md) | A list of options on screen with one selected; includes battle menus. | panel |
+| [navigation aid](navigation-aid.md) | Speech that helps move around the overworld without sight, pointing only at what is on screen. | cheat, hint |
+| [overworld](overworld.md) | The map the player walks around in, outside menus and battles. | world, map screen |
+| [tool](tool.md) | The project as the player runs it: the BizHawk external tool, opened from BizHawk's menu or by the launcher. It "starts" when opened and again whenever a ROM is loaded or closed. | plugin, mod, addon |
+| [tool's window](tools-window.md) | The tool's own window in BizHawk, holding the last message said, for a screen reader to find. | form, dialog; not "text box", which is the game's |
+| [message](message.md) | Something the project itself says (not the game's text): a fixed text with one translation per language, such as "Listo". | string, announcement |
+| [game's memory](games-memory.md) | The running game's RAM, which the tool reads; never the ROM file. | RAM (in scenarios), buffer, bytes |
+| [display language](display-language.md) | The language Windows shows its own interface in; the project's messages follow it until the ROM's language is known. | locale, culture |
