@@ -5,4 +5,15 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
+
+  <!--
+    One checkout is built from WSL and from Windows (the tool). Each keeps its own
+    intermediate and output folders, or one's incremental clean deletes the other's
+    build. Windows builds go to build/windows/, outside the projects' folders.
+  -->
+  <PropertyGroup Condition="'$(OS)' == 'Windows_NT'">
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)build\windows\$(MSBuildProjectName)\obj\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)build\windows\$(MSBuildProjectName)\bin\</BaseOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes>
+  </PropertyGroup>
 </Project>

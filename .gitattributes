@@ -1,0 +1,4 @@
+# cmd.exe misreads labels and goto in files with LF endings.
+*.cmd text eol=crlf
+# Binaries built or vendored for the tool (third_party/tolk).
+*.dll binary

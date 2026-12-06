@@ -1,0 +1,60 @@
+using System;
+using System.Globalization;
+using System.Windows.Forms;
+using AccessiblePlatinum.Core;
+using BizHawk.Client.Common;
+using BizHawk.Client.EmuHawk;
+
+namespace AccessiblePlatinum.Tool;
+
+/// <summary>
+/// The tool's window in BizHawk: one read-only text box with the last message
+/// said, for a screen reader to find (plan tool/st-02, D5). It wires BizHawk,
+/// Tolk and Windows' display language to the core, and decides nothing.
+/// </summary>
+[ExternalTool(ToolName)]
+public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
+{
+    /// <summary>The tool's name, in BizHawk's menu, the window title and the text box's accessible name.</summary>
+    private const string ToolName = "Accessible Platinum";
+
+    private readonly TolkSpeech _speech = new();
+
+    private readonly TextBox _lastMessage = new()
+    {
+        ReadOnly = true,
+        Multiline = true,
+        Dock = DockStyle.Fill,
+        AccessibleName = ToolName,
+    };
+
+    public AccessiblePlatinumTool()
+    {
+        ClientSize = new System.Drawing.Size(400, 120);
+        Controls.Add(_lastMessage);
+    }
+
+    [RequiredApi]
+    public IMemoryApi? MemoryApi { get; set; }
+
+    protected override string WindowTitleStatic => ToolName;
+
+    /// <summary>Called by BizHawk after the APIs are set, and again whenever a ROM is loaded or closed.</summary>
+    public override void Restart()
+    {
+        var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        _lastMessage.Text = Startup.Run(new BizHawkMemory(MemoryApi!), _speech, language);
+    }
+
+    protected override void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+        _lastMessage.Focus();
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        _speech.Dispose();
+        base.OnFormClosed(e);
+    }
+}

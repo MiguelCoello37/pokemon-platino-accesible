@@ -158,20 +158,20 @@ BizHawk assemblies by `HintPath` under `$(BIZHAWK_HOME)` (`EmuHawk.exe`,
 
 ## 6. Steps
 
-- [ ] 1 — Install BizHawk 2.11.1 on Windows outside the repository, set
+- [x] 1 — Install BizHawk 2.11.1 on Windows outside the repository, set
   `BIZHAWK_HOME`; the tool project builds on Windows with an empty
   `[ExternalTool]` window, and BizHawk lists it under *External Tools*.
-- [ ] 2 — `BizHawkMemory`: the window shows the byte read (or the failure)
+- [x] 2 — `BizHawkMemory`: the window shows the byte read (or the failure)
   with the ROM loaded and with none; confirms the domain name and #3329's
   behaviour on 2.11.1 (finding in §9).
-- [ ] 3 — Visual Studio Build Tools (C++ x64), `scripts/build-tolk.cmd`,
+- [x] 3 — Visual Studio Build Tools (C++ x64), `scripts/build-tolk.cmd`,
   `third_party/tolk/` with licenses, README, hashes; `.gitignore` for
   `build/`.
-- [ ] 4 — `NativeTolk`, `TolkSpeech`: the tool speaks a fixed test phrase
+- [x] 4 — `NativeTolk`, `TolkSpeech`: the tool speaks a fixed test phrase
   through NVDA, and through SAPI with NVDA closed (the user listens).
-- [ ] 5 — Wire `Startup.Run` (needs the core plan done): the tool says the
+- [x] 5 — Wire `Startup.Run` (needs the core plan done): the tool says the
   real messages; the window shows the text; language from Windows.
-- [ ] 6 — `stack.md`: the framework (`net48`), how to install BizHawk and set
+- [x] 6 — `stack.md`: the framework (`net48`), how to install BizHawk and set
   `BIZHAWK_HOME`, build, run and verify by hand; `scripts/sanchin check`
   green.
 
@@ -202,6 +202,61 @@ BizHawk assemblies by `HintPath` under `$(BIZHAWK_HOME)` (`EmuHawk.exe`,
   scenarios. The exception is deliberate and time-limited.
 
 ## 9. Implementation
+
+Done on Windows 11 with BizHawk 2.11.1 (zip SHA-256 checked), the .NET SDK
+10.0.201 and Visual Studio Build Tools 2026 (18.12.1). Within the time box.
+
+Findings on the first runs (2026-12-06):
+
+- **The 2.11.1 tool API matches the 2.10 wiki** (checked by reflection and by
+  compiling): `ToolFormBase`, `IExternalToolForm`, `[ExternalTool(name)]`,
+  `[RequiredApi]`, `IMemoryApi.ReadByte(long, string)`. The menu entry is
+  *Tools > External Tool* (singular). BizHawk ignores DLLs in
+  `ExternalTools/` that don't reference a BizHawk assembly, so the core and
+  Tolk's DLLs sit there silently. After every rebuild BizHawk asks once
+  whether to trust the tool.
+- **`ARM9 System Bus` exists on melonDS**; with Platinum running the tool read
+  `0x50` ('P') at `HeaderAddress`. The full list: Main RAM, Shared WRAM,
+  ARM7 WRAM, SRAM, ROM, Instruction TCM, Data TCM, ARM9 BIOS, ARM7 BIOS,
+  Firmware, ARM9 System Bus, ARM7 System Bus, Waterbox PageData.
+- **With no ROM**, `GetMemoryDomainList` throws `NotImplementedException`;
+  `Restart()` runs again when a ROM is closed or loaded. Opening the tool from
+  the menu didn't hit issue #3329 (that stays ST-06's, from the command line).
+- **Heard by the user**: "Listo" through NVDA; "No puedo leer la memoria del
+  juego" through NVDA after *File > Close ROM*; "Listo" through SAPI with
+  NVDA closed. The window showed each text.
+- **Not run by hand**: Windows in English ("Ready"). The user chose to rely on
+  the core's scenarios (es, en, fr) plus the run above, where the tool passed
+  Windows' `es` to the core: changing the display language means signing
+  out.
+
+Deviations:
+
+- **`BizHawkMemory` checks the domain before reading.** BizHawk 2.11.1's
+  `ReadByte` doesn't throw on an unknown domain: it logs and reads the current
+  one (`MemoryApi.NamedDomainOrCurrent`). Without the check a wrong domain name
+  would say "Listo". D3 still holds for the no-ROM case, which throws.
+- **D6's mechanism: Tolk's DLLs are preloaded by full path, not found with
+  `SetDllDirectory`.** EmuHawk sets the process's DLL directory to its own
+  `dll/` folder at start and depends on it (`Program.cs`); replacing it would
+  break the loading of native cores. `NativeTolk.TryLoad` calls `LoadLibrary`
+  on `ExternalTools\nvdaControllerClient64.dll` and `ExternalTools\Tolk.dll`,
+  so the P/Invokes and Tolk's own `LoadLibrary` by name find them loaded. The
+  DLLs stay in `ExternalTools/`, as D6 says.
+- **Windows builds write to `build/windows/`** (`Directory.Build.props`, for
+  every project when `$(OS)` is `Windows_NT`). The first Windows build of the
+  tool failed because Windows and WSL shared the core's `obj/` and `bin/`, and
+  one's incremental clean removed the other's output. `/build/` is git-ignored.
+- **`scripts/build-tolk.cmd` downloads the source archive of the pinned commit**
+  with `curl` and `tar` (both in Windows) instead of cloning, and builds with
+  `/Brepro`, so two builds give the same `Tolk.dll` byte for byte: the hashes in
+  `third_party/tolk/README.md` can be checked by rebuilding. `.cmd` files keep
+  CRLF endings (`.gitattributes`, `.editorconfig`), which cmd needs for labels.
+- **The text box's accessible name is the tool's name**, "Accessible Platinum",
+  the same constant as the menu entry and the window title: a product name, not
+  a message, so it isn't in `Messages`.
+- **Steps 4 and 5 were done together**: the core was already done, so the tool
+  spoke the real messages from the start instead of a fixed test phrase.
 
 ## 10. Review
 

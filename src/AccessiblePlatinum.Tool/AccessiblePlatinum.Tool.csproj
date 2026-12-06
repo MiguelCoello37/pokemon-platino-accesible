@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The BizHawk external tool. Builds on Windows only, against an installed
+    BizHawk 2.11.1 found through BIZHAWK_HOME; it is not in AccessiblePlatinum.sln
+    (plan tool/st-02, D1). EmuHawk 2.11.1 runs on .NET Framework 4.8 (D2).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <BizHawkHome>$([MSBuild]::EnsureTrailingSlash('$(BIZHAWK_HOME)'))</BizHawkHome>
+    <ExternalToolsDir>$(BizHawkHome)ExternalTools\</ExternalToolsDir>
+    <TolkDir>$(MSBuildThisFileDirectory)..\..\third_party\tolk\</TolkDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AccessiblePlatinum.Core\AccessiblePlatinum.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="EmuHawk" HintPath="$(BizHawkHome)EmuHawk.exe" Private="false" />
+    <Reference Include="BizHawk.Client.Common" HintPath="$(BizHawkHome)dll\BizHawk.Client.Common.dll" Private="false" />
+    <Reference Include="BizHawk.Common" HintPath="$(BizHawkHome)dll\BizHawk.Common.dll" Private="false" />
+    <Reference Include="BizHawk.Emulation.Common" HintPath="$(BizHawkHome)dll\BizHawk.Emulation.Common.dll" Private="false" />
+    <Reference Include="BizHawk.WinForms.Controls" HintPath="$(BizHawkHome)dll\BizHawk.WinForms.Controls.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="RequireBizHawkHome" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(BIZHAWK_HOME)' == '' Or !Exists('$(BizHawkHome)EmuHawk.exe')"
+           Text="Set BIZHAWK_HOME to the folder of BizHawk 2.11.1 (the one holding EmuHawk.exe). See docs/stack.md." />
+  </Target>
+
+  <!-- Installs the tool into BizHawk: the tool, the core and Tolk's DLLs go to ExternalTools/. -->
+  <Target Name="CopyToBizHawk" AfterTargets="Build">
+    <ItemGroup>
+      <ToolFiles Include="$(TargetPath);$(OutDir)AccessiblePlatinum.Core.dll" />
+      <ToolFiles Include="$(TolkDir)*.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ToolFiles)" DestinationFolder="$(ExternalToolsDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>
