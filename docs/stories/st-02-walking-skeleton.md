@@ -1,7 +1,6 @@
 ---
 id: ST-02
-state: ready
-holder: tl
+state: planned
 kind: technical
 plan: docs/plans/core/st-02-walking-skeleton.md, docs/plans/tool/st-02-walking-skeleton.md
 ---
