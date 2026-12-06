@@ -1,7 +1,6 @@
 ---
 id: ST-03
-state: pending
-holder: po
+state: ready
 kind: technical
 ---
 # ST-03 — ROM version detection and the first address table
