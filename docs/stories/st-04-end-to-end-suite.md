@@ -1,6 +1,7 @@
 ---
 id: ST-04
 state: ready
+holder: st-04
 kind: technical
 ---
 # ST-04 — Local end-to-end suite against the real game
