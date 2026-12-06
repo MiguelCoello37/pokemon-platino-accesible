@@ -112,8 +112,9 @@ nothing. `WindowText` is the start's text; it only changes to
   is waiting. To find the text's start it reads one block back from the pointer
   (1,024 characters, the size the game allocates, clamped to the start of main
   RAM) and takes the nearest integrity value. A pointer outside main RAM
-  (`0x02000000`–`0x023FFFFF`), an `id` that isn't the slot's or no integrity
-  value means there is no text box there: the memory isn't ready, as at boot.
+  (`0x02000000`–`0x023FFFFF`), an `id` that isn't the slot's, no integrity value,
+  a length over 1,024 or a next character past the length means there is no text
+  box there: the memory isn't ready, as at boot.
 - `GamePage` (new, pure) — given the characters and an index, the start and end
   of the page that holds it. It steps over format codes whole (`0xFFFE`, type,
   count, parameters). A timed pause isn't a stop (D4).
@@ -132,8 +133,11 @@ nothing. `WindowText` is the start's text; it only changes to
    player went on: remember it. If one was writing, the press hurried it: ignore
    it. The rest of a press, seen in a second frame, isn't a new press.
 2. **A new page.** For each slot in use and not waiting, find the page that holds
-   the next character. It is new if the slot was empty in the previous frame, the
-   text's address or the page's start changed, or the pointer moved back.
+   the next character. It is new if the slot was empty in the previous frame, or
+   if, since the last frame in which that slot was **writing**, the text's address
+   or the page's start changed or the pointer moved back. A waiting frame updates
+   none of the three: its pointer is already at the next page, which would then
+   never look new.
 3. **Saying it.** Decode it whole. With nothing to say, say nothing and keep what
    step 1 remembered. Otherwise `Speak(text, interrupt: wentOn)`, and forget it.
 
@@ -142,7 +146,7 @@ option chosen in a list with A counts as going on.
 
 ## 3. Constitution checklist
 
-- atdd: ok — the story's scenarios, plus three for D2 and D3 written first (§5); unit tests only for `GamePage` and `GameText`
+- atdd: ok — the story's scenarios, plus five for D2 to D5 written first (§5); unit tests only for `GamePage` and `GameText`
 - core-puro: ok — memory and speech through interfaces; frames arrive as calls, with no clock
 - adaptadores-finos: n/a — in the tool's plan
 - lenguaje-del-dominio: ok — "text box" and "page" are in the glossary; "text printer" enters it in step 1, as the game's side of a text box
@@ -177,6 +181,9 @@ option chosen in a list with A counts as going on.
   - `# ST-07: core plan D2` — after a message's last page, the player presses A and
     the next message starts later, in a new text box: it interrupts.
   - `# ST-07: core plan D3` — a page with only a symbol says nothing.
+  - `# ST-07: core plan D4` — a page with a timed pause in the middle is heard
+    whole when it starts, and once.
+  - `# ST-07: core plan D5` — going on with B interrupts the page being spoken.
 - `FakeMemory` gets `TryReadBytes` and a text box writer: the slots, task,
   printer, `String` and buttons, with zeros in the block before the text. Offsets
   and addresses are plain numbers there on purpose, as for the header. The steps
@@ -188,7 +195,7 @@ option chosen in a list with A counts as going on.
 
 ## 6. Steps
 
-- [ ] 1 — The three scenarios of §5, the steps, the `FakeMemory` writer and the
+- [ ] 1 — The five scenarios of §5, the steps, the `FakeMemory` writer and the
   "text printer" term; `GameSession` over today's `Startup`, with an empty
   `AfterFrame`. With `ACCESSIBLE_PLATINUM_RUN_PENDING=1` each scenario that expects
   a page is red because it isn't heard.
@@ -207,9 +214,9 @@ The user decided D1 and approved D4, D5, D6 and the left-out symbols of D3 on
 
 - **D1** — NVDA's settings are left as they are (the user's choice, over turning
   off its interruption for typed characters in a profile for BizHawk). The tool
-  never cuts a hurried page; NVDA does, with the keyboard. Criterion 2 promises
-  more than that, so the story goes back to the product owner to say so. The
-  design doesn't depend on the answer.
+  never cuts a hurried page; NVDA does, with the keyboard. Criterion 2 promised
+  more than that; the product owner reworded it on 2026-12-06 to what the tool
+  does, and the design didn't change.
 - **D2** — Going on is read from the game's own pressed buttons, as new presses,
   and judged by the previous frame. The trace showed that judging by the same
   frame misses the presses that go on, and that a press lasts two frames.
@@ -238,7 +245,8 @@ The user decided D1 and approved D4, D5, D6 and the left-out symbols of D3 on
 - Gates: `scripts/sanchin check`.
 - Friction: none of note. Tracing the design on the real game before writing it
   changed the "going on" rule, which would have passed the scenarios and failed
-  by ear.
+  by ear. The cross-check, done when the story came back, found D4 and D5 with no
+  scenario and the "new page" rule open to a reading that loses pages.
 
 ### Delivery
 
