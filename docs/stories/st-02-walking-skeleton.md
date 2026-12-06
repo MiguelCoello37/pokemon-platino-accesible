@@ -1,6 +1,7 @@
 ---
 id: ST-02
 state: pending
+holder: po
 kind: technical
 ---
 # ST-02 — Walking skeleton: the launcher opens the game with the tool, which speaks
