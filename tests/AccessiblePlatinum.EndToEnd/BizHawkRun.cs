@@ -44,22 +44,21 @@ public sealed class BizHawkRun : IDisposable
         Directory.CreateDirectory(saveFolder);
         var speechFile = Path.Combine(folder, "speech.txt");
         var config = Path.Combine(folder, "config.ini");
-        WriteConfig(config, setup, saveFolder);
-
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = setup.EmuHawk,
-            WorkingDirectory = setup.BizHawkHome,
-            UseShellExecute = false,
-        };
-        foreach (var argument in new[] { "--config", config, "--load-state", setup.SaveState, "--open-ext-tool-dll", ToolName, setup.Rom })
-        {
-            startInfo.ArgumentList.Add(argument);
-        }
-
-        startInfo.Environment[SpeechFileVariable] = speechFile;
         try
         {
+            WriteConfig(config, setup, saveFolder);
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = setup.EmuHawk,
+                WorkingDirectory = setup.BizHawkHome,
+                UseShellExecute = false,
+            };
+            foreach (var argument in new[] { "--config", config, "--load-state", setup.SaveState, "--open-ext-tool-dll", ToolName, setup.Rom })
+            {
+                startInfo.ArgumentList.Add(argument);
+            }
+
+            startInfo.Environment[SpeechFileVariable] = speechFile;
             var process = Process.Start(startInfo) ?? throw new InvalidOperationException($"{setup.EmuHawk} did not start");
             return new BizHawkRun(folder, speechFile, process);
         }

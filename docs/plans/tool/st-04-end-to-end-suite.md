@@ -238,6 +238,18 @@ By hand:
 
 ## 10. Review
 
+Over `75b0645...d5ab51c`, read by the developer against the constitution
+(`atdd`, `adaptadores-finos`, `fallos-esperados-sin-excepciones`,
+`lenguaje-del-dominio`, `god-module`, `literal-speech-text`) and the story's
+five criteria. All five are met; AC 1 and 4 were run by hand (§9).
+
+| # | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|
+| R1 | bug | `BizHawkRun.Start` | `WriteConfig` ran outside the `try`, so a missing tool DLL left the temporary folder behind. | Fixed: it is inside the `try`. |
+| R2 | judgement | `RecordedSpeech.Speak` | A record that can't be written throws inside `Speak`. | Kept, as §3 says: only the suite sets the variable, and the scenario fails. |
+| R3 | judgement | `LocalSetup.Read` | The success path (version 2.11.1) is tested with an injected version, not with a real EmuHawk. | Kept: the real one is exercised by the scenario itself. |
+| R4 | smell | `EndToEndSteps` | The expected text is a literal in the feature. | Kept: the scenario states what the player hears; `literal-speech-text` is about code. |
+
 ## 11. Retro
 
 ### Planning
@@ -255,8 +267,8 @@ By hand:
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none during delivery.
+- Repeated questions: none.
+- Escaped: a temporary folder leaked when the tool's DLL was missing (R1), found in review.
+- Gates: `dotnet test` and `dotnet format` green in WSL and on Windows; `scripts/sanchin check` run below.
+- Friction: a shell opened by the harness doesn't inherit the user variable `BIZHAWK_HOME`; set it from the User scope before building. No Python on Windows.

@@ -1,6 +1,7 @@
 ---
 id: ST-04
-state: in progress
+state: implemented
+date: 2026-12-06
 kind: technical
 plan: docs/plans/tool/st-04-end-to-end-suite.md
 ---
