@@ -1,7 +1,6 @@
 ---
 id: ST-01
-state: ready
-holder: tl
+state: planned
 kind: technical
 plan: docs/plans/core/st-01-solution-skeleton.md
 ---
