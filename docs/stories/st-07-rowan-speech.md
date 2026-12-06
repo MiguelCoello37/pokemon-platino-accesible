@@ -2,6 +2,7 @@
 id: ST-07
 state: planned
 scenarios: tests/features/text-boxes.feature
+plan: docs/plans/core/st-07-rowan-speech.md, docs/plans/tool/st-07-rowan-speech.md
 ---
 # ST-07 — Hear Professor Rowan's speech as it appears
 

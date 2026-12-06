@@ -242,7 +242,8 @@ The user decided D1 and approved D4, D5, D6 and the left-out symbols of D3 on
 - Repeated questions: none.
 - Escaped: criterion 2 was closed without knowing that NVDA cuts speech at every
   key; found by reading NVDA's source and the user's settings.
-- Gates: `scripts/sanchin check`.
+- Gates: `scripts/sanchin check`. The pre-push one blocked the move to planned: the
+  story's `plan:` field was missing, and nothing asks for it before that state.
 - Friction: none of note. Tracing the design on the real game before writing it
   changed the "going on" rule, which would have passed the scenarios and failed
   by ear. The cross-check, done when the story came back, found D4 and D5 with no
