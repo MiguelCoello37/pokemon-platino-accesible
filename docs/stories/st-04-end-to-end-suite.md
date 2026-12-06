@@ -1,7 +1,6 @@
 ---
 id: ST-04
-state: pending
-holder: po
+state: ready
 kind: technical
 ---
 # ST-04 — Local end-to-end suite against the real game
