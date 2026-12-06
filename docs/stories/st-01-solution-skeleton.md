@@ -1,6 +1,7 @@
 ---
 id: ST-01
 state: ready
+holder: tl
 kind: technical
 ---
 # ST-01 — Solution skeleton with the core, its acceptance suite and the pending tag
