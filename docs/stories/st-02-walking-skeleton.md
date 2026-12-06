@@ -3,6 +3,7 @@ id: ST-02
 state: ready
 holder: tl
 kind: technical
+plan: docs/plans/core/st-02-walking-skeleton.md, docs/plans/tool/st-02-walking-skeleton.md
 ---
 # ST-02 — The tool, opened in BizHawk, reads memory and says it is ready
 
@@ -10,6 +11,8 @@ kind: technical
 
 Implements [decision 0001](../architecture/decisions/0001-stack.md), points
 3 and 4. Depends on ST-01.
+
+**Plans:** [core](../plans/core/st-02-walking-skeleton.md) · [tool](../plans/tool/st-02-walking-skeleton.md)
 
 ## Acceptance criteria
 
