@@ -1,7 +1,6 @@
 ---
 id: ST-04
-state: ready
-holder: st-04
+state: planned
 kind: technical
 plan: docs/plans/tool/st-04-end-to-end-suite.md
 ---
