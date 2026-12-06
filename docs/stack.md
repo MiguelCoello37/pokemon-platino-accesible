@@ -57,3 +57,19 @@ dotnet format --verify-no-changes                  # the pre-commit gate
 The tool, the launcher and the end-to-end suite build and run on Windows
 from the same repository; their instructions come with ST-02, ST-06 and
 ST-04.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push to `main` and on every pull
+request, on `ubuntu-latest` with the latest .NET 8 SDK, and does one thing:
+`dotnet test`, the core's acceptance suite. `@pending` and `@e2e` scenarios
+are skipped as in the default local run, because the workflow sets neither
+`ACCESSIBLE_PLATINUM_RUN_PENDING` nor `ACCESSIBLE_PLATINUM_E2E`. It needs no
+ROM, save state or Windows component, and has read-only access to the
+repository.
+
+It doesn't build the BizHawk tool or the launcher, run the end-to-end suite
+(local, on Windows, with the player's ROM) or check formatting
+(`dotnet format --verify-no-changes` is a local pre-commit gate). Whether it
+is a required check for merging is a branch protection setting on GitHub, not
+part of the repository.
