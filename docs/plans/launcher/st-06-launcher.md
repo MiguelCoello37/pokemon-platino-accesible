@@ -191,6 +191,22 @@ Deviations:
 
 ## 10. Review
 
+Over `09621ea...bbe64f5`. Sources: `generic-standards` and `generic-spec`
+(the code-review skill, two sub-agents), `standards-<component>` and `spec`
+(the project's review). Outcomes are filled in once the user decides.
+
+| # | Source | Kind | Where | Finding | Proposed action |
+|---|---|---|---|---|---|
+| L1 | generic-standards, standards-launcher | judgement | `BizHawkEmulator.cs:30`, `Program.cs:25` | `fallos-esperados-sin-excepciones`: only `TryStart` is guarded. `FindVersion` (`FileVersionInfo.GetVersionInfo` on an `EmuHawk.exe` that is locked, unreadable or gone after `File.Exists`) or the dialog can throw out of `Launch.Run`; a WinExe then crashes and the player hears nothing. | Fix: catch `IOException`/`UnauthorizedAccessException` in `FindVersion` and treat it as not found, so the player hears the missing message. No new message. |
+| L2 | generic-standards, spec | judgement | `BizHawkEmulator.cs:49` | `EmulatorNotStarted` says "if it is already open, close it" for every failure (corrupt `config.ini`, no permission). And with BizHawk open and the tool unchanged, nothing fails: a second BizHawk opens and the player hears nothing. | Justify: core D3 chose one message; §4 accepts the second instance. |
+| L3 | spec | hard | `docs/stack.md:153-180` | The plan's check 4 ends with "press a game key and note whether the game reacts"; the checks in `stack.md` drop it, and the run steps promise a playable game without mentioning ISSUE-01. | Fix: add the keyboard step to the checks and a line in the run steps linking [ISSUE-01](../../issues/issue-01-game-keyboard-focus.md). |
+| L4 | spec | judgement | §6 step 3, §9 | Step 3 says `dotnet format` on Windows and `scripts/sanchin check` are clean; §9 doesn't say they were run (they were: launcher and tool, format 0; check OK). | Fix: one line in §9. |
+| L5 | generic-standards, standards-launcher | judgement | `Program.cs:14` | `literal-speech-text`: `ProductName` ("Accessible Platinum") is the title of the `MessageBox` shown when speech fails; a screen reader reads it. | Justify: a product name, not a message; the same call as ST-02 T1, which the user heard with NVDA. |
+| L6 | spec | judgement | `RomDialog.cs:11` | The dialog filters `*.nds` only, with no "all files" entry; a ROM with another extension can't be chosen. The story is silent on it. | Justify: the plan's §2 says `*.nds`; a product question if a player hits it. |
+| L7 | spec, generic-standards | judgement | `BizHawkConfig.cs`, `ToolInstaller.cs` | `config.ini` is rewritten whole (indented); entries for old install paths stay trusted; every file in `Tool\` is copied; a failed `File.Replace` leaves `config.ini.new` (the next run overwrites it). | Justify: check 5 showed only the tool's hash changed in a 106 KB file; the stale entries point to paths of the player's own folders. |
+| L8 | generic-standards | judgement | `ToolInstaller.cs:30-44` | `Install` reads each file twice (to compare, then the tool's DLL again to hash), and `BizHawkEmulator` only delegates to `ToolInstaller` for the install (Middle Man). Versions travel as strings (Primitive Obsession). | Justify: about a dozen small files once per start; the string version is what BizHawk's file version gives. |
+| L9 | spec | judgement | `docs/issues/issue-01-game-keyboard-focus.md` | The root cause rests on reading BizHawk's source (`FormBase.BlocksInputWhenFocused` defaults to true and `ToolFormBase` doesn't override it); no fix was tried. | Justify: the issue says so itself; the fix is the product owner's call. |
+
 ## 11. Retro
 
 ### Planning

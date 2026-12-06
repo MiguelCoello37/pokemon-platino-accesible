@@ -71,6 +71,18 @@ goes on. The tool still says "Listo".
 
 ## 10. Review
 
+Over `09621ea...bbe64f5`. Sources: `generic-standards` and `generic-spec`
+(the code-review skill, two sub-agents), `standards-<component>` and `spec`
+(the project's review). Outcomes are filled in once the user decides.
+
+The tool's only change is `WaitUntilSaid`; the review found it correct on
+.NET Framework 4.8 (a `Stopwatch` loop, no overflow; Tolk called only when
+loaded and from one thread).
+
+| # | Source | Kind | Where | Finding | Proposed action |
+|---|---|---|---|---|---|
+| T1 | generic-standards | judgement | `TolkSpeech.cs:27` | `adaptadores-finos`: the wait's timing (one second for SAPI to start, then until it stops) lives in the adapter. A SAPI that finishes inside the first 20 ms poll makes the start wait run out its second. | Justify: it is how the engine behaves, not what is said or when; the cost is a second of delay, heard in check 2. |
+
 ## 11. Retro
 
 ### Planning

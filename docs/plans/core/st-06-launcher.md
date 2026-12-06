@@ -144,6 +144,22 @@ the split has to carry it over.
 
 ## 10. Review
 
+Over `09621ea...bbe64f5`. Sources: `generic-standards` and `generic-spec`
+(the code-review skill, two sub-agents), `standards-<component>` and `spec`
+(the project's review). Outcomes are filled in once the user decides.
+
+The core's findings; the launcher's and the tool's are in their own plans.
+Not a finding: `launch.feature` still carries `@pending`, so the default
+`dotnet test` skips its 11 cases; they were run with
+`ACCESSIBLE_PLATINUM_RUN_PENDING=1` (29 passed) and the tag goes in the close
+commit.
+
+| # | Source | Kind | Where | Finding | Proposed action |
+|---|---|---|---|---|---|
+| C1 | spec | judgement | `tests/features/launch.feature:12` | Section 2 says every failure is said "interrupting", but only the "isn't in its folder" scenario asserts it; the wrong-version, cancel and can't-start ones would pass if `Launch.Run` stopped interrupting. | Fix: add the step "every message interrupted the previous one" to those scenarios. |
+| C2 | standards-core | judgement | `docs/glossary.md`; `IEmulator.cs` | `lenguaje-del-dominio`: "emulator" names a type and is used in the messages' vocabulary, but the glossary has "launcher" only. | Fix: add "emulator" to the glossary (BizHawk is the one the project uses). |
+| C3 | generic-standards | judgement | `Messages.cs:46`, `Launch.cs:23` | `Messages.Text(..., params object[])` doesn't tie the argument count to the `MessageId`; a mismatch is a runtime `FormatException`. `Launch.Start` is a loose name. | Justify: a wrong count is a programmer error, and every call is covered by a scenario; ST-03 reuses the same shape. |
+
 ## 11. Retro
 
 ### Planning
