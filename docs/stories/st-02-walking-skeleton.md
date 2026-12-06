@@ -1,7 +1,6 @@
 ---
 id: ST-02
-state: pending
-holder: po
+state: ready
 kind: technical
 ---
 # ST-02 — The tool, opened in BizHawk, reads memory and says it is ready
