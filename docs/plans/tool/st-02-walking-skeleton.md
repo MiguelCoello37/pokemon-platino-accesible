@@ -106,7 +106,7 @@ BizHawk assemblies by `HintPath` under `$(BIZHAWK_HOME)` (`EmuHawk.exe`,
 - fallos-esperados-sin-excepciones: ok — a failing `ReadByte` is caught at the adapter and becomes `false`; Tolk failing to load becomes `Speak == false`; both end in a text
 - god-module: ok — the tool class wires, `BizHawkMemory` reads, `TolkSpeech` speaks, `NativeTolk` declares imports
 - magic-address: ok — no game address here; `"ARM9 System Bus"` is a named constant citing BizHawk 2.11.1's domain list
-- literal-speech-text: ok — the tool says nothing of its own: all text comes from `Messages`; the window shows what `Startup.Run` returns
+- literal-speech-text: ok — the tool says nothing of its own: all text comes from `Messages`; the window shows what `Startup.Run` returns. *(Delivery: the product name "Accessible Platinum" is the menu entry, the window title and the text box's accessible name, which a screen reader reads; a name, not a message — §9, review T1.)*
 
 ## 4. Risks
 
@@ -169,6 +169,7 @@ BizHawk assemblies by `HintPath` under `$(BIZHAWK_HOME)` (`EmuHawk.exe`,
   `build/`.
 - [x] 4 — `NativeTolk`, `TolkSpeech`: the tool speaks a fixed test phrase
   through NVDA, and through SAPI with NVDA closed (the user listens).
+  *(Done together with step 5, with the real messages: §9.)*
 - [x] 5 — Wire `Startup.Run` (needs the core plan done): the tool says the
   real messages; the window shows the text; language from Windows.
 - [x] 6 — `stack.md`: the framework (`net48`), how to install BizHawk and set
@@ -260,6 +261,30 @@ Deviations:
 
 ## 10. Review
 
+Over `32a4868...99a72c9`. The tool's findings; the core's and the contract's
+are in the [core plan](../core/st-02-walking-skeleton.md#10-review).
+
+| # | Source | Kind | Where | Finding | Proposed action |
+|---|---|---|---|---|---|
+| T1 | standards-tool | judgement | `AccessiblePlatinumTool.cs:28` | The text box's accessible name is the product name, which doesn't say what the control holds; the screen reader reads it to the player. | User's call: keep it (justify), or a `MessageId` such as "last message" (touches the core's table). |
+| T2 | generic-standards | judgement | `AccessiblePlatinumTool.cs:55` | `TolkSpeech` is disposed in `OnFormClosed`, which isn't reached if the form is disposed without closing. | Fix: dispose it in `Dispose(bool)`. |
+| T3 | spec | judgement | this plan §3, §6 | The checklist says the tool says nothing of its own (see T1); step 4 is ticked though merged into step 5. | Fix: note both in §3 and §6. |
+| T4 | generic-spec, standards-tool | judgement | this plan §9; `AccessiblePlatinumTool.cs:45` | English Windows and Tolk's actual interruption weren't checked by ear; the language read has no scenario and no numbered exception. | Justify: D7's manual exception, extended in §9 by the user's choice. |
+| T5 | generic-spec | judgement | `Directory.Build.props` | The Windows output redirect applies to every project, a repo-wide change not sent to the tech-lead. | Justify: recorded in §9; named in the retro for the tech-lead. |
+| T6 | generic-standards | judgement | `NativeTolk.cs` | Two reasons to change: loading the DLLs, declaring the imports. | Justify: both are the binding to Tolk (D4); about fifty lines. |
+| T7 | generic-standards | judgement | `BizHawkMemory.cs:28` | The domain list is scanned on every read. | Justify: one read per start; revisit when reads multiply. |
+| T8 | generic-standards | judgement | `TolkSpeech.cs`, `NativeTolk.cs` | `Tolk_Load`/`Tolk_Unload` are process-wide; Tolk loads in a field initializer; an `EntryPointNotFoundException` would escape `Speak`; a missing NVDA client is ignored. | Justify: BizHawk keeps one instance per tool; a missing export is a build error of our own DLL (a programmer error); the NVDA client is optional by design. |
+| T9 | standards-tool | judgement | `BizHawkMemory.cs:37` | `catch (Exception)` also turns programmer errors into "can't read the memory". | Justify: D3; BizHawk throws different types for one failure (no ROM, issue #3329). |
+| T10 | standards-tool | judgement | `AccessiblePlatinumTool.cs:43-47` | The tool decides when to speak: on every `Restart()`. | Justify: `Restart()` is BizHawk's "the tool starts again"; the plan's design. |
+| T11 | standards-tool | judgement | `AccessiblePlatinum.Tool.csproj:39-45` | Building and installing (copy to `ExternalTools/`) in one file. | Justify: the post-build copy is in §2. |
+| T12 | spec | judgement | `AccessiblePlatinumTool.cs:46` | `MemoryApi!` would throw outside D3's catch if BizHawk didn't set it. | Justify: `[RequiredApi]` means BizHawk won't open the tool without it. |
+| T13 | generic-standards | judgement | `scripts/build-tolk.cmd` | It prints the hashes but doesn't compare them. | Justify: the hash depends on the compiler version; the README says how to compare. |
+
+**Outcome (the user, 2026-12-06):** T2 and T3 fixed in the close commit; after T2
+the tool was closed and reopened in BizHawk and showed "Listo" again. T1
+justified: the user heard it with NVDA and keeps the product name. T4–T13
+justified as proposed.
+
 ## 11. Retro
 
 ### Planning
@@ -280,8 +305,19 @@ Deviations:
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none on direction; the user listened to the three checks by ear,
+  answered BizHawk's trust prompt and chose not to switch Windows to English.
+- Repeated questions: none.
+- Escaped: to the reviews: one lifetime fix (T2, generic) and two notes in this
+  plan (T3, spec). The plan's two technical misses were found while building,
+  by reading BizHawk's source before coding: `ReadByte` falls back silently on
+  an unknown domain, and D6's `SetDllDirectory` would have broken EmuHawk's own
+  native loading.
+- Gates: the first pre-push run failed because it ran in a non-login shell, where
+  `uv` isn't on the PATH and the validator falls back to a Python without the
+  Gherkin parser; `bash -l` fixes it. The tool has no gate of its own in WSL:
+  its build and format are run by hand on Windows.
+- Friction: the first Windows build failed because Windows and WSL shared the
+  core's `obj/` and `bin/`; the fix (`build/windows/`) touches every project,
+  so the tech-lead should know (T5). BizHawk asks to trust the tool after every
+  rebuild. The Build Tools needed the user's UAC approval.

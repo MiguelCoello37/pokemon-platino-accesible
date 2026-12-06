@@ -149,8 +149,34 @@ Deviations:
   `MemoryCheckSteps` and `AnnouncementSteps`.
 - Step 1's empty types returned `string.Empty`; the red run failed on behaviour
   ("nothing was said", empty texts), not on compilation.
+- After the review (C5): `memory-check.feature` (ST-01) said "the player hears
+  "MemoryUnreadable"", a code id nobody hears, and its binding would have
+  clashed with the announcements' "the player hears". Its two scenarios now say
+  "the check finds the memory readable/unreadable"; what they check is the
+  same. 18 scenarios in all: three table rows out, two rows with texts in.
 
 ## 10. Review
+
+Over `32a4868...99a72c9`. Core findings and contract findings; the tool's
+are in the [tool plan](../tool/st-02-walking-skeleton.md#10-review).
+
+| # | Source | Kind | Where | Finding | Proposed action |
+|---|---|---|---|---|---|
+| C1 | generic-standards | hard | `docs/glossary.md` | The scenarios bring new terms (tool, the tool's window, message, the game's memory, display language) without glossary entries (lenguaje-del-dominio). | Fix: add them. |
+| C2 | generic-standards, standards-core, spec | judgement | `tests/features/announcements.feature`, the table step in `AnnouncementSteps.cs` | "Every message has a text in Spanish and in English" names enum ids, has no Given/When and checks only "non-empty, different": the English `MemoryUnreadable` and Spanish `SpeechUnavailable` texts are never asserted. | Fix: replace it with player-level rows that assert every text by value in both languages; drop the `Enum.Parse` step. |
+| C3 | generic-spec, generic-standards | judgement | `Startup.cs:11-17` | When speech fails and the memory is unreadable too, the window shows only `SpeechUnavailable`; the memory failure is said nowhere (D4). | User's call: justify D4, or show both texts (a design change, back to the tech-lead). |
+| C4 | spec, standards-core | judgement | `announcements.feature:49-56` | "Speech fails" is tagged AC 3 but is D4, a plan addition; it asserts only the window, in English. | Fix: tag it `core plan D4`; justify the window assertion (with no speech the window is the only output, D4). |
+| C5 | standards-core | judgement | `announcements.feature`, `MemoryCheckSteps.cs:23` | Two verbs for one thing: "the player was told" and "the player hears". | Fix: one verb, "the player hears", in both features. |
+| C6 | standards-core | judgement | `MessageId.cs:3` | The comment says the text "is chosen outside the core"; `Messages` now chooses it inside. | Fix: correct the comment. |
+| C7 | standards-core | judgement (reviewer: hard) | `Startup.cs` | Counted as three reasons to change (sequence, wording, speech failure). | Justify: one reason, what is said at start (§2); wording lives in `Messages`, the check in `MemoryCheck`. |
+| C8 | standards-core | judgement | `Messages.cs` | Two reasons: the wording, and the language fallback, which ST-03 changes (vision principle 5). | Justify now; ST-03's plan decides whether the fallback moves out. |
+| C9 | generic-standards | judgement | `Startup.Run`, `Messages.Text` | The language is a bare `string` (primitive obsession); `Messages.Text(null)` throws. | Justify: one parameter today; ST-03 changes where the language comes from. |
+| C10 | standards-core | judgement | `MemoryCheck.cs:6-7`, `MemoryCheckSteps.cs:15` | `HeaderAddress` cites no source table; the step writes `(byte)'P'`. Not changed by this story. | Justify: a DS hardware address, documented; ST-03 brings the address table. |
+
+**Outcome (the user, 2026-12-06):** C1, C2, C4, C5 and C6 fixed in the close
+commit. C3 justified: D4 stands — with no speech there is nothing to hear, and
+reopening the tool once speech works says the memory's real state. C7–C10
+justified as proposed.
 
 ## 11. Retro
 
@@ -166,8 +192,14 @@ Deviations:
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none from the user.
+- Repeated questions: none.
+- Escaped: to the reviews, not past them. Generic review: the glossary (C1,
+  the only hard finding) and the table scenario (C2). Project review: the
+  missing text assertions (C2, spec), the D4 tag (C4, spec), the two verbs and
+  the stale comment (C5, C6, standards-core). All five fixed ones are about
+  wording in the spec, not behaviour: the plan's lenguaje-del-dominio line said
+  ok without checking the glossary.
+- Gates: `dotnet test` and `dotnet format` green; nothing to add.
+- Friction: the core was done in an earlier session of the same delivery; this
+  one picked it up from the branch and its §9.

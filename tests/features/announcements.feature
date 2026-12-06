@@ -3,12 +3,11 @@ Feature: Announcements
   read the game's memory.
 
   # ST-02: AC 3, 6
-  @pending
   Scenario Outline: The memory can be read
     Given the game's memory holds the ROM header
     And the Windows display language is "<language>"
     When the tool starts
-    Then the player was told "<text>"
+    Then the player hears "<text>"
 
     Examples:
       | language | text  |
@@ -17,40 +16,36 @@ Feature: Announcements
       | fr       | Ready |
 
   # ST-02: AC 3, 6
-  @pending
-  Scenario: The memory can't be read
+  Scenario Outline: The memory can't be read
     Given the game's memory can't be read
-    And the Windows display language is "es"
+    And the Windows display language is "<language>"
     When the tool starts
-    Then the player was told "No puedo leer la memoria del juego"
-    And the player was not told "Listo"
+    Then the player hears "<text>"
+    And the player doesn't hear "<ready>"
+
+    Examples:
+      | language | text                               | ready |
+      | es       | No puedo leer la memoria del juego | Listo |
+      | en       | Can't read the game's memory       | Ready |
 
   # ST-02: AC 5
-  @pending
   Scenario: A new message interrupts the one being spoken
     Given the game's memory holds the ROM header
     And the Windows display language is "en"
     When the tool starts
     And the tool starts
-    Then 2 messages were said
+    Then the player heard 2 messages
     And every message interrupted the previous one
 
-  # ST-02: AC 6
-  @pending
-  Scenario Outline: Every message has a text in Spanish and in English
-    Then the message "<message>" has a text in "es" and in "en"
-
-    Examples:
-      | message           |
-      | Ready             |
-      | MemoryUnreadable  |
-      | SpeechUnavailable |
-
-  # ST-02: AC 3
-  @pending
-  Scenario: Speech fails
+  # ST-02: core plan D4 (with no speech, the tool's window is the only output)
+  Scenario Outline: Speech fails
     Given the game's memory holds the ROM header
-    And the Windows display language is "en"
+    And the Windows display language is "<language>"
     And the speech can't speak
     When the tool starts
-    Then the window shows "Can't speak: no speech available"
+    Then the tool's window shows "<text>"
+
+    Examples:
+      | language | text                             |
+      | es       | No puedo hablar: falta la voz    |
+      | en       | Can't speak: no speech available |

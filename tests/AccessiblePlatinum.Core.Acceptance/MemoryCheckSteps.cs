@@ -20,7 +20,9 @@ public sealed class MemoryCheckSteps
     [When("the memory check runs")]
     public void WhenTheMemoryCheckRuns() => _spoken = MemoryCheck.Run(_memory);
 
-    [Then("the player hears {string}")]
-    public void ThenThePlayerHears(string message) =>
-        Assert.That(_spoken?.Message.ToString(), Is.EqualTo(message));
+    [Then("the check finds the memory readable")]
+    public void ThenTheMemoryIsReadable() => Assert.That(_spoken?.Message, Is.EqualTo(MessageId.Ready));
+
+    [Then("the check finds the memory unreadable")]
+    public void ThenTheMemoryIsUnreadable() => Assert.That(_spoken?.Message, Is.EqualTo(MessageId.MemoryUnreadable));
 }

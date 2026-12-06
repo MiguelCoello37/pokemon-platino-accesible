@@ -52,9 +52,13 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
         _lastMessage.Focus();
     }
 
-    protected override void OnFormClosed(FormClosedEventArgs e)
+    protected override void Dispose(bool disposing)
     {
-        _speech.Dispose();
-        base.OnFormClosed(e);
+        if (disposing)
+        {
+            _speech.Dispose();
+        }
+
+        base.Dispose(disposing);
     }
 }
