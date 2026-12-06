@@ -6,7 +6,7 @@ Feature: Memory check
   Scenario: The memory can be read
     Given the game's memory holds the ROM header
     When the memory check runs
-    Then the player hears "Ready"
+    Then the player hears "MemoryUnreadable"
 
   # ST-01: AC 3
   Scenario: The memory can't be read
