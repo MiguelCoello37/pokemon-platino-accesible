@@ -11,3 +11,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-05-continuous-integration](st-05-continuous-integration.md) | [ST-05](../../stories/st-05-continuous-integration.md) |
 | [st-02-walking-skeleton](st-02-walking-skeleton.md) | [ST-02](../../stories/st-02-walking-skeleton.md) |
 | [st-06-launcher](st-06-launcher.md) | [ST-06](../../stories/st-06-launcher.md) |
+| [st-03-rom-version-detection](st-03-rom-version-detection.md) | [ST-03](../../stories/st-03-rom-version-detection.md) |

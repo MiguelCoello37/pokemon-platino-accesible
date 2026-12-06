@@ -3,6 +3,7 @@ id: ST-03
 state: ready
 holder: st-03
 kind: technical
+plan: docs/plans/core/st-03-rom-version-detection.md
 ---
 # ST-03 — ROM version detection and the first address table
 
@@ -10,6 +11,8 @@ kind: technical
 
 Implements [decision 0001](../architecture/decisions/0001-stack.md), point 6.
 Depends on ST-02.
+
+**Plan:** [core](../plans/core/st-03-rom-version-detection.md)
 
 ## Acceptance criteria
 
@@ -28,6 +31,11 @@ Depends on ST-02.
    nothing else is read.
 6. Detection is covered by acceptance scenarios on the core, with
    synthetic headers; no game data enters the repository.
+
+## Scenario delta
+
+- ~ tests/features/announcements.feature: Speech fails
+- − tests/features/announcements.feature: The memory can be read
 
 ## Out of scope
 
