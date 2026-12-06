@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Linq;
 using System.Windows.Forms;
 using AccessiblePlatinum.Core;
 using BizHawk.Client.Common;
@@ -17,6 +18,12 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
 {
     /// <summary>The tool's name, in BizHawk's menu, the window title and the text box's accessible name.</summary>
     private const string ToolName = "Accessible Platinum";
+
+    /// <summary>BizHawk's main window (the game's), found by its type's name: the tool references no other way to it.</summary>
+    private const string MainFormTypeName = "MainForm";
+
+    /// <summary>How long after opening the focus goes to the game: "Listo" has started and the screen reader has said the window.</summary>
+    private static readonly TimeSpan HandOverDelay = TimeSpan.FromMilliseconds(1500);
 
     private readonly TolkSpeech _speech = new();
     private readonly ISpeech _spoken;
@@ -54,6 +61,16 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
     {
         base.OnShown(e);
         _lastMessage.Focus();
+
+        // BizHawk gives the game no keys while a tool has the focus (ISSUE-01): after the
+        // window has been found by the screen reader and "Listo" has started, hand it over.
+        var handOver = new Timer { Interval = (int)HandOverDelay.TotalMilliseconds };
+        handOver.Tick += (_, _) =>
+        {
+            handOver.Dispose();
+            Application.OpenForms.Cast<Form>().FirstOrDefault(form => form.GetType().Name == MainFormTypeName)?.Activate();
+        };
+        handOver.Start();
     }
 
     protected override void Dispose(bool disposing)

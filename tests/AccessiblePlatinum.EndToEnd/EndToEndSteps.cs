@@ -8,6 +8,7 @@ namespace AccessiblePlatinum.EndToEnd;
 public sealed class EndToEndSteps
 {
     private static readonly TimeSpan SpeechTimeout = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan FocusSettle = TimeSpan.FromSeconds(3);
 
     private LocalSetup? _setup;
     private BizHawkRun? _run;
@@ -35,6 +36,15 @@ public sealed class EndToEndSteps
         if (!_run!.WaitFor(text, SpeechTimeout))
         {
             Assert.Fail($"Expected the player to hear \"{text}\" within {SpeechTimeout.TotalSeconds:0} s, but {_run.Describe()}.");
+        }
+    }
+
+    [Then("the game's window has the focus")]
+    public void ThenTheGameHasTheFocus()
+    {
+        if (!_run!.GameHasFocusAfter(FocusSettle))
+        {
+            Assert.Fail($"Expected the game's window to have the focus {FocusSettle.TotalSeconds:0} s after it was ready, but {_run.Describe()}.");
         }
     }
 

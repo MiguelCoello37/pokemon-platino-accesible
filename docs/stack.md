@@ -161,9 +161,9 @@ tool: the launcher installs the copy in its own `Tool\`.
 2. Run `AccessiblePlatinum.Launcher.exe` and choose the ROM (a `.nds` file) in
    the dialog; it is asked on every start.
 3. BizHawk opens with the ROM and the tool, and the tool says "Listo. Platino, español".
-4. The focus is in the tool's window, and BizHawk gives the game no keys
-   from there: switch to BizHawk's main window (Alt+Tab) to play
-   ([ISSUE-01](issues/issue-01-game-keyboard-focus.md), open).
+4. About 1.5 s after it opens, the tool hands the focus to BizHawk's main
+   window, because BizHawk gives the game no keys while a tool has it
+   ([ISSUE-01](issues/issue-01-game-keyboard-focus.md), resolved).
 
 On each start the launcher copies the tool into `BizHawk\ExternalTools\` if
 it changed, and records in BizHawk's `config.ini` that this exact copy is
@@ -178,8 +178,8 @@ The end-to-end suite starts BizHawk itself, not the launcher. A change to the la
 2. The same with NVDA closed: SAPI says it whole, and the launcher exits.
 3. Cancel the dialog: "No has elegido ninguna ROM", uncut.
 4. BizHawk freshly extracted, no `config.ini`: choose the ROM; BizHawk asks
-   nothing and "Listo. Platino, español" is heard. Then press a game key (X, Enter) and note
-   whether the game reacts: until ISSUE-01 is fixed it doesn't.
+   nothing and "Listo. Platino, español" is heard. Then, without switching windows, press a game key (X, Enter): the game
+   reacts ([ISSUE-01](issues/issue-01-game-keyboard-focus.md)).
 5. Build the launcher with a changed tool (`-p:Version=1.0.1` is enough)
    while BizHawk is open and run it: it asks to close BizHawk. Close it and
    run the launcher again: no question, "Listo. Platino, español", and in `config.ini` only the

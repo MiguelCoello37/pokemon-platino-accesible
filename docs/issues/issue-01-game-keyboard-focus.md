@@ -1,6 +1,6 @@
 ---
 id: ISSUE-01
-state: in progress
+state: resolved
 date: 2026-12-06
 ---
 # ISSUE-01 — The game ignores the keyboard while the tool's window has the focus
@@ -21,6 +21,11 @@ BizHawk gives the game no input while the active window is a tool:
 `AccessiblePlatinumTool` inherits it. Read in the 2.11.1 source (`MainForm`'s
 constructor, `FormBase.cs`); a fix wasn't tried.
 
+On our side, `AccessiblePlatinumTool.OnShown` puts the focus in its text box so
+the screen reader finds the window, and nothing gives it back. Reproduced on
+2026-12-06 with the end-to-end suite: after "Listo", the window with the focus
+stays the tool's (it passes through the game's for a moment and returns).
+
 ## Workaround
 
 Switch to BizHawk's main window (the one named after the ROM) with Alt+Tab.
@@ -36,7 +41,19 @@ still heard whole, although the screen reader may say the window's title.
 
 It goes before [ST-07](../stories/st-07-rowan-speech.md).
 
+## Resolution
+
+The tool hands the focus to BizHawk's main window 1.5 s after it opens
+(`AccessiblePlatinumTool.OnShown`), once the screen reader has found the
+window and "Listo" has started. Regression scenario: "The game's keys work
+once it is ready" (`tests/features/end-to-end/ready.feature`), red before the
+fix, green after. Checked by ear (2026-12-06): "Listo" is heard whole and the
+game's keys work without switching windows.
+
 ## Retro
 
-- Corrections:
+- Corrections: the first version of the scenario passed without the fix
+  (`Process.MainWindowHandle` can be the tool's window, and the focus passes
+  through the game's for a moment); it now waits 3 s and compares the focused
+  window's title.
 - Escaped: ST-06's plan named it as a risk; no criterion asks for the keyboard.

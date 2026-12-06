@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using AccessiblePlatinum.Launcher;
@@ -34,6 +35,15 @@ public sealed class BizHawkRun : IDisposable
         _speechFile = speechFile;
         _bizHawk = bizHawk;
     }
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetWindowText(IntPtr window, StringBuilder text, int maxCount);
 
     public bool HasExited => _bizHawk.HasExited;
 
@@ -109,6 +119,31 @@ public sealed class BizHawkRun : IDisposable
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Waits `settle` (the tool takes the focus when it opens, and gives it back), then says whether the
+    /// window with the focus is the game's.
+    /// </summary>
+    public bool GameHasFocusAfter(TimeSpan settle)
+    {
+        Thread.Sleep(settle);
+        return !_bizHawk.HasExited && ForegroundIsTheGame();
+    }
+
+    /// <summary>True when the window with the focus is one of BizHawk's that isn't the tool's: the game's.</summary>
+    private bool ForegroundIsTheGame()
+    {
+        var window = GetForegroundWindow();
+        GetWindowThreadProcessId(window, out var process);
+        if (window == IntPtr.Zero || process != _bizHawk.Id)
+        {
+            return false;
+        }
+
+        var title = new StringBuilder(256);
+        GetWindowText(window, title, title.Capacity);
+        return title.ToString() != "Accessible Platinum";
     }
 
     /// <summary>What went wrong, for a failure message: what was heard and BizHawk's window.</summary>
