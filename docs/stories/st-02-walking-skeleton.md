@@ -4,32 +4,46 @@ state: pending
 holder: po
 kind: technical
 ---
-# ST-02 — Walking skeleton: the launcher opens the game with the tool, which speaks
+# ST-02 — The tool, opened in BizHawk, reads memory and says it is ready
 
 [Docs](../index.md) · [Stories](index.md)
 
 Implements [decision 0001](../architecture/decisions/0001-stack.md), points
-3, 4 and 5, and settles its risk about BizHawk issue #3329.
+3 and 4. Depends on ST-01.
 
 ## Acceptance criteria
 
 1. A BizHawk external tool project builds on Windows against BizHawk
    2.11.1, targeting the framework its external tools require; that
    framework is written in [stack.md](../stack.md).
-2. The launcher starts BizHawk 2.11.1 with a ROM path and the tool loaded,
-   with no window interaction.
-3. Once loaded, the tool reads one byte from a memory domain without an
-   exception. If issue #3329 still fails on 2.11.1, the launcher uses a
-   working alternative, and decision 0001 gets a dated revision saying
-   which.
-4. With NVDA running, the tool says that it is ready through NVDA; with no
-   screen reader running, it says it through SAPI.
-5. Speech goes through an `ISpeech` interface that can interrupt the
-   current utterance.
-6. [stack.md](../stack.md) says how the player installs BizHawk and runs the
-   launcher.
+2. Opened by hand from BizHawk's External Tools menu with a ROM running,
+   the tool reads one byte from a memory domain and, only if the read
+   succeeds, says that it is ready.
+3. If the read fails, the tool says that it can't read the game's memory,
+   instead of saying it is ready.
+4. With NVDA running, the speech goes through NVDA; with no screen reader
+   running, it goes through SAPI.
+5. All speech goes through an `ISpeech` interface; a new utterance can
+   interrupt the one being spoken.
+6. The tool's own messages come from a localizable string table, in the
+   Windows display language when a translation exists, otherwise in
+   English; Spanish and English are provided.
+7. [stack.md](../stack.md) says how a developer installs BizHawk 2.11.1 and
+   opens the tool in it.
 
 ## Out of scope
 
+- The launcher and BizHawk issue #3329 (ST-06).
+- Following the ROM's language (ST-03).
 - Reading any game text or state.
 - An installer.
+
+## Retro
+
+- Corrections: split from the original walking skeleton; the launcher and
+  issue #3329 went to ST-06 so each fits the increment and works alone.
+- Repeated questions: none.
+- Escaped: the language of the project's own messages was undecided; the
+  user extended vision principle 5 to cover it.
+- Gates: none yet.
+- Friction: none.

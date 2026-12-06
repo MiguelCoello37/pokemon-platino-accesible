@@ -40,4 +40,7 @@ The game is made accessible incrementally, each step playable on its own:
 4. **Brief and under the player's control.** Speech is short, can be
    interrupted and repeated, and the player chooses how verbose it is.
 5. **The game's own language.** The player hears the text in the language
-   of the ROM they load; nothing assumes a single language.
+   of the ROM they load; nothing assumes a single language. The project's
+   own messages follow the same rule: the ROM's language once it is
+   detected; before that, or with a ROM not supported, the Windows display
+   language; English when no translation exists.
