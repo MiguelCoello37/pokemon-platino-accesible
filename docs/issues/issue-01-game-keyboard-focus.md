@@ -28,10 +28,13 @@ Not checked by ear.
 
 ## Goal
 
-After "Listo", the game's keys work without switching windows. Whether the
-tool lets the keys through or gives the focus to the game is the product
-owner's call: with the first, keys pressed while reading the tool's window
-also reach the game.
+After "Listo", the game's keys work without switching windows: when the game
+starts, the focus goes to the game's window by itself (the user's choice,
+2026-12-06, over letting the keys through from the tool's window, where the
+screen reader could speak at every arrow key). "Listo. Platino, español" is
+still heard whole, although the screen reader may say the window's title.
+
+It goes before [ST-07](../stories/st-07-rowan-speech.md).
 
 ## Retro
 

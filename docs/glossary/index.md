@@ -16,6 +16,7 @@ create its file and add its row here.
 | [speech](speech.md) | What the project makes the player hear, through a screen reader or text-to-speech. | voice, audio (audio is also the game's own sound) |
 | [verbosity](verbosity.md) | How much speech a given event produces, chosen by the player. | detail level |
 | [text box](text-box.md) | A window where the game shows dialogue or a sign's text. | dialog, popup |
+| [page](page.md) | The text a text box adds between one stop and the next, where the game waits for A or goes on by itself; a line kept from before isn't part of it. | paragraph, chunk, screen |
 | [menu](menu.md) | A list of options on screen with one selected; includes battle menus. | panel |
 | [navigation aid](navigation-aid.md) | Speech that helps move around the overworld without sight, pointing only at what is on screen. | cheat, hint |
 | [overworld](overworld.md) | The map the player walks around in, outside menus and battles. | world, map screen |

@@ -5,6 +5,9 @@
 When to consult: to find what to build next, what is in flight, or what a
 past story promised. The table is in build order.
 
+ST-07 to ST-14 share one goal: a blind player starts a new game on their
+own, from the main menu until their character appears in the bedroom.
+
 | Story | Kind | State |
 |---|---|---|
 | [ST-01](st-01-solution-skeleton.md) — Solution skeleton with the core, its acceptance suite and the pending tag | technical | implemented |
@@ -13,3 +16,11 @@ past story promised. The table is in build order.
 | [ST-06](st-06-launcher.md) — The launcher opens the player's ROM in BizHawk with the tool loaded | technical | implemented |
 | [ST-03](st-03-rom-version-detection.md) — ROM version detection and the first address table | technical | implemented |
 | [ST-04](st-04-end-to-end-suite.md) — Local end-to-end suite against the real game | technical | implemented |
+| [ST-07](st-07-rowan-speech.md) — Hear Professor Rowan's speech as it appears | functional | ready |
+| [ST-08](st-08-repeat-speech.md) — Repeat what was just said with one key | functional | pending |
+| [ST-09](st-09-list-options.md) — Hear the options of a list | functional | pending |
+| [ST-10](st-10-touch-key.md) — Open Rowan's Poké Ball with a key | functional | pending |
+| [ST-11](st-11-boy-or-girl.md) — Hear whether the boy or the girl is selected | functional | pending |
+| [ST-12](st-12-write-a-name.md) — Write a name on the game's keyboard | functional | pending |
+| [ST-13](st-13-main-menu.md) — Hear the title screen and the main menu | functional | pending |
+| [ST-14](st-14-full-screen-texts.md) — Hear the new game's full-screen texts | functional | pending |

@@ -1,0 +1,78 @@
+Feature: Text boxes
+  The player hears what the game writes in a text box, one page at a time, as
+  each page appears. The texts here are invented: the game's own text never
+  enters the repository.
+
+  Background:
+    Given the game's memory holds a ROM header with game code "CPUS" and revision 0
+    And the tool has started
+
+  # ST-07: AC 1
+  @pending
+  Scenario: A page is heard whole as soon as it starts to appear
+    When the game has written only "Bue" of the page "Buenos días a todos"
+    Then the player hears "Buenos días a todos"
+
+  # ST-07: AC 2
+  @pending
+  Scenario: A page is heard once
+    Given the player has heard the page "Buenos días a todos" start
+    When the game finishes writing the page
+    And the game waits for the player to press A
+    Then the player has heard "Buenos días a todos" 1 time
+
+  # ST-07: AC 2
+  @pending
+  Scenario: Hurrying the writing neither cuts nor repeats the page
+    Given the player has heard the page "Buenos días a todos" start
+    When the player presses A while the game is still writing the page
+    And the game finishes writing the page
+    Then the player has heard "Buenos días a todos" 1 time
+    And nothing interrupted "Buenos días a todos"
+
+  # ST-07: AC 2
+  @pending
+  Scenario: The same text on a later page is heard again
+    Given the game waits for A after the page "Vamos allá"
+    When the player presses A and the game starts the page "Vamos allá"
+    Then the player has heard "Vamos allá" 2 times
+
+  # ST-07: AC 3
+  @pending
+  Scenario: A line that stays on screen isn't heard again
+    Given the game waits for A after a page with the lines "Hoy hace sol" and "y no hay nubes"
+    When the player presses A and the game keeps the line "y no hay nubes" and adds "ni una gota de viento"
+    Then the last thing the player hears is "ni una gota de viento"
+
+  # ST-07: AC 4
+  @pending
+  Scenario: Going on interrupts the page being spoken
+    Given the game waits for A after the page "Buenos días a todos"
+    And the player is still hearing "Buenos días a todos"
+    When the player presses A and the game starts the page "Hoy hace sol"
+    Then "Hoy hace sol" interrupts "Buenos días a todos"
+
+  # ST-07: AC 5
+  @pending
+  Scenario: Text that goes on by itself doesn't interrupt
+    Given the player is still hearing the page "Buenos días a todos"
+    When the game starts the page "Hoy hace sol" without the player pressing A
+    Then the player hears "Hoy hace sol" after "Buenos días a todos"
+    And nothing interrupted "Buenos días a todos"
+
+  # ST-07: AC 6
+  @pending
+  Scenario Outline: A page is heard as continuous text
+    When the game starts a page with the lines "<first>" and "<second>"
+    Then the player hears "<heard>"
+
+    Examples:
+      | first          | second          | heard                         |
+      | Hoy hace sol   | y no hay nubes  | Hoy hace sol y no hay nubes   |
+      | ¿Qué tal, Íñi? | ¡Qué pingüino!… | ¿Qué tal, Íñi? ¡Qué pingüino!… |
+
+  # ST-07: AC 6
+  @pending
+  Scenario: A symbol that speech can't say is left out
+    When the game starts the page "Hoy hace sol" with a symbol that speech can't say after "Hoy"
+    Then the player hears "Hoy hace sol"
