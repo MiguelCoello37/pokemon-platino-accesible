@@ -1,6 +1,6 @@
 ---
 id: ST-01
-state: planned
+state: in progress
 kind: technical
 plan: docs/plans/core/st-01-solution-skeleton.md
 ---
