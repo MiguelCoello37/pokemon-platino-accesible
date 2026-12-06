@@ -1,6 +1,7 @@
 ---
 id: ST-03
 state: ready
+holder: st-03
 kind: technical
 ---
 # ST-03 — ROM version detection and the first address table
