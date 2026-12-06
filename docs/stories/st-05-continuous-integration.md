@@ -1,6 +1,6 @@
 ---
 id: ST-05
-state: planned
+state: in progress
 kind: technical
 plan: docs/plans/core/st-05-continuous-integration.md
 ---
