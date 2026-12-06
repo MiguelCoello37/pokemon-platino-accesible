@@ -26,6 +26,7 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
     private static readonly TimeSpan HandOverDelay = TimeSpan.FromMilliseconds(1500);
 
     private readonly TolkSpeech _speech = new();
+    private readonly Timer _handOver = new();
     private readonly ISpeech _spoken;
 
     private readonly TextBox _lastMessage = new()
@@ -64,13 +65,18 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
 
         // BizHawk gives the game no keys while a tool has the focus (ISSUE-01): after the
         // window has been found by the screen reader and "Listo" has started, hand it over.
-        var handOver = new Timer { Interval = (int)HandOverDelay.TotalMilliseconds };
-        handOver.Tick += (_, _) =>
+        _handOver.Interval = (int)HandOverDelay.TotalMilliseconds;
+        _handOver.Tick += (_, _) =>
         {
-            handOver.Dispose();
-            Application.OpenForms.Cast<Form>().FirstOrDefault(form => form.GetType().Name == MainFormTypeName)?.Activate();
+            _handOver.Stop();
+
+            // Only if the player is still in this window: a move of theirs wins.
+            if (ContainsFocus)
+            {
+                Application.OpenForms.Cast<Form>().FirstOrDefault(form => form.GetType().Name == MainFormTypeName)?.Activate();
+            }
         };
-        handOver.Start();
+        _handOver.Start();
     }
 
     protected override void Dispose(bool disposing)
@@ -78,6 +84,7 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
         if (disposing)
         {
             _speech.Dispose();
+            _handOver.Dispose();
         }
 
         base.Dispose(disposing);

@@ -40,8 +40,8 @@
 
 ## 4. Risks
 
-- **[ISSUE-01](../../issues/issue-01-game-keyboard-focus.md)** touches
-  `AccessiblePlatinumTool` too and goes first: start from its result.
+- **[ISSUE-01](../../issues/issue-01-game-keyboard-focus.md)** (resolved) touched
+  `AccessiblePlatinumTool` too: start from its result.
 - **An exception in `AfterFrame`** would come back 60 times a second as a BizHawk
   window. The core validates every pointer before following it, and the by-ear
   check starts from the boot, when the memory isn't ready.

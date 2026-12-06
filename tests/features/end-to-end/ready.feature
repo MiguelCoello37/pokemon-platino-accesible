@@ -10,7 +10,7 @@ Feature: Ready, with the real game
 
   # ISSUE-01
   @e2e
-  Scenario: The game's keys work once it is ready
+  Scenario: The game has the focus once it is ready
     Given the player's ROM and a save state
     When BizHawk starts with them and the tool
     Then the player hears "Listo. Platino, español"

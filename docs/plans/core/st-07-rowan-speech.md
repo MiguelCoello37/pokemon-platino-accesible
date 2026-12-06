@@ -157,8 +157,9 @@ option chosen in a list with A counts as going on.
 
 ## 4. Risks
 
-- **[ISSUE-01](../../issues/issue-01-game-keyboard-focus.md) is open** and goes
-  first: without it the player can't press A without switching windows.
+- **[ISSUE-01](../../issues/issue-01-game-keyboard-focus.md) is resolved**: the
+  tool hands the focus to the game, so the player can press A without switching
+  windows.
 - **NVDA cuts the speech at every key press**, before the tool knows of it
   (`keyboardHandler.py`, `_get_speechEffectWhenExecuted`), and BizHawk's A is the
   X key. So hurrying with the keyboard cuts the page, whatever the core does. The

@@ -143,6 +143,7 @@ public sealed class BizHawkRun : IDisposable
 
         var title = new StringBuilder(256);
         GetWindowText(window, title, title.Capacity);
+        // The tool's name: AccessiblePlatinumTool.ToolName, which this net8.0 project can't reference.
         return title.ToString() != "Accessible Platinum";
     }
 
