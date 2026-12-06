@@ -1,6 +1,7 @@
 ---
 id: ST-06
 state: ready
+holder: tl
 kind: technical
 ---
 # ST-06 — The launcher opens the player's ROM in BizHawk with the tool loaded
