@@ -1,8 +1,10 @@
 ---
 id: ST-01
-state: in progress
+state: implemented
+date: 2026-12-06
 kind: technical
 plan: docs/plans/core/st-01-solution-skeleton.md
+scenarios: tests/features/memory-check.feature
 ---
 # ST-01 — Solution skeleton with the core, its acceptance suite and the pending tag
 
@@ -11,6 +13,10 @@ plan: docs/plans/core/st-01-solution-skeleton.md
 Implements [decision 0001](../architecture/decisions/0001-stack.md), points 7, 8 and 9.
 
 **Plan:** [core](../plans/core/st-01-solution-skeleton.md)
+
+## Gherkin
+
+- [tests/features/memory-check.feature](../../tests/features/memory-check.feature)
 
 ## Acceptance criteria
 

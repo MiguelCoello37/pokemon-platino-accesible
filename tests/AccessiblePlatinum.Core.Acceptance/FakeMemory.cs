@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using AccessiblePlatinum.Core;
 
 namespace AccessiblePlatinum.Core.Acceptance;
 
