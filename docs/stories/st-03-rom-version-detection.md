@@ -1,7 +1,6 @@
 ---
 id: ST-03
-state: ready
-holder: st-03
+state: planned
 kind: technical
 plan: docs/plans/core/st-03-rom-version-detection.md
 ---
