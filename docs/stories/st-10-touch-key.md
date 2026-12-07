@@ -1,7 +1,6 @@
 ---
 id: ST-10
-state: ready
-holder: tl-st-10
+state: pending
 scenarios: tests/features/touch-screen.feature
 ---
 # ST-10 — Open Rowan's Poké Ball with a key
