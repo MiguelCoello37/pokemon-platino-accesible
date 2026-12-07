@@ -34,6 +34,7 @@ public sealed class TextBoxSteps
     public void GivenThePlayerIsStillHearing(string text) =>
         Assert.That(_speech.Said.Last().Text, Is.EqualTo(text), "the last thing said");
 
+    [Given("the game has written only {string} of the page {string}")]
     [When("the game has written only {string} of the page {string}")]
     public void WhenTheGameHasWrittenOnly(string written, string page) =>
         _game.StartPage(TextBoxGame.Page(page), written.Length);
@@ -66,6 +67,7 @@ public sealed class TextBoxSteps
     }
 
     // A line kept on screen isn't written again: only the added one is in the next page.
+    [Given("the player presses A and the game keeps the line {string} and adds {string}")]
     [When("the player presses A and the game keeps the line {string} and adds {string}")]
     public void WhenTheGameKeepsALine(string kept, string added)
     {
@@ -84,8 +86,39 @@ public sealed class TextBoxSteps
     [When("a new text box opens with the page {string}")]
     public void WhenANewTextBoxOpens(string page) => _game.OpenNewTextBox(TextBoxGame.Page(page), written: 1);
 
+    [When("an empty text box opens")]
+    public void WhenAnEmptyTextBoxOpens() => _game.OpenEmptyTextBox();
+
+    [Given("the player presses A and the page stays on screen with a list of options")]
+    public void GivenThePageStaysOnScreenWithOptions()
+    {
+        _game.PressA();
+        _game.KeepPageOnScreenWithOptions();
+    }
+
+    [When("the game goes to another screen")]
+    public void WhenTheGameGoesToAnotherScreen() => _game.GoToAnotherScreen();
+
+    // T is a request of the player, with no frame in between.
+    [Given("the player presses T")]
+    [When("the player presses T")]
+    [When("the player presses T again while the repetition is being spoken")]
+    public void WhenThePlayerPressesT() => _tool.Game!.RepeatPage();
+
+    [Given("the game starts the page {string} without the player pressing A")]
     [When("the game starts the page {string} without the player pressing A")]
     public void WhenTheGameStartsWithoutPressing(string page) => _game.StartPage(TextBoxGame.Page(page), written: 1);
+
+    [When("the game starts the page {string}")]
+    public void WhenTheGameStarts(string page) => _game.StartPage(TextBoxGame.Page(page), written: 1);
+
+    [Given("the player has heard only the tool's own message")]
+    [Then("the player has heard only the tool's own message, 1 time")]
+    public void ThenThePlayerHasHeardOnlyTheToolsMessage()
+    {
+        Assert.That(_tool.MessagesAtStart, Is.EqualTo(1), "the tool's own messages at the start");
+        Assert.That(_speech.Said, Has.Count.EqualTo(1), "what the player has heard");
+    }
 
     [When("the game starts a page with the lines {string} and {string}")]
     public void WhenTheGameStartsAPageWithLines(string first, string second) =>
@@ -98,6 +131,7 @@ public sealed class TextBoxSteps
     [When("the game starts a page with only a symbol that speech can't say")]
     public void WhenTheGameStartsAPageWithOnlyASymbol() => _game.StartPage(TextBoxGame.OnlyASymbol(), written: 0);
 
+    [Given("the player has heard {string} {int} time(s)")]
     [Then("the player has heard {string} {int} time(s)")]
     public void ThenThePlayerHasHeardTimes(string text, int times) =>
         Assert.That(_speech.Said.Count(s => s.Text == text), Is.EqualTo(times));
@@ -116,6 +150,14 @@ public sealed class TextBoxSteps
         var second = _speech.Said.FindLastIndex(s => s.Text == later);
         Assert.That(second, Is.GreaterThan(first), $"\"{later}\" wasn't heard after \"{earlier}\"");
         Assert.That(_speech.Said[second].Interrupt, Is.True, $"\"{later}\" didn't interrupt");
+    }
+
+    [Then("the repetition of {string} interrupts what was being spoken")]
+    public void ThenTheRepetitionInterrupts(string text)
+    {
+        var last = _speech.Said.Last();
+        Assert.That(last.Text, Is.EqualTo(text), "the last thing said");
+        Assert.That(last.Interrupt, Is.True, $"the repetition of \"{text}\" didn't interrupt");
     }
 
     [Then("the player hears {string} after {string}")]

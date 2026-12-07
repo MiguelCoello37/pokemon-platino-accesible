@@ -2,7 +2,8 @@ namespace AccessiblePlatinum.Core;
 
 /// <summary>
 /// Says each page of a text box as the game starts it, once, and whether it
-/// interrupts what is being said. Keeps what it saw in the last frame.
+/// interrupts what is being said; says the page on screen again when asked.
+/// Keeps what it saw in the last frame.
 /// </summary>
 internal sealed class TextBoxSpeech
 {
@@ -15,6 +16,7 @@ internal sealed class TextBoxSpeech
     private readonly AddressTable _addresses;
     private readonly ISpeech _speech;
     private readonly SlotHistory[] _slots = new SlotHistory[TextPrinters.SlotCount];
+    private readonly PageOnScreen _pageOnScreen = new();
 
     private ushort _previousButtons;
     private bool _previousWriting;
@@ -53,6 +55,7 @@ internal sealed class TextBoxSpeech
             if (view is null)
             {
                 history.Forget();
+                _pageOnScreen.PrinterGone(slot, _memory);
                 continue;
             }
 
@@ -62,14 +65,17 @@ internal sealed class TextBoxSpeech
             }
 
             writing = true;
-            spoken &= SayIfNewPage(history, view);
+            spoken &= SayIfNewPage(slot, history, view);
         }
 
         _previousWriting = writing;
         return spoken;
     }
 
-    private bool SayIfNewPage(SlotHistory history, TextPrinterView view)
+    /// <summary>Says the page on screen again, interrupting. False when it couldn't be spoken; with no page, says nothing.</summary>
+    public bool RepeatPage() => _pageOnScreen.Text is not { } text || _speech.Speak(text, interrupt: true);
+
+    private bool SayIfNewPage(int slot, SlotHistory history, TextPrinterView view)
     {
         var page = GamePage.Holding(view.Characters, view.NextIndex);
         var isNew = history.IsNewPage(view.TextAddress, page.Start, view.NextIndex);
@@ -79,7 +85,14 @@ internal sealed class TextBoxSpeech
             return true;
         }
 
+        // What follows the text's last stop isn't a page: the page before stays on screen.
+        if (page.Start >= view.Characters.Length)
+        {
+            return true;
+        }
+
         var text = GameText.Speech(view.Characters, page.Start, page.End);
+        _pageOnScreen.Started(slot, text.Length == 0 ? null : text, TextBoxPlace.Read(_memory, view.WindowAddress));
         if (text.Length == 0)
         {
             return true;

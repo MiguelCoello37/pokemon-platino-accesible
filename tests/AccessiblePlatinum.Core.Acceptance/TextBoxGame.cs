@@ -6,7 +6,8 @@ namespace AccessiblePlatinum.Core.Acceptance;
 
 /// <summary>
 /// The game writing text boxes, as far as the tool can tell from its memory: a
-/// text printer in the first slot, the text it is writing, and the pressed buttons.
+/// text printer in the first slot, the text it is writing, the pressed buttons,
+/// and the text box's cells on its layer's tilemap.
 /// Addresses, offsets and character codes are plain numbers here on purpose, as
 /// for the header: a wrong one in the core must not hide behind a shared constant.
 /// Every change calls the tool once, as one emulated frame.
@@ -20,6 +21,9 @@ public sealed class TextBoxGame
     // Where this fake puts its structures, inside main RAM.
     private const uint TaskAddress = 0x02100000;
     private const uint PrinterAddress = 0x02101000;
+    private const uint WindowAddress = 0x02102000;
+    private const uint BgConfigAddress = 0x02103000;
+    private const uint TilemapAddress = 0x02104000;
     private const uint FirstTextAddress = 0x02200000;
     private const uint SecondTextAddress = 0x02300000;
     private const int ZerosBeforeText = 4096;
@@ -38,10 +42,24 @@ public sealed class TextBoxGame
     private const ushort ButtonA = 1;
     private const ushort ButtonB = 2;
 
+    // Rowan's text box in the user's ROM (plan core/st-08, section 1): layer 0,
+    // left 2, top 19, 27 cells wide, 4 high, palette 6, first tile 0x36D.
+    private const byte Layer = 0;
+    private const byte Left = 2;
+    private const byte Top = 19;
+    private const byte Width = 27;
+    private const byte Height = 4;
+    private const byte Palette = 6;
+    private const ushort BaseTile = 0x36D;
+
     private readonly FakeMemory _memory;
     private readonly ToolSession _tool;
     private readonly List<ushort> _text = new();
     private bool _open;
+    private bool _windowWiped;
+    private bool _boxDrawn;
+    private bool _everDrawn;
+    private bool _tilemapFreed;
     private uint _textAddress = SecondTextAddress;
     private int _stopIndex;
     private int _pointer;
@@ -121,9 +139,11 @@ public sealed class TextBoxGame
         Changed();
     }
 
+    /// <summary>The text printer ends and the text box is erased: its cells are filled with 0.</summary>
     public void CloseTextBox()
     {
         _open = false;
+        _boxDrawn = false;
         Changed();
     }
 
@@ -131,6 +151,36 @@ public sealed class TextBoxGame
     {
         OpenTextBox();
         StartPage(page, written);
+    }
+
+    /// <summary>
+    /// After a "wait, clear", the page stays on screen under a list of options:
+    /// one frame with the pointer at the text's end, still writing; then the text
+    /// printer ends, its window is wiped and the cells stay.
+    /// </summary>
+    public void KeepPageOnScreenWithOptions()
+    {
+        _pointer = _text.Count;
+        _state = StateWriting;
+        Changed();
+
+        _open = false;
+        _windowWiped = true;
+        Changed();
+    }
+
+    /// <summary>The game leaves for another screen: the layer's tilemap is freed, its old cells left where they were.</summary>
+    public void GoToAnotherScreen()
+    {
+        _tilemapFreed = true;
+        Changed();
+    }
+
+    /// <summary>A text box is drawn in the same place with no text printer.</summary>
+    public void OpenEmptyTextBox()
+    {
+        DrawTextBox();
+        Changed();
     }
 
     public void PressA() => Press(ButtonA);
@@ -169,8 +219,17 @@ public sealed class TextBoxGame
     private void OpenTextBox()
     {
         _open = true;
+        _windowWiped = false;
+        DrawTextBox();
         _text.Clear();
         _textAddress = _textAddress == FirstTextAddress ? SecondTextAddress : FirstTextAddress;
+    }
+
+    private void DrawTextBox()
+    {
+        _boxDrawn = true;
+        _everDrawn = true;
+        _tilemapFreed = false;
     }
 
     private void Changed()
@@ -187,6 +246,12 @@ public sealed class TextBoxGame
             WriteUInt32(SlotsAddress + 4 * slot, slot == 0 && _open ? TaskAddress : 0);
         }
 
+        if (_everDrawn)
+        {
+            WriteWindow();
+            WriteLayer();
+        }
+
         if (!_open)
         {
             return;
@@ -194,6 +259,7 @@ public sealed class TextBoxGame
 
         WriteUInt32(TaskAddress + 0x10, PrinterAddress);
         WriteUInt32(PrinterAddress + 0x00, _textAddress + 8 + 2 * (uint)_pointer);
+        WriteUInt32(PrinterAddress + 0x04, WindowAddress);
         _memory.Write(PrinterAddress + 0x28, _state);
         _memory.Write(PrinterAddress + 0x2C, 0);
 
@@ -212,6 +278,45 @@ public sealed class TextBoxGame
         }
 
         WriteUInt16(_textAddress + 8 + 2 * (uint)_text.Count, Terminator);
+    }
+
+    // Window: the BgConfig pointer, the layer, left, top, width, height, palette, then the first tile.
+    private void WriteWindow()
+    {
+        var fields = new byte[] { Layer, Left, Top, Width, Height, Palette };
+        WriteUInt32(WindowAddress + 0x00, _windowWiped ? 0 : BgConfigAddress);
+        for (uint i = 0; i < fields.Length; i++)
+        {
+            _memory.Write(WindowAddress + 0x04 + i, _windowWiped ? (byte)0 : fields[i]);
+        }
+
+        WriteUInt16(WindowAddress + 0x0A, _windowWiped ? (ushort)0 : BaseTile);
+    }
+
+    // BgConfig: 8 layers from 0x08, 0x2C bytes each: the tilemap pointer, and the type (0, plain) at 0x14.
+    // A cell of the tilemap: tile + (palette << 12), 2 bytes, at 2 * (32 * top + left). A freed tilemap keeps its old bytes.
+    private void WriteLayer()
+    {
+        var layer = BgConfigAddress + 0x08 + 0x2Cu * Layer;
+        for (uint offset = 0; offset < 0x2C; offset++)
+        {
+            _memory.Write(layer + offset, 0);
+        }
+
+        WriteUInt32(layer + 0x00, _tilemapFreed ? 0 : TilemapAddress);
+        if (_tilemapFreed)
+        {
+            return;
+        }
+
+        for (uint row = 0; row < Height; row++)
+        {
+            for (uint column = 0; column < Width; column++)
+            {
+                var cell = _boxDrawn ? (ushort)((BaseTile + row * Width + column) | (Palette << 12)) : (ushort)0;
+                WriteUInt16(TilemapAddress + 2 * (32 * (Top + row) + Left + column), cell);
+            }
+        }
     }
 
     private void WriteUInt16(uint address, ushort value)

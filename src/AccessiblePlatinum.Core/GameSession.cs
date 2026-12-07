@@ -30,6 +30,18 @@ public sealed class GameSession
         return new GameSession(start, textBoxes);
     }
 
+    /// <summary>
+    /// Says the page on screen again, interrupting; with none, says nothing. It can
+    /// be called at any moment between two frames, also with the game paused.
+    /// </summary>
+    public void RepeatPage()
+    {
+        if (_textBoxes is not null && !_textBoxes.RepeatPage())
+        {
+            WindowText = Messages.Text(MessageId.SpeechUnavailable, _language);
+        }
+    }
+
     /// <summary>Called once per emulated frame.</summary>
     public void AfterFrame()
     {

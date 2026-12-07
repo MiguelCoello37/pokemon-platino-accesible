@@ -49,6 +49,10 @@ Depends on ST-07.
 - + tests/features/text-boxes.feature: T pressed again starts the page over
 - + tests/features/text-boxes.feature: Going on interrupts the repetition
 - + tests/features/text-boxes.feature: T repeats the page on screen when the text went on by itself
+- + tests/features/text-boxes.feature: T repeats a question while its options are on screen
+- + tests/features/text-boxes.feature: T says nothing once the game has gone to another screen
+- + tests/features/text-boxes.feature: T says nothing on a page with only a symbol
+- + tests/features/text-boxes.feature: T doesn't bring back a page when an empty text box opens
 
 ## Out of scope
 

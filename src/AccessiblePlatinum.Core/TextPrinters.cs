@@ -1,14 +1,15 @@
 namespace AccessiblePlatinum.Core;
 
-/// <summary>What a text printer is writing: its text, where it has got to, and whether it waits for A.</summary>
+/// <summary>What a text printer is writing: its text, where it has got to, whether it waits for A, and where its text box is.</summary>
 internal sealed class TextPrinterView
 {
-    public TextPrinterView(uint textAddress, ushort[] characters, int nextIndex, bool waiting)
+    public TextPrinterView(uint textAddress, ushort[] characters, int nextIndex, bool waiting, uint windowAddress)
     {
         TextAddress = textAddress;
         Characters = characters;
         NextIndex = nextIndex;
         Waiting = waiting;
+        WindowAddress = windowAddress;
     }
 
     /// <summary>Where the text starts in the game's memory.</summary>
@@ -20,6 +21,9 @@ internal sealed class TextPrinterView
     public int NextIndex { get; }
 
     public bool Waiting { get; }
+
+    /// <summary>The address of the window the printer writes in: where its text box is. 0 when it can't be read.</summary>
+    public uint WindowAddress { get; }
 }
 
 /// <summary>
@@ -31,14 +35,12 @@ internal static class TextPrinters
 {
     public const int SlotCount = 8;
 
-    private const uint MainRamStart = 0x02000000;
-    private const uint MainRamEnd = 0x023FFFFF;
-
     // SysTask.param: the text printer.
     private const uint TaskPrinterOffset = 0x10;
 
-    // TextPrinter: the next character (a pointer), the state and the slot.
+    // TextPrinter: the next character (a pointer), its window (a pointer), the state and the slot.
     private const uint PrinterNextCharacterOffset = 0x00;
+    private const uint PrinterWindowOffset = 0x04;
     private const uint PrinterStateOffset = 0x28;
     private const uint PrinterIdOffset = 0x2C;
     private const byte FirstWaitingState = 1;
@@ -70,14 +72,16 @@ internal static class TextPrinters
             return null;
         }
 
-        return ReadText(memory, next, waiting: state >= FirstWaitingState && state <= LastWaitingState);
+        // A window that can't be read leaves the page without a place; the text is still read.
+        var window = ReadPointer(memory, printer + PrinterWindowOffset, out var address) ? address : 0;
+        return ReadText(memory, next, waiting: state >= FirstWaitingState && state <= LastWaitingState, window);
     }
 
-    private static TextPrinterView? ReadText(IMemory memory, uint next, bool waiting)
+    private static TextPrinterView? ReadText(IMemory memory, uint next, bool waiting, uint window)
     {
         // The text starts at the nearest integrity value before the pointer, within the largest text the game allocates.
         var blockLength = (uint)(MaxCharacters * CharacterSize + StringCharactersOffset);
-        var blockStart = next - MainRamStart > blockLength ? next - blockLength : MainRamStart;
+        var blockStart = next - MainRam.Start > blockLength ? next - blockLength : MainRam.Start;
         var block = new byte[next - blockStart];
         if (!memory.TryReadBytes(blockStart, block))
         {
@@ -88,14 +92,14 @@ internal static class TextPrinters
         {
             if (ReadLittleEndian(block, at, sizeof(uint)) == StringIntegrity)
             {
-                return ReadFrom(memory, blockStart + (uint)(at - StringIntegrityOffset), next, block, at, waiting);
+                return ReadFrom(memory, blockStart + (uint)(at - StringIntegrityOffset), next, block, at, waiting, window);
             }
         }
 
         return null;
     }
 
-    private static TextPrinterView? ReadFrom(IMemory memory, uint text, uint next, byte[] block, int integrityAt, bool waiting)
+    private static TextPrinterView? ReadFrom(IMemory memory, uint text, uint next, byte[] block, int integrityAt, bool waiting, uint window)
     {
         var length = (int)ReadLittleEndian(block, integrityAt - StringIntegrityOffset + StringLengthOffset, sizeof(ushort));
         var written = (int)(next - (text + StringCharactersOffset));
@@ -116,7 +120,7 @@ internal static class TextPrinters
             characters[i] = (ushort)ReadLittleEndian(bytes, i * CharacterSize, sizeof(ushort));
         }
 
-        return new TextPrinterView(text, characters, written / CharacterSize, waiting);
+        return new TextPrinterView(text, characters, written / CharacterSize, waiting, window);
     }
 
     private static bool ReadPointer(IMemory memory, uint address, out uint pointer)
@@ -125,7 +129,7 @@ internal static class TextPrinters
         if (memory.TryReadBytes(address, bytes))
         {
             pointer = ReadLittleEndian(bytes, 0, PointerSize);
-            return pointer >= MainRamStart && pointer <= MainRamEnd;
+            return MainRam.Contains(pointer);
         }
 
         pointer = 0;

@@ -179,3 +179,43 @@ Feature: Text boxes
     When the player presses T
     Then the repetition of "Hoy hace sol" interrupts what was being spoken
     And the player has heard "Buenos días a todos" 1 time
+
+  # ST-08: core plan D1
+  @pending
+  Scenario: T repeats a question while its options are on screen
+    Given the game waits for A after the page "Hoy hace sol"
+    And the player presses A and the page stays on screen with a list of options
+    When the player presses T
+    Then the player has heard "Hoy hace sol" 2 times
+
+  # ST-08: core plan D2
+  @pending
+  Scenario: T says nothing once the game has gone to another screen
+    Given the game waits for A after the page "Hoy hace sol"
+    And the player presses A and the page stays on screen with a list of options
+    And the player presses T
+    And the player has heard "Hoy hace sol" 2 times
+    When the game goes to another screen
+    And the player presses T
+    Then the player has heard "Hoy hace sol" 2 times
+
+  # ST-08: core plan D3
+  @pending
+  Scenario: T says nothing on a page with only a symbol
+    Given the game waits for A after the page "Hoy hace sol"
+    And the player presses T
+    And the player has heard "Hoy hace sol" 2 times
+    When the game starts a page with only a symbol that speech can't say
+    And the player presses T
+    Then the player has heard "Hoy hace sol" 2 times
+
+  # ST-08: core plan D4
+  @pending
+  Scenario: T doesn't bring back a page when an empty text box opens
+    Given the game waits for A after the page "Hoy hace sol"
+    And the player presses T
+    And the player has heard "Hoy hace sol" 2 times
+    When the player presses A and the text box closes
+    And an empty text box opens
+    And the player presses T
+    Then the player has heard "Hoy hace sol" 2 times
