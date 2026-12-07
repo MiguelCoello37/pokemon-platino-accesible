@@ -258,20 +258,20 @@ With the user, the Spanish Platinum and the launcher built with this change:
 
 ## 6. Steps
 
-- [ ] 1 — The three scenarios of §5 and their lines in the story's delta; the
+- [x] 1 — The three scenarios of §5 and their lines in the story's delta; the
   "list" glossary entry; the steps, `ListGame` and the two changed steps. With
   `ACCESSIBLE_PLATINUM_RUN_PENDING=1` the thirteen are red because no option is
   heard, and ST-07's and ST-08's are green.
-- [ ] 2 — `LittleEndian`, `MainRam.TryReadPointer`, `GameString`, `NewPresses` and
+- [x] 2 — `LittleEndian`, `MainRam.TryReadPointer`, `GameString`, `NewPresses` and
   `GameSpeech`, with no change in what is said: everything that was green stays
   green.
-- [ ] 3 — `ScreenData`, `ListMenus`, `RowanLists`, `ListOption`, and `ListSpeech`
+- [x] 3 — `ScreenData`, `ListMenus`, `RowanLists`, `ListOption`, and `ListSpeech`
   with rules 1 and 2.
-- [ ] 4 — Rules 3 and 4, and the option in `Repeat`: all green. `dotnet test` and
+- [x] 4 — Rules 3 and 4, and the option in `Repeat`: all green. `dotnet test` and
   `dotnet format --verify-no-changes` clean.
-- [ ] 5 — `stack.md`: the lists in "Hear a new game", with the checks by ear; item 2
+- [x] 5 — `stack.md`: the lists in "Hear a new game", with the checks by ear; item 2
   of ST-08's checks there says T now adds the option.
-- [ ] 6 — On Windows: build the launcher, the end-to-end suite green, and the
+- [x] 6 — On Windows: build the launcher, the end-to-end suite green, and the
   checks by ear with the user.
 
 ## 7. Open questions
@@ -296,6 +296,39 @@ The user approved D1, and leaving NVDA's cut with a held key as it is (§4), on
 - **D5** — One plan: the tool already passes frames and T to the core.
 
 ## 9. Implementation
+
+As designed, with these differences:
+
+- **Steps 3 and 4 landed in one commit**: the four rules are a dozen lines of
+  `ListSpeech`, with no reason to keep rules 3 and 4 apart.
+- **`Buttons` has a file of its own**, beside `NewPresses`; `NewPresses` returns
+  every button that went down, and each caller looks at those it uses (review 19).
+- **`ListView` holds the option's characters**, in a file of its own, and
+  `ListSpeech` decodes them, as `TextBoxSpeech` does for pages (reviews 5, 17).
+- **`GameSession.RepeatPage` is `GameSession.Repeat`** now, and the tool calls it
+  so: the user chose to rename it in this story (review 3). It is the one change
+  in the tool, against D5; the tool built and the end-to-end suite passed.
+- **The fakes write numbers through `FakeMemory.WriteUInt16/32`**, and the tool's
+  window text is copied by the step that makes a list appear (reviews 6, 20).
+- **The trace confirms the fake's selection**: in the user's ROM Rowan's lists
+  move `cursorPos` (0x2E) and keep `listPos` (0x2C) at 0, which is what
+  `ListGame` writes (review 10).
+- **Reading `heldKeys` passes every scenario**, contrary to §5 ("an implementation
+  that reads the wrong one fails"): new presses are the buttons that went down
+  since the frame before, and a button goes down in `heldKeys` in the same frame
+  as in `pressedKeys`. Reading `pressedKeysRepeatable` does fail ("Holding the key
+  at the end of the list doesn't repeat the option"), and so does dropping D2's
+  window check ("Another screen isn't heard as a list"): both tried on purpose.
+- **The reviews ran before step 6**, so the user listened once, to the code after
+  the fixes.
+- **Criterion 6, the Poké Ball**: a script on a hidden, silent BizHawk loaded a
+  state at the Poké Ball, touched it (§1) and saved 10 frames later in slot 2 of
+  the launcher's BizHawk; the user loaded it with F2. `stack.md` still mentions the
+  mouse: the user kept it (review 9).
+- **Checked by ear** on 2026-12-07, with NVDA and with SAPI: the six checks of §5
+  as `stack.md` lists them. Once, at the first list, the arrows read "Listo": the
+  focus was in the tool's window, and two Alt+Tab fixed it. No focus code changed
+  in this story; it is left for the bug lane (§11).
 
 ## 10. Review
 
@@ -345,8 +378,18 @@ The project spec review found nothing beyond these.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: the user asked to see the 21 review findings one by one, and
+  chose two outcomes other than the recommended one (rename `RepeatPage` now;
+  keep `stack.md`'s mouse). A finding put in code terms (`listPos`) wasn't
+  understood: the internal ones were then left to the developer.
+- Repeated questions: none.
+- Escaped: the keyboard focus was found in the tool's window at the first list,
+  with arrows reading "Listo" (§9); ISSUE-01's hand-over is the suspect, and no
+  log could show it. Within the story, §5's claim that reading the wrong buttons
+  fails held only for `pressedKeysRepeatable`.
+- Gates: `dotnet test`, `dotnet format`, `scripts/sanchin check`; on Windows the
+  tool, launcher and end-to-end formats and the end-to-end suite (12 of 12).
+  `check` caught review line numbers that came from the diff, not the files.
+- Friction: an e2e.local.json copied with a path rewrite got doubled separators
+  (it still worked); the hidden run's slot save landed in `BIZHAWK_HOME`'s
+  `NDS\State`, not its own folder, and was moved to the launcher's.

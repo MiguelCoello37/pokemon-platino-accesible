@@ -8,7 +8,6 @@ Feature: Menus
     And the tool has started
 
   # ST-09: AC 1
-  @pending
   Scenario: The selected option is heard after the question
     Given the player is still hearing the page "¿Quieres pan?"
     When a list appears with the options "Vale" and "Paso", with "Vale" selected
@@ -16,14 +15,12 @@ Feature: Menus
     And nothing interrupted "¿Quieres pan?"
 
   # ST-09: AC 1
-  @pending
   Scenario: An option is heard once while nothing moves
     Given a list appears with the options "Vale" and "Paso", with "Vale" selected
     When time passes and the player presses nothing
     Then the player has heard "Vale, 1 de 2" 1 time
 
   # ST-09: AC 1
-  @pending
   Scenario: The same list is heard again when it appears again
     Given a list appears with the options "Vale" and "Paso", with "Vale" selected
     And the player chooses "Vale" and the list closes
@@ -31,7 +28,6 @@ Feature: Menus
     Then the player has heard "Vale, 1 de 2" 2 times
 
   # ST-09: AC 2
-  @pending
   Scenario: Moving the selection says the new option at once
     Given a list appears with the options "Vale" and "Paso", with "Vale" selected
     And the player is still hearing "Vale, 1 de 2"
@@ -39,7 +35,6 @@ Feature: Menus
     Then "Paso, 2 de 2" interrupts "Vale, 1 de 2"
 
   # ST-09: AC 2
-  @pending
   Scenario: Moving the selection interrupts the question
     Given the player is still hearing the page "¿Quieres pan?"
     And a list appears with the options "Vale" and "Paso", with "Vale" selected
@@ -48,7 +43,6 @@ Feature: Menus
     And the last thing the player hears is "Paso, 2 de 2"
 
   # ST-09: AC 3
-  @pending
   Scenario Outline: Pressing past the end of the list says the same option again
     Given a list appears with the options "Vale" and "Paso", with "<option>" selected
     When the player presses <key> and the selection doesn't move
@@ -61,14 +55,12 @@ Feature: Menus
       | Paso   | down | Paso, 2 de 2 |
 
   # ST-09: AC 3
-  @pending
   Scenario: Holding the key at the end of the list doesn't repeat the option
     Given a list appears with the options "Vale" and "Paso", with "Vale" selected
     When the player presses down, "Paso" is selected and the player keeps holding down
     Then the player has heard "Paso, 2 de 2" 1 time
 
   # ST-09: AC 4
-  @pending
   Scenario: T repeats the question and then the selected option
     Given the game has finished writing the page "¿Quieres pan?"
     And a list appears with the options "Vale" and "Paso", with "Vale" selected
@@ -79,7 +71,6 @@ Feature: Menus
     And the player has heard "Paso, 2 de 2" 2 times
 
   # ST-09: AC 4
-  @pending
   Scenario: T doesn't say an option once its list has closed
     Given a list appears with the options "Vale" and "Paso", with "Vale" selected
     And the player has heard "Vale, 1 de 2" 1 time
@@ -89,7 +80,6 @@ Feature: Menus
     And the player has heard "Vale, 1 de 2" 1 time
 
   # ST-09: AC 5
-  @pending
   Scenario Outline: Choosing interrupts the option being spoken
     Given a list appears with the options "Vale" and "Paso", with "Vale" selected
     And the player is still hearing "Vale, 1 de 2"
@@ -103,7 +93,6 @@ Feature: Menus
 
   # ST-09: AC 1
   # Core plan D2.
-  @pending
   Scenario: Another screen isn't heard as a list
     Given a list appears with the options "Vale" and "Paso", with "Vale" selected
     When the player chooses "Vale" and the game goes to a screen with no list
@@ -111,7 +100,6 @@ Feature: Menus
 
   # ST-09: AC 2
   # Core plan D3.
-  @pending
   Scenario: Holding the key says the option the game moves to
     Given the player is holding down
     And a list appears with the options "Vale" and "Paso", with "Vale" selected
@@ -120,7 +108,6 @@ Feature: Menus
 
   # ST-09: AC 1
   # Core plan §2: the contract with the tool.
-  @pending
   Scenario: An option that can't be spoken shows that speech is unavailable
     Given the speech can't speak
     When a list appears with the options "Vale" and "Paso", with "Vale" selected

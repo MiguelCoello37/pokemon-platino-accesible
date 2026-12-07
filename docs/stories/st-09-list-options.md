@@ -1,6 +1,7 @@
 ---
 id: ST-09
-state: in progress
+state: implemented
+date: 2026-12-07
 scenarios: tests/features/menus.feature
 plan: docs/plans/core/st-09-list-options.md
 ---
