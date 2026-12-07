@@ -48,6 +48,15 @@ public sealed class EndToEndSteps
         }
     }
 
+    [Then("the tool's window is behind the game's window")]
+    public void ThenTheToolIsBehindTheGame()
+    {
+        if (!_run!.ToolIsBehindTheGame())
+        {
+            Assert.Fail($"Expected the tool's window behind the game's, but BizHawk's windows, front to back, were: {string.Join(" | ", _run.WindowsFrontToBack())}.");
+        }
+    }
+
     [Then("the player hears {string} again")]
     public void ThenThePlayerHearsAgain(string text)
     {

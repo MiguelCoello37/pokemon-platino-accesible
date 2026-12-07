@@ -23,6 +23,10 @@ public sealed class BizHawkRun : IDisposable
     public const string SpeechFileVariable = "ACCESSIBLE_PLATINUM_SPEECH_FILE";
 
     private const string ToolName = "AccessiblePlatinum.Tool";
+
+    /// <summary>AccessiblePlatinumTool.ToolName, which this net8.0 project can't reference.</summary>
+    private const string ToolWindowTitle = "Accessible Platinum";
+
     private static readonly TimeSpan SettleTime = TimeSpan.FromSeconds(3);
 
     private readonly string _folder;
@@ -44,6 +48,14 @@ public sealed class BizHawkRun : IDisposable
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetWindowText(IntPtr window, StringBuilder text, int maxCount);
+
+    [DllImport("user32.dll")]
+    private static extern bool EnumWindows(WindowVisitor visit, IntPtr parameter);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(IntPtr window);
+
+    private delegate bool WindowVisitor(IntPtr window, IntPtr parameter);
 
     public bool HasExited => _bizHawk.HasExited;
 
@@ -158,10 +170,40 @@ public sealed class BizHawkRun : IDisposable
             return false;
         }
 
+        return TitleOf(window) != ToolWindowTitle;
+    }
+
+    /// <summary>The titles of BizHawk's visible windows, the one in front first.</summary>
+    public IReadOnlyList<string> WindowsFrontToBack()
+    {
+        var titles = new List<string>();
+        EnumWindows(
+            (window, _) =>
+            {
+                GetWindowThreadProcessId(window, out var process);
+                if (process == _bizHawk.Id && IsWindowVisible(window) && TitleOf(window) is { Length: > 0 } title)
+                {
+                    titles.Add(title);
+                }
+
+                return true;
+            },
+            IntPtr.Zero);
+        return titles;
+    }
+
+    /// <summary>True when both windows are open and the game's is in front of the tool's.</summary>
+    public bool ToolIsBehindTheGame()
+    {
+        var titles = WindowsFrontToBack();
+        return titles.Contains(ToolWindowTitle) && titles[0] != ToolWindowTitle;
+    }
+
+    private static string TitleOf(IntPtr window)
+    {
         var title = new StringBuilder(256);
         GetWindowText(window, title, title.Capacity);
-        // The tool's name: AccessiblePlatinumTool.ToolName, which this net8.0 project can't reference.
-        return title.ToString() != "Accessible Platinum";
+        return title.ToString();
     }
 
     /// <summary>What went wrong, for a failure message: what was heard and BizHawk's window.</summary>

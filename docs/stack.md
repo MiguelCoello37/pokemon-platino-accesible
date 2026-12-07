@@ -216,7 +216,9 @@ tool: the launcher installs the copy in its own `Tool\`.
 3. BizHawk opens with the ROM and the tool, and the tool says "Listo. Platino, español".
 4. About 1.5 s after it is first activated, the tool hands the focus to BizHawk's main
    window, because BizHawk gives the game no keys while a tool has it
-   ([ISSUE-01](issues/issue-01-game-keyboard-focus.md), resolved).
+   ([ISSUE-01](issues/issue-01-game-keyboard-focus.md), resolved). The game's window
+   comes in front, and the tool's stays open behind it, reachable with Alt+Tab
+   ([ISSUE-03](issues/issue-03-tools-window-covers-game.md), resolved).
 
 On each start the launcher copies the tool into `BizHawk\ExternalTools\` if
 it changed, and records in BizHawk's `config.ini` that this exact copy is

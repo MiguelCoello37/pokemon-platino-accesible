@@ -9,4 +9,4 @@ have known problems.
 |---|---|---|
 | [ISSUE-01](issue-01-game-keyboard-focus.md) | The game ignores the keyboard while the tool's window has the focus. | resolved |
 | [ISSUE-02](issue-02-lists-unreadable-memory.md) | T says nothing of a list when the game's memory can't be read. | open |
-| [ISSUE-03](issue-03-tools-window-covers-game.md) | The tool's window covers the game's picture. | in progress |
+| [ISSUE-03](issue-03-tools-window-covers-game.md) | The tool's window covers the game's picture. | resolved |

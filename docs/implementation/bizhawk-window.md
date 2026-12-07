@@ -26,6 +26,15 @@ BizHawk 2.11.1's main window, on the user's Windows 11.
 - A `config.ini` BizHawk didn't write shows "Click the blue silhouette below
   for onboarding" over the game for a few seconds.
 
+## Which window is in front
+
+BizHawk makes its main window the owner of an external tool's
+(`ToolManager.LoadExternalToolForm`), and Windows keeps an owned window in front
+of its owner, whichever has the focus. BizHawk's own tools have no owner by
+default (`FloatingWindow`), a setting that reaches only forms implementing
+`IToolFormAutoConfig`. The tool clears its `Owner` in `OnLoad`
+([ISSUE-03](../issues/issue-03-tools-window-covers-game.md)).
+
 ## Driving its menus from a script
 
 What worked and what didn't with UI Automation from PowerShell, ST-16

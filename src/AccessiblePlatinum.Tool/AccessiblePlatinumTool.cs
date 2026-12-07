@@ -105,6 +105,13 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
         }
     }
 
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        // BizHawk makes the game's window the owner, and Windows keeps an owned window in front of its owner (ISSUE-03).
+        Owner = null;
+    }
+
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
