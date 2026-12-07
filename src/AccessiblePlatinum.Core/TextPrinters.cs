@@ -63,8 +63,8 @@ internal static class TextPrinters
         if (!ReadPointer(memory, addresses.TextPrinterSlots + (uint)(slot * PointerSize), out var task)
             || !ReadPointer(memory, task + TaskPrinterOffset, out var printer)
             || !ReadPointer(memory, printer + PrinterNextCharacterOffset, out var next)
-            || !ReadByte(memory, printer + PrinterStateOffset, out var state)
-            || !ReadByte(memory, printer + PrinterIdOffset, out var id)
+            || !memory.TryReadByte(printer + PrinterStateOffset, out var state)
+            || !memory.TryReadByte(printer + PrinterIdOffset, out var id)
             || id != slot)
         {
             return null;
@@ -86,7 +86,7 @@ internal static class TextPrinters
 
         for (var at = block.Length - sizeof(uint); at >= StringIntegrityOffset; at--)
         {
-            if (LittleEndian(block, at, sizeof(uint)) == StringIntegrity)
+            if (ReadLittleEndian(block, at, sizeof(uint)) == StringIntegrity)
             {
                 return ReadFrom(memory, blockStart + (uint)(at - StringIntegrityOffset), next, block, at, waiting);
             }
@@ -97,7 +97,7 @@ internal static class TextPrinters
 
     private static TextPrinterView? ReadFrom(IMemory memory, uint text, uint next, byte[] block, int integrityAt, bool waiting)
     {
-        var length = (int)LittleEndian(block, integrityAt - StringIntegrityOffset + StringLengthOffset, sizeof(ushort));
+        var length = (int)ReadLittleEndian(block, integrityAt - StringIntegrityOffset + StringLengthOffset, sizeof(ushort));
         var written = (int)(next - (text + StringCharactersOffset));
         if (length > MaxCharacters || written % CharacterSize != 0 || written / CharacterSize > length)
         {
@@ -113,7 +113,7 @@ internal static class TextPrinters
         var characters = new ushort[length];
         for (var i = 0; i < length; i++)
         {
-            characters[i] = (ushort)LittleEndian(bytes, i * CharacterSize, sizeof(ushort));
+            characters[i] = (ushort)ReadLittleEndian(bytes, i * CharacterSize, sizeof(ushort));
         }
 
         return new TextPrinterView(text, characters, written / CharacterSize, waiting);
@@ -124,7 +124,7 @@ internal static class TextPrinters
         var bytes = new byte[PointerSize];
         if (memory.TryReadBytes(address, bytes))
         {
-            pointer = LittleEndian(bytes, 0, PointerSize);
+            pointer = ReadLittleEndian(bytes, 0, PointerSize);
             return pointer >= MainRamStart && pointer <= MainRamEnd;
         }
 
@@ -132,9 +132,7 @@ internal static class TextPrinters
         return false;
     }
 
-    private static bool ReadByte(IMemory memory, uint address, out byte value) => memory.TryReadByte(address, out value);
-
-    private static uint LittleEndian(byte[] bytes, int offset, int size)
+    private static uint ReadLittleEndian(byte[] bytes, int offset, int size)
     {
         uint value = 0;
         for (var i = size - 1; i >= 0; i--)

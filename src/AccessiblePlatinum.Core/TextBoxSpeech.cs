@@ -6,6 +6,7 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal sealed class TextBoxSpeech
 {
+    // gSystem.pressedKeys (pret/pokeplatinum, include/system.h): A is bit 0, B is bit 1.
     private const ushort ButtonA = 1;
     private const ushort ButtonB = 2;
     private const int ButtonsSize = 2;
