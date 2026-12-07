@@ -92,6 +92,21 @@ Feature: Places
     And the player presses L
     Then the last thing the player hears is "Centro Pokémon, 6 abajo"
 
+  # ST-19: AC 4, 5
+  Scenario Outline: Walking next to another place keeps the selected one
+    Given the map has a Pokémon Center 2 steps up, a Poké Mart 5 steps up and a house 9 steps up
+    And the player presses the keys L, L, L one after another
+    And the player has heard "Casa, 9 arriba" 1 time
+    When the player walks 4 steps up, one by one
+    And the player presses <key>
+    Then the last thing the player hears is "<heard>"
+
+    Examples: the order is now the Poké Mart, the Pokémon Center and the house
+      | key | heard                    |
+      | K   | Casa, 5 arriba           |
+      | J   | Centro Pokémon, 2 abajo  |
+      | L   | Tienda Pokémon, 1 arriba |
+
   # ST-19: AC 5
   Scenario: K says the selected place from where the player is now
     Given the map has a Pokémon Center 2 steps up, a Poké Mart 5 steps up and a house 9 steps up

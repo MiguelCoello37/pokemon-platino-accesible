@@ -40,8 +40,11 @@ J, K and L are free in BizHawk's default hotkeys and DS controls.
 4. With a place selected, L selects the next one further away and J the one
    before, by their distance at the moment of the press. They go round: after
    the furthest comes the nearest, and the other way about.
-5. K says the selected place again, with the steps from where the player is
-   now. Changing map leaves no place selected.
+5. Walking never changes the selected place, even next to another one: each
+   step only changes the distances, and with them the order of the others
+   around it. K says the selected place again, with the steps from where the
+   player is now. No place is left selected only when the map changes or the
+   selected place is no longer one of its places.
 6. T never says a place: it says what is on screen, as before.
 7. The name says what a sighted player can tell from outside: "Centro Pokémon",
    "Tienda Pokémon", "Tu casa", and "Casa de" with the name the player gave
@@ -84,6 +87,7 @@ J, K and L are free in BizHawk's default hotkeys and DS controls.
 - + tests/features/places.feature: With no place selected, any key says the nearest one
 - + tests/features/places.feature: L goes further away, J comes back, and both go round
 - + tests/features/places.feature: The order follows the player
+- + tests/features/places.feature: Walking next to another place keeps the selected one
 - + tests/features/places.feature: K says the selected place from where the player is now
 - + tests/features/places.feature: Changing map leaves no place selected
 - + tests/features/places.feature: T says what is on screen, not the place
