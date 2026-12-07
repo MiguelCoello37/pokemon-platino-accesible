@@ -346,7 +346,7 @@ Over `ce33444...` (steps 1 to 5; step 6 ran after). The user decided each findin
 | 8 | generic-standards | judgement | `GivenThePlayerIsHoldingDown` drives `TextBoxGame` itself. | `ListSteps.cs`, `ListGame.HoldDown` | fixed: `ListGame.HoldDown` |
 | 9 | generic-spec | hard | `stack.md` sends the player to open the Poké Ball with the mouse; criterion 6 gives it to the agent. | `docs/stack.md` | kept, the user's choice; for this check the agent left a save state in slot 2 (§9) |
 | 10 | generic-spec | judgement | The fake never moves `listPos`: reading `cursorPos` alone passes. | `ListGame.cs` `WriteList` | justified: the trace shows Rowan's lists move `cursorPos` (0x2E) with `listPos` at 0; no list in scope scrolls |
-| 11 | generic-spec | judgement | D2's check of the options is never what rejects a list. | `RowanLists.cs:38` | justified: the case met (another screen) differs by window; the options check stays, as D2 asks |
+| 11 | generic-spec | judgement | D2's check of the options is never what rejects a list. | `RowanLists.cs` (reshaped in ST-10) | justified: the case met (another screen) differs by window; the options check stays, as D2 asks |
 | 12 | generic-spec | judgement | Reading `heldKeys` instead of `pressedKeys` passes. | `NewPresses.cs:25` | justified: new presses are the buttons that went down since the frame before, the same for both (§9) |
 | 13 | generic-spec | judgement | No scenario for B doing nothing on an open list. | `menus.feature` | justified: not a criterion; only up and down repeat (`ListSpeech.cs:50`); by ear, check 3 |
 | 14 | generic-spec | judgement | `GameString.Read` allocates before checking the length. | `GameString.cs:28` | fixed: the length is checked first |

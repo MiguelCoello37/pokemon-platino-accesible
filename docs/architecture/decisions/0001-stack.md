@@ -83,6 +83,7 @@ The project needs a stack before its first story can be planned
     the player presses the key for it, C alone in the game's window, where the
     game accepts only a touch. The touch goes through BizHawk's own input, and
     the tool still writes nothing to the game.
+    With two shortcuts now, the user asked for a story to configure them.
 
 ## Alternatives considered
 

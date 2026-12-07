@@ -9,14 +9,14 @@ internal sealed class GameSpeech
     private readonly NewPresses _presses;
     private readonly TextBoxSpeech _textBoxes;
     private readonly ListSpeech _lists;
-    private readonly TouchSpeech _touch;
+    private readonly PokeBallWait _pokeBall;
 
-    public GameSpeech(IMemory memory, AddressTable addresses, ISpeech speech, ITouchScreen touchScreen, string language)
+    public GameSpeech(IMemory memory, AddressTable addresses, ISpeech speech, ITouchScreen touchScreen, string touchKey, string language)
     {
         _presses = new NewPresses(memory, addresses);
         _textBoxes = new TextBoxSpeech(memory, addresses, speech);
         _lists = new ListSpeech(memory, addresses, speech, language);
-        _touch = new TouchSpeech(memory, addresses, speech, touchScreen, language);
+        _pokeBall = new PokeBallWait(memory, addresses, speech, touchScreen, touchKey, language);
     }
 
     /// <summary>
@@ -27,8 +27,7 @@ internal sealed class GameSpeech
     public bool AfterFrame()
     {
         // Whatever ended the wait, a button or the touch, the next page interrupts (plan core/st-10, D2).
-        var waiting = _touch.IsWaiting;
-        if (_touch.Waited && !waiting)
+        if (_pokeBall.Ended())
         {
             _textBoxes.GoOn();
         }
@@ -36,7 +35,7 @@ internal sealed class GameSpeech
         var pressed = _presses.AfterFrame();
         var spoken = _textBoxes.AfterFrame(pressed);
         spoken &= _lists.AfterFrame(pressed);
-        return _touch.AfterFrame(waiting) && spoken;
+        return _pokeBall.AfterFrame() && spoken;
     }
 
     /// <summary>
@@ -48,9 +47,8 @@ internal sealed class GameSpeech
     {
         var spoken = _textBoxes.RepeatPage();
         spoken &= _lists.Repeat();
-        return _touch.Repeat() && spoken;
+        return _pokeBall.Repeat() && spoken;
     }
 
-    /// <summary>Touches where the game waits for a touch, or says there is nothing to touch. False when that couldn't be spoken.</summary>
-    public bool Touch() => _touch.Touch();
+    public bool Touch() => _pokeBall.Touch();
 }

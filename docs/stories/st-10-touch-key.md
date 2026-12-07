@@ -66,6 +66,7 @@ tool's own messages, which T still never repeats (ST-08, criterion 2).
 - + tests/features/touch-screen.feature: T doesn't say the key once the Poké Ball has been touched
 - + tests/features/touch-screen.feature: C says there is nothing to touch while a page is being spoken
 - + tests/features/touch-screen.feature: C says there is nothing to touch once the Poké Ball has opened
+- + tests/features/touch-screen.feature: C says the memory can't be read
 - + tests/features/touch-screen.feature: C says nothing with a ROM version that isn't supported
 - + tests/features/touch-screen.feature: The tool touches the screen only when the player presses C
 

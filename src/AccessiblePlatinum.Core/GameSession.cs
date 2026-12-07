@@ -22,13 +22,14 @@ public sealed class GameSession
     /// <summary>
     /// Says what the start says, and returns the session that goes on from there.
     /// With a version that isn't supported, the session says nothing more.
+    /// `touchKey` is the name of the touch shortcut's key, which the prompt says.
     /// </summary>
-    public static GameSession Start(IMemory memory, ISpeech speech, ITouchScreen touchScreen, string displayLanguage)
+    public static GameSession Start(IMemory memory, ISpeech speech, ITouchScreen touchScreen, string touchKey, string displayLanguage)
     {
         var start = Startup.Run(memory, speech, displayLanguage);
         var gameSpeech = start.Version is null
             ? null
-            : new GameSpeech(memory, start.Version.Addresses, speech, touchScreen, start.Language);
+            : new GameSpeech(memory, start.Version.Addresses, speech, touchScreen, touchKey, start.Language);
         return new GameSession(start, gameSpeech);
     }
 
@@ -41,7 +42,7 @@ public sealed class GameSession
     /// <item><see cref="Shortcut.RepeatPage"/> says the page on screen again, interrupting, and then
     /// the selected option and the prompt, without interrupting; with none, says nothing.</item>
     /// <item><see cref="Shortcut.TouchScreen"/> touches the screen where the game waits for a touch,
-    /// saying nothing; with nothing to touch, says so, interrupting.</item>
+    /// saying nothing; otherwise says why nothing was touched, interrupting.</item>
     /// </list>
     /// </summary>
     public void Press(Shortcut shortcut, bool held)

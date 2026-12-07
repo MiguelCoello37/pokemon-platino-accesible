@@ -4,8 +4,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// Rowan's screen waiting for a touch on the Poké Ball, as far as the tool can tell
 /// from its memory: his structure, which the system points to, with its heap and
 /// its state. Addresses, offsets and numbers are plain here on purpose, as for the
-/// text boxes (plan core/st-10, section 1). It makes no frames of its own: the text
-/// boxes' game does, with the buttons.
+/// text boxes (plan core/st-10, section 1).
 /// </summary>
 public sealed class TouchGame
 {
@@ -27,15 +26,17 @@ public sealed class TouchGame
 
     private readonly FakeMemory _memory;
     private readonly TextBoxGame _game;
+    private readonly GameFrames _frames;
     private uint _state;
 
-    public TouchGame(FakeMemory memory, TextBoxGame game)
+    public TouchGame(FakeMemory memory, TextBoxGame game, GameFrames frames)
     {
         _memory = memory;
         _game = game;
+        _frames = frames;
 
         // Any button ends the wait in the frame it goes down; the game then asks for the touch again.
-        _game.ButtonGoesDown += () =>
+        _frames.ButtonGoesDown += () =>
         {
             if (_state == StateWaiting)
             {
@@ -57,7 +58,7 @@ public sealed class TouchGame
         }
 
         WriteScreen(StateWaiting);
-        _game.Frame();
+        _frames.Frame();
     }
 
     /// <summary>The game takes the touch: the wait ends and the text box is cleared, in the same frame.</summary>

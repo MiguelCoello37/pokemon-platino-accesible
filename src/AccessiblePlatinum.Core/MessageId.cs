@@ -26,7 +26,5 @@ public enum MessageId
     /// <summary>Arguments: the option's text, its position from 1, how many options the list has.</summary>
     ListOption,
 
-    /// <summary>A prompt, not a message: what the player can do while the game waits for a touch on the Poké Ball. Arguments: the key.</summary>
-    PromptTouchBall,
     NothingToTouch,
 }

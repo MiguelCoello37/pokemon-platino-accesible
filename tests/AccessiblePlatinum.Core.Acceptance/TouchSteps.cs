@@ -17,13 +17,15 @@ public sealed class TouchSteps
     private const int HeldFramesAfterOpening = 3;
 
     private readonly TextBoxGame _game;
+    private readonly GameFrames _frames;
     private readonly TouchGame _touch;
     private readonly FakeTouchScreen _touchScreen;
     private readonly ToolSession _tool;
 
-    public TouchSteps(TextBoxGame game, TouchGame touch, FakeTouchScreen touchScreen, ToolSession tool)
+    public TouchSteps(TextBoxGame game, GameFrames frames, TouchGame touch, FakeTouchScreen touchScreen, ToolSession tool)
     {
         _game = game;
+        _frames = frames;
         _touch = touch;
         _touchScreen = touchScreen;
         _tool = tool;
@@ -57,13 +59,13 @@ public sealed class TouchSteps
     public void WhenThePlayerHoldsC()
     {
         PressC(held: false);
-        _game.Frame();
+        _frames.Frame();
         PressC(held: true);
         _touch.Open();
         for (var frame = 0; frame < HeldFramesAfterOpening; frame++)
         {
             PressC(held: true);
-            _game.Frame();
+            _frames.Frame();
         }
 
         PressC(held: true);
@@ -72,7 +74,7 @@ public sealed class TouchSteps
     [When("the player presses up and the game starts the page {string}")]
     public void WhenThePlayerPressesUp(string page)
     {
-        _game.Press(ListGame.ButtonUp);
+        _frames.Press(ListGame.ButtonUp);
         _game.StartPage(TextBoxGame.Page(page), written: 1);
     }
 
@@ -87,7 +89,7 @@ public sealed class TouchSteps
         }
     }
 
-    [Then("the screen hasn't been touched")]
+    [Then("the touch screen hasn't been touched")]
     public void ThenTheScreenHasntBeenTouched() =>
         Assert.That(_touchScreen.Touches.Select(t => $"({t.X}, {t.Y})"), Is.Empty, "the touches");
 

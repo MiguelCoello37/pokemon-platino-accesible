@@ -23,11 +23,13 @@ internal sealed class ShortcutKeys : IMessageFilter, IDisposable
     // Bit 30 of the key message's LParam: the key was already down, so this is Windows' key repeat.
     private const long WasDownBit = 1L << 30;
 
-    // A letter's key code is the letter itself, in capitals.
+    /// <summary>C and not P: P alone is BizHawk's "Quick Load" (plan tool/st-10, D1).</summary>
+    public const Keys TouchScreenKey = Keys.C;
+
     private static readonly Dictionary<Keys, Shortcut> Bindings = new()
     {
-        [(Keys)ShortcutLetters.RepeatPage] = Shortcut.RepeatPage,
-        [(Keys)ShortcutLetters.TouchScreen] = Shortcut.TouchScreen,
+        [Keys.T] = Shortcut.RepeatPage,
+        [TouchScreenKey] = Shortcut.TouchScreen,
     };
 
     private readonly Action<Shortcut, bool> _press;

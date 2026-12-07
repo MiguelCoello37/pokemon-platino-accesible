@@ -6,8 +6,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// The game showing one of Rowan's lists, as far as the tool can tell from its
 /// memory: the screen's structure the system points to, the list, its options and
 /// their texts. Addresses and offsets are plain numbers here on purpose, as for the
-/// text boxes (plan core/st-09, section 1). It makes no frames of its own: the text
-/// boxes' game does, with the buttons.
+/// text boxes (plan core/st-09, section 1).
 /// </summary>
 public sealed class ListGame
 {
@@ -42,13 +41,15 @@ public sealed class ListGame
 
     private readonly FakeMemory _memory;
     private readonly TextBoxGame _game;
+    private readonly GameFrames _frames;
     private IReadOnlyList<string> _options = new List<string>();
     private int _selected;
 
-    public ListGame(FakeMemory memory, TextBoxGame game)
+    public ListGame(FakeMemory memory, TextBoxGame game, GameFrames frames)
     {
         _memory = memory;
         _game = game;
+        _frames = frames;
     }
 
     /// <summary>The text of the selected option.</summary>
@@ -71,7 +72,7 @@ public sealed class ListGame
         WriteList();
         WriteScreen(RowanScreenAddress, listOpen: true);
         _memory.WriteUInt32(ScreenDataAddress, RowanScreenAddress);
-        _game.Frame();
+        _frames.Frame();
     }
 
     /// <summary>
@@ -80,19 +81,19 @@ public sealed class ListGame
     /// </summary>
     public void Press(ushort button, int selected)
     {
-        ReleaseButtons();
+        _frames.ReleaseButtons();
         _selected = selected;
         WriteList();
-        _game.SetButtons(button, button, button);
-        _game.Frame();
+        _frames.SetButtons(button, button, button);
+        _frames.Frame();
     }
 
     /// <summary>The button goes down, with no list on screen, and stays held.</summary>
     public void HoldDown(ushort button)
     {
-        ReleaseButtons();
-        _game.SetButtons(button, button, button);
-        _game.Frame();
+        _frames.ReleaseButtons();
+        _frames.SetButtons(button, button, button);
+        _frames.Frame();
         KeepHolding(button);
     }
 
@@ -102,8 +103,8 @@ public sealed class ListGame
         for (var frame = 1; frame <= HeldFrames; frame++)
         {
             var repeated = frame >= FirstRepeat && (frame - FirstRepeat) % NextRepeats == 0;
-            _game.SetButtons(0, button, repeated ? button : (ushort)0);
-            _game.Frame();
+            _frames.SetButtons(0, button, repeated ? button : (ushort)0);
+            _frames.Frame();
         }
     }
 
@@ -112,17 +113,17 @@ public sealed class ListGame
     {
         _selected = selected;
         WriteList();
-        _game.SetButtons(0, button, button);
-        _game.Frame();
+        _frames.SetButtons(0, button, button);
+        _frames.Frame();
     }
 
     /// <summary>The player chooses with a button: the list is freed in the same frame.</summary>
     public void Choose(ushort button)
     {
-        ReleaseButtons();
+        _frames.ReleaseButtons();
         WriteScreen(RowanScreenAddress, listOpen: false);
-        _game.SetButtons(button, button, button);
-        _game.Frame();
+        _frames.SetButtons(button, button, button);
+        _frames.Frame();
     }
 
     /// <summary>
@@ -131,31 +132,22 @@ public sealed class ListGame
     /// </summary>
     public void GoToAScreenWithNoList()
     {
-        ReleaseButtons();
+        _frames.ReleaseButtons();
         WriteScreen(OtherScreenAddress, listOpen: true);
         _memory.WriteUInt32(ScreenDataAddress, OtherScreenAddress);
         for (var frame = 0; frame < 3; frame++)
         {
-            _game.Frame();
+            _frames.Frame();
         }
     }
 
     /// <summary>Frames pass with nothing changed and nothing pressed.</summary>
     public void TimePasses()
     {
-        ReleaseButtons();
+        _frames.ReleaseButtons();
         for (var frame = 0; frame < HeldFrames; frame++)
         {
-            _game.Frame();
-        }
-    }
-
-    private void ReleaseButtons()
-    {
-        if (_game.AnyButtonDown)
-        {
-            _game.SetButtons(0, 0, 0);
-            _game.Frame();
+            _frames.Frame();
         }
     }
 

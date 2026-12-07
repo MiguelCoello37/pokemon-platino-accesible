@@ -93,11 +93,11 @@ As in ST-09, speech that fails changes `WindowText` to `SpeechUnavailable`.
 - atdd: ok — the story's scenarios, plus one written first (§5)
 - core-puro: ok — the touch leaves through `ITouchScreen`
 - adaptadores-finos: ok — when to touch, where, and what a held key does are here
-- lenguaje-del-dominio: ok — "prompt" and "message" as in the glossary
-- fallos-esperados-sin-excepciones: ok — memory that can't be read is "nothing to touch", which is heard
+- lenguaje-del-dominio: ok — "prompt" and "message" as in the glossary; "touch screen", "shortcut" and "touch" added to it (review 1)
+- fallos-esperados-sin-excepciones: ok — memory that can't be read makes C say so (review 2)
 - god-module: ok — where Rowan waits, and what is said and touched, are two modules
 - magic-address: ok — the state's number is in the address table; offsets, heap and point are named and cited
-- literal-speech-text: ok — two message ids
+- literal-speech-text: ok — a message id and a prompt id
 
 ## 4. Risks
 
@@ -125,7 +125,7 @@ in step 1 and added to the story's delta, because A alone would pass with ST-07'
 
 - `TouchGame` (new, beside `ListGame`) writes Rowan's structure with 82 and 48 as plain
   numbers and the rest not zero. Outside the wait the state is 47, 49 or 50, as in the
-  game. It makes no frames of its own.
+  game.
 - "The game starts waiting" ends the text printer, leaves the page on screen
   (`KeepPageOnScreenUnderAMenu`), with no press of A, and then changes the state.
 - A button, or the touch, ends the wait one frame before the page starts.
@@ -170,15 +170,50 @@ The key, C, is the user's (tool plan, D1). These are the tech lead's, on 2026-12
 ## 9. Implementation
 
 - `GameSession.Press` replaces `Repeat()`, the method's real name; §1 called it `RepeatPage`.
-- `ShortcutLetters` holds both letters, T and C, beside `Shortcut`: the tool binds both from it.
 - An unknown `Shortcut` throws `ArgumentOutOfRangeException`: a programmer's error, not an expected failure.
-- `TouchSpeech` also tells `GameSpeech` whether the last frame waited (`Waited`) and whether the game waits now
-  (`IsWaiting`), so `GameSpeech` calls `GoOn()` before the text boxes, as §2 orders.
-- Tests: `TextBoxGame.Press(button)` is public now, and raises `ButtonGoesDown` in the frame a button goes down.
-  `TouchGame` listens to it and ends the wait in that frame, as the trace showed, so the existing step "the player
-  presses A and the game starts the page" ends the wait too, and the new "up" step reuses it.
+- §2's `TouchSpeech` is `PokeBallWait` (review 8). `GameSpeech` asks it first whether the wait has just
+  ended (`Ended()`, review 7), calls `GoOn()`, and lets it say the prompt last, as §2 orders.
+- Contract (review 13, the user's choice): the tool chooses the keys, and `GameSession.Start(memory, speech,
+  touchScreen, touchKey, displayLanguage)` gets the touch key's name, which the prompt says. The core keeps no
+  letters.
+- Memory that can't be read (review 2): `RowanBall.Read` tells waiting, not waiting and unknown. C says
+  `MemoryUnreadable` when unknown; after a frame, unknown counts as no wait. One more scenario, "C says the
+  memory can't be read", and its line in the story's delta. The lists: ISSUE-02.
+- `RowanScreen` (review 6) reads the running screen's structure with `RowanIntro`'s layout for `RowanLists` and
+  `RowanBall`; `MainRam.PointerSize` is shared for it. The heap is `AddressTable.RowanHeap` (review 5), and §2's
+  `PokeBallWait` entry is `PokeBallWaitState`.
+- The prompt is a `PromptId` in `Prompts` (review 11), not a `MessageId`; `Translations` holds the lookup both
+  tables share, and `PromptsTests` checks every prompt as `MessagesTests` checks every message.
+- Tests: `GameFrames` (review 14) holds the buttons and the frames, and raises `ButtonGoesDown` in the frame a
+  button goes down. `TouchGame` listens to it and ends the wait in that frame, as the trace showed, so the
+  existing step "the player presses A and the game starts the page" ends the wait too. `GameFrames` leaves the
+  running screen's data at 0 until a fake's screen runs, so it reads as "no screen", as in the game.
 
 ## 10. Review
+
+Generic review (`mattpocock-skills:code-review`), then the project review (`sanchin:reviewer`), over `5e0e53e...b79dbc3`. The user decided each finding on 2026-12-07.
+
+| # | Source | Kind | Where | Finding | Action and outcome |
+|---|---|---|---|---|---|
+| 1 | generic-standards, standards-core, standards-tool | hard | `ITouchScreen.cs`, `Shortcut.cs`, `TouchSteps.cs`, `touch-screen.feature` | "Screen" means what the game runs (`screen.md`, "not the DS's two displays"), but it names the DS's bottom display here; "shortcut" and "touch" are new terms with no glossary entry. | fix: glossary entries *touch screen*, *shortcut* and *touch*; `screen.md` points to *touch screen*; the step says "the touch screen hasn't been touched" — done |
+| 2 | standards-core | hard | `RowanBall.cs`, `PokeBallWait.cs` | Memory that can't be read made C say "Nada que tocar", not "No puedo leer la memoria del juego" (fallos-esperados-sin-excepciones). `RowanLists.cs` reads the same way. | fix: `RowanBall.Read` tells waiting, not waiting and unknown; C says the memory message; scenario "C says the memory can't be read", red then green; [ISSUE-02](../../issues/issue-02-lists-unreadable-memory.md) for the lists — done |
+| 3 | spec | judgement | `PokeBallWait.cs` | While the game asks again (state 49, about 200 frames), C says "Nada que tocar" over the page that asks for the touch; nothing covered it. | justify: criterion 5, the user's choice; a check by ear in `stack.md`, check 3 — done |
+| 4 | spec | judgement | `GameSession.cs`, `stack.md` | D4 makes a held T the core's rule, but no scenario holds T, and the ST-10 checks by ear don't repeat "T held down". | justify: the user doesn't want a scenario or a check for it — done |
+| 5 | generic-standards | judgement | `RowanBall.cs` | Heap 82 was outside the address table; another ROM version may number it otherwise. | fix: `AddressTable.RowanHeap` — done |
+| 6 | generic-standards | judgement | `RowanBall.cs`, `RowanLists.cs` | Both read the running screen's structure through `ScreenData` and split `RowanIntro`'s layout between them. | fix: `RowanScreen` reads the structure and holds its layout; both use it — done |
+| 7 | generic-standards | judgement | `GameSpeech.cs` | `GameSpeech` asked the touch module for `Waited` and `IsWaiting` to decide when the wait ended. | fix: `PokeBallWait.Ended()` says it — done |
+| 8 | generic-standards | judgement | `PokeBallWait.cs` | A class named "speech" also touched the screen. | fix: `TouchSpeech` is `PokeBallWait` now — done |
+| 9 | generic-standards, generic-spec | judgement | `MessageId.cs` | `NothingToTouch` has no doc comment. | justify: comments say why, not what; the name is enough (the user) — done |
+| 10 | generic-standards, generic-spec | judgement | `GameSpeech.cs` | `GoOn()` stays set if no page follows the wait's end (a save state loaded). | justify: D2, as a press of A already does — done |
+| 11 | standards-core | judgement | `MessageId.cs` | A prompt was kept among the messages, whose glossary entry says to avoid "message". | fix: `PromptId` and `Prompts`, with `Translations` shared by both tables and `PromptsTests`; noted in `prompt.md` — done |
+| 12 | standards-core | judgement | `AddressTable.cs` | The wait's state is a number, not a place; the glossary's address table is "where things live". | fix: the glossary entry and the table's summary cover a version's numbers too — done |
+| 13 | standards-core | judgement | `Shortcut.cs` | The letters were chosen for BizHawk's sake, an adapter's matter, in the core. | fix: the tool chooses the keys and gives the touch key's name to `GameSession.Start` — done |
+| 14 | standards-core | judgement | `TextBoxGame.cs` | The text boxes' fake was also the buttons' and frames' driver for the lists and the touch. | fix: `GameFrames` holds the buttons and the frames; the three fakes write their memory in it — done |
+| 15 | spec | judgement | `TouchGame.cs` | Said it makes no frames of its own, but `StartWaiting` runs one. | fix: the sentence is gone — done |
+| 16 | spec | judgement | `PokeBallWait.cs`, `GameSpeech.cs` | Speech failing for the prompt or "Nada que tocar" changes the window's text, with no scenario. | justify: the path the pages' scenarios cover, as in ST-09 — done |
+| 17 | generic-standards | judgement | `Shortcut.cs`, `ShortcutKeys.cs`, `GameSession.cs` | A new shortcut touches several places; `held` is a bare flag. | justify: two shortcuts; configurable keys are a story the user asked for — done |
+| 18 | generic-spec | judgement | `.claude/sanchin.yaml` | ST-08 is legacy, and its criteria still in force have no new story yet. | the product owner writes it (the user's request) — open |
+| 19 | gate (sanchin check) | hard | `docs/plans/core/st-09-list-options.md` | Joining the readers (review 6) left ST-09's frozen plan citing a line of `RowanLists.cs` that no longer exists. | the user listed ST-09 as legacy, as ST-08, with a new story for its criteria still in force — the product owner writes it; open |
 
 ## 11. Retro
 

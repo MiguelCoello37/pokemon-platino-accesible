@@ -51,7 +51,7 @@ the ball each time, and the game saw one new touch, at exactly (128, 100).
 - adaptadores-finos: ok — a key becomes a call and a point becomes BizHawk's input; the 4 frames are how a touch is made in BizHawk
 - lenguaje-del-dominio: ok — "shortcut" is decision 0001's word
 - fallos-esperados-sin-excepciones: ok — a touch the game misses leaves it waiting, and the key works again
-- god-module: ok — the keys and the touch are two modules; the tool's window only wires
+- god-module: ok — the keys and the touch are two modules. The tool's window has two reasons from before, wiring BizHawk to the core and showing the last message; this story adds only wiring (review T3)
 - magic-address: n/a — no address here
 - literal-speech-text: n/a — says nothing of its own
 
@@ -104,7 +104,9 @@ The end-to-end suite gets no scenario: it presses no keys. It must stay green.
 ## 9. Implementation
 
 - `System.Windows.Forms` has a `Shortcut` of its own: the tool aliases the core's (`using Shortcut = …`).
-- `ShortcutKeys` binds the letters of the core's `ShortcutLetters`; a letter's key code is the letter itself.
+- `ShortcutKeys` holds the keys (T, and C as `TouchScreenKey`), and the tool gives C's name to
+  `GameSession.Start` for the prompt (core plan, review 13).
+- A held T is the core's rule now (core plan, D4), not ST-08's tool plan D2 (review T4).
 - BizHawk's touch input is "Touch X", "Touch Y" (axes) and "Touch" (the pen down), set on
   `ToolFormBase.InputManager`'s `ButtonOverrideAdapter`, as §2 says.
 - `RepeatKey.cs` goes, and ST-08's plan cited it with a line: the user chose to list ST-08 in
@@ -112,6 +114,15 @@ The end-to-end suite gets no scenario: it presses no keys. It must stay green.
   new story (2026-12-07). ST-08's plan cites the file as deleted in ST-10.
 
 ## 10. Review
+
+Same reviews as the [core plan](../core/st-10-touch-key.md#10-review), which holds the findings shared by both.
+
+| # | Source | Kind | Where | Finding | Proposed action and outcome |
+|---|---|---|---|---|---|
+| T1 | generic-standards | judgement | `BizHawkTouchScreen.cs:19` | The 4 frames of a touch are a rule about how long the game needs it, and only the end-to-end run can prove it. | justify: D2 and §3 — how a touch is made in BizHawk, tried in §1 (the user) — done |
+| T2 | standards-tool | judgement | `ShortcutKeys.cs:27` | Decision 0001's note (ST-08) leaves configuring shortcuts "once there are several"; there are two now. | the user asked for the story of configurable keys: the product owner writes it; noted in decision 0001 — open |
+| T3 | standards-tool | judgement | `AccessiblePlatinumTool.cs:17` | Two reasons, as before ST-10: wiring BizHawk to the core and the tool's window; §3 says "only wires". | justify: §3 names both; this story adds only wiring — done |
+| T4 | spec | judgement | `docs/plans/tool/st-08-repeat-speech.md:134` | Justifies a held T by tool plan D2 of ST-08, which core D4 replaces. | justify: said here; ST-08 is legacy — done |
 
 ## 11. Retro
 

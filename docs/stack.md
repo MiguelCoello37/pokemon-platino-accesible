@@ -155,7 +155,7 @@ Since ST-10, C in the game's window touches the Poké Ball for you when Rowan as
 
 1. Before the ball: C on a page says "Nada que tocar", with no "c" heard; T repeats the page.
 2. At the ball: the page, then "Pulsa C para tocar la Poké Ball", once. T: the page and the prompt.
-3. An arrow: the game asks again, interrupting, and the prompt is heard after it.
+3. An arrow: the game asks again, interrupting, and the prompt is heard after it. C while that page is heard says "Nada que tocar": the game isn't waiting yet.
 4. Shift+C, Ctrl+C, Alt+C, and C in another program: nothing is said or touched.
 5. C, held down: the ball opens, no "Nada que tocar", and the next page is heard.
 6. C on that page: "Nada que tocar".

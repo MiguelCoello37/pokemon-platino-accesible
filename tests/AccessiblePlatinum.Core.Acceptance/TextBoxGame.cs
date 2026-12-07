@@ -6,20 +6,16 @@ namespace AccessiblePlatinum.Core.Acceptance;
 
 /// <summary>
 /// The game writing text boxes, as far as the tool can tell from its memory: a
-/// text printer in the first slot, the text it is writing, the pressed buttons,
-/// and the text box's cells on its layer's tilemap.
+/// text printer in the first slot, the text it is writing, and the text box's
+/// cells on its layer's tilemap.
 /// Addresses, offsets and character codes are plain numbers here on purpose, as
 /// for the header: a wrong one in the core must not hide behind a shared constant.
-/// Every change calls the tool once, as one emulated frame.
+/// Every change is one emulated frame of the game's frames, with the buttons.
 /// </summary>
 public sealed class TextBoxGame
 {
-    // The Spanish Platinum's addresses (plan core/st-07, section 1). gSystem is at
-    // 0x021BF87C: its held, pressed and repeated buttons are at 0x44, 0x48 and 0x4C (plan core/st-09).
+    // The Spanish Platinum's address (plan core/st-07, section 1).
     private const uint SlotsAddress = 0x021C06E0;
-    private const uint HeldButtonsAddress = 0x021BF8C0;
-    private const uint PressedButtonsAddress = 0x021BF8C4;
-    private const uint RepeatedButtonsAddress = 0x021BF8C8;
 
     // Where this fake puts its structures, inside main RAM.
     private const uint TaskAddress = 0x02100000;
@@ -58,7 +54,7 @@ public sealed class TextBoxGame
     private const ushort BaseTile = 0x36D;
 
     private readonly FakeMemory _memory;
-    private readonly ToolSession _tool;
+    private readonly GameFrames _frames;
     private readonly List<ushort> _text = new();
     private bool _open;
     private bool _windowWiped;
@@ -69,14 +65,12 @@ public sealed class TextBoxGame
     private int _stopIndex;
     private int _pointer;
     private byte _state;
-    private ushort _buttons;
-    private ushort _heldButtons;
-    private ushort _repeatedButtons;
 
-    public TextBoxGame(FakeMemory memory, ToolSession tool)
+    public TextBoxGame(FakeMemory memory, GameFrames frames)
     {
         _memory = memory;
-        _tool = tool;
+        _frames = frames;
+        _frames.Writing += Write;
     }
 
     /// <summary>The characters of a page: the lines joined by line breaks.</summary>
@@ -190,32 +184,12 @@ public sealed class TextBoxGame
         Changed();
     }
 
-    /// <summary>Called in the frame a button goes down, before the tool looks at it: the game reacts in that same frame.</summary>
-    public event System.Action? ButtonGoesDown;
+    public void PressA() => _frames.Press(ButtonA);
 
-    public void PressA() => Press(ButtonA);
-
-    public void PressB() => Press(ButtonB);
+    public void PressB() => _frames.Press(ButtonB);
 
     /// <summary>Whether a text printer is writing, or waiting, in the text box.</summary>
     public bool IsWriting => _open;
-
-    /// <summary>Whether any button is down in the last frame.</summary>
-    public bool AnyButtonDown => (_buttons | _heldButtons | _repeatedButtons) != 0;
-
-    /// <summary>
-    /// The buttons of the next frame: those that went down in it, those held, and
-    /// those the game repeats while held. No frame passes.
-    /// </summary>
-    public void SetButtons(ushort pressed, ushort held, ushort repeated)
-    {
-        _buttons = pressed;
-        _heldButtons = held;
-        _repeatedButtons = repeated;
-    }
-
-    /// <summary>One emulated frame, with whatever else the test wrote in the memory.</summary>
-    public void Frame() => Changed();
 
     private static ushort Code(char letter) => letter switch
     {
@@ -234,20 +208,6 @@ public sealed class TextBoxGame
         _ => throw new ArgumentException($"The test has no code for '{letter}'"),
     };
 
-    /// <summary>A button goes down, in a frame of its own; a frame with every button up goes first, if one was down.</summary>
-    public void Press(ushort button)
-    {
-        if (AnyButtonDown)
-        {
-            SetButtons(0, 0, 0);
-            Changed();
-        }
-
-        SetButtons(button, button, button);
-        ButtonGoesDown?.Invoke();
-        Changed();
-    }
-
     private void OpenTextBox()
     {
         _open = true;
@@ -264,17 +224,10 @@ public sealed class TextBoxGame
         _tilemapFreed = false;
     }
 
-    private void Changed()
-    {
-        Write();
-        _tool.Game!.AfterFrame();
-    }
+    private void Changed() => _frames.Frame();
 
     private void Write()
     {
-        _memory.WriteUInt32(HeldButtonsAddress, _heldButtons);
-        _memory.WriteUInt32(PressedButtonsAddress, _buttons);
-        _memory.WriteUInt32(RepeatedButtonsAddress, _repeatedButtons);
         for (uint slot = 0; slot < 8; slot++)
         {
             _memory.WriteUInt32(SlotsAddress + 4 * slot, slot == 0 && _open ? TaskAddress : 0);

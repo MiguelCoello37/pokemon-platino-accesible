@@ -1,17 +1,19 @@
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
-/// Where things live in one ROM version's memory. One entry for each thing a
-/// story needs to read; each entry is named, and cites where it comes from.
+/// Where things live in one ROM version's memory, and the numbers the game gives
+/// them there. One entry for each thing a story needs to read; each entry is
+/// named, and cites where it comes from.
 /// </summary>
 public sealed class AddressTable
 {
-    public AddressTable(uint textPrinterSlots, uint pressedButtons, uint screenData, uint pokeBallWait)
+    public AddressTable(uint textPrinterSlots, uint pressedButtons, uint screenData, uint rowanHeap, uint pokeBallWaitState)
     {
         TextPrinterSlots = textPrinterSlots;
         PressedButtons = pressedButtons;
         ScreenData = screenData;
-        PokeBallWait = pokeBallWait;
+        RowanHeap = rowanHeap;
+        PokeBallWaitState = pokeBallWaitState;
     }
 
     /// <summary>
@@ -30,9 +32,16 @@ public sealed class AddressTable
     public uint ScreenData { get; }
 
     /// <summary>
-    /// The number of the state in which Rowan's screen waits for a touch on the Poké Ball
+    /// The heap of Rowan's screen (`HEAP_ID_ROWAN_INTRO` in pret/pokeplatinum's
+    /// include/constants/heap.h), which his structure keeps first. Heaps are numbered
+    /// in a list the ROM versions may not share.
+    /// </summary>
+    public uint RowanHeap { get; }
+
+    /// <summary>
+    /// The state in which Rowan's screen waits for a touch on the Poké Ball
     /// (`RI_STATE_PKBL_WAIT_INPUT` in pret/pokeplatinum's src/applications/rowan_intro/rowan_intro_app.c).
     /// Its number belongs to the ROM version: the states before it differ between them.
     /// </summary>
-    public uint PokeBallWait { get; }
+    public uint PokeBallWaitState { get; }
 }

@@ -28,6 +28,9 @@ create its file and add its row here.
 | [game's window](games-window.md) | BizHawk's main window, where the game runs and takes the player's keys; the project's shortcuts, such as T, work only there. | main form, emulator window; not the tool's window |
 | [message](message.md) | Something the project itself says about the program (not the game's text, nor a prompt): a fixed text with one translation per language, such as "No puedo leer la memoria del juego". | string, announcement |
 | [prompt](prompt.md) | What the project says so that the player can answer something the game is asking for right now, such as "Pulsa C para tocar la Poké Ball"; T repeats it while the game waits. | hint, message |
+| [shortcut](shortcut.md) | One of the project's own keys, pressed alone in the game's window: T repeats, C touches. | hotkey (BizHawk's own), key binding, command |
+| [touch screen](touch-screen.md) | The DS's bottom display, which the project touches for the player only on the shortcut for it; not a screen in the game's sense. | bottom screen, lower screen, display (alone) |
+| [touch](touch.md) | A press on one point of the touch screen, which some screens wait for instead of a button. | tap, click |
 | [game's memory](games-memory.md) | The running game's RAM, which the tool reads; never the ROM file. | RAM (in scenarios), buffer, bytes |
 | [display language](display-language.md) | The language Windows shows its own interface in; the project's messages follow it until the ROM's language is known. | locale, culture |
 | [launcher](launcher.md) | The program the player runs to play: it checks BizHawk, asks for the ROM and starts BizHawk with both the ROM and the tool loaded. | starter, loader, installer |
@@ -35,5 +38,5 @@ create its file and add its row here.
 | [ROM version](rom-version.md) | Which release of the game a ROM is, told by its game code and its revision; each supported one has its own address table. | edition, build, release |
 | [game code](game-code.md) | The four letters in the ROM's header that name the game and its language ("CPUS": Platinum, Spanish); said letter by letter. | game ID, serial |
 | [revision](revision.md) | The number in the ROM's header that tells apart corrected releases with the same game code; a new revision can move addresses, so it counts as a different ROM version. | version (ambiguous with ROM version), patch |
-| [address table](address-table.md) | Where things live in one ROM version's memory, one entry for each thing a story needs to read; empty until a story adds its entry. | memory map, offsets, pointers |
+| [address table](address-table.md) | Where things live in one ROM version's memory, and the numbers the game gives them there, one entry for each thing a story needs to read; empty until a story adds its entry. | memory map, offsets, pointers |
 | [save state](save-state.md) | A file in which the emulator keeps the running game at one moment, to resume from there; the end-to-end suite starts from one. Not the game's own save. | snapshot, savegame, save |

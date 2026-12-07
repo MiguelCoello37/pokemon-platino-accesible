@@ -7,6 +7,9 @@ namespace AccessiblePlatinum.Core.Acceptance;
 [Binding]
 public sealed class AnnouncementSteps
 {
+    // The touch key's name the tool gives, as the scenarios hear it in the prompt.
+    private const string TouchKey = "C";
+
     private readonly FakeMemory _memory;
     private readonly FakeSpeech _speech;
     private readonly DisplayLanguage _language;
@@ -32,7 +35,7 @@ public sealed class AnnouncementSteps
     [When("the tool starts")]
     public void WhenTheToolStarts()
     {
-        _tool.Game = GameSession.Start(_memory, _speech, _touchScreen, _language.Code);
+        _tool.Game = GameSession.Start(_memory, _speech, _touchScreen, TouchKey, _language.Code);
         _tool.WindowText = _tool.Game.WindowText;
         _tool.MessagesAtStart = _speech.Said.Count;
     }

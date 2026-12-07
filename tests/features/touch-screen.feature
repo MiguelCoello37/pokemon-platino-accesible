@@ -85,7 +85,7 @@ Feature: Touch screen
     Given the player is still hearing the page "Hoy hace sol"
     When the player presses C
     Then "Nada que tocar" interrupts "Hoy hace sol"
-    And the screen hasn't been touched
+    And the touch screen hasn't been touched
 
   # ST-10: AC 5
   @pending
@@ -98,6 +98,16 @@ Feature: Touch screen
     And the Poké Ball has been touched 1 time
 
   # ST-10: AC 5
+  # Core plan, review finding 2: a memory that can't be read is said, not taken for nothing to touch.
+  @pending
+  Scenario: C says the memory can't be read
+    Given the game waits for a touch on the Poké Ball after the page "Abre la bola"
+    And the game's memory can't be read
+    When the player presses C
+    Then "No puedo leer la memoria del juego" interrupts "Pulsa C para tocar la Poké Ball"
+    And the touch screen hasn't been touched
+
+  # ST-10: AC 5
   @pending
   Scenario: C says nothing with a ROM version that isn't supported
     Given the player presses C
@@ -106,7 +116,7 @@ Feature: Touch screen
     And the tool has started
     When the player presses C
     Then the player has heard "Nada que tocar" 1 time
-    And the screen hasn't been touched
+    And the touch screen hasn't been touched
 
   # ST-10: AC 6
   @pending
@@ -115,6 +125,6 @@ Feature: Touch screen
     And the player has heard "Pulsa C para tocar la Poké Ball" 1 time
     When time passes and the player presses nothing
     And the player presses T
-    Then the screen hasn't been touched
+    Then the touch screen hasn't been touched
     When the player presses C
     Then the Poké Ball has been touched 1 time

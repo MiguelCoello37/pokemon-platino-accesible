@@ -56,7 +56,7 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
         var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         // A touch left over from another game is lost with it.
         _touchScreen = new BizHawkTouchScreen();
-        _session = GameSession.Start(new BizHawkMemory(MemoryApi!), _spoken, _touchScreen, language);
+        _session = GameSession.Start(new BizHawkMemory(MemoryApi!), _spoken, _touchScreen, ShortcutKeys.TouchScreenKey.ToString(), language);
         _lastMessage.Text = _session.WindowText;
         _handOver.Arm();
     }
