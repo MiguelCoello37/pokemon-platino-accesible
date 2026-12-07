@@ -135,6 +135,14 @@ Since ST-07 the tool says each [page](glossary/page.md) of a text box as the gam
 4. With NVDA, pressing X to hurry the writing cuts the page being spoken: NVDA stops its own speech at every key, before the tool knows of it (core plan, D1). With a gamepad, or with NVDA closed (SAPI), the page isn't cut.
 5. The game runs as smoothly as before.
 
+Since ST-08, T in the game's window says the page on screen again:
+
+1. On a page, T repeats it whole, with no "t" before or after, and the game doesn't react. T while the repetition is spoken starts it over; held down, it repeats once.
+2. At the first list of options, T repeats the question.
+3. Shift+T (it opens BizHawk's tool box), Ctrl+T, Alt+T, NVDA+T, and T in another program repeat nothing. With BizHawk's menu open, T moves in the menu.
+4. With the game paused (BizHawk's Pause key), and with NVDA closed (SAPI), T repeats the page.
+5. On the keyboard for the name, T says nothing.
+
 If a page is missing by ear, start BizHawk with `ACCESSIBLE_PLATINUM_SPEECH_FILE` set to a file: the tool writes there what it said.
 
 ## The launcher on Windows

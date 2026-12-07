@@ -74,6 +74,10 @@ The project needs a stack before its first story can be planned
     last speech and changing verbosity. The game's controls, keyboard or
     gamepad, stay BizHawk's.
 
+    *Note, 2026-12-07 (ST-08):* the user chose a single key, T alone in the
+    game's window, to repeat the page on screen; configuring shortcuts is
+    left for a later story, once there are several.
+
 ## Alternatives considered
 
 - **Windows and Linux (Orca) from the start; or all three platforms.**
