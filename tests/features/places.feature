@@ -259,4 +259,73 @@ Feature: Places
       | the Pokémon Center | Centro Pokémon          |
       | the Poké Mart      | Tienda Pokémon          |
       | the museum         | Edificio and its number |
-      | Oreburgh Gate      | Cueva and its number    |
+      | Oreburgh Mine      | Cueva                   |
+
+  # ST-19: AC 7
+  Scenario Outline: The assistant's house has the name on its mailbox
+    Given the player is a <player>
+    And the player is in Sandgem Town, 1 step below the door of the assistant's house
+    When the player presses L
+    Then the last thing the player hears is "<heard>"
+
+    Examples:
+      | player | heard                   |
+      | boy    | Casa de Maya, 1 arriba  |
+      | girl   | Casa de León, 1 arriba  |
+
+  # ST-19: AC 14
+  Scenario: A forest beyond Jubilife City has its name
+    Given the player is on the south of Route 205, 1 step below the entrance of Eterna Forest
+    When the player presses L
+    Then the last thing the player hears is "Bosque Vetusto, 1 arriba"
+
+  # ST-19: AC 10, 16
+  Scenario Outline: A room on the same floor is a place, and so is the way back
+    Given the player is in <room>, where <door> is 2 steps up and is the nearest
+    When the player presses L
+    Then the player hears a place named "<name>" 2 steps up
+
+    Examples: rooms with a name
+      | room                                       | door                           | name                     |
+      | the second floor of the TV station         | the door to the gallery        | Galería                  |
+      | the gallery of the TV station              | the way back                   | Salida a Jubileo TV      |
+      | the top floor of Sandgem's Pokémon Center  | the door to the Union Room     | Sala Unión               |
+      | the top floor of Oreburgh's Pokémon Center | the door to the Union Room     | Sala Unión               |
+      | the Union Room                             | the way back                   | Salida al Centro Pokémon |
+      | the lift of the TV station                 | the way out                    | Salida                   |
+
+    Examples: rooms beyond Jubilife City
+      | room                              | door                        | name                  |
+      | the hall of the Old Chateau       | the door to the dining area | Puerta and its number |
+      | the dining area of the Old Chateau | the way back               | Puerta                |
+
+  # ST-19: AC 8, 17
+  Scenario Outline: Inside caves and forests, the ways out and on are places
+    Given the player is in <area>, where <way> is 2 steps up and is the nearest
+    When the player presses L
+    Then the player hears a place named "<name>" 2 steps up
+
+    Examples:
+      | area                                | way                          | name                        |
+      | Lake Verity                         | the way to the lakefront     | Salida                      |
+      | Eterna Forest                       | the way to the south         | Salida and its number       |
+      | the ground floor of Oreburgh Gate   | the stairs                   | Escaleras de bajada         |
+      | the basement of Oreburgh Gate       | the stairs                   | Escaleras de subida         |
+      | the tunnel room of Mt. Coronet      | the way to the north room    | Paso                        |
+      | the ground floor of Oreburgh Gate   | the way to Route 203         | Salida a la ruta 203        |
+      | the ground floor of Oreburgh Gate   | the way to Oreburgh City     | Salida a Ciudad Pirita      |
+      | Ravaged Path                        | the way to Route 204's north | Salida a la ruta 204 norte  |
+      | Ravaged Path                        | the way to Route 204's south | Salida a la ruta 204 sur    |
+
+  # ST-19: AC 18
+  Scenario Outline: The gate to Route 218 says where it leads
+    Given the player is in <area>, where <way> is 2 steps up and is the nearest
+    When the player presses L
+    Then the player hears a place named "<name>" 2 steps up
+
+    Examples:
+      | area                  | way                      | name                     |
+      | Jubilife City         | the gate to Route 218    | Caseta a la ruta 218     |
+      | Route 218             | the gate to Jubilife City | Caseta a Ciudad Jubileo |
+      | the gate to Route 218 | the way to the route     | Salida a la ruta 218     |
+      | the gate to Route 218 | the way to the city      | Salida a Ciudad Jubileo  |

@@ -48,8 +48,9 @@ J, K and L are free in BizHawk's default hotkeys and DS controls.
    selected place is no longer one of its places.
 6. T never says a place: it says what is on screen, as before.
 7. The name says what a sighted player can tell from outside: "Centro Pokémon",
-   "Tienda Pokémon", "Tu casa", and "Casa de" with the name the player gave
-   their rival, which is on its mailbox. Any other house is "Casa".
+   "Tienda Pokémon", "Tu casa", and "Casa de" with the name on the mailbox: the
+   one the player gave their rival and, in Sandgem Town, the assistant's, Maya
+   or León (Dawn or Lucas). Any other house is "Casa".
 8. Places of one map with the same name are numbered: "Casa 1", "Casa 2". Each
    keeps its number wherever the player is. A name that isn't repeated has no
    number.
@@ -58,7 +59,8 @@ J, K and L are free in BizHawk's default hotkeys and DS controls.
    player can never reach isn't a place.
 10. Inside any house or building of the game, also beyond Jubilife City, the
     places are "Salida", "Escaleras de subida", "Escaleras de bajada" and
-    "Ascensor" ("Exit", "Stairs up", "Stairs down", "Lift").
+    "Ascensor" ("Exit", "Stairs up", "Stairs down", "Lift"). The way out of a
+    lift is "Salida" too. Doors between rooms are in criterion 16.
 11. The keys do the same during a conversation and with the start menu open. In
     a battle, or on any screen other than the overworld, they say "Ahora no"
     ("Not now") and keep the selected place.
@@ -68,16 +70,38 @@ J, K and L are free in BizHawk's default hotkeys and DS controls.
     Twinleaf Town to Jubilife City, routes and interiors included, every place
     has its reviewed name. A building or an area with a sign or a name of its
     own, such as Rowan's laboratory, the TV station or Lake Verity, is heard
-    with the name the player's game gives it.
-14. Beyond Jubilife City, Pokémon Centers and Poké Marts have their names too;
-    seen from outside, the others are "Edificio" or "Cueva" ("Building", "Cave"), numbered as in
-    criterion 8.
+    with the name the player's game gives it; the school, whose sign says "Dojo
+    PKMN", is "Dojo Pokémon", so that no voice spells it. Oreburgh Gate and
+    Ravaged Path are included, and have their names from both ends.
+14. Beyond Jubilife City, Pokémon Centers and Poké Marts have their names too.
+    So do the forests, lakes, meadows and springs entered through a door, such
+    as Eterna Forest: they have the name the game shows on entering. Seen from
+    outside, the others are "Edificio" or "Cueva" ("Building", "Cave"), numbered
+    as in criterion 8.
 15. (no scenario: checked by ear, it depends on Windows, BizHawk and NVDA) With
     the player's Spanish Platinum, the keys work alone in the game's window,
     with no letter heard from NVDA. With Shift, Ctrl or Alt, or in another
     program, they do nothing of this. From the save state in BizHawk's slot 3,
-    the player finds the exit of their house with them, and then their rival's
-    door.
+    which starts outside in Twinleaf Town, the player finds "Tu casa" with them,
+    goes in, finds the exit, and then their rival's door.
+16. A door to another room on the same floor of a building has the room's name:
+    "Galería" ("Gallery") and the two ranking rooms in the TV station, and "Sala
+    Unión" ("Union Room") in every Pokémon Center of the game. From inside, the
+    way back says where it leads: "Salida a Jubileo TV", "Salida al Centro
+    Pokémon" ("Exit to Jubilife TV", "Exit to the Pokémon Center"). Any other
+    such door beyond Jubilife City is "Puerta" ("Door") both ways, numbered as in
+    criterion 8.
+17. Inside any cave, forest, lake, meadow or spring entered through a door, the
+    way outside is "Salida", the way to another floor "Escaleras de subida" or
+    "Escaleras de bajada", and the way to another area on the same floor "Paso"
+    ("Passage"). In Oreburgh Gate and Ravaged Path the exits say where they lead:
+    "Salida a la ruta 203", "Salida a Ciudad Pirita", "Salida a la ruta 204
+    norte", "Salida a la ruta 204 sur" ("Exit to Route 203", "Exit to Oreburgh
+    City", "Exit to Route 204 north", "Exit to Route 204 south").
+18. The gate between Jubilife City and Route 218 is "Caseta a la ruta 218" from
+    the city and "Caseta a Ciudad Jubileo" from the route ("Gate to Route 218",
+    "Gate to Jubilife City"). Inside, its exits are "Salida a la ruta 218" and
+    "Salida a Ciudad Jubileo" ("Exit to Route 218", "Exit to Jubilife City").
 
 ## Scenario delta
 
@@ -104,42 +128,17 @@ J, K and L are free in BizHawk's default hotkeys and DS controls.
 - + tests/features/places.feature: The keys say the memory can't be read
 - + tests/features/places.feature: The keys say nothing with a ROM version that isn't supported
 - + tests/features/places.feature: Beyond Jubilife City the names are generic
+- + tests/features/places.feature: The assistant's house has the name on its mailbox
+- + tests/features/places.feature: A forest beyond Jubilife City has its name
+- + tests/features/places.feature: A room on the same floor is a place, and so is the way back
+- + tests/features/places.feature: Inside caves and forests, the ways out and on are places
+- + tests/features/places.feature: The gate to Route 218 says where it leads
 
 ## Plans
 
-Drafts, from the planning that found the doubts below:
+Drafts, from the planning that found the doubts
+resolved on 2026-12-08 (criteria 7, 10 and 13 to 18):
 [core](../plans/core/st-19-places.md), [tool](../plans/tool/st-19-places.md).
-
-## Doubts
-
-Found by the tech lead on 2026-12-08, listing every door of the game.
-
-[DOUBT: criterion 10 has no name for a door to another room on the same floor.
-Between Twinleaf Town and Jubilife City: the gallery and the two ranking rooms of
-the TV station, and the Union Room upstairs in every Pokémon Center. Beyond:
-gyms, the Galactic base, the Old Chateau. What is heard, and what for the way
-back?]
-
-[DOUBT: criterion 10 covers houses and buildings, not caves. What is heard inside
-a cave or at Lake Verity, for the way out and for the way to another cave room?]
-
-[DOUBT: beyond Jubilife City criterion 14 would call "Cueva" what the game treats
-as a cave but is a forest, a lake or a meadow: Eterna Forest, Lake Valor, Lake
-Acuity, Floaroma Meadow, Sendoff Spring, Fullmoon Island's forest. What are they
-called?]
-
-[DOUBT: criteria 7 and 13 disagree on the assistant's house in Sandgem Town. Its
-mailbox says "Casa de" and their name, Maya or León; criterion 7 makes it "Casa".]
-
-[DOUBT: the gate between Jubilife City and Route 218 has no name of its own. What
-is it called from each side?]
-
-[DOUBT: the school's sign says "Dojo PKMN" and a voice would spell "PKMN". Is it
-heard as "Dojo Pokémon"?]
-
-[DOUBT: criterion 15 starts in the player's house, but since 2026-12-08 the save
-state in slot 3 starts outside, in Twinleaf Town. Enter the house first, or
-another save state?]
 
 ## Out of scope
 
@@ -160,5 +159,9 @@ another save state?]
   the product owner's recommendations, asked in a round the user answered only
   about K; the user accepted them in the final summary.
 - Gates: `scripts/sanchin check`.
+- Second refinement, 2026-12-08: the product owner recommended "Puerta" for the
+  rooms, plain "Salida" for the way back and numbered exits in caves; the user
+  wants names and destinations as far as Jubilife City. Naming Oreburgh Gate from
+  both ends is the product owner's: one cave with two names would confuse.
 - Friction: the vision limited navigation aids to what is on screen; the user
   widened it to the places of the current map.
