@@ -13,3 +13,4 @@ BizHawk tool; one plan per story, named after it.
 | [st-07-rowan-speech](st-07-rowan-speech.md) | [ST-07](../../stories/st-07-rowan-speech.md) |
 | [st-08-repeat-speech](st-08-repeat-speech.md) | [ST-08](../../stories/st-08-repeat-speech.md) |
 | [st-10-touch-key](st-10-touch-key.md) | [ST-10](../../stories/st-10-touch-key.md) |
+| [st-17-start-menu](st-17-start-menu.md) | [ST-17](../../stories/st-17-start-menu.md) |

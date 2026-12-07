@@ -3,6 +3,7 @@ id: ST-17
 state: ready
 holder: tech-lead-st-17
 scenarios: tests/features/menus.feature
+plan: docs/plans/core/st-17-start-menu.md, docs/plans/tool/st-17-start-menu.md
 ---
 # ST-17 — Hear the start menu
 
@@ -12,6 +13,8 @@ As a player, I want to hear the selected option of the menu that X opens, so
 that I open the Pokédex, my Pokémon or the Bag without guessing.
 
 Depends on ST-08 and ST-09.
+
+**Plans:** [core](../plans/core/st-17-start-menu.md), [tool](../plans/tool/st-17-start-menu.md)
 
 The game opens the [start menu](../glossary/start-menu.md) on the last option
 used, shows only the options available at that moment, and goes round: up on
@@ -56,6 +59,7 @@ number from which it goes round, so no press leaves the selection still
 - + tests/features/menus.feature: Moving around the start menu says the new option at once
 - + tests/features/menus.feature: The trainer card is heard with the player's name
 - + tests/features/menus.feature: T repeats the selected option of the start menu
+- + tests/features/menus.feature: T says only the start menu's option
 - + tests/features/menus.feature: T doesn't say a start menu option once the menu has closed
 - + tests/features/menus.feature: Closing the start menu stops the option being spoken
 - + tests/features/menus.feature: Choosing in the start menu stops the option being spoken

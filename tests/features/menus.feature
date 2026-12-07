@@ -176,6 +176,17 @@ Feature: Menus
     And the repetition of "Mapa" interrupts what was being spoken
 
   # ST-17: AC 5
+  # Core plan D3.
+  @pending
+  Scenario: T says only the start menu's option
+    Given the player has heard the page "Hoy hace sol" start
+    And the start menu appears with "Mapa" selected and the page still on screen
+    When the player presses T
+    Then the player has heard "Mapa" 2 times
+    And the player has heard "Hoy hace sol" 1 time
+    And the repetition of "Mapa" interrupts what was being spoken
+
+  # ST-17: AC 5
   @pending
   Scenario: T doesn't say a start menu option once the menu has closed
     Given the start menu appears with the options "Mapa", "Mochila", "Ajustes" and "Volver", with "Mapa" selected

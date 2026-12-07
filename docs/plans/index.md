@@ -27,3 +27,5 @@ Per-component indexes: [core](core/index.md), [tool](tool/index.md),
 | [st-10-touch-key](core/st-10-touch-key.md) | core | [ST-10](../stories/st-10-touch-key.md) |
 | [st-10-touch-key](tool/st-10-touch-key.md) | tool | [ST-10](../stories/st-10-touch-key.md) |
 | [st-16-game-volume-and-screens](launcher/st-16-game-volume-and-screens.md) | launcher | [ST-16](../stories/st-16-game-volume-and-screens.md) |
+| [st-17-start-menu](core/st-17-start-menu.md) | core | [ST-17](../stories/st-17-start-menu.md) |
+| [st-17-start-menu](tool/st-17-start-menu.md) | tool | [ST-17](../stories/st-17-start-menu.md) |
