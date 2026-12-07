@@ -104,6 +104,42 @@ J, K and L are free in BizHawk's default hotkeys and DS controls.
 - + tests/features/places.feature: The keys say nothing with a ROM version that isn't supported
 - + tests/features/places.feature: Beyond Jubilife City the names are generic
 
+## Plans
+
+Drafts, from the planning that found the doubts below:
+[core](../plans/core/st-19-places.md), [tool](../plans/tool/st-19-places.md).
+
+## Doubts
+
+Found by the tech lead on 2026-12-08, listing every door of the game.
+
+[DOUBT: criterion 10 has no name for a door to another room on the same floor.
+Between Twinleaf Town and Jubilife City: the gallery and the two ranking rooms of
+the TV station, and the Union Room upstairs in every Pokémon Center. Beyond:
+gyms, the Galactic base, the Old Chateau. What is heard, and what for the way
+back?]
+
+[DOUBT: criterion 10 covers houses and buildings, not caves. What is heard inside
+a cave or at Lake Verity, for the way out and for the way to another cave room?]
+
+[DOUBT: beyond Jubilife City criterion 14 would call "Cueva" what the game treats
+as a cave but is a forest, a lake or a meadow: Eterna Forest, Lake Valor, Lake
+Acuity, Floaroma Meadow, Sendoff Spring, Fullmoon Island's forest. What are they
+called?]
+
+[DOUBT: criteria 7 and 13 disagree on the assistant's house in Sandgem Town. Its
+mailbox says "Casa de" and their name, Maya or León; criterion 7 makes it "Casa".]
+
+[DOUBT: the gate between Jubilife City and Route 218 has no name of its own. What
+is it called from each side?]
+
+[DOUBT: the school's sign says "Dojo PKMN" and a voice would spell "PKMN". Is it
+heard as "Dojo Pokémon"?]
+
+[DOUBT: criterion 15 starts in the player's house, but since 2026-12-08 the save
+state in slot 3 starts outside, in Twinleaf Town. Enter the house first, or
+another save state?]
+
 ## Out of scope
 
 - The reviewed names of the rest of Sinnoh, the ways out on foot to a route
