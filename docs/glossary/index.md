@@ -24,7 +24,8 @@ create its file and add its row here.
 | [tool](tool.md) | The project as the player runs it: the BizHawk external tool, opened from BizHawk's menu or by the launcher. It "starts" when opened and again whenever a ROM is loaded or closed. | plugin, mod, addon |
 | [tool's window](tools-window.md) | The tool's own window in BizHawk, holding the last message said, for a screen reader to find. | form, dialog; not "text box", which is the game's |
 | [game's window](games-window.md) | BizHawk's main window, where the game runs and takes the player's keys; the project's shortcuts, such as T, work only there. | main form, emulator window; not the tool's window |
-| [message](message.md) | Something the project itself says (not the game's text): a fixed text with one translation per language, such as "No puedo leer la memoria del juego". | string, announcement |
+| [message](message.md) | Something the project itself says about the program (not the game's text, nor a prompt): a fixed text with one translation per language, such as "No puedo leer la memoria del juego". | string, announcement |
+| [prompt](prompt.md) | What the project says so that the player can answer something the game is asking for right now, such as "Pulsa P para tocar la Poké Ball"; T repeats it while the game waits. | hint, message |
 | [game's memory](games-memory.md) | The running game's RAM, which the tool reads; never the ROM file. | RAM (in scenarios), buffer, bytes |
 | [display language](display-language.md) | The language Windows shows its own interface in; the project's messages follow it until the ROM's language is known. | locale, culture |
 | [launcher](launcher.md) | The program the player runs to play: it checks BizHawk, asks for the ROM and starts BizHawk with both the ROM and the tool loaded. | starter, loader, installer |

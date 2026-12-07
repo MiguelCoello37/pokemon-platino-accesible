@@ -30,10 +30,10 @@ in `pret/pokeplatinum`).
    on. The next page interrupts whatever is being spoken. Holding P counts as
    one press.
 3. If the player presses another of the game's buttons, the game asks for the
-   touch again: its page interrupts the hint of criterion 1, and the hint is
+   touch again: its page interrupts the prompt of criterion 1, and the prompt is
    heard again after it.
-4. While the game waits, T repeats the page on screen and then the hint. Once
-   the Poké Ball has been touched, T no longer says the hint.
+4. While the game waits, T repeats the page on screen and then the prompt. Once
+   the Poké Ball has been touched, T no longer says the prompt.
 5. At any other time, P says "Nada que tocar" ("Nothing to touch"),
    interrupting what is being spoken, and doesn't touch the screen. With a
    ROM version that isn't supported, P says nothing.
@@ -47,8 +47,8 @@ in `pret/pokeplatinum`).
    one exception: the tool may touch the screen, only when the player presses
    the key for it.
 
-**Supersedes:** criterion 2 of [ST-08](st-08-repeat-speech.md), only in that
-the tool's own messages are never repeated: T now repeats this hint.
+"Pulsa P…" in criterion 1 is a [prompt](../glossary/prompt.md), not one of the
+tool's own messages, which T still never repeats (ST-08, criterion 2).
 
 ## Scenario delta
 
@@ -80,6 +80,8 @@ the tool's own messages are never repeated: T now repeats this hint.
   ST-09: the user prefers to hear that a key did something.
 - Repeated questions: none.
 - Escaped: the draft didn't say what happens when the player presses another
-  button, nor what T repeats while the game waits.
+  button, nor what T repeats while the game waits. After closing, the product
+  owner had recorded the prompt as an exception to ST-08; the user pointed out
+  that "Listo" is about the program and "Pulsa P" about the game.
 - Gates: `scripts/sanchin check`.
 - Friction: none.
