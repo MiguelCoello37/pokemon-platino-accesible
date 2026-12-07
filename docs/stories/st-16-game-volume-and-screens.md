@@ -1,7 +1,6 @@
 ---
 id: ST-16
-state: ready
-holder: tech-lead
+state: planned
 kind: technical
 plan: docs/plans/launcher/st-16-game-volume-and-screens.md
 ---
