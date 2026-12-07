@@ -1,6 +1,7 @@
 ---
 id: ST-17
 state: ready
+holder: tech-lead-st-17
 scenarios: tests/features/menus.feature
 ---
 # ST-17 — Hear the start menu
