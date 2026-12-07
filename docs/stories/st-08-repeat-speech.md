@@ -1,7 +1,6 @@
 ---
 id: ST-08
-state: pending
-holder: po-st-08
+state: ready
 scenarios: tests/features/text-boxes.feature
 ---
 # ST-08 — Repeat what was just said with one key
