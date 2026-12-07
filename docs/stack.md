@@ -161,7 +161,7 @@ tool: the launcher installs the copy in its own `Tool\`.
 2. Run `AccessiblePlatinum.Launcher.exe` and choose the ROM (a `.nds` file) in
    the dialog; it is asked on every start.
 3. BizHawk opens with the ROM and the tool, and the tool says "Listo. Platino, español".
-4. About 1.5 s after it opens, the tool hands the focus to BizHawk's main
+4. About 1.5 s after it is first activated, the tool hands the focus to BizHawk's main
    window, because BizHawk gives the game no keys while a tool has it
    ([ISSUE-01](issues/issue-01-game-keyboard-focus.md), resolved).
 

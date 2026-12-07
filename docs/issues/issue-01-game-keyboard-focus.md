@@ -43,17 +43,23 @@ It goes before [ST-07](../stories/st-07-rowan-speech.md).
 
 ## Resolution
 
-The tool hands the focus to BizHawk's main window 1.5 s after it opens
-(`AccessiblePlatinumTool.OnShown`), once the screen reader has found the
-window and "Listo" has started. Regression scenario: "The game's keys work
-once it is ready" (`tests/features/end-to-end/ready.feature`), red before the
+The first time the tool is activated after it said its message, it hands the
+focus to BizHawk's main window 1.5 s later (`AccessiblePlatinumTool.OnActivated`),
+once the screen reader has found the window. The focus move makes the screen
+reader say the game's window and cut "Listo", so the tool says the message
+again whole a second later; Windows may refuse the move, so it retries up to
+three times. If BizHawk never has the focus at start, nothing moves until the
+player enters the tool's window. Regression scenario: "The game has the
+focus once it is ready" (`tests/features/end-to-end/ready.feature`), red before the
 fix, green after. Checked by ear (2026-12-06): "Listo" is heard whole and the
 game's keys work without switching windows.
 
 ## Retro
 
-- Corrections: the first version of the scenario passed without the fix
-  (`Process.MainWindowHandle` can be the tool's window, and the focus passes
-  through the game's for a moment); it now waits 3 s and compares the focused
-  window's title.
+- Corrections: the hand-over first ran on a fixed timer from the window's
+  opening, which fired while another application had the focus (found with a
+  focus log); it now starts at the tool's activation. The first version of the
+  scenario passed without the fix (`Process.MainWindowHandle` can be the tool's
+  window, and the focus passes through the game's for a moment); it now waits
+  3 s and compares the focused window's title.
 - Escaped: ST-06's plan named it as a risk; no criterion asks for the keyboard.

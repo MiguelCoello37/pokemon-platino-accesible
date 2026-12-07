@@ -25,8 +25,15 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
     /// <summary>How long after opening the focus goes to the game: "Listo" has started and the screen reader has said the window.</summary>
     private static readonly TimeSpan HandOverDelay = TimeSpan.FromMilliseconds(1500);
 
+    private const int MaxHandOverAttempts = 3;
+
+    /// <summary>How long after the hand-over the message is said again: the screen reader has said the game's window.</summary>
+    private static readonly TimeSpan SaidAgainDelay = TimeSpan.FromMilliseconds(1000);
+
     private readonly TolkSpeech _speech = new();
     private readonly Timer _handOver = new();
+    private int _handOverAttempts;
+    private bool _handOverPending;
     private readonly ISpeech _spoken;
 
     private readonly TextBox _lastMessage = new()
@@ -56,6 +63,7 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
     {
         var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         _lastMessage.Text = Startup.Run(new BizHawkMemory(MemoryApi!), _spoken, language);
+        _handOverPending = true;
     }
 
     protected override void OnShown(EventArgs e)
@@ -63,20 +71,55 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
         base.OnShown(e);
         _lastMessage.Focus();
 
-        // BizHawk gives the game no keys while a tool has the focus (ISSUE-01): after the
-        // window has been found by the screen reader and "Listo" has started, hand it over.
-        _handOver.Interval = (int)HandOverDelay.TotalMilliseconds;
-        _handOver.Tick += (_, _) =>
-        {
-            _handOver.Stop();
+        _handOver.Tick += (_, _) => HandOver();
+    }
 
-            // Only if the player is still in this window: a move of theirs wins.
-            if (ContainsFocus)
+    /// <summary>
+    /// BizHawk gives the game no keys while a tool has the focus (ISSUE-01): the first time the tool is
+    /// activated after it said its message, the window is found by the screen reader and then handed over.
+    /// </summary>
+    protected override void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        if (_handOverPending)
+        {
+            _handOverPending = false;
+            _handOverAttempts = 0;
+            _handOver.Interval = (int)HandOverDelay.TotalMilliseconds;
+            _handOver.Start();
+        }
+    }
+
+    /// <summary>
+    /// One step of the hand-over: give the focus to the game and, once the screen reader has said its
+    /// window, say the message again whole. A move of the player's own wins; a refusal is tried again.
+    /// </summary>
+    private void HandOver()
+    {
+        _handOver.Stop();
+        if (ContainsFocus)
+        {
+            if (_handOverAttempts++ >= MaxHandOverAttempts)
             {
-                Application.OpenForms.Cast<Form>().FirstOrDefault(form => form.GetType().Name == MainFormTypeName)?.Activate();
+                return;
             }
-        };
-        _handOver.Start();
+
+            var game = Application.OpenForms.Cast<Form>().FirstOrDefault(form => form.GetType().Name == MainFormTypeName);
+            game?.Activate();
+            if (game is not null)
+            {
+                NativeMethods.SetForegroundWindow(game.Handle);
+            }
+
+            _handOver.Interval = (int)SaidAgainDelay.TotalMilliseconds;
+            _handOver.Start();
+        }
+        else if (_handOverAttempts > 0)
+        {
+            // The screen reader has said the game's window by now and cut "Listo": say it whole.
+            _spoken.Speak(_lastMessage.Text, interrupt: true);
+            _handOverAttempts = 0;
+        }
     }
 
     protected override void Dispose(bool disposing)
@@ -89,4 +132,10 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
 
         base.Dispose(disposing);
     }
+}
+
+internal static class NativeMethods
+{
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    internal static extern bool SetForegroundWindow(IntPtr window);
 }
