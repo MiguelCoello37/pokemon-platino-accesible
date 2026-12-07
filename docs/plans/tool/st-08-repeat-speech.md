@@ -90,11 +90,11 @@ The end-to-end suite gets no scenario: it presses no keys. Its scenarios still p
 ## 6. Steps
 
 - [ ] 1 — `GameWindow`, used by `FocusHandOver`; the end-to-end suite green.
-- [ ] 2 — `RepeatKey` and its wiring. Build the tool, and run `dotnet format` on
+- [x] 2 — `RepeatKey` and its wiring. Build the tool, and run `dotnet format` on
   Windows.
 - [ ] 3 — The end-to-end suite green; build the launcher.
 - [ ] 4 — The checks of §5 with the user.
-- [ ] 5 — `stack.md`: T in "Hear a new game", and how to check it. Decision 0001,
+- [x] 5 — `stack.md`: T in "Hear a new game", and how to check it. Decision 0001,
   point 10: the dated note of criterion 6.
 
 ## 7. Open questions
@@ -111,7 +111,19 @@ The user was told D1 to D3 in plain words on 2026-12-07 and raised no objection.
 
 ## 9. Implementation
 
+Done as designed, on 2026-12-07, with no deviation. "The game's window" got its
+glossary entry (review, finding 1).
+
 ## 10. Review
+
+On 2026-12-07; the rest are in the [core plan](../core/st-08-repeat-speech.md#10-review).
+
+| # | Source | Kind | Where | Finding | Action and outcome |
+|---|---|---|---|---|---|
+| 1 | generic-standards | judgement | `GameWindow.cs`, `stack.md` | "The game's window" isn't in the glossary. | fix: a glossary entry — done |
+| 2 | standards-tool | judgement | `AccessiblePlatinumTool.cs:91` | The comment calls the tool's window "the text box", a term the glossary keeps for the game's. | fix: the comment — done |
+| 3 | standards-tool | judgement | `RepeatKey.cs` | Two reasons, borderline: Windows' key messages and which key repeats. | justify: one shortcut; the binding leaves when a second comes (decision 0001, point 10, note) |
+| 4 | standards-tool | judgement | `RepeatKey.cs:39` | Held down repeats once: a timing rule only checked by ear. | justify: translation of a key, tool plan D2; check 2 of §5 |
 
 ## 11. Retro
 

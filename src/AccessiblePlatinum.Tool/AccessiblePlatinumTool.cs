@@ -88,7 +88,7 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
 
     private void ShowWindowText(GameSession session)
     {
-        // Only a change reaches the text box, so the screen reader has nothing new to read otherwise.
+        // Only a change reaches the tool's window, so the screen reader has nothing new to read otherwise.
         if (_lastMessage.Text != session.WindowText)
         {
             _lastMessage.Text = session.WindowText;

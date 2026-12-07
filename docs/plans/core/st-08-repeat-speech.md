@@ -130,6 +130,12 @@ without a kept line.
   battles may do it, and they are out of scope.
 - **The screen fading to black** with the text box still drawn: T still repeats
   for those few frames. Accepted.
+- **A text box erased a few frames after its printer ends**: the trace saw the
+  cells for up to 3 frames after the first message ended. T pressed in those
+  20 ms repeats the page that just closed. Accepted (review, finding 8).
+- **A new screen drawing a box in the same place between two frames**: if the
+  tilemap is freed and the box drawn again before the tool looks, the old page
+  comes back. Never in one frame in the trace; accepted (review, finding 7).
 - **A save state loaded while the game waits for A**: no page starts, so T repeats
   the page heard before loading, or nothing. A text box already on screen when
   the tool starts is out of ST-07's scope too.
@@ -195,15 +201,15 @@ without a kept line.
 
 ## 6. Steps
 
-- [ ] 1 — The four scenarios of §5 and their lines in the story's delta; the steps,
+- [x] 1 — The four scenarios of §5 and their lines in the story's delta; the steps,
   `TextBoxGame`'s new parts, and an empty `RepeatPage`. With
   `ACCESSIBLE_PLATINUM_RUN_PENDING=1` the thirteen are red because the repetition
   isn't heard.
-- [ ] 2 — `PageOnScreen` and `RepeatPage`, forgetting the page whenever its slot is
+- [x] 2 — `PageOnScreen` and `RepeatPage`, forgetting the page whenever its slot is
   free: all green but D1 and D2.
-- [ ] 3 — `WindowAddress` and `TextBoxPlace`, and the page kept while its place is
+- [x] 3 — `WindowAddress` and `TextBoxPlace`, and the page kept while its place is
   on screen: all green. `dotnet test` and `dotnet format --verify-no-changes` clean.
-- [ ] 4 — The tool's plan.
+- [x] 4 — The tool's plan.
 
 ## 7. Open questions
 
@@ -226,7 +232,46 @@ asked for the trace. The rest is the tech lead's.
 
 ## 9. Implementation
 
+Done as designed, on 2026-12-07. Deviations, none of them changing the design:
+
+- **Trace comments:** the validator accepts only `# ST-08: AC n`, so the four
+  scenarios of §5 trace the criterion they serve (D1 and D3 → AC 1, D2 and
+  D4 → AC 2) and carry `# Core plan Dn.` on the next line.
+- **`MainRam`** (new): main RAM's bounds, taken out of `TextPrinters` so that
+  `TextBoxPlace` checks its pointers against the same ones.
+- **`TextBoxPlace.Read`** also returns null for a width of 0: a row with no cells
+  can't be told on screen.
+- **A window that can't be read** leaves the page with no place: it is still said,
+  and forgotten in the first frame without its printer.
+- **The fake's text box** is on layer 3, not Rowan's 0, and the layer's other bytes
+  aren't zero (review, finding 2).
+- **Two scenarios more** after the review, both `@pending` and in the delta:
+  T between going on and the next page (finding 3), and a repetition that can't
+  be spoken (finding 1). Each was checked red against a mutation: the repetition
+  clearing going on, and the failure ignored; a wrong layer size and a wrong type
+  offset turn D1 and D2 red.
+- The step "with a list of options" says "under a menu", the glossary's term
+  (finding 4).
+
 ## 10. Review
+
+Generic review (standards and spec), then the project's (core, tool, spec), on
+2026-12-07. Findings on the tool's code are in the
+[tool plan](../tool/st-08-repeat-speech.md#10-review).
+
+| # | Source | Kind | Where | Finding | Action and outcome |
+|---|---|---|---|---|---|
+| 1 | standards-core | hard | `GameSession.cs:37` | A repetition that can't be spoken shows `SpeechUnavailable`, with no scenario (atdd). | fix: a scenario — done |
+| 2 | generic-spec | judgement | `TextBoxGame.cs` | The fake uses layer 0 and an all-zero layer: a wrong layer size or type offset passes every scenario. | fix: another layer, non-zero bytes beside the type — done |
+| 3 | spec | judgement | `text-boxes.feature:167` | "Going on interrupts the repetition" can't catch a `RepeatPage` that clears `_wentOn`: A comes after T. | fix: a scenario with T between A and the next page — done |
+| 4 | standards-core | judgement | `text-boxes.feature:188`, `TextBoxSteps.cs` | "a list of options" where the glossary says "menu". | fix: the step says menu — done |
+| 5 | generic-standards | judgement | `TextBoxSpeech.cs:95` | `text.Length == 0` tested twice in a row. | fix — done |
+| 6 | spec | judgement | `MainRam.cs`, `TextBoxPlace.cs`, `TextPrinters.cs:74` | Deviations not recorded: `MainRam`; a width of 0 is no place; an unreadable window still says the page, with no place. | recorded in §9 |
+| 7 | generic-spec | judgement | §4 | A tilemap freed and a box drawn in the same place between two frames brings the old page back. | justified in §4 |
+| 8 | spec | judgement | §4, §1 | The trace saw the cells for up to 3 frames after the first text box closed: T could repeat it then. | justified in §4 |
+| 9 | standards-core | judgement | `TextBoxSpeech.cs` | God module: it says pages, repeats them, and knows the buttons' layout. | justify: the layouts are read in `TextPrinters` and `TextBoxPlace`; the buttons predate ST-08 |
+| 10 | generic-standards | judgement | `TextBoxPlace.cs` | Its little-endian reads duplicate `TextPrinters`'. | justify: two one-line helpers; shared when a third reader comes |
+| 11 | generic-standards | judgement | `TextPrinters.cs:80` | `waiting` and `window` travel together; `WindowAddress` 0 means unreadable. | justify: `TextBoxPlace.Read` refuses 0 as outside main RAM |
 
 ## 11. Retro
 

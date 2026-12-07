@@ -92,11 +92,15 @@ internal sealed class TextBoxSpeech
         }
 
         var text = GameText.Speech(view.Characters, page.Start, page.End);
-        _pageOnScreen.Started(slot, text.Length == 0 ? null : text, TextBoxPlace.Read(_memory, view.WindowAddress));
+        var place = TextBoxPlace.Read(_memory, view.WindowAddress);
         if (text.Length == 0)
         {
+            // Nothing was heard, so there is nothing to repeat either.
+            _pageOnScreen.Started(slot, null, place);
             return true;
         }
+
+        _pageOnScreen.Started(slot, text, place);
 
         var interrupt = _wentOn;
         _wentOn = false;

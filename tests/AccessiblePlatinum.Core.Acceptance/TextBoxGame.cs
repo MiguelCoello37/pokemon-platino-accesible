@@ -42,9 +42,11 @@ public sealed class TextBoxGame
     private const ushort ButtonA = 1;
     private const ushort ButtonB = 2;
 
-    // Rowan's text box in the user's ROM (plan core/st-08, section 1): layer 0,
-    // left 2, top 19, 27 cells wide, 4 high, palette 6, first tile 0x36D.
-    private const byte Layer = 0;
+    // Rowan's text box in the user's ROM (plan core/st-08, section 1): left 2, top 19,
+    // 27 cells wide, 4 high, palette 6, first tile 0x36D. Its layer is 0 there; 3
+    // here, so a wrong layer size can't read the right bytes by chance.
+    private const byte Layer = 3;
+    private const byte LayerFiller = 0xFF;
     private const byte Left = 2;
     private const byte Top = 19;
     private const byte Width = 27;
@@ -154,11 +156,11 @@ public sealed class TextBoxGame
     }
 
     /// <summary>
-    /// After a "wait, clear", the page stays on screen under a list of options:
+    /// After a "wait, clear", the page stays on screen under a menu:
     /// one frame with the pointer at the text's end, still writing; then the text
     /// printer ends, its window is wiped and the cells stay.
     /// </summary>
-    public void KeepPageOnScreenWithOptions()
+    public void KeepPageOnScreenUnderAMenu()
     {
         _pointer = _text.Count;
         _state = StateWriting;
@@ -298,11 +300,13 @@ public sealed class TextBoxGame
     private void WriteLayer()
     {
         var layer = BgConfigAddress + 0x08 + 0x2Cu * Layer;
+        // The other fields aren't zero, so a wrong offset for the type doesn't read a plain layer by chance.
         for (uint offset = 0; offset < 0x2C; offset++)
         {
-            _memory.Write(layer + offset, 0);
+            _memory.Write(layer + offset, LayerFiller);
         }
 
+        _memory.Write(layer + 0x14, 0);
         WriteUInt32(layer + 0x00, _tilemapFreed ? 0 : TilemapAddress);
         if (_tilemapFreed)
         {

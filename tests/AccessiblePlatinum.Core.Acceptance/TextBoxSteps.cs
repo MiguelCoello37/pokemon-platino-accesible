@@ -89,21 +89,28 @@ public sealed class TextBoxSteps
     [When("an empty text box opens")]
     public void WhenAnEmptyTextBoxOpens() => _game.OpenEmptyTextBox();
 
-    [Given("the player presses A and the page stays on screen with a list of options")]
-    public void GivenThePageStaysOnScreenWithOptions()
+    [Given("the player presses A and the page stays on screen under a menu")]
+    public void GivenThePageStaysOnScreenUnderAMenu()
     {
         _game.PressA();
-        _game.KeepPageOnScreenWithOptions();
+        _game.KeepPageOnScreenUnderAMenu();
     }
+
+    [Given("the player presses A")]
+    public void GivenThePlayerPressesA() => _game.PressA();
 
     [When("the game goes to another screen")]
     public void WhenTheGameGoesToAnotherScreen() => _game.GoToAnotherScreen();
 
-    // T is a request of the player, with no frame in between.
+    // T is a request of the player, with no frame in between; the tool's window then shows what the session says.
     [Given("the player presses T")]
     [When("the player presses T")]
     [When("the player presses T again while the repetition is being spoken")]
-    public void WhenThePlayerPressesT() => _tool.Game!.RepeatPage();
+    public void WhenThePlayerPressesT()
+    {
+        _tool.Game!.RepeatPage();
+        _tool.WindowText = _tool.Game.WindowText;
+    }
 
     [Given("the game starts the page {string} without the player pressing A")]
     [When("the game starts the page {string} without the player pressing A")]

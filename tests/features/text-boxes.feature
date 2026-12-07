@@ -183,9 +183,9 @@ Feature: Text boxes
   # ST-08: AC 1
   # Core plan D1.
   @pending
-  Scenario: T repeats a question while its options are on screen
+  Scenario: T repeats a question while its menu is on screen
     Given the game waits for A after the page "Hoy hace sol"
-    And the player presses A and the page stays on screen with a list of options
+    And the player presses A and the page stays on screen under a menu
     When the player presses T
     Then the player has heard "Hoy hace sol" 2 times
 
@@ -194,7 +194,7 @@ Feature: Text boxes
   @pending
   Scenario: T says nothing once the game has gone to another screen
     Given the game waits for A after the page "Hoy hace sol"
-    And the player presses A and the page stays on screen with a list of options
+    And the player presses A and the page stays on screen under a menu
     And the player presses T
     And the player has heard "Hoy hace sol" 2 times
     When the game goes to another screen
@@ -223,3 +223,22 @@ Feature: Text boxes
     And an empty text box opens
     And the player presses T
     Then the player has heard "Hoy hace sol" 2 times
+
+  # ST-08: AC 3
+  # Core plan §2: the repetition doesn't touch going on.
+  @pending
+  Scenario: T between going on and the next page doesn't stop it interrupting
+    Given the game waits for A after the page "Buenos días a todos"
+    And the player presses A
+    And the player presses T
+    When the game starts the page "Hoy hace sol"
+    Then "Hoy hace sol" interrupts "Buenos días a todos"
+
+  # ST-08: AC 1
+  # Core plan §2: the contract with the tool.
+  @pending
+  Scenario: A repetition that can't be spoken shows that speech is unavailable
+    Given the game waits for A after the page "Hoy hace sol"
+    And the speech can't speak
+    When the player presses T
+    Then the tool's window shows "No puedo hablar: falta la voz"
