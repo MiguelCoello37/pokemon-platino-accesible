@@ -17,7 +17,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-03](st-03-rom-version-detection.md) — ROM version detection and the first address table | technical | implemented |
 | [ST-04](st-04-end-to-end-suite.md) — Local end-to-end suite against the real game | technical | implemented |
 | [ST-07](st-07-rowan-speech.md) — Hear Professor Rowan's speech as it appears | functional | implemented |
-| [ST-08](st-08-repeat-speech.md) — Repeat what was just said with one key | functional | ready |
+| [ST-08](st-08-repeat-speech.md) — Repeat what was just said with one key | functional | planned |
 | [ST-09](st-09-list-options.md) — Hear the options of a list | functional | pending |
 | [ST-10](st-10-touch-key.md) — Open Rowan's Poké Ball with a key | functional | pending |
 | [ST-11](st-11-boy-or-girl.md) — Hear whether the boy or the girl is selected | functional | pending |
