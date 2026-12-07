@@ -92,8 +92,8 @@ The end-to-end suite gets no scenario: it presses no keys. Its scenarios still p
 - [ ] 1 — `GameWindow`, used by `FocusHandOver`; the end-to-end suite green.
 - [x] 2 — `RepeatKey` and its wiring. Build the tool, and run `dotnet format` on
   Windows.
-- [ ] 3 — The end-to-end suite green; build the launcher.
-- [ ] 4 — The checks of §5 with the user.
+- [x] 3 — The end-to-end suite green; build the launcher.
+- [x] 4 — The checks of §5 with the user.
 - [x] 5 — `stack.md`: T in "Hear a new game", and how to check it. Decision 0001,
   point 10: the dated note of criterion 6.
 
@@ -113,6 +113,14 @@ The user was told D1 to D3 in plain words on 2026-12-07 and raised no objection.
 
 Done as designed, on 2026-12-07, with no deviation. "The game's window" got its
 glossary entry (review, finding 1).
+
+Checks of §5, by the user on 2026-12-07, with the launcher built from `95b8e4a`: all
+as expected, the keyboard for the name included (the agent touched the Poké Ball).
+
+The end-to-end suite, after them: 12 of 12. In two earlier runs "The game has the
+focus once it is ready" failed because the user was working in other windows and
+BizHawk never came to the front (seen in a log of the focused window): run it with
+nobody using the computer.
 
 ## 10. Review
 
