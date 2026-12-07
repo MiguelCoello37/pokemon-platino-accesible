@@ -34,7 +34,9 @@ The game is made accessible incrementally, each step playable on its own:
 2. **Navigation aids are allowed.** Aids a sighted player doesn't need —
    describing the surroundings, guiding to a door or a person, warning about
    obstacles — are part of the product, as long as they only point at what
-   is on screen (principle 1).
+   is on screen (principle 1). One exception: the places of the map the
+   player is on (buildings, caves, exits, stairs) can be pointed at from
+   anywhere on it, because a sighted player finds them with a short walk.
 3. **The original ROM stays intact.** The project never modifies or
    distributes the game; the player brings their own legal copy.
 4. **Brief and under the player's control.** Speech is short, can be

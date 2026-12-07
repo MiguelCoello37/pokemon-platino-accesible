@@ -1,0 +1,246 @@
+@pending
+Feature: Places
+  The player goes through the places of the map they are on, and hears the name
+  of each one and the steps to its door. The texts of the game here are
+  invented: the game's own text never enters the repository.
+
+  Background:
+    Given the game's memory holds a ROM header with game code "CPUS" and revision 0
+    And the tool has started
+
+  # ST-19: AC 1
+  Scenario Outline: A place is heard with the steps to its door
+    Given the only place of the map is a Pokémon Center whose door is <door>
+    When the player presses L
+    Then the last thing the player hears is "<heard>"
+
+    Examples:
+      | door                        | heard                                      |
+      | 5 steps left and 3 steps up | Centro Pokémon, 5 a la izquierda, 3 arriba |
+      | 1 step right and 2 steps down | Centro Pokémon, 1 a la derecha, 2 abajo  |
+      | 4 steps up                  | Centro Pokémon, 4 arriba                   |
+      | 6 steps right               | Centro Pokémon, 6 a la derecha             |
+      | where the player stands     | Centro Pokémon, aquí                       |
+
+  # ST-19: AC 1, 11
+  Scenario Outline: A place interrupts what is being spoken
+    Given the only place of the map is a Pokémon Center whose door is 4 steps up
+    And the player is still hearing the page "Hoy hace sol"
+    When the player presses <key>
+    Then "Centro Pokémon, 4 arriba" interrupts "Hoy hace sol"
+
+    Examples:
+      | key |
+      | J   |
+      | K   |
+      | L   |
+
+  # ST-19: AC 1
+  Scenario: Holding L moves one place
+    Given the map has a Pokémon Center 2 steps up, a Poké Mart 5 steps up and a house 9 steps up
+    And the player presses L
+    When the player presses L and keeps holding it
+    Then the last thing the player hears is "Tienda Pokémon, 5 arriba"
+
+  # ST-19: AC 2
+  Scenario Outline: A map with no places
+    Given the map has no places
+    When the player presses <key>
+    Then the last thing the player hears is "No hay lugares"
+
+    Examples:
+      | key |
+      | J   |
+      | K   |
+      | L   |
+
+  # ST-19: AC 2, 3
+  Scenario Outline: With no place selected, any key says the nearest one
+    Given the map has a Poké Mart 40 steps up and a Pokémon Center 30 steps up
+    When the player presses <key>
+    Then the last thing the player hears is "Centro Pokémon, 30 arriba"
+
+    Examples:
+      | key |
+      | J   |
+      | K   |
+      | L   |
+
+  # ST-19: AC 4
+  Scenario Outline: L goes further away, J comes back, and both go round
+    Given the map has a Pokémon Center 2 steps up, a Poké Mart 5 steps up and a house 9 steps up
+    When the player presses the keys <keys> one after another
+    Then the last thing the player hears is "<heard>"
+
+    Examples: one step
+      | keys    | heard                    |
+      | L, L    | Tienda Pokémon, 5 arriba |
+      | L, L, L | Casa, 9 arriba           |
+      | L, L, J | Centro Pokémon, 2 arriba |
+
+    Examples: going round
+      | keys       | heard                    |
+      | L, L, L, L | Centro Pokémon, 2 arriba |
+      | L, J       | Casa, 9 arriba           |
+
+  # ST-19: AC 4
+  Scenario: The order follows the player
+    Given the map has a Pokémon Center 2 steps up, a Poké Mart 5 steps up and a house 9 steps up
+    And the player presses the keys L, L one after another
+    And the player has heard "Tienda Pokémon, 5 arriba" 1 time
+    When the player walks 8 steps up
+    And the player presses L
+    Then the last thing the player hears is "Centro Pokémon, 6 abajo"
+
+  # ST-19: AC 5
+  Scenario: K says the selected place from where the player is now
+    Given the map has a Pokémon Center 2 steps up, a Poké Mart 5 steps up and a house 9 steps up
+    And the player presses the keys L, L one after another
+    When the player walks 1 step up
+    And the player presses K
+    Then the last thing the player hears is "Tienda Pokémon, 4 arriba"
+
+  # ST-19: AC 5
+  Scenario: Changing map leaves no place selected
+    Given the map has a Pokémon Center 2 steps up, a Poké Mart 5 steps up and a house 9 steps up
+    And the player presses the keys L, L one after another
+    When the player goes to a map with a house 3 steps up and a Poké Mart 7 steps up
+    And the player presses K
+    Then the last thing the player hears is "Casa, 3 arriba"
+
+  # ST-19: AC 6, 11
+  Scenario: T says what is on screen, not the place
+    Given the only place of the map is a house whose door is 4 steps up
+    And the player has heard the page "Hoy hace sol" start
+    And the player presses L
+    And the player has heard "Casa, 4 arriba" 1 time
+    When the player presses T
+    Then the player has heard "Hoy hace sol" 2 times
+    And the player has heard "Casa, 4 arriba" 1 time
+
+  # ST-19: AC 6
+  Scenario: T says nothing of a place with nothing on screen
+    Given the only place of the map is a house whose door is 4 steps up
+    And the player presses L
+    And the player has heard "Casa, 4 arriba" 1 time
+    When the player presses T
+    Then the player has heard "Casa, 4 arriba" 1 time
+
+  # ST-19: AC 7, 8
+  Scenario Outline: The buildings of Twinleaf Town have their names
+    Given the player named their rival "Barry"
+    And the player is in Twinleaf Town, 1 step below the door of <building>
+    When the player presses L
+    Then the last thing the player hears is "<heard>"
+
+    Examples:
+      | building            | heard                   |
+      | the player's house  | Tu casa, 1 arriba       |
+      | the rival's house   | Casa de Barry, 1 arriba |
+      | the northeast house | Casa 1, 1 arriba        |
+      | the southwest house | Casa 2, 1 arriba        |
+
+  # ST-19: AC 8
+  Scenario: A house keeps its number wherever the player is
+    Given the player is in Twinleaf Town, 1 step below the door of the southwest house
+    And the player presses L
+    And the player has heard "Casa 2, 1 arriba" 1 time
+    When the player walks to 1 step below the door of the northeast house
+    And the player presses K
+    Then the last thing the player hears is "Casa 2, 10 a la izquierda, 9 abajo"
+
+  # ST-19: AC 8
+  Scenario: A name that isn't repeated has no number
+    Given the map has a house 3 steps up and a Poké Mart 7 steps up
+    When the player presses L
+    Then the last thing the player hears is "Casa, 3 arriba"
+
+  # ST-19: AC 9
+  Scenario Outline: Two doors to the same place are one place
+    Given the map has a Pokémon Center 2 steps up and a house with <doors>
+    When the player presses the keys <keys> one after another
+    Then the last thing the player hears is "<heard>"
+
+    Examples:
+      | doors                             | keys    | heard                    |
+      | doors 6 steps up and 9 steps up   | L, L    | Casa, 6 arriba           |
+      | doors 6 steps up and 9 steps up   | L, L, L | Centro Pokémon, 2 arriba |
+      | two doors on the spot 6 steps up  | L, L, L | Centro Pokémon, 2 arriba |
+
+  # ST-19: AC 9
+  Scenario: A door the player can never reach isn't a place
+    Given the player is in Jubilife City
+    When the player goes through all the places with L
+    Then the player has heard a place whose name starts with "Centro Pokémon"
+    And the player hasn't heard a place at the doors of the two unused houses
+
+  # ST-19: AC 10
+  Scenario Outline: Indoors, the exit, the stairs and the lift are places
+    Given the player is on <floor>, where <door> is 2 steps up and is the nearest
+    When the player presses L
+    Then the last thing the player hears is "<heard>"
+
+    Examples:
+      | floor                                | door                     | heard                         |
+      | the ground floor of the player's house | the door to the street | Salida, 2 arriba              |
+      | the ground floor of the player's house | the stairs             | Escaleras de subida, 2 arriba |
+      | the top floor of the player's house  | the stairs               | Escaleras de bajada, 2 arriba |
+      | the ground floor of the TV station   | the lift                 | Ascensor, 2 arriba            |
+
+  # ST-19: AC 6, 11
+  Scenario: The places are heard with the start menu open
+    Given the only place of the map is a house whose door is 4 steps up
+    And the start menu appears with the options "Mapa", "Mochila", "Ajustes" and "Volver", with "Mapa" selected
+    When the player presses L
+    Then "Casa, 4 arriba" interrupts "Mapa"
+    When the player presses T
+    Then the last thing the player hears is "Mapa"
+
+  # ST-19: AC 11
+  Scenario Outline: Outside the overworld the keys say it isn't the moment
+    Given the map has a Pokémon Center 2 steps up, a Poké Mart 5 steps up and a house 9 steps up
+    And the player presses the keys L, L one after another
+    When the game goes to <screen>
+    And the player presses <key>
+    Then the last thing the player hears is "Ahora no"
+    When the game goes back to the same map
+    And the player presses K
+    Then the last thing the player hears is "Tienda Pokémon, 5 arriba"
+
+    Examples:
+      | screen   | key |
+      | a battle | J   |
+      | a battle | K   |
+      | the Bag  | L   |
+
+  # ST-19: AC 12
+  Scenario: The keys say the memory can't be read
+    Given the only place of the map is a house whose door is 4 steps up
+    And the player presses L
+    And the game's memory can't be read
+    When the player presses L
+    Then "No puedo leer la memoria del juego" interrupts "Casa, 4 arriba"
+
+  # ST-19: AC 12
+  Scenario: The keys say nothing with a ROM version that isn't supported
+    Given the map has no places
+    And the player presses L
+    And the player has heard "No hay lugares" 1 time
+    And the game's memory holds a ROM header with game code "CPUE" and revision 0
+    And the tool has started
+    When the player presses L
+    Then the player has heard "No hay lugares" 1 time
+    And the player doesn't hear "Ahora no"
+
+  # ST-19: AC 8, 14
+  Scenario Outline: Beyond Jubilife City the names are generic
+    Given the player is in Oreburgh City, 1 step below the door of <place>
+    When the player presses L
+    Then the player hears a place named "<name>" 1 step up
+
+    Examples:
+      | place              | name                    |
+      | the Pokémon Center | Centro Pokémon          |
+      | the Poké Mart      | Tienda Pokémon          |
+      | the museum         | Edificio and its number |
+      | Oreburgh Gate      | Cueva and its number    |

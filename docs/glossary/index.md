@@ -23,7 +23,8 @@ create its file and add its row here.
 | [start menu](start-menu.md) | The menu that X opens in the overworld; heard as the selected option's name, without its position. | X menu, pause menu; not the main menu |
 | [trainer card](trainer-card.md) | The card with the player's data, a start menu option the game shows only as the player's name; heard as "Lucas, ficha de entrenador". | player card, ID card, profile |
 | [screen](screen.md) | What the game is running at a moment, with its own way of showing things and taking keys: Rowan's speech, the keyboard for the name. Not a page. | scene, mode, state |
-| [navigation aid](navigation-aid.md) | Speech that helps move around the overworld without sight, pointing only at what is on screen. | cheat, hint |
+| [navigation aid](navigation-aid.md) | Speech that helps move around the overworld without sight, pointing only at what is on screen and at the places of the current map. | cheat, hint |
+| [place](place.md) | Something on the map the player can enter or leave by walking into it: a building, a cave, a gate and, indoors, the exit, the stairs or the lift. | warp, location, point of interest |
 | [overworld](overworld.md) | The map the player walks around in, outside menus and battles. | world, map screen |
 | [tool](tool.md) | The project as the player runs it: the BizHawk external tool, opened from BizHawk's menu or by the launcher. It "starts" when opened and again whenever a ROM is loaded or closed. | plugin, mod, addon |
 | [tool's window](tools-window.md) | The tool's own window in BizHawk, holding the last message said, for a screen reader to find. | form, dialog; not "text box", which is the game's |
