@@ -88,7 +88,7 @@ The end-to-end suite gets no scenario: it presses no keys. It must stay green.
   Windows.
 - [x] 3 — `stack.md`: the key in "Hear a new game", with the checks of §5. Decision 0001,
   point 10: the dated note of criterion 8.
-- [ ] 4 — The end-to-end suite green, the launcher built, and the checks with the user.
+- [x] 4 — The end-to-end suite green, the launcher built, and the checks with the user.
 
 ## 7. Open questions
 

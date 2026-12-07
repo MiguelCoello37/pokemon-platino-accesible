@@ -1,6 +1,7 @@
 ---
 id: ST-10
-state: in progress
+state: implemented
+date: 2026-12-07
 scenarios: tests/features/touch-screen.feature
 plan: docs/plans/core/st-10-touch-key.md, docs/plans/tool/st-10-touch-key.md
 ---

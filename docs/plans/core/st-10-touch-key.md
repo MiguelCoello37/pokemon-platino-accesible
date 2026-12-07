@@ -231,8 +231,20 @@ Generic review (`mattpocock-skills:code-review`), then the project review (`sanc
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: in the review the user chose another option than the recommended one in seven
+  findings: joining Rowan's readers (6), the heap in the address table (5), renaming
+  `TouchSpeech` (8), prompts apart from messages (11), the tool choosing the keys (13), the
+  tests' buttons and frames apart (14), and no scenario or check for a held T (4). On 9 the user
+  said comments say why, not what. On ST-08's legacy listing the user also asked for a new story
+  with its criteria still in force.
+- Repeated questions: a frozen plan citing a line this story changed came up twice: ST-08's
+  (`RepeatKey.cs`, deleted) and ST-09's (`RowanLists.cs`, reshaped by review 6). Both answered
+  the same way: legacy, and a new story for the product owner.
+- Escaped: the plan deleted `RepeatKey.cs` without seeing that ST-08's frozen plan cites it by line.
+  Its checklist took memory that can't be read for "nothing to touch" (review 2), and it added no
+  glossary entry for touch screen, shortcut or touch (review 1).
+- Gates: `dotnet format` on Windows (the order of a `using` alias); `scripts/sanchin check` twice
+  (the frozen plans); the pre-push gates; the end-to-end suite, 12 of 12; the checks by ear, 8 of 8.
+- Friction: Windows' git doesn't see the WSL worktree, so every git command went through a script.
+  The first legacy listing was blocked until the user chose it. `System.Windows.Forms.Shortcut`
+  clashed with the core's `Shortcut`.
