@@ -138,10 +138,18 @@ Since ST-07 the tool says each [page](glossary/page.md) of a text box as the gam
 Since ST-08, T in the game's window says the page on screen again:
 
 1. On a page, T repeats it whole, with no "t" before or after, and the game doesn't react. T while the repetition is spoken starts it over; held down, it repeats once.
-2. At the first list of options, T repeats the question.
+2. At the first list of options, T repeats the question and then the selected option (since ST-09).
 3. Shift+T (it opens BizHawk's tool box), Ctrl+T, Alt+T, NVDA+T, and T in another program repeat nothing. With BizHawk's menu open, T moves in the menu.
 4. With the game paused (BizHawk's Pause key), and with NVDA closed (SAPI), T repeats the page.
 5. On the keyboard for the name, T says nothing.
+
+Since ST-09, the selected option of each of Rowan's [lists](glossary/list.md) is heard with its position, "Info. controles, 1 de 3". BizHawk's default keys for up and down are the arrows:
+
+1. At the first list: the question, then its first option, without cutting the question. Down twice, down once more, up to the first, up once more: each press says its option once, at once; a press past either end says the same option again.
+2. T there: the question and then the option.
+3. B there says nothing and does nothing. Choose the third option with A: the next page interrupts.
+4. After the first list the game asks for a touch on the Poké Ball; until ST-10, open it with the mouse, or from a save state made just after it. Then the Yes/No of boy or girl, answered No with B and then Sí; the one of the name; the rival's five names; the one of the rival's name: each is heard the same way.
+5. In the rival's names, an arrow held down: the list moves and each option is said; with NVDA the speech is cut until the key is released (core plan for ST-09, §4). With NVDA closed (SAPI), the first list is heard the same.
 
 If a page is missing by ear, start BizHawk with `ACCESSIBLE_PLATINUM_SPEECH_FILE` set to a file: the tool writes there what it said.
 
