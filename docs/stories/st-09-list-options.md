@@ -1,7 +1,6 @@
 ---
 id: ST-09
-state: pending
-holder: po-st-09
+state: ready
 scenarios: tests/features/menus.feature
 ---
 # ST-09 — Hear the options of a list
