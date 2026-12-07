@@ -45,10 +45,11 @@ but doesn't need it, and fills in the settings that are missing.
 | Key | Meaning | Default | Launcher and suite (ST-16) |
 |---|---|---|---|
 | `ScreenLayout` | 0 natural (one above the other), 1 vertical, 2 horizontal (side by side), 3 hybrid, 4 top screen only, 5 touch screen only. | 0 | 2 |
-| `ScreenInvert` | Swaps the two screens. | `false` | `false`: the top screen on the left |
+| `ScreenInvert` | Swaps the top screen and the touch screen. | `false` | `false`: the top screen on the left |
 | `ScreenRotation` | 0 is upright. | 0 | 0 |
-| `ScreenGap` | Pixels between the two screens. | 0 | kept |
+| `ScreenGap` | Pixels between the top screen and the touch screen. | 0 | kept |
 
 The layout moves where the mouse touches the touch screen, not the touch
 itself: the tool's touch (ST-10) goes to the game as a point of the touch
-screen, whatever the layout.
+screen, whatever the layout. Heard on 2026-12-07: with the top screen and the
+touch screen side by side, C still opens Rowan's Poké Ball.

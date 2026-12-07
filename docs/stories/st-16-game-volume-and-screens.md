@@ -1,6 +1,7 @@
 ---
 id: ST-16
-state: in progress
+state: implemented
+date: 2026-12-07
 kind: technical
 plan: docs/plans/launcher/st-16-game-volume-and-screens.md
 ---

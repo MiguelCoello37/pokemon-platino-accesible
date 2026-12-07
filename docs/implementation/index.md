@@ -10,4 +10,4 @@ is corrected here, with the date.
 | Note | What it holds |
 |---|---|
 | [bizhawk-config.md](bizhawk-config.md) | BizHawk 2.11.1's `config.ini`: how BizHawk reads and writes it, and the settings the project writes. |
-| [bizhawk-window.md](bizhawk-window.md) | BizHawk's main window: its size with each screen layout, its menus and dialogs, and how a script sees them, drives them or runs BizHawk hidden. |
+| [bizhawk-window.md](bizhawk-window.md) | BizHawk's main window: its size with each layout, its menus and dialogs, and how a script sees them, drives them or runs BizHawk hidden. |

@@ -145,23 +145,31 @@ By hand, with the user listening, on Windows:
 
 ## 9. Implementation
 
-- `BizHawkConfig.Section(parent, name)` (private) gets a child object of the file, or
-  adds an empty one; `Trust` and `ApplyStartSettings` both use it with `Update`, as §2 says.
-  The values are constants too: `HalfVolume`, `SideBySide`, `Upright`.
+- `BizHawkConfig.GetOrAddObject(parent, name)` (private; `Section` until review 3) gets a
+  child object of the file, or adds an empty one; `Trust` and `ApplyStartSettings` both use
+  it with `Update`, as §2 says. The values are constants too: `HalfVolume`, `SideBySide`,
+  `Upright`; the DS's keys are `Layout`, `Swapped` and `Rotation` (review 1).
 - `BizHawkEmulator` keeps the `BizHawkConfig` in a field and hands the same one to
   `ToolInstaller`.
 - Tests: §5's five, and a sixth, "Trusting the same tool again leaves the file as it was",
   because `Trust` now writes through `Update`. Red: the three tests of the new behaviour
   failed (no file written, the settings left as they were); the no-change test and the two
-  of `Trust` passed, as they guard what already held. Green: 6 of 6.
+  of `Trust` passed, as they guard what already held. Green: 6 of 6. Review 7 added two
+  that already held: `Trust` without a file, and another core alone in `CoreSettings`;
+  8 of 8.
+- Builds and gates on Windows: the launcher builds with no warnings, and
+  `dotnet format --verify-no-changes` is clean for the launcher's and the suite's projects.
+  In WSL: `dotnet test`, 189 of 189, and `dotnet format --verify-no-changes`, clean.
 - `stack.md`: §5's check 2 is in check 4 of "Check the launcher by hand"; checks 3 and 4
   are its new checks 7 and 8.
 - New, at the user's offer: [docs/implementation/](../../implementation/index.md), a small
   wiki of what was looked up in BizHawk, so it isn't looked up again: its `config.ini`,
   and its window, menus and dialogs, also from a script. Indexed in `docs/index.md`.
 - Checks by hand, on 2026-12-07:
-  1. The suite, 18 of 18: its 2 scenarios, the 10 unit tests it had and the 6 new. A capture
-     of one scenario's window: 1040 × 468, the screens side by side.
+  1. The suite, 18 of 18: its 2 scenarios, the 10 unit tests it had and the 6 new; after the
+     review, 20 of 20. A capture of one scenario's window: 1040 × 468, the top screen and the
+     touch screen side by side; the save state's picture is too dark to tell which is which,
+     and the sound wasn't asked (review 10).
   2. The launcher with its `config.ini` set aside: BizHawk asked nothing, "Listo. Platino,
      español" was heard and the game sounded at half volume (the user). A capture on one
      of Rowan's pages: Rowan and his text on the left, the touch screen on the right. The
@@ -174,9 +182,38 @@ By hand, with the user listening, on Windows:
      layout couldn't be changed from a script ([bizhawk-window.md](../../implementation/bizhawk-window.md#driving-its-menus-from-a-script)).
   4. With NVDA, T on one of Rowan's pages: the speech as loud with the game at 50 and at
      100 (the user). With SAPI: not checked, the user's choice. §1 holds that SAPI isn't
-     lowered (the volume scales the game's own stream); no one heard it.
+     lowered (the volume scales the game's own stream); no one heard it, and `stack.md` says
+     so (review 8).
+  5. After the review, not in §5: with the top screen and the touch screen side by side, the
+     user pressed C at Rowan's Poké Ball, and it opened (review 19).
 
 ## 10. Review
+
+Generic review (`mattpocock-skills:code-review`), then the project review (`sanchin:reviewer`), over `76108e7...3b56893`. On 2026-12-07 the user decided 1, 8, 13, 16 and 19, and left the rest to the developer.
+
+| # | Source | Kind | Where | Finding | Action and outcome |
+|---|---|---|---|---|---|
+| 1 | generic-standards, standards-launcher | hard | `BizHawkConfigTests.cs:74`, `BizHawkConfig.cs:39-46`, `:67`, `BizHawkRun.cs:211` | "Screen" names the DS's displays in a test, three constants and comments, which `screen.md` rules out; "top screen" has no glossary entry. | fix: glossary entry *top screen*; the constants `Layout`, `Swapped`, `Rotation`; the test and comments say "top screen" and "touch screen" — done |
+| 2 | generic-standards, standards-launcher | judgement | `BizHawkConfig.cs:38`, `:64-67`, `BizHawkConfigTests.cs:46` | "What" comments: the layout numbers (the wiki's, with "bottom"), the first clause of `ApplyStartSettings`' summary, `StartSettings`' summary. | fix: removed; the wiki holds the numbers — done |
+| 3 | generic-standards | judgement | `BizHawkConfig.cs:87`, `BizHawkConfigTests.cs:43` | `Section` hides that it adds a missing object; `AssertSame` reads as NUnit's same-object check. | fix: `GetOrAddObject`, `AssertSameJson` — done |
+| 4 | generic-standards | judgement | `BizHawkConfigTests.cs` | The base config built three times, the hash twice, `"2.11.1"` eight times while `LocalSetup.RequiredBizHawkVersion` exists. | fix: helpers and the constant — done |
+| 5 | generic-standards | judgement | `BizHawkConfig.cs` | BizHawk's layout numbers as ints; a private enum would name them. | justify: one value is used; an enum would be speculative — done |
+| 6 | generic-standards | judgement | `BizHawkEmulator.cs:53-54` | `config.ini` is read twice per start and may be written twice; the order is implicit. | justify: about 100 KB, each write only on a change, and the two touch different keys, so the order doesn't matter — done |
+| 7 | generic-standards | judgement | `BizHawkConfigTests.cs` | No test for `Trust` without a `config.ini`, for `CoreSettings` without the DS's entry, or for a value that isn't an object. | fix: the first two; justify the third, which BizHawk never writes — done |
+| 8 | generic-spec | judgement | `stack.md` (the launcher), §9 check 4 | Criterion 4's SAPI half wasn't heard, yet `stack.md` says the speech through SAPI is as loud as before. | fix, the user's choice: `stack.md` says the speech was checked by ear with NVDA, and through SAPI should be as loud but hasn't been heard; check 8 stays — done |
+| 9 | generic-spec | judgement | §9 check 3 | Check 3 skipped; only the volume was seen to last. | justify: the user's choice; unit tests 2 to 4 — done |
+| 10 | generic-spec | judgement | §9 check 1 | The suite's check recorded neither the sound nor which side each screen is on. | justify: the suite writes the launcher's values (D1), whose capture showed the sides — done |
+| 11 | generic-spec | judgement | §6 step 2, §9 | The build and format results on Windows aren't recorded. | fix: recorded in §9 — done |
+| 12 | generic-spec | judgement | `docs/implementation/bizhawk-window.md` | Goes beyond ST-16: hidden traces, driving BizHawk from a script. | justify: the wiki the user asked for — done |
+| 13 | generic-spec | judgement | `stack.md`, launcher check 7 | It compares the files after BizHawk closes, when BizHawk has rewritten the whole file. | fix: compare with BizHawk still open, before it rewrites the whole file — done |
+| 14 | generic-spec; contested by spec | judgement | `docs/plans/tool/st-04-end-to-end-suite.md`, D7 | ST-04's plan isn't marked as replaced. | justify: decision 0002 freezes an implemented story's plan; ST-16's criterion 1 records the replacement — done |
+| 15 | generic-spec | judgement | §1, `bizhawk-window.md` | "512 × 192" and "1024 × 384" for the same layout. | fix: the wiki says the DS's own size and BizHawk's default, twice that — done |
+| 16 | spec | hard | `stack.md`, launcher check 5 | Still says only the tool's hash changes in `config.ini`, ST-06's promise this story replaces. | fix: the tool's hash, and the volume, the mutes and the layout if they weren't the launcher's — done |
+| 17 | spec | judgement | `BizHawkConfig.cs:31`, `:36`, `:46` | §2 asks each setting's meaning beside it; three have none. | justify: comments say why (the user's rule); the names and the mutes' comment cover them — done |
+| 18 | spec | judgement | `BizHawkConfigTests.cs:119`, `BizHawkRun.cs:234` | The no-change test passes without the change, and the suite stays green without its call: criterion 1 rests on the check by hand. | justify: D3 — done |
+| 19 | spec | judgement | §9 | No one pressed C at Rowan's Poké Ball with the screens side by side (ST-10's touch). | checked: the user pressed C there and the ball opened (§9, check 5) — done |
+| 20 | standards-launcher | judgement | `BizHawkConfig.cs` | Two reasons to change: the trust and the file, and how BizHawk starts, which the production launcher will decide. | justify: one reason, what the project writes in BizHawk's `config.ini` (§3); the production launcher's story revisits it — done |
+| 21 | standards-tool | judgement | `AccessiblePlatinum.EndToEnd.csproj:33` | The comment on why `BizHawkConfig.cs` is linked doesn't say it also keeps the start settings the launcher's. | fix — done |
 
 ## 11. Retro
 
@@ -193,8 +230,24 @@ By hand, with the user listening, on Windows:
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: the user skipped check 3 and the SAPI half of check 4, and said
+  they don't mind not testing the volume up and down. In review 8 they chose
+  another option than the recommended one: `stack.md` says SAPI hasn't been heard
+  instead of stating it. Review 19 they answered by pressing C themselves. They
+  offered a small wiki, `docs/implementation/`, for what is looked up in BizHawk.
+- Repeated questions: none.
+- Escaped: the plan avoided "screen" in the method's name but not in the DS's
+  keys, comments or a test, and "top screen" had no glossary entry (review 1).
+  Step 3 made `stack.md`'s "the other settings are kept" exact but missed check 5's
+  old promise (review 16). §5's check 3 compared the files after BizHawk closes, and
+  `stack.md` copied it (review 13).
+- Gates: `scripts/sanchin check` green each time; `BizHawkConfigTests` red 3 of 6,
+  then green, 8 of 8 after the review; the suite 18 of 18, then 20 of 20; `dotnet format`
+  on Windows for the launcher and the suite; `dotnet test` (189) and `dotnet format` in
+  WSL. `scripts/sanchin git-hook pre-push` printed nothing, so `dotnet test` was run by
+  hand to be sure.
+- Friction: BizHawk's dialogs resisted a script: invoking a menu item waits on the modal
+  dialog, the Sound dialog's controls needed mouse clicks, and the DS's layout set in its
+  property grid didn't apply. That's part of why check 3 was skipped; what worked is in
+  `docs/implementation/bizhawk-window.md`. The suite's save state shows a dark picture, so
+  its capture couldn't tell the top screen from the touch screen.

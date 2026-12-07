@@ -210,10 +210,11 @@ trusted, so BizHawk doesn't ask. If BizHawk is open and the tool changed, the
 launcher asks the player to close it.
 
 It also writes there how BizHawk starts (ST-16), the same every time: the
-game's volume at 50% and not muted, and the two screens side by side, the top
-screen on the left and the touch screen on the right, upright. The volume is
-the game's own sound: the speech, through the screen reader or SAPI, is as
-loud as before. A change made to either in BizHawk lasts until the next start
+game's volume at 50% and not muted, and the top screen and the touch screen
+side by side, the top screen on the left, upright. The volume is the game's own
+sound: with NVDA the speech is as loud as before, checked by ear; through SAPI
+it should be too, as BizHawk lowers only the game's sound, but that hasn't been
+heard yet (check 8). A change made to either in BizHawk lasts until the next start
 from the launcher. Every other setting is kept, the DS's other ones included,
 and `config.ini` is rewritten only when something changed.
 
@@ -226,18 +227,21 @@ The end-to-end suite starts BizHawk itself, not the launcher. A change to the la
 3. Cancel the dialog: "No has elegido ninguna ROM", uncut.
 4. BizHawk freshly extracted, no `config.ini`: choose the ROM; BizHawk asks
    nothing and "Listo. Platino, español" is heard. The game sounds at half
-   volume, and the screens are side by side, the top one on the left. Then, without switching windows, press a game key (X, Enter): the game
+   volume, and the top screen and the touch screen are side by side, the top
+   one on the left. Then, without switching windows, press a game key (X, Enter): the game
    reacts ([ISSUE-01](issues/issue-01-game-keyboard-focus.md)).
 5. Build the launcher with a changed tool (`-p:Version=1.0.1` is enough)
    while BizHawk is open and run it: it asks to close BizHawk. Close it and
    run the launcher again: no question, "Listo. Platino, español", and in `config.ini` only the
-   tool's hash changed.
+   tool's hash changed, and the volume, the mutes and the layout if they weren't
+   already the launcher's.
 6. An `EmuHawk.exe` of another version in `BizHawk\` (any program with file
    version 2.10.0 will do): both versions are said and nothing starts.
-7. In BizHawk, change the volume, mute the game and choose another layout for
-   the screens, and close it. Copy `config.ini`, start BizHawk from the launcher
-   and close it again: half volume and side by side. Between the copy and the
-   `config.ini` the launcher left, only those settings differ.
+7. In BizHawk, change the volume (*Config > Sound*), mute the game and choose
+   another layout (*NDS > Settings*), and close it. Copy `config.ini` and start
+   BizHawk from the launcher: half volume and side by side. Before closing
+   BizHawk, which rewrites the whole file, compare the copy with `config.ini`:
+   only those settings differ.
 8. On one of Rowan's pages, T with BizHawk's volume at 50 and then at 100: the
    speech is just as loud. Once with NVDA and once with NVDA closed (SAPI).
 
@@ -278,8 +282,8 @@ The test builds the tool, which installs it into `BIZHAWK_HOME`, and runs the
 `@e2e` scenarios. Each run uses a temporary folder for its `config.ini`
 (the tool is trusted there), the game's save and the speech record, so your
 BizHawk's own settings and saves are never touched. That `config.ini` starts
-BizHawk as the launcher does: the game at half volume, the screens side by
-side. The second command is the format gate for the suite.
+BizHawk as the launcher does: the game at half volume, the top screen and the
+touch screen side by side. The second command is the format gate for the suite.
 
 Without `e2e.local.json`, a path that doesn't exist, a file that isn't a
 save state or `BIZHAWK_HOME` unset, the scenario fails and lists what is

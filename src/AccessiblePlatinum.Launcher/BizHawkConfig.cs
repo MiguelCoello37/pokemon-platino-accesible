@@ -10,7 +10,8 @@ namespace AccessiblePlatinum.Launcher;
 /// BizHawk's config.ini (JSON). The launcher records there that the player
 /// trusts the tool, which BizHawk would otherwise ask in a dialog (plan
 /// launcher/st-06, D2), and how BizHawk starts (plan launcher/st-16), and
-/// keeps every other setting.
+/// keeps every other setting. What each setting means:
+/// docs/implementation/bizhawk-config.md.
 /// </summary>
 internal sealed class BizHawkConfig
 {
@@ -20,7 +21,7 @@ internal sealed class BizHawkConfig
     /// <summary>The version that wrote the file; without it BizHawk warns about an old config.</summary>
     private const string LastWrittenFrom = "LastWrittenFrom";
 
-    /// <summary>The game's own sound stream, 0 to 100; the speech doesn't go through it.</summary>
+    /// <summary>The game's own sound stream, so the speech isn't lowered with it.</summary>
     private const string SoundVolume = "SoundVolume";
 
     private const int HalfVolume = 50;
@@ -35,15 +36,15 @@ internal sealed class BizHawkConfig
 
     private const string DsCore = "BizHawk.Emulation.Cores.Consoles.Nintendo.NDS.NDS";
 
-    /// <summary>How the DS's two displays are placed: 0 natural, 1 vertical, 2 horizontal, 3 hybrid, 4 top only, 5 bottom only.</summary>
-    private const string ScreenLayout = "ScreenLayout";
+    private const string Layout = "ScreenLayout";
 
+    /// <summary>BizHawk's "Horizontal".</summary>
     private const int SideBySide = 2;
 
-    /// <summary>Swaps the two displays: false keeps the top screen on the left of the touch screen.</summary>
-    private const string ScreenInvert = "ScreenInvert";
+    /// <summary>False keeps the top screen on the left of the touch screen.</summary>
+    private const string Swapped = "ScreenInvert";
 
-    private const string ScreenRotation = "ScreenRotation";
+    private const string Rotation = "ScreenRotation";
 
     private const int Upright = 0;
 
@@ -60,22 +61,22 @@ internal sealed class BizHawkConfig
     public void Trust(string dllPath, byte[] dllContent)
     {
         var hash = Hash(dllContent);
-        Update(config => Section(config, TrustedTools)[dllPath] = hash);
+        Update(config => GetOrAddObject(config, TrustedTools)[dllPath] = hash);
     }
 
     /// <summary>
-    /// The game at half volume and the screens side by side, whatever was set in BizHawk before (ST-16):
-    /// a change made while playing lasts until the next start (plan launcher/st-16, D5).
+    /// Whatever was set in BizHawk before (ST-16): a change made while playing lasts until the next start
+    /// (plan launcher/st-16, D5).
     /// </summary>
     public void ApplyStartSettings() => Update(config =>
     {
         config[SoundVolume] = HalfVolume;
         config[SoundEnabled] = true;
         config[SoundEnabledNormal] = true;
-        var ds = Section(Section(config, CoreSettings), DsCore);
-        ds[ScreenLayout] = SideBySide;
-        ds[ScreenInvert] = false;
-        ds[ScreenRotation] = Upright;
+        var ds = GetOrAddObject(GetOrAddObject(config, CoreSettings), DsCore);
+        ds[Layout] = SideBySide;
+        ds[Swapped] = false;
+        ds[Rotation] = Upright;
     });
 
     private static string Hash(byte[] content)
@@ -84,14 +85,14 @@ internal sealed class BizHawkConfig
         return "SHA512:" + BitConverter.ToString(sha512.ComputeHash(content)).Replace("-", string.Empty);
     }
 
-    private static JObject Section(JObject parent, string name)
+    private static JObject GetOrAddObject(JObject parent, string name)
     {
-        if (parent[name] is not JObject section)
+        if (parent[name] is not JObject child)
         {
-            parent[name] = section = new JObject();
+            parent[name] = child = new JObject();
         }
 
-        return section;
+        return child;
     }
 
     /// <summary>Writes only when `change` made a difference, so BizHawk's own file is left as it wrote it.</summary>

@@ -6,10 +6,11 @@ BizHawk 2.11.1's main window, on the user's Windows 11.
 
 ## Size and menus
 
-- With the screens side by side (`ScreenLayout` 2, [bizhawk-config.md](bizhawk-config.md#the-dss-settings))
-  at BizHawk's default size, the picture is 1024 × 384 and the whole window
-  1040 × 468, with its title, menu and status bars (measured on 2026-12-07,
-  ST-16). One above the other (0), the picture is 512 × 768.
+- With the top screen and the touch screen side by side (`ScreenLayout` 2, [bizhawk-config.md](bizhawk-config.md#the-dss-settings)),
+  the DS's own picture is 512 × 192; at BizHawk's default size, twice that,
+  it is 1024 × 384 and the whole window 1040 × 468, with its title, menu and
+  status bars (measured on 2026-12-07, ST-16). One above the other (0), the
+  picture is 512 × 768 at the default size.
 - The main menu: *File, Emulation, View, Config, Tools, NDS, Help*.
   - *Config*: Controllers…, Hotkeys…, Display…, Sound…, Paths…, Firmware…,
     Messages…, Autofire…, Rewind & States…, File Extensions…, Customize…,
@@ -48,7 +49,7 @@ What worked and what didn't with UI Automation from PowerShell, ST-16
 
 ## Seeing it from a script
 
-To look at the screens, capture the window from PowerShell: `GetWindowRect`
+To look at the game's picture, capture the window from PowerShell: `GetWindowRect`
 (user32, through `Add-Type`) on the `MainWindowHandle` of the `EmuHawk`
 process, then `System.Drawing.Graphics.CopyFromScreen` over that rectangle,
 saved as PNG. The window must be in front; the suite's and the launcher's
@@ -76,5 +77,5 @@ to ST-10 and ST-16), from PowerShell with P/Invoke:
    ends with `client.exit()`.
 
 From boot to the end of Rowan's lists takes about 8,700 frames, a minute or
-so. How Lua touches the screen: §1 of
+so. How Lua touches the touch screen: §1 of
 [the core plan of ST-09](../plans/core/st-09-list-options.md).

@@ -30,7 +30,10 @@
                       ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
   </ItemGroup>
 
-  <!-- The same @pending/@e2e policy as the acceptance suite, and the trust format written once (D4). -->
+  <!--
+    The same @pending/@e2e policy as the acceptance suite, the trust format written once (D4), and
+    BizHawk started as the launcher starts it (plan launcher/st-16, D1).
+  -->
   <ItemGroup>
     <Compile Include="..\AccessiblePlatinum.Core.Acceptance\TagHooks.cs" Link="Shared\TagHooks.cs" />
     <Compile Include="..\AccessiblePlatinum.Core.Acceptance\TagPolicy.cs" Link="Shared\TagPolicy.cs" />

@@ -30,6 +30,7 @@ create its file and add its row here.
 | [message](message.md) | Something the project itself says about the program (not the game's text, nor a prompt): a fixed text with one translation per language, such as "No puedo leer la memoria del juego". | string, announcement |
 | [prompt](prompt.md) | What the project says so that the player can answer something the game is asking for right now, such as "Pulsa C para tocar la Poké Ball"; T repeats it while the game waits. | hint, message |
 | [shortcut](shortcut.md) | One of the project's own keys, pressed alone in the game's window: T repeats, C touches. | hotkey (BizHawk's own), key binding, command |
+| [top screen](top-screen.md) | The DS's top display, where the game shows its text boxes; on the left of the touch screen since ST-16. Not a screen in the game's sense. | upper screen, main screen, display (alone) |
 | [touch screen](touch-screen.md) | The DS's bottom display, which the project touches for the player only on the shortcut for it; not a screen in the game's sense. | bottom screen, lower screen, display (alone) |
 | [touch](touch.md) | A press on one point of the touch screen, which some screens wait for instead of a button. | tap, click |
 | [game's memory](games-memory.md) | The running game's RAM, which the tool reads; never the ROM file. | RAM (in scenarios), buffer, bytes |
