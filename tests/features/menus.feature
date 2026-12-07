@@ -100,3 +100,28 @@ Feature: Menus
       | button |
       | A      |
       | B      |
+
+  # ST-09: AC 1
+  # Core plan D2.
+  @pending
+  Scenario: Another screen isn't heard as a list
+    Given a list appears with the options "Vale" and "Paso", with "Vale" selected
+    When the player chooses "Vale" and the game goes to a screen with no list
+    Then the player has heard "Vale, 1 de 2" 1 time
+
+  # ST-09: AC 2
+  # Core plan D3.
+  @pending
+  Scenario: Holding the key says the option the game moves to
+    Given the player is holding down
+    And a list appears with the options "Vale" and "Paso", with "Vale" selected
+    When the game moves the selection to "Paso" because down is still held
+    Then "Paso, 2 de 2" interrupts "Vale, 1 de 2"
+
+  # ST-09: AC 1
+  # Core plan §2: the contract with the tool.
+  @pending
+  Scenario: An option that can't be spoken shows that speech is unavailable
+    Given the speech can't speak
+    When a list appears with the options "Vale" and "Paso", with "Vale" selected
+    Then the tool's window shows "No puedo hablar: falta la voz"

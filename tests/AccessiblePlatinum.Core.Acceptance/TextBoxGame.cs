@@ -14,9 +14,12 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// </summary>
 public sealed class TextBoxGame
 {
-    // The Spanish Platinum's addresses (plan core/st-07, section 1).
+    // The Spanish Platinum's addresses (plan core/st-07, section 1). gSystem is at
+    // 0x021BF87C: its held, pressed and repeated buttons are at 0x44, 0x48 and 0x4C (plan core/st-09).
     private const uint SlotsAddress = 0x021C06E0;
+    private const uint HeldButtonsAddress = 0x021BF8C0;
     private const uint PressedButtonsAddress = 0x021BF8C4;
+    private const uint RepeatedButtonsAddress = 0x021BF8C8;
 
     // Where this fake puts its structures, inside main RAM.
     private const uint TaskAddress = 0x02100000;
@@ -67,6 +70,8 @@ public sealed class TextBoxGame
     private int _pointer;
     private byte _state;
     private ushort _buttons;
+    private ushort _heldButtons;
+    private ushort _repeatedButtons;
 
     public TextBoxGame(FakeMemory memory, ToolSession tool)
     {
@@ -189,6 +194,26 @@ public sealed class TextBoxGame
 
     public void PressB() => Press(ButtonB);
 
+    /// <summary>Whether a text printer is writing, or waiting, in the text box.</summary>
+    public bool IsWriting => _open;
+
+    /// <summary>Whether any button is down in the last frame.</summary>
+    public bool AnyButtonDown => (_buttons | _heldButtons | _repeatedButtons) != 0;
+
+    /// <summary>
+    /// The buttons of the next frame: those that went down in it, those held, and
+    /// those the game repeats while held. No frame passes.
+    /// </summary>
+    public void SetButtons(ushort pressed, ushort held, ushort repeated)
+    {
+        _buttons = pressed;
+        _heldButtons = held;
+        _repeatedButtons = repeated;
+    }
+
+    /// <summary>One emulated frame, with whatever else the test wrote in the memory.</summary>
+    public void Frame() => Changed();
+
     private static ushort Code(char letter) => letter switch
     {
         >= '0' and <= '9' => (ushort)(0x0121 + letter - '0'),
@@ -208,13 +233,13 @@ public sealed class TextBoxGame
 
     private void Press(ushort button)
     {
-        if (_buttons != 0)
+        if (AnyButtonDown)
         {
-            _buttons = 0;
+            SetButtons(0, 0, 0);
             Changed();
         }
 
-        _buttons = button;
+        SetButtons(button, button, button);
         Changed();
     }
 
@@ -242,7 +267,9 @@ public sealed class TextBoxGame
 
     private void Write()
     {
-        WriteUInt16(PressedButtonsAddress, _buttons);
+        WriteUInt32(HeldButtonsAddress, _heldButtons);
+        WriteUInt32(PressedButtonsAddress, _buttons);
+        WriteUInt32(RepeatedButtonsAddress, _repeatedButtons);
         for (uint slot = 0; slot < 8; slot++)
         {
             WriteUInt32(SlotsAddress + 4 * slot, slot == 0 && _open ? TaskAddress : 0);

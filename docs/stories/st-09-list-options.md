@@ -52,6 +52,9 @@ Depends on ST-07 and ST-08.
 - + tests/features/menus.feature: T repeats the question and then the selected option
 - + tests/features/menus.feature: T doesn't say an option once its list has closed
 - + tests/features/menus.feature: Choosing interrupts the option being spoken
+- + tests/features/menus.feature: Another screen isn't heard as a list
+- + tests/features/menus.feature: Holding the key says the option the game moves to
+- + tests/features/menus.feature: An option that can't be spoken shows that speech is unavailable
 
 ## Out of scope
 

@@ -162,16 +162,20 @@ public sealed class TextBoxSteps
     [Then("the repetition of {string} interrupts what was being spoken")]
     public void ThenTheRepetitionInterrupts(string text)
     {
-        var last = _speech.Said.Last();
-        Assert.That(last.Text, Is.EqualTo(text), "the last thing said");
-        Assert.That(last.Interrupt, Is.True, $"the repetition of \"{text}\" didn't interrupt");
+        Assert.That(_speech.Said.Count(s => s.Text == text), Is.GreaterThanOrEqualTo(2), $"\"{text}\" wasn't repeated");
+        var last = _speech.Said.FindLastIndex(s => s.Text == text);
+        Assert.That(_speech.Said[last].Interrupt, Is.True, $"the repetition of \"{text}\" didn't interrupt");
     }
 
+    // After the last time the earlier text was said, and without cutting it.
     [Then("the player hears {string} after {string}")]
     public void ThenThePlayerHearsAfter(string later, string earlier)
     {
-        var first = IndexOf(earlier);
-        Assert.That(_speech.Said.Skip(first + 1).Select(s => s.Text), Does.Contain(later));
+        var first = _speech.Said.FindLastIndex(s => s.Text == earlier);
+        Assert.That(first, Is.GreaterThanOrEqualTo(0), $"\"{earlier}\" wasn't said");
+        var after = _speech.Said.FindIndex(first + 1, s => s.Text == later);
+        Assert.That(after, Is.GreaterThan(first), $"\"{later}\" wasn't heard after \"{earlier}\"");
+        Assert.That(_speech.Said[after].Interrupt, Is.False, $"\"{later}\" interrupted \"{earlier}\"");
     }
 
     [Then("the last thing the player hears is {string}")]
