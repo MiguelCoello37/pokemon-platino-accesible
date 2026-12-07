@@ -6,17 +6,36 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 public sealed class GameSession
 {
-    private GameSession(string windowText) => WindowText = windowText;
+    private readonly TextBoxSpeech? _textBoxes;
+    private readonly string _language;
 
-    /// <summary>What the tool's window shows.</summary>
+    private GameSession(StartupOutcome start, TextBoxSpeech? textBoxes)
+    {
+        WindowText = start.WindowText;
+        _language = start.Language;
+        _textBoxes = textBoxes;
+    }
+
+    /// <summary>What the tool's window shows: the start's text, until a page can't be spoken.</summary>
     public string WindowText { get; private set; }
 
-    /// <summary>Says what the start says, and returns the session that goes on from there.</summary>
-    public static GameSession Start(IMemory memory, ISpeech speech, string displayLanguage) =>
-        new(Startup.Run(memory, speech, displayLanguage));
+    /// <summary>
+    /// Says what the start says, and returns the session that goes on from there.
+    /// With a version that isn't supported, the session says nothing more.
+    /// </summary>
+    public static GameSession Start(IMemory memory, ISpeech speech, string displayLanguage)
+    {
+        var start = Startup.Run(memory, speech, displayLanguage);
+        var textBoxes = start.Version is null ? null : new TextBoxSpeech(memory, start.Version.Addresses, speech);
+        return new GameSession(start, textBoxes);
+    }
 
     /// <summary>Called once per emulated frame.</summary>
     public void AfterFrame()
     {
+        if (_textBoxes is not null && !_textBoxes.AfterFrame())
+        {
+            WindowText = Messages.Text(MessageId.SpeechUnavailable, _language);
+        }
     }
 }

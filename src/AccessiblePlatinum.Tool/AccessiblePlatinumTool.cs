@@ -21,6 +21,7 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
     private readonly TolkSpeech _speech = new();
     private readonly ISpeech _spoken;
     private readonly FocusHandOver _handOver;
+    private GameSession? _session;
 
     private readonly TextBox _lastMessage = new()
     {
@@ -49,8 +50,31 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
     public override void Restart()
     {
         var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        _lastMessage.Text = Startup.Run(new BizHawkMemory(MemoryApi!), _spoken, language);
+        _session = GameSession.Start(new BizHawkMemory(MemoryApi!), _spoken, language);
+        _lastMessage.Text = _session.WindowText;
         _handOver.Arm();
+    }
+
+    /// <summary>Called by BizHawk after each frame, after a rewind and after loading a state.</summary>
+    protected override void UpdateAfter() => AfterFrame();
+
+    /// <summary>Called instead of <see cref="UpdateAfter"/> while BizHawk runs in turbo: pages are said then too (plan tool/st-07, D1).</summary>
+    protected override void FastUpdateAfter() => AfterFrame();
+
+    private void AfterFrame()
+    {
+        if (_session is null)
+        {
+            return;
+        }
+
+        _session.AfterFrame();
+
+        // Only a change reaches the text box, so the screen reader has nothing new to read otherwise.
+        if (_lastMessage.Text != _session.WindowText)
+        {
+            _lastMessage.Text = _session.WindowText;
+        }
     }
 
     protected override void OnShown(EventArgs e)

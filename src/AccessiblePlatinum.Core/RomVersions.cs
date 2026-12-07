@@ -8,7 +8,14 @@ public static class RomVersions
     private static readonly Dictionary<(string GameCode, byte Revision), RomVersion> Supported = new()
     {
         // Pokémon Platinum, Spanish: game code CPUS, revision 0, read from the header of the user's ROM (2026-12-06).
-        [("CPUS", 0)] = new RomVersion(MessageId.GamePlatinum, MessageId.LanguageSpanish, "es", new AddressTable()),
+        // Its address table was found on 2026-12-06 in memory dumps of the user's game, on BizHawk 2.11.1 (plan core/st-07, section 1):
+        // the text printer slots are the only static pointer to the task whose printer points into a live text, and the pressed
+        // buttons are at gSystem (0x021BF87C) + 0x48, found through its printTaskMgr.
+        [("CPUS", 0)] = new RomVersion(
+            MessageId.GamePlatinum,
+            MessageId.LanguageSpanish,
+            "es",
+            new AddressTable(textPrinterSlots: 0x021C06E0, pressedButtons: 0x021BF8C4)),
     };
 
     /// <summary>The supported version with this game code and revision; null when there is none.</summary>
