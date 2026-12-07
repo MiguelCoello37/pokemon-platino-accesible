@@ -24,15 +24,10 @@ public sealed class ListGame
     private const uint ListAddress = 0x02112000;
     private const uint OptionsAddress = 0x02113000;
     private const uint FirstOptionTextAddress = 0x02120000;
-    private const uint OptionTextSpacing = 0x1000;
 
     private const uint ScreenLength = 0x48;
     private const uint ListLength = 0x30;
     private const byte Filler = 0xA5;
-
-    private const ushort Integrity1 = 0xD2EC;
-    private const ushort Integrity2 = 0xB6F8;
-    private const ushort Terminator = 0xFFFF;
 
     // While held, the game repeats a button 16 frames after it went down, then every 8 (plan core/st-09, section 1).
     private const int FirstRepeat = 16;
@@ -68,7 +63,7 @@ public sealed class ListGame
 
         _options = options;
         _selected = selected;
-        WriteOptions();
+        FakeOptions.Write(_memory, OptionsAddress, FirstOptionTextAddress, options);
         WriteList();
         WriteScreen(RowanScreenAddress, listOpen: true);
         _memory.WriteUInt32(ScreenDataAddress, RowanScreenAddress);
@@ -179,29 +174,5 @@ public sealed class ListGame
         _memory.WriteUInt16(ListAddress + 0x10, (ushort)_options.Count);
         _memory.WriteUInt16(ListAddress + 0x2C, 0);
         _memory.WriteUInt16(ListAddress + 0x2E, (ushort)_selected);
-    }
-
-    // StringList: 8 bytes per option, its String (a pointer) and then its value.
-    // String: the room, the length, the integrity value, the characters and a terminator.
-    private void WriteOptions()
-    {
-        for (var i = 0; i < _options.Count; i++)
-        {
-            var text = FirstOptionTextAddress + (OptionTextSpacing * (uint)i);
-            _memory.WriteUInt32(OptionsAddress + (8 * (uint)i), text);
-            _memory.WriteUInt32(OptionsAddress + (8 * (uint)i) + 4, (uint)(i + 1));
-
-            var characters = TextBoxGame.Page(_options[i]);
-            _memory.WriteUInt16(text + 0, 64);
-            _memory.WriteUInt16(text + 2, (ushort)characters.Count);
-            _memory.WriteUInt16(text + 4, Integrity1);
-            _memory.WriteUInt16(text + 6, Integrity2);
-            for (var c = 0; c < characters.Count; c++)
-            {
-                _memory.WriteUInt16(text + 8 + (2 * (uint)c), characters[c]);
-            }
-
-            _memory.WriteUInt16(text + 8 + (2 * (uint)characters.Count), Terminator);
-        }
     }
 }

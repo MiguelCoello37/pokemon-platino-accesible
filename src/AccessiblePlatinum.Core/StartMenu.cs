@@ -15,7 +15,7 @@ internal static class StartMenu
 
     // FieldTask: its data (a pointer), here the StartMenu, and the FieldSystem it runs in (a pointer).
     private const int TaskDataOffset = 0x0C;
-    private const int TaskScreenOffset = 0x18;
+    private const int TaskFieldSysOffset = 0x18;
     private const int TaskLength = 0x1C;
 
     // StartMenu: its window first, inside it; the menu (a pointer), the options (a pointer), the selected
@@ -58,7 +58,7 @@ internal static class StartMenu
         }
 
         var taskBytes = new byte[TaskLength];
-        if (!memory.TryReadBytes(task, taskBytes) || LittleEndian.UInt32(taskBytes, TaskScreenOffset) != screen)
+        if (!memory.TryReadBytes(task, taskBytes) || LittleEndian.UInt32(taskBytes, TaskFieldSysOffset) != screen)
         {
             return null;
         }
@@ -76,7 +76,7 @@ internal static class StartMenu
         var selected = LittleEndian.UInt16(bytes, CursorPosOffset);
         var menuBytes = new byte[MenuLength];
         if ((state != StateChoosing && state != StateFadingIn)
-            || !MainRam.Contains(menu) || !memory.TryReadBytes(menu, menuBytes))
+            || !MainRam.Contains(menu) || !MainRam.Contains(options) || !memory.TryReadBytes(menu, menuBytes))
         {
             return null;
         }

@@ -3,7 +3,7 @@ id: ISSUE-02
 state: open
 date: 2026-12-07
 ---
-# ISSUE-02 — T says nothing of a list when the game's memory can't be read
+# ISSUE-02 — T says nothing of a list or the start menu when the game's memory can't be read
 
 [Docs](../index.md) · [Issues](index.md)
 
@@ -14,11 +14,16 @@ game's memory can't be read, Rowan's lists take it for "no list": T repeats
 the page and says no option, and nothing tells the player why. Since ST-10, C
 in the same case says "No puedo leer la memoria del juego".
 
+Since ST-17 the start menu does the same (its review, finding 3, by the user's
+choice): with the memory unreadable it counts as closed, so its option stops,
+and T says nothing of it.
+
 ## Root cause
 
 `RowanLists.Find` returns no list both when the running screen has none and
 when `RowanScreen.TryRead` can't read the memory
-(`src/AccessiblePlatinum.Core/RowanLists.cs`).
+(`src/AccessiblePlatinum.Core/RowanLists.cs`). `StartMenu.Find` returns no
+menu in both cases too (`src/AccessiblePlatinum.Core/StartMenu.cs`).
 
 ## Workaround
 

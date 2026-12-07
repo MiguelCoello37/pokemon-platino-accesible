@@ -169,7 +169,7 @@ By ear (criterion 7): in the [tool's plan](../tool/st-17-start-menu.md).
   and 2.
 - [x] 4 — Rule 3 and `Repeat()`: all green. `dotnet test` and
   `dotnet format --verify-no-changes` clean.
-- [ ] 5 — The tool's plan, from its step 2.
+- [x] 5 — The tool's plan, from its step 2.
 
 ## 7. Open questions
 
@@ -206,6 +206,30 @@ says the player hears.
 
 ## 10. Review
 
+Generic review (`mattpocock-skills:code-review`), then the project review (`sanchin:reviewer`), over
+`8a60feb...6ac0358`. The user decided findings 1, 2 and 3 and left the rest to the developer, on 2026-12-07. The tool's own finding is in the [tool plan](../tool/st-17-start-menu.md#10-review).
+
+| # | Source | Kind | Where | Finding | Action and outcome |
+|---|---|---|---|---|---|
+| 1 | generic-spec | judgement | `StartMenu.cs:79`, `StartMenuGame.cs` | No scenario depends on the state check (1 or 14): without it, closing and choosing still silence, frames later, once the task or `ScreenData` goes; and a core that waits for state 1 on the way back (against D2) also passes. | justify: the cut is at once today, and a later one would be heard (the user's choice) — done |
+| 2 | spec | judgement | `menus.feature` | Criterion 1, "opened with X": no scenario closes the menu and opens it again with the same option selected. | justify: a reopening is a first opening for the core, which forgets the menu once it closes (the user's choice) — done |
+| 3 | generic-standards | judgement | `StartMenu.cs:51`, `StartMenuSpeech.cs:31` | Memory that can't be read reads as no menu: silent, as for the lists. | issue: the start menu added to [ISSUE-02](../../issues/issue-02-lists-unreadable-memory.md) (the user's choice) — done |
+| 4 | generic-spec | judgement | `StartMenu.cs:70` | The options pointer isn't checked to be in main RAM before reading, unlike `ListMenus`. | fix: `Find` checks the options pointer is in main RAM — done |
+| 5 | generic-spec | judgement | `StartMenuGame.cs` | No negative case for the window, the options or `ySize` checks; only the task pointing back is exercised. | justify: D1's cross-checks guard against other structures, as in ST-09; one is exercised — done |
+| 6 | standards-core | judgement | `StartMenu.cs:40` | The states 1 and 14 are constants in the module, not in the address table, as `PokeBallWaitState` is. | justify: the plan's magic-address line names them in `StartMenu`, citing the trace; they match the decompilation, unlike Rowan's wait — done |
+| 7 | standards-core | judgement | `StartMenu.cs:18` | `TaskScreenOffset` renames the game's `fieldSys`; the memory modules keep the game's field names. | fix: `TaskFieldSysOffset` — done |
+| 8 | standards-core | judgement | `StartMenu.cs` | Which states count as open (D2) is a decision about when to speak, in the layout reader. | justify: it is when the menu is drawn and whole, a fact of the layout — done |
+| 9 | standards-core | judgement | `StartMenu.cs:13-30` | The layout comments say what each field is. | justify: they are the source citation magic-address asks for, as in `ListMenus` — done |
+| 10 | generic-standards | judgement | glossary | "trainer card" has no entry of its own. | fix: [trainer card](../../glossary/trainer-card.md) in the glossary — done |
+| 11 | standards-core | judgement | `StartMenuGame.cs:44` | A comment says "the user's game"; the glossary avoids "user". | fix: "the player's game" — done |
+| 12 | generic-standards | judgement | `StartMenuGame.cs`, `ListGame.cs` | `WriteOptions` and the String constants are duplicated in the two fakes. | fix: `FakeOptions` writes the options for both fakes — done |
+| 13 | generic-standards | judgement | `StartMenuSteps.cs:54`, `ListSteps.cs` | Two maps from a key's name to its button. | fix: `ListSteps.Button` is the one map, with X — done |
+| 14 | generic-standards | judgement | `ListSteps.cs:45` | The press step branches on which menu is on screen. | justify: core plan §5, two menus — done |
+| 15 | generic-standards | judgement | `StartMenuSpeech.cs:16` | Memory, addresses, speech and language travel together again. | justify: the existing pattern of every reader; a story of its own if it grows — done |
+| 16 | generic-standards | judgement | `StartMenuGame.cs:119,205` | The task's offset is written twice in the fake. | fix: `WriteScreen` takes the task, and closing writes none — done |
+| 17 | spec | judgement | `menus.feature:139` | The way back counts the option but doesn't check it interrupts. | justify: the same path as opening, which a scenario checks — done |
+| 18 | spec | judgement | both plans, §6 | Core step 5 and tool step 3 are unticked though done. | fix: ticked in the close commit — done |
+
 ## 11. Retro
 
 ### Planning
@@ -220,8 +244,14 @@ says the player hears.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none to the code. Of the review, the user kept as they were the two gaps in the scenarios
+  (findings 1 and 2) that the developer proposed to close: what the player hears was already right, and
+  checked by ear.
+- Repeated questions: none.
+- Escaped: none so far; the checks by ear (criterion 7) all passed at the first try.
+- Gates: `dotnet format --verify-no-changes`, `dotnet test` with and without `@pending`, `scripts/sanchin check`
+  and `git-hook pre-push` in WSL; on Windows, the tool's, the launcher's and the end-to-end suite's format and
+  build, and the end-to-end suite (20 passed).
+- Friction: the generic review and the project review ran five agents whose findings overlapped (the state
+  check, the unreadable memory, `Tolk_Silence`'s result); the stories' index still read "ready" for a story
+  in progress, as nothing regenerates its state column.

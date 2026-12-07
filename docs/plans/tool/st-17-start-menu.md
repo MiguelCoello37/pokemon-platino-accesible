@@ -24,7 +24,7 @@
 - core-puro: n/a — in the core's plan
 - adaptadores-finos: ok — translation only
 - lenguaje-del-dominio: ok — no new term
-- fallos-esperados-sin-excepciones: ok — core plan, D5
+- fallos-esperados-sin-excepciones: exception → D5 — the core plan's: `Tolk_Silence`'s result is dropped
 - god-module: ok — each class keeps its reason to change
 - magic-address: n/a — no game memory here
 - literal-speech-text: n/a — says nothing of its own
@@ -56,7 +56,7 @@ The end-to-end suite gets no scenario: it presses no keys. It must stay green.
 
 - [x] 1 — `Tolk_Silence` and the two `Silence()`, with the core's step 1. The tool builds.
 - [x] 2 — `stack.md`: a "Hear the start menu" section with the checks of §5.
-- [ ] 3 — On Windows: `dotnet format` of the tool and the launcher, the end-to-end suite
+- [x] 3 — On Windows: `dotnet format` of the tool and the launcher, the end-to-end suite
   green, the launcher built, and the checks with the user.
 
 ## 7. Open questions
@@ -70,6 +70,12 @@ None of its own: core plan, D5.
 - As §2. The tool and the launcher build on Windows and pass `dotnet format --verify-no-changes`.
 
 ## 10. Review
+
+With the core's, over `8a60feb...6ac0358`; the rest is in the [core plan](../core/st-17-start-menu.md#10-review).
+
+| # | Source | Kind | Where | Finding | Action and outcome |
+|---|---|---|---|---|---|
+| 1 | standards-tool, standards-core | judgement | `TolkSpeech.cs:24` | `Tolk_Silence`'s result is dropped: a stop that fails is said nowhere. The checklist marks it ok, citing D5, where an exception would name it. | justify: core plan D5 (the user's choice); the checklist line is an exception naming it — done |
 
 ## 11. Retro
 

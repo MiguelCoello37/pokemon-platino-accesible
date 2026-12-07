@@ -21,7 +21,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-09](st-09-list-options.md) — Hear the options of a list | functional | implemented |
 | [ST-10](st-10-touch-key.md) — Open Rowan's Poké Ball with a key | functional | implemented |
 | [ST-16](st-16-game-volume-and-screens.md) — BizHawk always starts at half volume and with the screens side by side | technical | implemented |
-| [ST-17](st-17-start-menu.md) — Hear the start menu | functional | ready |
+| [ST-17](st-17-start-menu.md) — Hear the start menu | functional | implemented |
 | [ST-18](st-18-overworld-yes-no.md) — Hear the Yes/No of saving and of conversations | functional | pending |
 | [ST-11](st-11-boy-or-girl.md) — Hear whether the boy or the girl is selected | functional | pending |
 | [ST-12](st-12-write-a-name.md) — Write a name on the game's keyboard | functional | pending |

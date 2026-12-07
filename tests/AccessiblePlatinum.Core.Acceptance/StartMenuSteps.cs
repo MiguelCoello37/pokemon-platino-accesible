@@ -51,13 +51,7 @@ public sealed class StartMenuSteps
 
     [Given("the player presses {word} and the start menu closes")]
     [When("the player presses {word} and the start menu closes")]
-    public void WhenThePlayerClosesTheStartMenu(string key) => _startMenu.Close(key switch
-    {
-        "X" => StartMenuGame.ButtonX,
-        "B" => ListGame.ButtonB,
-        "A" => ListGame.ButtonA,
-        _ => throw new ArgumentException($"The test has no button \"{key}\" that closes the start menu"),
-    });
+    public void WhenThePlayerClosesTheStartMenu(string key) => _startMenu.Close(ListSteps.Button(key));
 
     private void Appear(string[] texts, string selected, bool keepPage)
     {

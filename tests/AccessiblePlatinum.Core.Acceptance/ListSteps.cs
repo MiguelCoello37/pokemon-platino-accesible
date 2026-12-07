@@ -98,10 +98,11 @@ public sealed class ListSteps
         _game.StartPage(TextBoxGame.Page(page), written: 1);
     }
 
-    private static ushort Button(string key) => key switch
+    internal static ushort Button(string key) => key switch
     {
         "A" => ListGame.ButtonA,
         "B" => ListGame.ButtonB,
+        "X" => StartMenuGame.ButtonX,
         "up" => ListGame.ButtonUp,
         "down" => ListGame.ButtonDown,
         _ => throw new ArgumentException($"The test has no button \"{key}\""),

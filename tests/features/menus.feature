@@ -115,27 +115,23 @@ Feature: Menus
     Then the tool's window shows "No puedo hablar: falta la voz"
 
   # ST-17: AC 1, 3
-  @pending
   Scenario: The start menu says its selected option without its position
     When the start menu appears with the options "Mapa", "Mochila", "Ajustes" and "Volver", with "Mochila" selected
     Then the last thing the player hears is "Mochila"
 
   # ST-17: AC 1
-  @pending
   Scenario: Opening the start menu interrupts what is being spoken
     Given the player is still hearing the page "Hoy hace sol"
     When the start menu appears with the options "Mapa", "Mochila", "Ajustes" and "Volver", with "Mapa" selected
     Then "Mapa" interrupts "Hoy hace sol"
 
   # ST-17: AC 1
-  @pending
   Scenario: A start menu option is heard once while nothing moves
     Given the start menu appears with the options "Mapa", "Mochila", "Ajustes" and "Volver", with "Mapa" selected
     When time passes and the player presses nothing
     Then the player has heard "Mapa" 1 time
 
   # ST-17: AC 1
-  @pending
   Scenario: The start menu is heard again on the way back from another screen
     Given the start menu appears with the options "Mapa", "Mochila", "Ajustes" and "Volver", with "Mochila" selected
     And the player chooses "Mochila" and the game goes to another screen
@@ -143,7 +139,6 @@ Feature: Menus
     Then the player has heard "Mochila" 2 times
 
   # ST-17: AC 2, 3
-  @pending
   Scenario Outline: Moving around the start menu says the new option at once
     Given the start menu appears with the options "Mapa", "Mochila", "Ajustes" and "Volver", with "<from>" selected
     And the player is still hearing "<from>"
@@ -161,14 +156,12 @@ Feature: Menus
       | Volver | down | Mapa   |
 
   # ST-17: AC 3, 4
-  @pending
   Scenario: The trainer card is heard with the player's name
     Given the player's name is "Lucas"
     When the start menu appears with the trainer card selected
     Then the last thing the player hears is "Lucas, ficha de entrenador"
 
   # ST-17: AC 5
-  @pending
   Scenario: T repeats the selected option of the start menu
     Given the start menu appears with the options "Mapa", "Mochila", "Ajustes" and "Volver", with "Mapa" selected
     When the player presses T
@@ -177,7 +170,6 @@ Feature: Menus
 
   # ST-17: AC 5
   # Core plan D3.
-  @pending
   Scenario: T says only the start menu's option
     Given the player has heard the page "Hoy hace sol" start
     And the start menu appears with "Mapa" selected and the page still on screen
@@ -187,7 +179,6 @@ Feature: Menus
     And the repetition of "Mapa" interrupts what was being spoken
 
   # ST-17: AC 5
-  @pending
   Scenario: T doesn't say a start menu option once the menu has closed
     Given the start menu appears with the options "Mapa", "Mochila", "Ajustes" and "Volver", with "Mapa" selected
     And the player has heard "Mapa" 1 time
@@ -196,7 +187,6 @@ Feature: Menus
     Then the player has heard "Mapa" 1 time
 
   # ST-17: AC 6
-  @pending
   Scenario Outline: Closing the start menu stops the option being spoken
     Given the start menu appears with the options "Mapa", "Mochila", "Ajustes" and "Volver", with "Volver" selected
     And the player is still hearing "Volver"
@@ -211,7 +201,6 @@ Feature: Menus
       | A      |
 
   # ST-17: AC 6
-  @pending
   Scenario: Choosing in the start menu stops the option being spoken
     Given the start menu appears with the options "Mapa", "Mochila", "Ajustes" and "Volver", with "Mochila" selected
     And the player is still hearing "Mochila"

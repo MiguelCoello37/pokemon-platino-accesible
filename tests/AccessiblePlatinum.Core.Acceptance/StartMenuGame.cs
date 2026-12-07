@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace AccessiblePlatinum.Core.Acceptance;
 
@@ -28,7 +29,6 @@ public sealed class StartMenuGame
     private const uint OptionsAddress = 0x02134000;
     private const uint OtherScreenAddress = 0x02135000;
     private const uint FirstOptionTextAddress = 0x02140000;
-    private const uint OptionTextSpacing = 0x1000;
 
     // Rowan's structure is read from the running screen's data too: as long as his, so that read doesn't fail.
     private const uint ScreenLength = 0x48;
@@ -37,11 +37,7 @@ public sealed class StartMenuGame
     private const uint MenuLength = 0x0C;
     private const byte Filler = 0xA5;
 
-    private const ushort Integrity1 = 0xD2EC;
-    private const ushort Integrity2 = 0xB6F8;
-    private const ushort Terminator = 0xFFFF;
-
-    // StartMenu's states, as the trace of the user's game saw them (plan core/st-17, section 1).
+    // StartMenu's states, as the trace of the player's game saw them (plan core/st-17, section 1).
     private const ushort StateOpening = 0;
     private const ushort StateChoosing = 1;
     private const ushort StateOptionChosen = 2;
@@ -90,10 +86,10 @@ public sealed class StartMenuGame
         _frames.ReleaseButtons();
         _options = options;
         _selected = selected;
-        WriteOptions();
+        FakeOptions.Write(_memory, OptionsAddress, FirstOptionTextAddress, options.Select(option => option.Text).ToList());
         WriteMenu();
         WriteTask();
-        WriteScreen(OverworldAddress);
+        WriteScreen(OverworldAddress, TaskAddress);
         _memory.WriteUInt32(ScreenDataAddress, OverworldAddress);
         Frame(StateOpening);
         Frame(StateChoosing);
@@ -116,7 +112,7 @@ public sealed class StartMenuGame
         _frames.SetButtons(button, button, button);
         Frame(StateClosing);
 
-        _memory.WriteUInt32(OverworldAddress + 0x10, 0);
+        WriteScreen(OverworldAddress, task: 0);
         _frames.SetButtons(0, button, 0);
         _frames.Frame();
         _frames.Frame();
@@ -144,7 +140,7 @@ public sealed class StartMenuGame
         _memory.WriteUInt32(ScreenDataAddress, 0);
         _frames.Frame();
 
-        WriteScreen(OtherScreenAddress);
+        WriteScreen(OtherScreenAddress, TaskAddress);
         _memory.WriteUInt32(ScreenDataAddress, OtherScreenAddress);
         for (var frame = 0; frame < 3; frame++)
         {
@@ -195,14 +191,14 @@ public sealed class StartMenuGame
     }
 
     // The overworld's FieldSystem: its running task (a pointer) at 0x10. The rest isn't zero.
-    private void WriteScreen(uint address)
+    private void WriteScreen(uint address, uint task)
     {
         for (uint offset = 0; offset < ScreenLength; offset++)
         {
             _memory.Write(address + offset, Filler);
         }
 
-        _memory.WriteUInt32(address + 0x10, TaskAddress);
+        _memory.WriteUInt32(address + 0x10, task);
     }
 
     // FieldTask: its data (a pointer) at 0x0C, and the FieldSystem it runs in (a pointer) at 0x18.
@@ -248,29 +244,5 @@ public sealed class StartMenuGame
         _memory.WriteUInt32(MenuAddress + 0x00, OptionsAddress);
         _memory.WriteUInt32(MenuAddress + 0x04, StartMenuAddress);
         _memory.Write(MenuAddress + 0x0A, (byte)_options.Count);
-    }
-
-    // StringList: 8 bytes per option, its String (a pointer) and then its value.
-    // String: the room, the length, the integrity value, the characters and a terminator.
-    private void WriteOptions()
-    {
-        for (var i = 0; i < _options.Count; i++)
-        {
-            var text = FirstOptionTextAddress + (OptionTextSpacing * (uint)i);
-            _memory.WriteUInt32(OptionsAddress + (8 * (uint)i), text);
-            _memory.WriteUInt32(OptionsAddress + (8 * (uint)i) + 4, (uint)(i + 1));
-
-            var characters = TextBoxGame.Page(_options[i].Text);
-            _memory.WriteUInt16(text + 0, 64);
-            _memory.WriteUInt16(text + 2, (ushort)characters.Count);
-            _memory.WriteUInt16(text + 4, Integrity1);
-            _memory.WriteUInt16(text + 6, Integrity2);
-            for (var c = 0; c < characters.Count; c++)
-            {
-                _memory.WriteUInt16(text + 8 + (2 * (uint)c), characters[c]);
-            }
-
-            _memory.WriteUInt16(text + 8 + (2 * (uint)characters.Count), Terminator);
-        }
     }
 }
