@@ -1,6 +1,7 @@
 ---
 id: ST-16
 state: ready
+holder: tech-lead
 kind: technical
 ---
 # ST-16 — BizHawk always starts at half volume and with the screens side by side
