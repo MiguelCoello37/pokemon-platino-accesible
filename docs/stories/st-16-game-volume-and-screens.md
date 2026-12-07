@@ -33,3 +33,14 @@ same volume and screens, as the end-to-end suite does.
 - The launcher players will get: whether it keeps their own volume and screens
   is decided when the project goes to production.
 - A BizHawk opened by hand, without the launcher or the suite.
+
+## Retro
+
+- Corrections: asked whether the launcher keeps a player's own volume and
+  screens, the user answered that it is a development launcher for now and
+  always starts the same.
+- Repeated questions: none.
+- Escaped: ST-04 and ST-06 didn't say how loud the game starts or how its
+  screens are placed.
+- Gates: none.
+- Friction: none.
