@@ -21,3 +21,5 @@ Per-component indexes: [core](core/index.md), [tool](tool/index.md),
 | [st-04-end-to-end-suite](tool/st-04-end-to-end-suite.md) | tool | [ST-04](../stories/st-04-end-to-end-suite.md) |
 | [st-07-rowan-speech](core/st-07-rowan-speech.md) | core | [ST-07](../stories/st-07-rowan-speech.md) |
 | [st-07-rowan-speech](tool/st-07-rowan-speech.md) | tool | [ST-07](../stories/st-07-rowan-speech.md) |
+| [st-08-repeat-speech](core/st-08-repeat-speech.md) | core | [ST-08](../stories/st-08-repeat-speech.md) |
+| [st-08-repeat-speech](tool/st-08-repeat-speech.md) | tool | [ST-08](../stories/st-08-repeat-speech.md) |
