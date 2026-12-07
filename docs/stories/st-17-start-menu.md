@@ -1,6 +1,6 @@
 ---
 id: ST-17
-state: pending
+state: ready
 scenarios: tests/features/menus.feature
 ---
 # ST-17 — Hear the start menu
