@@ -5,7 +5,7 @@
 When to consult: to find what to build next, what is in flight, or what a
 past story promised. The table is in build order.
 
-ST-07 to ST-14 share one goal: a blind player starts a new game on their
+ST-07 to ST-15 share one goal: a blind player starts a new game on their
 own, from the main menu until their character appears in the bedroom.
 
 | Story | Kind | State |
@@ -23,4 +23,5 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-11](st-11-boy-or-girl.md) — Hear whether the boy or the girl is selected | functional | pending |
 | [ST-12](st-12-write-a-name.md) — Write a name on the game's keyboard | functional | pending |
 | [ST-13](st-13-main-menu.md) — Hear the title screen and the main menu | functional | pending |
+| [ST-15](st-15-touch-yes-no.md) — Answer the touch-screen Yes/No | functional | pending |
 | [ST-14](st-14-full-screen-texts.md) — Hear the new game's full-screen texts | functional | pending |
