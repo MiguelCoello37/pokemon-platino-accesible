@@ -64,6 +64,11 @@ tool's own messages, which T still never repeats (ST-08, criterion 2).
 - + tests/features/touch-screen.feature: P says nothing with a ROM version that isn't supported
 - + tests/features/touch-screen.feature: The tool touches the screen only when the player presses P
 
+[DOUBT: the key. P is BizHawk's "Quick Load": it would load a save state and the
+player could lose progress. The user chose C instead on 2026-12-07 (free in BizHawk,
+next to X, the game's A). Change it in the criteria, the scenarios and the
+glossary's examples ("Pulsa P…"). Nothing else in the story changes.]
+
 ## Out of scope
 
 - The Yes/No after the control information, which also answers only to the
