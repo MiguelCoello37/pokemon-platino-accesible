@@ -76,3 +76,44 @@ Feature: Text boxes
   Scenario: A symbol that speech can't say is left out
     When the game starts the page "Hoy hace sol" with a symbol that speech can't say after "Hoy"
     Then the player hears "Hoy hace sol"
+
+  # ST-07: core plan D2
+  @pending
+  Scenario: A press that hurried the writing isn't going on
+    Given the player has heard the page "Buenos días a todos" start
+    When the player presses A while the game is still writing the page
+    And the game finishes writing the page
+    And the game starts the page "Hoy hace sol" without the player pressing A
+    Then nothing interrupted "Hoy hace sol"
+
+  # ST-07: core plan D2
+  @pending
+  Scenario: A new text box after going on interrupts
+    Given the game waits for A after the page "Hoy hace sol"
+    When the player presses A and the text box closes
+    And a new text box opens with the page "Ahora vamos"
+    Then "Ahora vamos" interrupts "Hoy hace sol"
+
+  # ST-07: core plan D3
+  @pending
+  Scenario: A page with only a symbol says nothing
+    When the game starts a page with only a symbol that speech can't say
+    And the game starts the page "Hoy hace sol" without the player pressing A
+    Then the player hears "Hoy hace sol"
+    And the player has heard 1 page
+
+  # ST-07: core plan D4
+  @pending
+  Scenario: A timed pause inside a page doesn't split it
+    When the game has written only "Hoy" of the page "Hoy hace sol" with a pause after "Hoy"
+    And the game finishes writing the page
+    Then the player hears "Hoy hace sol"
+    And the player has heard "Hoy hace sol" 1 time
+
+  # ST-07: core plan D5
+  @pending
+  Scenario: Going on with B interrupts the page being spoken
+    Given the game waits for A after the page "Buenos días a todos"
+    And the player is still hearing "Buenos días a todos"
+    When the player presses B and the game starts the page "Hoy hace sol"
+    Then "Hoy hace sol" interrupts "Buenos días a todos"

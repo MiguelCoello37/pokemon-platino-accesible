@@ -11,4 +11,10 @@ public interface IMemory
     /// an expected outcome, not an error.
     /// </summary>
     bool TryReadByte(uint address, out byte value);
+
+    /// <summary>
+    /// Fills `bytes` from `address` on. Returns false when any of it can't be
+    /// read, which is an expected outcome, not an error.
+    /// </summary>
+    bool TryReadBytes(uint address, byte[] bytes);
 }

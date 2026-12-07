@@ -38,6 +38,19 @@ public sealed class FakeMemory : IMemory
         Write(RomHeader.Address + RevisionOffset, revision);
     }
 
+    public bool TryReadBytes(uint address, byte[] bytes)
+    {
+        for (var i = 0; i < bytes.Length; i++)
+        {
+            if (!TryReadByte(address + (uint)i, out bytes[i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public bool TryReadByte(uint address, out byte value)
     {
         if (Readable && _bytes.TryGetValue(address, out value))

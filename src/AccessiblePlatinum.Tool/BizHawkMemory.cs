@@ -23,10 +23,7 @@ public sealed class BizHawkMemory : IMemory
         value = 0;
         try
         {
-            // BizHawk 2.11.1's ReadByte doesn't fail on an unknown domain: it reads
-            // the current one instead. So the domain is checked first; with no ROM
-            // loaded, the domain list throws.
-            if (!_api.GetMemoryDomainList().Contains(Arm9SystemBus))
+            if (!HasArm9Bus())
             {
                 return false;
             }
@@ -40,4 +37,38 @@ public sealed class BizHawkMemory : IMemory
             return false;
         }
     }
+
+    public bool TryReadBytes(uint address, byte[] bytes)
+    {
+        try
+        {
+            if (!HasArm9Bus())
+            {
+                return false;
+            }
+
+            var range = _api.ReadByteRange(address, bytes.Length, Arm9SystemBus);
+            if (range.Count != bytes.Length)
+            {
+                return false;
+            }
+
+            for (var i = 0; i < bytes.Length; i++)
+            {
+                bytes[i] = range[i];
+            }
+
+            return true;
+        }
+        catch (Exception)
+        {
+            // The same boundary as TryReadByte.
+            return false;
+        }
+    }
+
+    // BizHawk 2.11.1's ReadByte doesn't fail on an unknown domain: it reads
+    // the current one instead. So the domain is checked first; with no ROM
+    // loaded, the domain list throws.
+    private bool HasArm9Bus() => _api.GetMemoryDomainList().Contains(Arm9SystemBus);
 }

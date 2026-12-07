@@ -10,13 +10,14 @@ public sealed class AnnouncementSteps
     private readonly FakeMemory _memory;
     private readonly FakeSpeech _speech;
     private readonly DisplayLanguage _language;
-    private string _toolWindowText = string.Empty;
+    private readonly ToolSession _tool;
 
-    public AnnouncementSteps(FakeMemory memory, FakeSpeech speech, DisplayLanguage language)
+    public AnnouncementSteps(FakeMemory memory, FakeSpeech speech, DisplayLanguage language, ToolSession tool)
     {
         _memory = memory;
         _speech = speech;
         _language = language;
+        _tool = tool;
     }
 
     [Given("the Windows display language is {string}")]
@@ -25,8 +26,14 @@ public sealed class AnnouncementSteps
     [Given("the speech can't speak")]
     public void GivenTheSpeechCantSpeak() => _speech.CanSpeak = false;
 
+    [Given("the tool has started")]
     [When("the tool starts")]
-    public void WhenTheToolStarts() => _toolWindowText = Startup.Run(_memory, _speech, _language.Code);
+    public void WhenTheToolStarts()
+    {
+        _tool.Game = GameSession.Start(_memory, _speech, _language.Code);
+        _tool.WindowText = _tool.Game.WindowText;
+        _tool.MessagesAtStart = _speech.Said.Count;
+    }
 
     [Then("the player hears {string}")]
     public void ThenThePlayerHears(string text)
@@ -50,5 +57,5 @@ public sealed class AnnouncementSteps
         Assert.That(_speech.Said.All(s => s.Interrupt), Is.True);
 
     [Then("the tool's window shows {string}")]
-    public void ThenTheToolsWindowShows(string text) => Assert.That(_toolWindowText, Is.EqualTo(text));
+    public void ThenTheToolsWindowShows(string text) => Assert.That(_tool.WindowText, Is.EqualTo(text));
 }
