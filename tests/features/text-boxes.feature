@@ -103,3 +103,79 @@ Feature: Text boxes
     And the player is still hearing "Buenos días a todos"
     When the player presses B and the game starts the page "Hoy hace sol"
     Then "Hoy hace sol" interrupts "Buenos días a todos"
+
+  # ST-08: AC 1
+  @pending
+  Scenario: T repeats the page on screen
+    Given the game waits for A after the page "Buenos días a todos"
+    When the player presses T
+    Then the player has heard "Buenos días a todos" 2 times
+
+  # ST-08: AC 1
+  @pending
+  Scenario: T repeats the whole page while the game is still writing it
+    Given the game has written only "Bue" of the page "Buenos días a todos"
+    When the player presses T
+    Then the player has heard "Buenos días a todos" 2 times
+
+  # ST-08: AC 1
+  @pending
+  Scenario: T doesn't repeat a line kept from the previous page
+    Given the game waits for A after a page with the lines "Hoy hace sol" and "y no hay nubes"
+    And the player presses A and the game keeps the line "y no hay nubes" and adds "ni una gota de viento"
+    When the player presses T
+    Then the player has heard "ni una gota de viento" 2 times
+
+  # ST-08: AC 2
+  @pending
+  Scenario: T says nothing once the text box has closed
+    Given the game waits for A after the page "Buenos días a todos"
+    And the player presses T
+    And the player has heard "Buenos días a todos" 2 times
+    When the player presses A and the text box closes
+    And the player presses T
+    Then the player has heard "Buenos días a todos" 2 times
+
+  # ST-08: AC 2
+  @pending
+  Scenario: T doesn't repeat the tool's own messages
+    Given the player has heard only the tool's own message
+    When the player presses T
+    Then the player has heard only the tool's own message, 1 time
+    When the game starts the page "Hoy hace sol"
+    And the player presses T
+    Then the player has heard "Hoy hace sol" 2 times
+
+  # ST-08: AC 3
+  @pending
+  Scenario: T interrupts what is being spoken
+    Given the player is still hearing the page "Buenos días a todos"
+    When the player presses T
+    Then the repetition of "Buenos días a todos" interrupts what was being spoken
+
+  # ST-08: AC 3
+  @pending
+  Scenario: T pressed again starts the page over
+    Given the game waits for A after the page "Buenos días a todos"
+    And the player presses T
+    When the player presses T again while the repetition is being spoken
+    Then the repetition of "Buenos días a todos" interrupts what was being spoken
+    And the player has heard "Buenos días a todos" 3 times
+
+  # ST-08: AC 3
+  @pending
+  Scenario: Going on interrupts the repetition
+    Given the game waits for A after the page "Buenos días a todos"
+    And the player presses T
+    And the player has heard "Buenos días a todos" 2 times
+    When the player presses A and the game starts the page "Hoy hace sol"
+    Then "Hoy hace sol" interrupts "Buenos días a todos"
+
+  # ST-08: AC 4
+  @pending
+  Scenario: T repeats the page on screen when the text went on by itself
+    Given the player is still hearing the page "Buenos días a todos"
+    And the game starts the page "Hoy hace sol" without the player pressing A
+    When the player presses T
+    Then the repetition of "Hoy hace sol" interrupts what was being spoken
+    And the player has heard "Buenos días a todos" 1 time
