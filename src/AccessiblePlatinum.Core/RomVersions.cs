@@ -12,11 +12,13 @@ public static class RomVersions
         // the text printer slots are the only static pointer to the task whose printer points into a live text, and the pressed
         // buttons are at gSystem (0x021BF87C) + 0x48, found through its printTaskMgr. The screen's data is at gSystem + 0x04
         // (include/system.h), and on 2026-12-07 a trace of the user's game found Rowan's lists through it (plan core/st-09, section 1).
+        // Rowan's screen waits for the touch on the Poké Ball in state 48, one more than the decompilation's 47: a trace of the
+        // user's game on 2026-12-07 found it in the seven waits and nowhere else (plan core/st-10, section 1).
         [("CPUS", 0)] = new RomVersion(
             MessageId.GamePlatinum,
             MessageId.LanguageSpanish,
             "es",
-            new AddressTable(textPrinterSlots: 0x021C06E0, pressedButtons: 0x021BF8C4, screenData: 0x021BF880)),
+            new AddressTable(textPrinterSlots: 0x021C06E0, pressedButtons: 0x021BF8C4, screenData: 0x021BF880, pokeBallWait: 48)),
     };
 
     /// <summary>The supported version with this game code and revision; null when there is none.</summary>

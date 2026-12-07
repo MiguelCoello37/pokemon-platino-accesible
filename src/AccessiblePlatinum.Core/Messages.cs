@@ -24,6 +24,8 @@ public static class Messages
             [MessageId.GamePlatinum] = "Platinum",
             [MessageId.LanguageSpanish] = "Spanish",
             [MessageId.ListOption] = "{0}, {1} of {2}",
+            [MessageId.PromptTouchBall] = "Press {0} to touch the Poké Ball",
+            [MessageId.NothingToTouch] = "Nothing to touch",
         },
         ["es"] = new()
         {
@@ -39,6 +41,8 @@ public static class Messages
             [MessageId.GamePlatinum] = "Platino",
             [MessageId.LanguageSpanish] = "español",
             [MessageId.ListOption] = "{0}, {1} de {2}",
+            [MessageId.PromptTouchBall] = "Pulsa {0} para tocar la Poké Ball",
+            [MessageId.NothingToTouch] = "Nada que tocar",
         },
     };
 

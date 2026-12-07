@@ -11,13 +11,15 @@ public sealed class AnnouncementSteps
     private readonly FakeSpeech _speech;
     private readonly DisplayLanguage _language;
     private readonly ToolSession _tool;
+    private readonly FakeTouchScreen _touchScreen;
 
-    public AnnouncementSteps(FakeMemory memory, FakeSpeech speech, DisplayLanguage language, ToolSession tool)
+    public AnnouncementSteps(FakeMemory memory, FakeSpeech speech, DisplayLanguage language, ToolSession tool, FakeTouchScreen touchScreen)
     {
         _memory = memory;
         _speech = speech;
         _language = language;
         _tool = tool;
+        _touchScreen = touchScreen;
     }
 
     [Given("the Windows display language is {string}")]
@@ -30,7 +32,7 @@ public sealed class AnnouncementSteps
     [When("the tool starts")]
     public void WhenTheToolStarts()
     {
-        _tool.Game = GameSession.Start(_memory, _speech, _language.Code);
+        _tool.Game = GameSession.Start(_memory, _speech, _touchScreen, _language.Code);
         _tool.WindowText = _tool.Game.WindowText;
         _tool.MessagesAtStart = _speech.Said.Count;
     }

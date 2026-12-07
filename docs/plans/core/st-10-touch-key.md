@@ -140,15 +140,15 @@ By ear: in the [tool's plan](../tool/st-10-touch-key.md).
 
 ## 6. Steps
 
-- [ ] 1 — The scenario of §5 and its line in the story's delta; the steps, `TouchGame`
+- [x] 1 — The scenario of §5 and its line in the story's delta; the steps, `TouchGame`
   and `FakeTouchScreen`; `Shortcut`, `ITouchScreen` and `Press`, with `TouchScreen` doing
   nothing yet. The touch scenarios are red because the prompt, the message or the
   touch is missing; the rest is green.
-- [ ] 2 — `PokeBallWait`, `RowanBall`, and the prompt: when the wait begins, and with T.
-- [ ] 3 — `GoOn()` when the wait ends.
-- [ ] 4 — `Touch()` and "Nada que tocar": all green. `dotnet test` and
+- [x] 2 — `PokeBallWait`, `RowanBall`, and the prompt: when the wait begins, and with T.
+- [x] 3 — `GoOn()` when the wait ends.
+- [x] 4 — `Touch()` and "Nada que tocar": all green. `dotnet test` and
   `dotnet format --verify-no-changes` clean.
-- [ ] 5 — The tool's plan.
+- [x] 5 — The tool's plan.
 
 ## 7. Open questions
 
@@ -168,6 +168,15 @@ The key, C, is the user's (tool plan, D1). These are the tech lead's, on 2026-12
   tool's, checked only by ear.
 
 ## 9. Implementation
+
+- `GameSession.Press` replaces `Repeat()`, the method's real name; §1 called it `RepeatPage`.
+- `ShortcutLetters` holds both letters, T and C, beside `Shortcut`: the tool binds both from it.
+- An unknown `Shortcut` throws `ArgumentOutOfRangeException`: a programmer's error, not an expected failure.
+- `TouchSpeech` also tells `GameSpeech` whether the last frame waited (`Waited`) and whether the game waits now
+  (`IsWaiting`), so `GameSpeech` calls `GoOn()` before the text boxes, as §2 orders.
+- Tests: `TextBoxGame.Press(button)` is public now, and raises `ButtonGoesDown` in the frame a button goes down.
+  `TouchGame` listens to it and ends the wait in that frame, as the trace showed, so the existing step "the player
+  presses A and the game starts the page" ends the wait too, and the new "up" step reuses it.
 
 ## 10. Review
 

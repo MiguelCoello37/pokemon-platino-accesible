@@ -148,8 +148,19 @@ Since ST-09, the selected option of each of Rowan's [lists](glossary/list.md) is
 1. At the first list: the question, then its first option, without cutting the question. Down twice, down once more, up to the first, up once more: each press says its option once, at once; a press past either end says the same option again.
 2. T there: the question and then the option.
 3. B there says nothing and does nothing. Choose the third option with A: the next page interrupts.
-4. After the first list the game asks for a touch on the Poké Ball; until ST-10, open it with the mouse, or from a save state made just after it. Then the Yes/No of boy or girl, answered No with B and then Sí; the one of the name; the rival's five names; the one of the rival's name: each is heard the same way.
+4. After the first list the game asks for a touch on the Poké Ball; since ST-10, C opens it (below). Then the Yes/No of boy or girl, answered No with B and then Sí; the one of the name; the rival's five names; the one of the rival's name: each is heard the same way.
 5. In the rival's names, an arrow held down: the list moves and each option is said; with NVDA the speech is cut until the key is released (core plan for ST-09, §4). With NVDA closed (SAPI), the first list is heard the same.
+
+Since ST-10, C in the game's window touches the Poké Ball for you when Rowan asks for it. With NVDA, from the launcher and a new game:
+
+1. Before the ball: C on a page says "Nada que tocar", with no "c" heard; T repeats the page.
+2. At the ball: the page, then "Pulsa C para tocar la Poké Ball", once. T: the page and the prompt.
+3. An arrow: the game asks again, interrupting, and the prompt is heard after it.
+4. Shift+C, Ctrl+C, Alt+C, and C in another program: nothing is said or touched.
+5. C, held down: the ball opens, no "Nada que tocar", and the next page is heard.
+6. C on that page: "Nada que tocar".
+7. Once with the game paused at the ball: C, then resume: it opens.
+8. Once with NVDA closed (SAPI): steps 2 and 5.
 
 If a page is missing by ear, start BizHawk with `ACCESSIBLE_PLATINUM_SPEECH_FILE` set to a file: the tool writes there what it said.
 

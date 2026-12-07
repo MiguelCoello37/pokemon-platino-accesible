@@ -51,6 +51,14 @@ Feature: Touch screen
     Then the player hears "Pulsa C para tocar la Poké Ball" after "Toca la bola"
     And the player has heard "Pulsa C para tocar la Poké Ball" 2 times
 
+  # ST-10: AC 3
+  # Core plan section 1: the game asks again after any button.
+  @pending
+  Scenario: A button that isn't A or B also makes the game ask again
+    Given the game waits for a touch on the Poké Ball after the page "Abre la bola"
+    When the player presses up and the game starts the page "Toca la bola"
+    Then "Toca la bola" interrupts "Pulsa C para tocar la Poké Ball"
+
   # ST-10: AC 4
   @pending
   Scenario: T repeats the text and then the key

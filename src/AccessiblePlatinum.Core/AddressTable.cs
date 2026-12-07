@@ -6,11 +6,12 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 public sealed class AddressTable
 {
-    public AddressTable(uint textPrinterSlots, uint pressedButtons, uint screenData)
+    public AddressTable(uint textPrinterSlots, uint pressedButtons, uint screenData, uint pokeBallWait)
     {
         TextPrinterSlots = textPrinterSlots;
         PressedButtons = pressedButtons;
         ScreenData = screenData;
+        PokeBallWait = pokeBallWait;
     }
 
     /// <summary>
@@ -27,4 +28,11 @@ public sealed class AddressTable
     /// address of that screen's own structure, such as Rowan's while he speaks.
     /// </summary>
     public uint ScreenData { get; }
+
+    /// <summary>
+    /// The number of the state in which Rowan's screen waits for a touch on the Poké Ball
+    /// (`RI_STATE_PKBL_WAIT_INPUT` in pret/pokeplatinum's src/applications/rowan_intro/rowan_intro_app.c).
+    /// Its number belongs to the ROM version: the states before it differ between them.
+    /// </summary>
+    public uint PokeBallWait { get; }
 }

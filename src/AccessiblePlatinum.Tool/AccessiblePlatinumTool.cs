@@ -4,6 +4,7 @@ using System.Windows.Forms;
 using AccessiblePlatinum.Core;
 using BizHawk.Client.Common;
 using BizHawk.Client.EmuHawk;
+using Shortcut = AccessiblePlatinum.Core.Shortcut;
 
 namespace AccessiblePlatinum.Tool;
 
@@ -21,7 +22,8 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
     private readonly TolkSpeech _speech = new();
     private readonly ISpeech _spoken;
     private readonly FocusHandOver _handOver;
-    private readonly RepeatKey _repeatKey;
+    private readonly ShortcutKeys _shortcutKeys;
+    private BizHawkTouchScreen _touchScreen = new();
     private GameSession? _session;
 
     private readonly TextBox _lastMessage = new()
@@ -38,7 +40,7 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
         var record = Environment.GetEnvironmentVariable(RecordedSpeech.RecordVariable);
         _spoken = string.IsNullOrEmpty(record) ? _speech : new RecordedSpeech(_speech, record!);
         _handOver = new FocusHandOver(this, () => _spoken.Speak(_lastMessage.Text, interrupt: true));
-        _repeatKey = new RepeatKey(Repeat);
+        _shortcutKeys = new ShortcutKeys(Press);
         ClientSize = new System.Drawing.Size(400, 120);
         Controls.Add(_lastMessage);
     }
@@ -52,10 +54,18 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
     public override void Restart()
     {
         var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        _session = GameSession.Start(new BizHawkMemory(MemoryApi!), _spoken, language);
+        // A touch left over from another game is lost with it.
+        _touchScreen = new BizHawkTouchScreen();
+        _session = GameSession.Start(new BizHawkMemory(MemoryApi!), _spoken, _touchScreen, language);
         _lastMessage.Text = _session.WindowText;
         _handOver.Arm();
     }
+
+    /// <summary>Called by BizHawk before each frame, just after it clears its input overrides: the touch goes in there (plan tool/st-10, section 1).</summary>
+    protected override void UpdateBefore() => _touchScreen.BeforeFrame(InputManager);
+
+    /// <summary>Called instead of <see cref="UpdateBefore"/> while BizHawk runs in turbo.</summary>
+    protected override void FastUpdateBefore() => _touchScreen.BeforeFrame(InputManager);
 
     /// <summary>Called by BizHawk after each frame, after a rewind and after loading a state.</summary>
     protected override void UpdateAfter() => AfterFrame();
@@ -74,15 +84,15 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
         ShowWindowText(_session);
     }
 
-    /// <summary>The player pressed T in the game's window: between two frames, also with the game paused.</summary>
-    private void Repeat()
+    /// <summary>The player pressed one of the project's keys in the game's window: between two frames, also with the game paused.</summary>
+    private void Press(Shortcut shortcut, bool held)
     {
         if (_session is null)
         {
             return;
         }
 
-        _session.Repeat();
+        _session.Press(shortcut, held);
         ShowWindowText(_session);
     }
 
@@ -111,7 +121,7 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
     {
         if (disposing)
         {
-            _repeatKey.Dispose();
+            _shortcutKeys.Dispose();
             _speech.Dispose();
             _handOver.Dispose();
         }

@@ -1,0 +1,57 @@
+using System;
+using System.Collections.Generic;
+using System.Windows.Forms;
+using AccessiblePlatinum.Core;
+using Shortcut = AccessiblePlatinum.Core.Shortcut;
+
+namespace AccessiblePlatinum.Tool;
+
+/// <summary>
+/// The project's keys, pressed alone in the game's window: T asks for the page to
+/// be said again (plan tool/st-08), C for the screen to be touched (plan
+/// tool/st-10). The key goes no further: neither the game nor the screen reader's
+/// echo of typed characters gets it (plan tool/st-08, D1). Windows' key repeats are
+/// passed on as held, and the core ignores them (plan core/st-10, D4). With a
+/// modifier, in another window or with BizHawk's menu open, the key passes
+/// untouched (plan tool/st-08, D3).
+/// </summary>
+internal sealed class ShortcutKeys : IMessageFilter, IDisposable
+{
+    // Windows' key message (WM_KEYDOWN); Alt with a key arrives as another one (WM_SYSKEYDOWN).
+    private const int KeyDownMessage = 0x0100;
+
+    // Bit 30 of the key message's LParam: the key was already down, so this is Windows' key repeat.
+    private const long WasDownBit = 1L << 30;
+
+    // A letter's key code is the letter itself, in capitals.
+    private static readonly Dictionary<Keys, Shortcut> Bindings = new()
+    {
+        [(Keys)ShortcutLetters.RepeatPage] = Shortcut.RepeatPage,
+        [(Keys)ShortcutLetters.TouchScreen] = Shortcut.TouchScreen,
+    };
+
+    private readonly Action<Shortcut, bool> _press;
+
+    /// <param name="press">Called with the shortcut and whether its key was already down.</param>
+    public ShortcutKeys(Action<Shortcut, bool> press)
+    {
+        _press = press;
+        Application.AddMessageFilter(this);
+    }
+
+    public bool PreFilterMessage(ref Message m)
+    {
+        if (m.Msg != KeyDownMessage
+            || !Bindings.TryGetValue((Keys)(int)m.WParam, out var shortcut)
+            || Control.ModifierKeys != Keys.None
+            || !GameWindow.TakesKeys)
+        {
+            return false;
+        }
+
+        _press(shortcut, (m.LParam.ToInt64() & WasDownBit) != 0);
+        return true;
+    }
+
+    public void Dispose() => Application.RemoveMessageFilter(this);
+}

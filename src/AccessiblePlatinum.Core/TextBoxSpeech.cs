@@ -65,6 +65,9 @@ internal sealed class TextBoxSpeech
         return spoken;
     }
 
+    /// <summary>The game went on by itself, with no press of A: the next page interrupts, as after one.</summary>
+    public void GoOn() => _wentOn = true;
+
     /// <summary>Says the page on screen again, interrupting. False when it couldn't be spoken; with no page, says nothing.</summary>
     public bool RepeatPage() => _pageOnScreen.Text is not { } text || _speech.Speak(text, interrupt: true);
 

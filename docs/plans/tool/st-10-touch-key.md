@@ -7,7 +7,7 @@
 ## 1. Current state
 
 - `RepeatKey` handles one key, T, and drops Windows' key repeats itself
-  (`src/AccessiblePlatinum.Tool/RepeatKey.cs:29`).
+  (`src/AccessiblePlatinum.Tool/RepeatKey.cs`, deleted by this story).
 - The tool acts after each frame, never before one
   (`src/AccessiblePlatinum.Tool/AccessiblePlatinumTool.cs:61`).
 
@@ -83,10 +83,10 @@ The end-to-end suite gets no scenario: it presses no keys. It must stay green.
 
 ## 6. Steps
 
-- [ ] 1 — `ShortcutKeys` with T only, through `Press`; `RepeatKey` goes. The tool builds.
-- [ ] 2 — `BizHawkTouchScreen`, the C key and their wiring. Build, and `dotnet format` on
+- [x] 1 — `ShortcutKeys` with T only, through `Press`; `RepeatKey` goes. The tool builds.
+- [x] 2 — `BizHawkTouchScreen`, the C key and their wiring. Build, and `dotnet format` on
   Windows.
-- [ ] 3 — `stack.md`: the key in "Hear a new game", with the checks of §5. Decision 0001,
+- [x] 3 — `stack.md`: the key in "Hear a new game", with the checks of §5. Decision 0001,
   point 10: the dated note of criterion 8.
 - [ ] 4 — The end-to-end suite green, the launcher built, and the checks with the user.
 
@@ -102,6 +102,14 @@ The end-to-end suite gets no scenario: it presses no keys. It must stay green.
   the game's memory: the tool still writes nothing to the game.
 
 ## 9. Implementation
+
+- `System.Windows.Forms` has a `Shortcut` of its own: the tool aliases the core's (`using Shortcut = …`).
+- `ShortcutKeys` binds the letters of the core's `ShortcutLetters`; a letter's key code is the letter itself.
+- BizHawk's touch input is "Touch X", "Touch Y" (axes) and "Touch" (the pen down), set on
+  `ToolFormBase.InputManager`'s `ButtonOverrideAdapter`, as §2 says.
+- `RepeatKey.cs` goes, and ST-08's plan cited it with a line: the user chose to list ST-08 in
+  `stories.legacy`, as ST-02 was for `MemoryCheck.cs`, and to move ST-08's criteria still in force to a
+  new story (2026-12-07). ST-08's plan cites the file as deleted in ST-10.
 
 ## 10. Review
 

@@ -61,6 +61,7 @@ tool's own messages, which T still never repeats (ST-08, criterion 2).
 - + tests/features/touch-screen.feature: C touches the Poké Ball and the game goes on
 - + tests/features/touch-screen.feature: Holding C touches the Poké Ball once
 - + tests/features/touch-screen.feature: Another button makes the game ask again, and the key is heard again
+- + tests/features/touch-screen.feature: A button that isn't A or B also makes the game ask again
 - + tests/features/touch-screen.feature: T repeats the text and then the key
 - + tests/features/touch-screen.feature: T doesn't say the key once the Poké Ball has been touched
 - + tests/features/touch-screen.feature: C says there is nothing to touch while a page is being spoken

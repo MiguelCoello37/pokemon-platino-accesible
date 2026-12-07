@@ -23,21 +23,41 @@ public sealed class GameSession
     /// Says what the start says, and returns the session that goes on from there.
     /// With a version that isn't supported, the session says nothing more.
     /// </summary>
-    public static GameSession Start(IMemory memory, ISpeech speech, string displayLanguage)
+    public static GameSession Start(IMemory memory, ISpeech speech, ITouchScreen touchScreen, string displayLanguage)
     {
         var start = Startup.Run(memory, speech, displayLanguage);
-        var gameSpeech = start.Version is null ? null : new GameSpeech(memory, start.Version.Addresses, speech, start.Language);
+        var gameSpeech = start.Version is null
+            ? null
+            : new GameSpeech(memory, start.Version.Addresses, speech, touchScreen, start.Language);
         return new GameSession(start, gameSpeech);
     }
 
     /// <summary>
-    /// Says the page on screen again, interrupting, and then the selected option of
-    /// the list on screen, without interrupting; with neither, says nothing. It can
-    /// be called at any moment between two frames, also with the game paused.
+    /// The player pressed a shortcut's key; `held` is true when the key was already
+    /// down, and then nothing happens (plan core/st-10, D4). With a version that
+    /// isn't supported, nothing happens either. It can be called at any moment
+    /// between two frames, also with the game paused.
+    /// <list type="bullet">
+    /// <item><see cref="Shortcut.RepeatPage"/> says the page on screen again, interrupting, and then
+    /// the selected option and the prompt, without interrupting; with none, says nothing.</item>
+    /// <item><see cref="Shortcut.TouchScreen"/> touches the screen where the game waits for a touch,
+    /// saying nothing; with nothing to touch, says so, interrupting.</item>
+    /// </list>
     /// </summary>
-    public void Repeat()
+    public void Press(Shortcut shortcut, bool held)
     {
-        if (_speech is not null && !_speech.Repeat())
+        if (held || _speech is null)
+        {
+            return;
+        }
+
+        var spoken = shortcut switch
+        {
+            Shortcut.RepeatPage => _speech.Repeat(),
+            Shortcut.TouchScreen => _speech.Touch(),
+            _ => throw new System.ArgumentOutOfRangeException(nameof(shortcut), shortcut, "Not a shortcut"),
+        };
+        if (!spoken)
         {
             WindowText = Messages.Text(MessageId.SpeechUnavailable, _language);
         }

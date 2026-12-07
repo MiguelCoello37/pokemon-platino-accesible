@@ -131,7 +131,7 @@ On 2026-12-07; the rest are in the [core plan](../core/st-08-repeat-speech.md#10
 | 1 | generic-standards | judgement | `GameWindow.cs`, `stack.md` | "The game's window" isn't in the glossary. | fix: a glossary entry — done |
 | 2 | standards-tool | judgement | `AccessiblePlatinumTool.cs:91` | The comment calls the tool's window "the text box", a term the glossary keeps for the game's. | fix: the comment — done |
 | 3 | standards-tool | judgement | `RepeatKey.cs` | Two reasons, borderline: Windows' key messages and which key repeats. | justify: one shortcut; the binding leaves when a second comes (decision 0001, point 10, note) |
-| 4 | standards-tool | judgement | `RepeatKey.cs:39` | Held down repeats once: a timing rule only checked by ear. | justify: translation of a key, tool plan D2; check 2 of §5 |
+| 4 | standards-tool | judgement | `RepeatKey.cs` (deleted in ST-10) | Held down repeats once: a timing rule only checked by ear. | justify: translation of a key, tool plan D2; check 2 of §5 |
 
 ## 11. Retro
 

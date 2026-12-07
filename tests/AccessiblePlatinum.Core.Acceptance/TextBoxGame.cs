@@ -190,6 +190,9 @@ public sealed class TextBoxGame
         Changed();
     }
 
+    /// <summary>Called in the frame a button goes down, before the tool looks at it: the game reacts in that same frame.</summary>
+    public event System.Action? ButtonGoesDown;
+
     public void PressA() => Press(ButtonA);
 
     public void PressB() => Press(ButtonB);
@@ -231,7 +234,8 @@ public sealed class TextBoxGame
         _ => throw new ArgumentException($"The test has no code for '{letter}'"),
     };
 
-    private void Press(ushort button)
+    /// <summary>A button goes down, in a frame of its own; a frame with every button up goes first, if one was down.</summary>
+    public void Press(ushort button)
     {
         if (AnyButtonDown)
         {
@@ -240,6 +244,7 @@ public sealed class TextBoxGame
         }
 
         SetButtons(button, button, button);
+        ButtonGoesDown?.Invoke();
         Changed();
     }
 

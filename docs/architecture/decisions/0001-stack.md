@@ -78,6 +78,12 @@ The project needs a stack before its first story can be planned
     game's window, to repeat the page on screen; configuring shortcuts is
     left for a later story, once there are several.
 
+    *Note, 2026-12-07 (ST-10):* the user accepted one exception to "the
+    game's controls stay BizHawk's": the tool may touch the screen, only when
+    the player presses the key for it, C alone in the game's window, where the
+    game accepts only a touch. The touch goes through BizHawk's own input, and
+    the tool still writes nothing to the game.
+
 ## Alternatives considered
 
 - **Windows and Linux (Orca) from the start; or all three platforms.**
