@@ -1,6 +1,6 @@
 ---
 id: ST-09
-state: planned
+state: in progress
 scenarios: tests/features/menus.feature
 plan: docs/plans/core/st-09-list-options.md
 ---
