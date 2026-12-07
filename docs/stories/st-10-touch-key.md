@@ -2,6 +2,7 @@
 id: ST-10
 state: planned
 scenarios: tests/features/touch-screen.feature
+plan: docs/plans/core/st-10-touch-key.md, docs/plans/tool/st-10-touch-key.md
 ---
 # ST-10 — Open Rowan's Poké Ball with a key
 
