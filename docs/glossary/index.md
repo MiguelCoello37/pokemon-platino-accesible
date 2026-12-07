@@ -20,6 +20,7 @@ create its file and add its row here.
 | [text printer](text-printer.md) | The game's side of a text box: what holds the text being written letter by letter and where it has got to. | renderer, writer |
 | [menu](menu.md) | A list of options on screen with one selected; includes battle menus. | panel |
 | [list](list.md) | A menu whose options are texts, one under another, with one selected that moves with up and down; heard as the option and its position. | list menu, choice box, cursor |
+| [start menu](start-menu.md) | The menu that X opens in the overworld; heard as the selected option's name, without its position. | X menu, pause menu; not the main menu |
 | [screen](screen.md) | What the game is running at a moment, with its own way of showing things and taking keys: Rowan's speech, the keyboard for the name. Not a page. | scene, mode, state |
 | [navigation aid](navigation-aid.md) | Speech that helps move around the overworld without sight, pointing only at what is on screen. | cheat, hint |
 | [overworld](overworld.md) | The map the player walks around in, outside menus and battles. | world, map screen |
