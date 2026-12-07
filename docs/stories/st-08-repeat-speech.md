@@ -1,6 +1,7 @@
 ---
 id: ST-08
 state: ready
+holder: tl-st-08
 scenarios: tests/features/text-boxes.feature
 ---
 # ST-08 — Repeat what was just said with one key
