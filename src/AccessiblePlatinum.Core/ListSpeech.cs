@@ -1,0 +1,60 @@
+namespace AccessiblePlatinum.Core;
+
+/// <summary>
+/// Says the selected option of the list on screen and its position, when the list
+/// appears and each time the selection moves or the player presses past either
+/// end; says it again when asked. Keeps the list it saw in the last frame.
+/// </summary>
+internal sealed class ListSpeech
+{
+    private readonly IMemory _memory;
+    private readonly AddressTable _addresses;
+    private readonly ISpeech _speech;
+    private readonly string _language;
+    private ListView? _list;
+
+    public ListSpeech(IMemory memory, AddressTable addresses, ISpeech speech, string language)
+    {
+        _memory = memory;
+        _addresses = addresses;
+        _speech = speech;
+        _language = language;
+    }
+
+    /// <summary>
+    /// Looks at the game after a frame, given the buttons that went down in it.
+    /// False when the option couldn't be spoken.
+    /// </summary>
+    public bool AfterFrame(Buttons pressed)
+    {
+        var previous = _list;
+        _list = RowanLists.Find(_memory, _addresses);
+        if (_list is null)
+        {
+            return true;
+        }
+
+        // A list that has just appeared doesn't cut the question above it.
+        if (previous is null)
+        {
+            return Say(_list, interrupt: false);
+        }
+
+        // Held, the game moves the selection with no new press: the selection tells a move.
+        if (_list.Selected != previous.Selected)
+        {
+            return Say(_list, interrupt: true);
+        }
+
+        // A press where the game doesn't move: the same option again.
+        var pastTheEnd = ((pressed & Buttons.Up) != 0 && _list.SelectedIsFirst)
+            || ((pressed & Buttons.Down) != 0 && _list.SelectedIsLast);
+        return !pastTheEnd || Say(_list, interrupt: true);
+    }
+
+    /// <summary>Says the selected option again, after whatever was repeated before it. False when it couldn't be spoken; with no list, says nothing.</summary>
+    public bool Repeat() => _list is null || Say(_list, interrupt: false);
+
+    private bool Say(ListView list, bool interrupt) =>
+        _speech.Speak(Messages.Text(MessageId.ListOption, _language, list.SelectedText, list.Selected + 1, list.Count), interrupt);
+}

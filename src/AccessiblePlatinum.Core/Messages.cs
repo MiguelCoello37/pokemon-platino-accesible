@@ -23,6 +23,7 @@ public static class Messages
             [MessageId.VersionUnsupported] = "Unsupported version: {0}, revision {1}",
             [MessageId.GamePlatinum] = "Platinum",
             [MessageId.LanguageSpanish] = "Spanish",
+            [MessageId.ListOption] = "{0}, {1} of {2}",
         },
         ["es"] = new()
         {
@@ -37,6 +38,7 @@ public static class Messages
             [MessageId.VersionUnsupported] = "Versión no compatible: {0}, revisión {1}",
             [MessageId.GamePlatinum] = "Platino",
             [MessageId.LanguageSpanish] = "español",
+            [MessageId.ListOption] = "{0}, {1} de {2}",
         },
     };
 

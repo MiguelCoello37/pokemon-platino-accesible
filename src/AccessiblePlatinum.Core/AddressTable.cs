@@ -6,10 +6,11 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 public sealed class AddressTable
 {
-    public AddressTable(uint textPrinterSlots, uint pressedButtons)
+    public AddressTable(uint textPrinterSlots, uint pressedButtons, uint screenData)
     {
         TextPrinterSlots = textPrinterSlots;
         PressedButtons = pressedButtons;
+        ScreenData = screenData;
     }
 
     /// <summary>
@@ -20,4 +21,10 @@ public sealed class AddressTable
 
     /// <summary>The buttons the game sees pressed on this frame (`gSystem.pressedKeys`).</summary>
     public uint PressedButtons { get; }
+
+    /// <summary>
+    /// The data of the screen the game is running (`gSystem.vblankCallbackData`): the
+    /// address of that screen's own structure, such as Rowan's while he speaks.
+    /// </summary>
+    public uint ScreenData { get; }
 }

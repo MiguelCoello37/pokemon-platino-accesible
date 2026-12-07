@@ -21,8 +21,8 @@ public sealed class MessagesTests
     [TestCaseSource(nameof(EveryMessageInEveryLanguage))]
     public void TheTextHasNoPlaceholderLeft(MessageId message, string language)
     {
-        // Two arguments are the most any message takes; one placeholder too many throws.
-        var text = Messages.Text(message, language, "first", "second");
+        // Three arguments are the most any message takes; one placeholder too many throws.
+        var text = Messages.Text(message, language, "first", "second", "third");
 
         Assert.That(text, Is.Not.Empty);
         Assert.That(text, Does.Not.Contain("{"));

@@ -22,4 +22,7 @@ public enum MessageId
     VersionUnsupported,
     GamePlatinum,
     LanguageSpanish,
+
+    /// <summary>Arguments: the option's text, its position from 1, how many options the list has.</summary>
+    ListOption,
 }

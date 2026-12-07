@@ -16,7 +16,7 @@ public sealed class GameSession
         _speech = speech;
     }
 
-    /// <summary>What the tool's window shows: the start's text, until a page can't be spoken.</summary>
+    /// <summary>What the tool's window shows: the start's text, until a page or an option can't be spoken.</summary>
     public string WindowText { get; private set; }
 
     /// <summary>
@@ -26,12 +26,13 @@ public sealed class GameSession
     public static GameSession Start(IMemory memory, ISpeech speech, string displayLanguage)
     {
         var start = Startup.Run(memory, speech, displayLanguage);
-        var gameSpeech = start.Version is null ? null : new GameSpeech(memory, start.Version.Addresses, speech);
+        var gameSpeech = start.Version is null ? null : new GameSpeech(memory, start.Version.Addresses, speech, start.Language);
         return new GameSession(start, gameSpeech);
     }
 
     /// <summary>
-    /// Says the page on screen again, interrupting; with none, says nothing. It can
+    /// Says the page on screen again, interrupting, and then the selected option of
+    /// the list on screen, without interrupting; with neither, says nothing. It can
     /// be called at any moment between two frames, also with the game paused.
     /// </summary>
     public void RepeatPage()
