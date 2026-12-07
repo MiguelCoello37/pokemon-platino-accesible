@@ -20,6 +20,10 @@ ball (`rowan_intro_app.c` in `pret/pokeplatinum`).
 2. Pressing the key opens the Poké Ball and the game goes on.
 3. The tool never touches the screen unless the player presses the key.
 
+[DOUBT: the Yes/No after the control information also answers only to the touch
+screen, and any button only makes the game ask for a touch (`rowan_intro_app.c`);
+the player needs a way to hear it and answer it. Here, or in a story of its own?]
+
 [DOUBT: which key? T is taken by ST-08.]
 
 [DOUBT: what does the key do when the game isn't asking for a touch?]
