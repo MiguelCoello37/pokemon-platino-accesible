@@ -52,8 +52,9 @@ J, K and L are free in BizHawk's default hotkeys and DS controls.
 9. Doors of one map that lead to the same place, or that are on the same spot,
    are one place, heard with the steps to the nearest of them. A door the
    player can never reach isn't a place.
-10. Indoors, the places are "Salida", "Escaleras de subida", "Escaleras de
-    bajada" and "Ascensor" ("Exit", "Stairs up", "Stairs down", "Lift").
+10. Inside any house or building of the game, also beyond Jubilife City, the
+    places are "Salida", "Escaleras de subida", "Escaleras de bajada" and
+    "Ascensor" ("Exit", "Stairs up", "Stairs down", "Lift").
 11. The keys do the same during a conversation and with the start menu open. In
     a battle, or on any screen other than the overworld, they say "Ahora no"
     ("Not now") and keep the selected place.
@@ -65,7 +66,7 @@ J, K and L are free in BizHawk's default hotkeys and DS controls.
     own, such as Rowan's laboratory, the TV station or Lake Verity, is heard
     with the name the player's game gives it.
 14. Beyond Jubilife City, Pokémon Centers and Poké Marts have their names too;
-    the others are "Edificio" or "Cueva" ("Building", "Cave"), numbered as in
+    seen from outside, the others are "Edificio" or "Cueva" ("Building", "Cave"), numbered as in
     criterion 8.
 15. (no scenario: checked by ear, it depends on Windows, BizHawk and NVDA) With
     the player's Spanish Platinum, the keys work alone in the game's window,

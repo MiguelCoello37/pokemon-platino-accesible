@@ -186,6 +186,7 @@ Feature: Places
       | the ground floor of the player's house | the stairs             | Escaleras de subida, 2 arriba |
       | the top floor of the player's house  | the stairs               | Escaleras de bajada, 2 arriba |
       | the ground floor of the TV station   | the lift                 | Ascensor, 2 arriba            |
+      | the ground floor of a two-floor house in Oreburgh City | the stairs | Escaleras de subida, 2 arriba |
 
   # ST-19: AC 6, 11
   Scenario: The places are heard with the start menu open
