@@ -1,6 +1,7 @@
 ---
 id: ST-08
 state: pending
+holder: po-st-08
 ---
 # ST-08 — Repeat what was just said with one key
 
