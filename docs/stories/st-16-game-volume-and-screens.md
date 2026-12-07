@@ -1,6 +1,6 @@
 ---
 id: ST-16
-state: planned
+state: in progress
 kind: technical
 plan: docs/plans/launcher/st-16-game-volume-and-screens.md
 ---
