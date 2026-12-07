@@ -21,6 +21,7 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
     private readonly TolkSpeech _speech = new();
     private readonly ISpeech _spoken;
     private readonly FocusHandOver _handOver;
+    private readonly RepeatKey _repeatKey;
     private GameSession? _session;
 
     private readonly TextBox _lastMessage = new()
@@ -37,6 +38,7 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
         var record = Environment.GetEnvironmentVariable(RecordedSpeech.RecordVariable);
         _spoken = string.IsNullOrEmpty(record) ? _speech : new RecordedSpeech(_speech, record!);
         _handOver = new FocusHandOver(this, () => _spoken.Speak(_lastMessage.Text, interrupt: true));
+        _repeatKey = new RepeatKey(RepeatPage);
         ClientSize = new System.Drawing.Size(400, 120);
         Controls.Add(_lastMessage);
     }
@@ -69,11 +71,27 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
         }
 
         _session.AfterFrame();
+        ShowWindowText(_session);
+    }
 
-        // Only a change reaches the text box, so the screen reader has nothing new to read otherwise.
-        if (_lastMessage.Text != _session.WindowText)
+    /// <summary>The player pressed T in the game's window: between two frames, also with the game paused.</summary>
+    private void RepeatPage()
+    {
+        if (_session is null)
         {
-            _lastMessage.Text = _session.WindowText;
+            return;
+        }
+
+        _session.RepeatPage();
+        ShowWindowText(_session);
+    }
+
+    private void ShowWindowText(GameSession session)
+    {
+        // Only a change reaches the text box, so the screen reader has nothing new to read otherwise.
+        if (_lastMessage.Text != session.WindowText)
+        {
+            _lastMessage.Text = session.WindowText;
         }
     }
 
@@ -93,6 +111,7 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
     {
         if (disposing)
         {
+            _repeatKey.Dispose();
             _speech.Dispose();
             _handOver.Dispose();
         }

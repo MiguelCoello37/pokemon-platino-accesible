@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
@@ -14,9 +13,6 @@ namespace AccessiblePlatinum.Tool;
 /// </summary>
 internal sealed class FocusHandOver : IDisposable
 {
-    /// <summary>BizHawk's main window, found by its type's name: the tool references no other way to it.</summary>
-    private const string MainFormTypeName = "MainForm";
-
     private const int MaxAttempts = 3;
 
     /// <summary>From the tool's activation to the move: "Listo" has started and the screen reader has said the tool's window.</summary>
@@ -67,7 +63,7 @@ internal sealed class FocusHandOver : IDisposable
                 return;
             }
 
-            var game = Application.OpenForms.Cast<Form>().FirstOrDefault(form => form.GetType().Name == MainFormTypeName);
+            var game = GameWindow.Find();
             game?.Activate();
             if (game is not null)
             {
