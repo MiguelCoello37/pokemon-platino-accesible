@@ -92,8 +92,6 @@ The end-to-end suite gets no scenario: it presses no keys. It must stay green.
 
 ## 7. Open questions
 
-- **Q1** — The key: see the [core plan](../core/st-10-touch-key.md#7-open-questions).
-
 ## 8. Decisions
 
 - **D1** — C instead of P, the user's choice on 2026-12-07. The alternative was for the

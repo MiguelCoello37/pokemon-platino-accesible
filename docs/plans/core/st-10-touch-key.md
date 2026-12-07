@@ -120,7 +120,7 @@ in step 1 and added to the story's delta, because A alone would pass with ST-07'
   Scenario: A button that isn't A or B also makes the game ask again
     Given the game waits for a touch on the Poké Ball after the page "Abre la bola"
     When the player presses up and the game starts the page "Toca la bola"
-    Then "Toca la bola" interrupts the prompt to touch the Poké Ball
+    Then "Toca la bola" interrupts "Pulsa C para tocar la Poké Ball"
 ```
 
 - `TouchGame` (new, beside `ListGame`) writes Rowan's structure with 82 and 48 as plain
@@ -152,13 +152,9 @@ By ear: in the [tool's plan](../tool/st-10-touch-key.md).
 
 ## 7. Open questions
 
-- **Q1** — The key. The story says P, which is BizHawk's "Quick Load" (tool plan, §1).
-  The user chose C on 2026-12-07; the story and its scenarios are the product
-  owner's to change. Nothing else in this design depends on the letter.
-
 ## 8. Decisions
 
-The tech lead's, on 2026-12-07.
+The key, C, is the user's (tool plan, D1). These are the tech lead's, on 2026-12-07.
 
 - **D1** — Rowan's screen is told by its heap and its state together, not by the
   address of its code: one address less per ROM version, as in ST-09's D2. Without
@@ -181,7 +177,7 @@ The tech lead's, on 2026-12-07.
 
 - Corrections: none.
 - Repeated questions: none.
-- Escaped: the story's key was already BizHawk's "Quick Load", and nobody had checked
+- Escaped: the story's key was first P, already BizHawk's "Quick Load"; nobody had checked
   it while refining; ST-08 had checked T. The story's scenario for another button
   used only A, which ST-07's rule already covered.
 - Gates: `scripts/sanchin check`.
