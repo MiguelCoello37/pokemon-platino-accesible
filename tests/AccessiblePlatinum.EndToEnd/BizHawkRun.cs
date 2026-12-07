@@ -206,7 +206,10 @@ public sealed class BizHawkRun : IDisposable
         }
     }
 
-    /// <summary>The run's own config: the tool trusted, no update check, and the game's save in the run's folder.</summary>
+    /// <summary>
+    /// The run's own config: the tool trusted, no update check, the game's save in the run's folder, and the
+    /// launcher's volume and screens, so the two never start BizHawk differently (plan launcher/st-16, D1).
+    /// </summary>
     private static void WriteConfig(string path, LocalSetup setup, string saveFolder)
     {
         var config = new JObject
@@ -226,7 +229,9 @@ public sealed class BizHawkRun : IDisposable
             throw new FileNotFoundException($"{dll} is missing: the build should have installed the tool there", dll);
         }
 
-        new BizHawkConfig(path, LocalSetup.RequiredBizHawkVersion).Trust(dll, File.ReadAllBytes(dll));
+        var bizHawkConfig = new BizHawkConfig(path, LocalSetup.RequiredBizHawkVersion);
+        bizHawkConfig.Trust(dll, File.ReadAllBytes(dll));
+        bizHawkConfig.ApplyStartSettings();
     }
 
     private static void TryDelete(string folder)

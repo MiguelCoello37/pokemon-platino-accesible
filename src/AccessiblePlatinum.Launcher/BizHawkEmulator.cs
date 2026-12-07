@@ -12,16 +12,15 @@ internal sealed class BizHawkEmulator : IEmulator
 {
     private readonly string _bizHawkFolder;
     private readonly string _executable;
+    private readonly BizHawkConfig _config;
     private readonly ToolInstaller _installer;
 
     public BizHawkEmulator(string launcherFolder)
     {
         _bizHawkFolder = Path.Combine(launcherFolder, Folder);
         _executable = Path.Combine(_bizHawkFolder, "EmuHawk.exe");
-        _installer = new ToolInstaller(
-            Path.Combine(launcherFolder, "Tool"),
-            Path.Combine(_bizHawkFolder, "ExternalTools"),
-            new BizHawkConfig(Path.Combine(_bizHawkFolder, "config.ini"), RequiredVersion));
+        _config = new BizHawkConfig(Path.Combine(_bizHawkFolder, "config.ini"), RequiredVersion);
+        _installer = new ToolInstaller(Path.Combine(launcherFolder, "Tool"), Path.Combine(_bizHawkFolder, "ExternalTools"), _config);
     }
 
     public string Folder => "BizHawk";
@@ -52,6 +51,7 @@ internal sealed class BizHawkEmulator : IEmulator
         try
         {
             _installer.Install();
+            _config.ApplyStartSettings();
             using var process = Process.Start(new ProcessStartInfo
             {
                 FileName = _executable,
