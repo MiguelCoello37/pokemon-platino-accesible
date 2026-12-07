@@ -16,7 +16,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-06](st-06-launcher.md) — The launcher opens the player's ROM in BizHawk with the tool loaded | technical | implemented |
 | [ST-03](st-03-rom-version-detection.md) — ROM version detection and the first address table | technical | implemented |
 | [ST-04](st-04-end-to-end-suite.md) — Local end-to-end suite against the real game | technical | implemented |
-| [ST-07](st-07-rowan-speech.md) — Hear Professor Rowan's speech as it appears | functional | ready |
+| [ST-07](st-07-rowan-speech.md) — Hear Professor Rowan's speech as it appears | functional | implemented |
 | [ST-08](st-08-repeat-speech.md) — Repeat what was just said with one key | functional | pending |
 | [ST-09](st-09-list-options.md) — Hear the options of a list | functional | pending |
 | [ST-10](st-10-touch-key.md) — Open Rowan's Poké Ball with a key | functional | pending |

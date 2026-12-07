@@ -196,15 +196,15 @@ option chosen in a list with A counts as going on.
 
 ## 6. Steps
 
-- [ ] 1 — The five scenarios of §5, the steps, the `FakeMemory` writer and the
+- [x] 1 — The five scenarios of §5, the steps, the `FakeMemory` writer and the
   "text printer" term; `GameSession` over today's `Startup`, with an empty
   `AfterFrame`. With `ACCESSIBLE_PLATINUM_RUN_PENDING=1` each scenario that expects
   a page is red because it isn't heard.
-- [ ] 2 — `GameText` and `GamePage`, with their unit tests.
-- [ ] 3 — `AddressTable`'s entries, `TryReadBytes` and `TextPrinters`.
-- [ ] 4 — `TextBoxSpeech`, and `GameSession` calling it: all green. `dotnet test`
+- [x] 2 — `GameText` and `GamePage`, with their unit tests.
+- [x] 3 — `AddressTable`'s entries, `TryReadBytes` and `TextPrinters`.
+- [x] 4 — `TextBoxSpeech`, and `GameSession` calling it: all green. `dotnet test`
   and `dotnet format --verify-no-changes` clean.
-- [ ] 5 — The tool's plan.
+- [x] 5 — The tool's plan.
 
 ## 7. Open questions
 
@@ -232,7 +232,47 @@ The user decided D1 and approved D4, D5, D6 and the left-out symbols of D3 on
 
 ## 9. Implementation
 
+As planned, with these deviations:
+
+- The text box writer of §5 is its own test class, `TextBoxGame`, not part of
+  `FakeMemory`; a `ToolSession` shares the session between steps. `FakeMemory`
+  only gained `TryReadBytes`.
+- The D3 scenario was strengthened in step 1: a page with only a symbol passed
+  red (nothing was said either way), so it now starts a second page and counts
+  the pages heard ("the player has heard 1 page").
+- `PK` and `MN` as letters (§2, `GameText`) aren't there: the decompilation's
+  charmap has no code for them in `0x0121`–`0x01E8`, so they are left out like
+  any other symbol.
+- `Startup.Run` returns `StartupOutcome` with the message language too, which
+  `GameSession` needs to say "speech unavailable" in the right one.
+- The sizes of the printer's `state` and `id` (1 byte each) and of `pressedKeys`
+  (2 bytes) aren't in the decompilation excerpts of §1; they were assumed, and
+  the check by ear (tool plan) confirmed them with the real game.
+- Steps 1 to 4 went in four commits; the tool's wiring (its plan, step 1) went
+  with step 4, because `IMemory` and `Startup.Run` changed and the tool had to
+  compile.
+
 ## 10. Review
+
+Over `c91b5db...HEAD`. Sources: `generic-standards` and `generic-spec` (a
+separate pass by the reviewer, no sub-agents), `standards-core` and `spec` (the
+project's review). The tool's findings are in its plan.
+
+| # | Source | Kind | Where | Finding | Proposed action | Outcome |
+|---|---|---|---|---|---|---|
+| R1 | generic-standards | judgement | `TextPrinters.cs` | `ReadByte` only delegated to `TryReadByte`. | Call it directly. | Fixed. |
+| R2 | generic-standards | judgement | `TextPrinters.cs` | `LittleEndian` returns a `uint` for 2 and 4 bytes. | Clearer name. | Fixed: `ReadLittleEndian`. |
+| R3 | generic-standards | judgement | `GameText.cs` | `Speech` takes a range only `TextBoxSpeech` uses. | Justify. | Justified: pure and unit tested; the range is the page's. |
+| R4 | generic-standards | judgement | `TextBoxSteps.cs` | The "keeps the line" step ignores the kept line. | Justify. | Justified: a kept line isn't written again (plan §1), there is nothing to simulate. |
+| R5 | generic-spec | judgement | `GameSession.cs` | `SpeechUnavailable` after a page that can't be spoken has no scenario. | Justify. | Justified: it is plan §2's rule on the window, not a criterion; a later story that touches the window can add it. |
+| R6 | spec | judgement | plan §9 | Deviations not recorded. | Write them. | Fixed: §9 above. |
+| R7 | standards-core | judgement | `TextBoxSpeech.cs` | `ButtonA` and `ButtonB` had no source. | Cite the decompilation. | Fixed. |
+| R8 | standards-core | judgement | `GameText.cs` | The symbols' codes are loose numbers in `BuildTable`. | Justify. | Justified: a table of charmap codes, cited at its head, in order of the charmap. |
+| R9 | spec | judgement | `TextBoxSpeech.cs` | Rule 2's "pointer moved back" (save state, rewind) has no scenario. | Justify. | Justified: the trace of the plan found no case in the speech of the story; a later story with save states can test it. |
+
+Generic review: nothing besides R1 to R5. Checked: the page rule over a waiting
+frame, the going-on rule with a press seen in two frames, a text box that closes
+between two messages, and a slot whose pointers aren't ready (as at boot).
 
 ## 11. Retro
 
@@ -252,8 +292,17 @@ The user decided D1 and approved D4, D5, D6 and the left-out symbols of D3 on
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none on direction; the user approved the claim and the commits.
+- Repeated questions: none.
+- Escaped: to the review, 5 judgement findings, no bug. To the plan: `PK` and
+  `MN` have no code in the charmap range it gave, and the plan didn't give the
+  sizes of `state`, `id` and `pressedKeys`; the by-ear check showed them right.
+  The D3 scenario passed red until it was strengthened.
+- Gates: `dotnet test` and `dotnet format` green on every commit; the end-to-end
+  suite (12 scenarios) green with the tool; the tool's format gate on Windows
+  clean.
+- Friction: git and `dotnet test` don't run from the Windows view of the
+  repository, so they went through scripts run in WSL; the tool, the launcher and
+  the end-to-end suite went through PowerShell. Fetching the charmap from the
+  decompilation was needed in step 1 for the test codes: the plan could have
+  copied the code table.

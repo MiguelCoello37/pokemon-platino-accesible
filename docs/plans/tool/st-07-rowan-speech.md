@@ -65,11 +65,11 @@ to see what was said.
 
 ## 6. Steps
 
-- [ ] 1 — `TryReadBytes`, the session and the two frame callbacks. Build the tool,
+- [x] 1 — `TryReadBytes`, the session and the two frame callbacks. Build the tool,
   and run `dotnet format` on Windows.
-- [ ] 2 — The end-to-end suite green; build the launcher.
-- [ ] 3 — The checks of §5 with the user.
-- [ ] 4 — `stack.md`: what is heard in a new game and how to check it by ear, and
+- [x] 2 — The end-to-end suite green; build the launcher.
+- [x] 3 — The checks of §5 with the user.
+- [x] 4 — `stack.md`: what is heard in a new game and how to check it by ear, and
   that with NVDA the X key cuts the page being spoken.
 
 ## 7. Open questions
@@ -81,7 +81,23 @@ to see what was said.
 
 ## 9. Implementation
 
+As planned, with these deviations:
+
+- `UpdateAfter` and `FastUpdateAfter` are `protected override` in BizHawk
+  2.11.1's `ToolFormBase`, not public: the first build failed on it.
+- `TryReadBytes` shares the domain check with `TryReadByte` in a private
+  `HasArm9Bus`, instead of repeating it.
+- Step 3, by ear with the user, from the launcher and NVDA: it worked, as the user
+  put it, perfectly. The end-to-end suite passed (12 scenarios) before the review's
+  small fixes in the core.
+
 ## 10. Review
+
+Over `c91b5db...HEAD`; the review is in the [core plan](../core/st-07-rowan-speech.md#10-review).
+For the tool: nothing found beyond the notes of §9. Checked: the thin adapter
+(`adaptadores-finos`: it passes frames and blocks and only compares the window's
+text), that a failed block read is `false` and not an exception, and that the
+window text is set only when it changes.
 
 ## 11. Retro
 
@@ -95,8 +111,4 @@ to see what was said.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+See the [core plan](../core/st-07-rowan-speech.md#delivery).

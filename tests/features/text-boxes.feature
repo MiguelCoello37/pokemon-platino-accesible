@@ -8,13 +8,11 @@ Feature: Text boxes
     And the tool has started
 
   # ST-07: AC 1
-  @pending
   Scenario: A page is heard whole as soon as it starts to appear
     When the game has written only "Bue" of the page "Buenos días a todos"
     Then the player hears "Buenos días a todos"
 
   # ST-07: AC 2
-  @pending
   Scenario: A page is heard once
     Given the player has heard the page "Buenos días a todos" start
     When the game finishes writing the page
@@ -22,7 +20,6 @@ Feature: Text boxes
     Then the player has heard "Buenos días a todos" 1 time
 
   # ST-07: AC 2
-  @pending
   Scenario: Hurrying the writing neither cuts nor repeats the page
     Given the player has heard the page "Buenos días a todos" start
     When the player presses A while the game is still writing the page
@@ -31,21 +28,18 @@ Feature: Text boxes
     And nothing interrupted "Buenos días a todos"
 
   # ST-07: AC 2
-  @pending
   Scenario: The same text on a later page is heard again
     Given the game waits for A after the page "Vamos allá"
     When the player presses A and the game starts the page "Vamos allá"
     Then the player has heard "Vamos allá" 2 times
 
   # ST-07: AC 3
-  @pending
   Scenario: A line that stays on screen isn't heard again
     Given the game waits for A after a page with the lines "Hoy hace sol" and "y no hay nubes"
     When the player presses A and the game keeps the line "y no hay nubes" and adds "ni una gota de viento"
     Then the last thing the player hears is "ni una gota de viento"
 
   # ST-07: AC 4
-  @pending
   Scenario: Going on interrupts the page being spoken
     Given the game waits for A after the page "Buenos días a todos"
     And the player is still hearing "Buenos días a todos"
@@ -53,7 +47,6 @@ Feature: Text boxes
     Then "Hoy hace sol" interrupts "Buenos días a todos"
 
   # ST-07: AC 5
-  @pending
   Scenario: Text that goes on by itself doesn't interrupt
     Given the player is still hearing the page "Buenos días a todos"
     When the game starts the page "Hoy hace sol" without the player pressing A
@@ -61,7 +54,6 @@ Feature: Text boxes
     And nothing interrupted "Buenos días a todos"
 
   # ST-07: AC 6
-  @pending
   Scenario Outline: A page is heard as continuous text
     When the game starts a page with the lines "<first>" and "<second>"
     Then the player hears "<heard>"
@@ -72,13 +64,11 @@ Feature: Text boxes
       | ¿Qué tal, Íñi? | ¡Qué pingüino!… | ¿Qué tal, Íñi? ¡Qué pingüino!… |
 
   # ST-07: AC 6
-  @pending
   Scenario: A symbol that speech can't say is left out
     When the game starts the page "Hoy hace sol" with a symbol that speech can't say after "Hoy"
     Then the player hears "Hoy hace sol"
 
   # ST-07: core plan D2
-  @pending
   Scenario: A press that hurried the writing isn't going on
     Given the player has heard the page "Buenos días a todos" start
     When the player presses A while the game is still writing the page
@@ -87,7 +77,6 @@ Feature: Text boxes
     Then nothing interrupted "Hoy hace sol"
 
   # ST-07: core plan D2
-  @pending
   Scenario: A new text box after going on interrupts
     Given the game waits for A after the page "Hoy hace sol"
     When the player presses A and the text box closes
@@ -95,7 +84,6 @@ Feature: Text boxes
     Then "Ahora vamos" interrupts "Hoy hace sol"
 
   # ST-07: core plan D3
-  @pending
   Scenario: A page with only a symbol says nothing
     When the game starts a page with only a symbol that speech can't say
     And the game starts the page "Hoy hace sol" without the player pressing A
@@ -103,7 +91,6 @@ Feature: Text boxes
     And the player has heard 1 page
 
   # ST-07: core plan D4
-  @pending
   Scenario: A timed pause inside a page doesn't split it
     When the game has written only "Hoy" of the page "Hoy hace sol" with a pause after "Hoy"
     And the game finishes writing the page
@@ -111,7 +98,6 @@ Feature: Text boxes
     And the player has heard "Hoy hace sol" 1 time
 
   # ST-07: core plan D5
-  @pending
   Scenario: Going on with B interrupts the page being spoken
     Given the game waits for A after the page "Buenos días a todos"
     And the player is still hearing "Buenos días a todos"
