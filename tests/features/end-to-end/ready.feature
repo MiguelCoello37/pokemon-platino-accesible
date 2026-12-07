@@ -15,3 +15,4 @@ Feature: Ready, with the real game
     When BizHawk starts with them and the tool
     Then the player hears "Listo. Platino, español"
     And the game's window has the focus
+    And the player hears "Listo. Platino, español" again

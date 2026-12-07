@@ -121,6 +121,23 @@ public sealed class BizHawkRun : IDisposable
         return false;
     }
 
+    /// <summary>Waits until the tool has said `text` at least twice, BizHawk closes or `timeout` passes; true if it was said twice.</summary>
+    public bool WaitForTwice(string text, TimeSpan timeout)
+    {
+        var clock = Stopwatch.StartNew();
+        while (clock.Elapsed < timeout && !_bizHawk.HasExited)
+        {
+            if (Heard().Count(line => line == text) >= 2)
+            {
+                return true;
+            }
+
+            Thread.Sleep(100);
+        }
+
+        return Heard().Count(line => line == text) >= 2;
+    }
+
     /// <summary>
     /// Waits `settle` (the tool takes the focus when it opens, and gives it back), then says whether the
     /// window with the focus is the game's.

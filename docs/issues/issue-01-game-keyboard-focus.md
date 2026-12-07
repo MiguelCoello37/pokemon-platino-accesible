@@ -49,7 +49,10 @@ once the screen reader has found the window. The focus move makes the screen
 reader say the game's window and cut "Listo", so the tool says the message
 again whole a second later; Windows may refuse the move, so it retries up to
 three times. If BizHawk never has the focus at start, nothing moves until the
-player enters the tool's window. Regression scenario: "The game has the
+player enters the tool's window. The tool saying a message again is a
+workaround for how Windows and the screen reader order their speech: it
+reads no game state and decides no text, so it stays in the adapter
+(`FocusHandOver`), proven by the end-to-end scenario and by ear. Regression scenario: "The game has the
 focus once it is ready" (`tests/features/end-to-end/ready.feature`), red before the
 fix, green after. Checked by ear (2026-12-06): "Listo" is heard whole and the
 game's keys work without switching windows.

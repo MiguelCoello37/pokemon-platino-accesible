@@ -48,6 +48,15 @@ public sealed class EndToEndSteps
         }
     }
 
+    [Then("the player hears {string} again")]
+    public void ThenThePlayerHearsAgain(string text)
+    {
+        if (!_run!.WaitForTwice(text, SpeechTimeout))
+        {
+            Assert.Fail($"Expected the player to hear \"{text}\" a second time, whole, but {_run.Describe()}.");
+        }
+    }
+
     [AfterScenario]
     public void CloseBizHawk() => _run?.Dispose();
 }
