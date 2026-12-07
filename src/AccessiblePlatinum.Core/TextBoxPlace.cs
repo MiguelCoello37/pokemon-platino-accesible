@@ -60,7 +60,7 @@ internal sealed class TextBoxPlace
             return null;
         }
 
-        var bgConfig = ReadUInt32(window, WindowBgConfigOffset);
+        var bgConfig = LittleEndian.UInt32(window, WindowBgConfigOffset);
         var layer = window[WindowLayerOffset];
         var left = window[WindowLeftOffset];
         var top = window[WindowTopOffset];
@@ -70,7 +70,7 @@ internal sealed class TextBoxPlace
             return null;
         }
 
-        var baseTile = ReadUInt16(window, WindowBaseTileOffset) & BaseTileMask;
+        var baseTile = LittleEndian.UInt16(window, WindowBaseTileOffset) & BaseTileMask;
         var firstCell = (ushort)(baseTile + (window[WindowPaletteOffset] << PaletteShift));
         return new TextBoxPlace(
             bgConfig + BgConfigLayersOffset + (LayerSize * layer),
@@ -91,7 +91,7 @@ internal sealed class TextBoxPlace
             return false;
         }
 
-        var tilemap = ReadUInt32(layer, LayerTilemapOffset);
+        var tilemap = LittleEndian.UInt32(layer, LayerTilemapOffset);
         var row = new byte[CellSize * _width];
         if (!MainRam.Contains(tilemap) || !memory.TryReadBytes(tilemap + _firstCellOffset, row))
         {
@@ -100,7 +100,7 @@ internal sealed class TextBoxPlace
 
         for (var i = 0; i < _width; i++)
         {
-            if (ReadUInt16(row, CellSize * i) != (ushort)(_firstCell + i))
+            if (LittleEndian.UInt16(row, CellSize * i) != (ushort)(_firstCell + i))
             {
                 return false;
             }
@@ -108,9 +108,4 @@ internal sealed class TextBoxPlace
 
         return true;
     }
-
-    private static ushort ReadUInt16(byte[] bytes, int offset) => (ushort)(bytes[offset] | (bytes[offset + 1] << 8));
-
-    private static uint ReadUInt32(byte[] bytes, int offset) =>
-        ReadUInt16(bytes, offset) | ((uint)ReadUInt16(bytes, offset + 2) << 16);
 }

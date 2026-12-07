@@ -7,18 +7,12 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal sealed class TextBoxSpeech
 {
-    // gSystem.pressedKeys (pret/pokeplatinum, include/system.h): A is bit 0, B is bit 1.
-    private const ushort ButtonA = 1;
-    private const ushort ButtonB = 2;
-    private const int ButtonsSize = 2;
-
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
     private readonly ISpeech _speech;
     private readonly SlotHistory[] _slots = new SlotHistory[TextPrinters.SlotCount];
     private readonly PageOnScreen _pageOnScreen = new();
 
-    private ushort _previousButtons;
     private bool _previousWriting;
     private bool _wentOn;
 
@@ -33,15 +27,14 @@ internal sealed class TextBoxSpeech
         }
     }
 
-    /// <summary>Looks at the game after a frame and says the pages that started. False when one couldn't be spoken.</summary>
-    public bool AfterFrame()
+    /// <summary>
+    /// Looks at the game after a frame, given the buttons that went down in it, and
+    /// says the pages that started. False when one couldn't be spoken.
+    /// </summary>
+    public bool AfterFrame(Buttons pressed)
     {
-        var buttons = ReadButtons();
-        var pressedNow = (ushort)((buttons & ~_previousButtons) & (ButtonA | ButtonB));
-        _previousButtons = buttons;
-
         // A press that finds nothing being written goes on; one that finds a page being written hurries it.
-        if (pressedNow != 0 && !_previousWriting)
+        if ((pressed & (Buttons.A | Buttons.B)) != 0 && !_previousWriting)
         {
             _wentOn = true;
         }
@@ -105,14 +98,6 @@ internal sealed class TextBoxSpeech
         var interrupt = _wentOn;
         _wentOn = false;
         return _speech.Speak(text, interrupt);
-    }
-
-    private ushort ReadButtons()
-    {
-        var bytes = new byte[ButtonsSize];
-        return _memory.TryReadBytes(_addresses.PressedButtons, bytes)
-            ? (ushort)(bytes[0] | (bytes[1] << 8))
-            : _previousButtons;
     }
 
     /// <summary>What a slot showed in the last frames: whether it held a text printer, and where its last writing frame was.</summary>

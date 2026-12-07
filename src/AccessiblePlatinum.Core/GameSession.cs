@@ -6,14 +6,14 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 public sealed class GameSession
 {
-    private readonly TextBoxSpeech? _textBoxes;
+    private readonly GameSpeech? _speech;
     private readonly string _language;
 
-    private GameSession(StartupOutcome start, TextBoxSpeech? textBoxes)
+    private GameSession(StartupOutcome start, GameSpeech? speech)
     {
         WindowText = start.WindowText;
         _language = start.Language;
-        _textBoxes = textBoxes;
+        _speech = speech;
     }
 
     /// <summary>What the tool's window shows: the start's text, until a page can't be spoken.</summary>
@@ -26,8 +26,8 @@ public sealed class GameSession
     public static GameSession Start(IMemory memory, ISpeech speech, string displayLanguage)
     {
         var start = Startup.Run(memory, speech, displayLanguage);
-        var textBoxes = start.Version is null ? null : new TextBoxSpeech(memory, start.Version.Addresses, speech);
-        return new GameSession(start, textBoxes);
+        var gameSpeech = start.Version is null ? null : new GameSpeech(memory, start.Version.Addresses, speech);
+        return new GameSession(start, gameSpeech);
     }
 
     /// <summary>
@@ -36,7 +36,7 @@ public sealed class GameSession
     /// </summary>
     public void RepeatPage()
     {
-        if (_textBoxes is not null && !_textBoxes.RepeatPage())
+        if (_speech is not null && !_speech.Repeat())
         {
             WindowText = Messages.Text(MessageId.SpeechUnavailable, _language);
         }
@@ -45,7 +45,7 @@ public sealed class GameSession
     /// <summary>Called once per emulated frame.</summary>
     public void AfterFrame()
     {
-        if (_textBoxes is not null && !_textBoxes.AfterFrame())
+        if (_speech is not null && !_speech.AfterFrame())
         {
             WindowText = Messages.Text(MessageId.SpeechUnavailable, _language);
         }
