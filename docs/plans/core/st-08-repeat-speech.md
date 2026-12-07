@@ -289,8 +289,16 @@ Generic review (standards and spec), then the project's (core, tool, spec), on
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none recorded.
+- Repeated questions: none recorded.
+- Escaped: the review found two scenarios that couldn't fail for a wrong
+  implementation — "Going on interrupts the repetition" (A came after T) and a
+  fake whose all-zero layer 0 hid a wrong layer size or type offset — and a
+  repetition that can't be spoken had no scenario (review, findings 1 to 3).
+- Gates: `scripts/sanchin check`, `dotnet format --verify-no-changes` and
+  `dotnet test`; the end-to-end suite and the checks by ear on Windows.
+- Friction: the validator accepts only `# ST-08: AC n` as a trace, so the plan's
+  D1 to D4 scenarios needed a second comment line. The end-to-end suite failed
+  twice on "The game has the focus once it is ready" while the user worked in
+  other windows: it needs the computer to itself. The close was done in a second
+  session, after a rebase onto ST-09's planning commits.

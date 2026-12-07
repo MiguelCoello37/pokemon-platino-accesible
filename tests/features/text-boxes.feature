@@ -105,21 +105,18 @@ Feature: Text boxes
     Then "Hoy hace sol" interrupts "Buenos días a todos"
 
   # ST-08: AC 1
-  @pending
   Scenario: T repeats the page on screen
     Given the game waits for A after the page "Buenos días a todos"
     When the player presses T
     Then the player has heard "Buenos días a todos" 2 times
 
   # ST-08: AC 1
-  @pending
   Scenario: T repeats the whole page while the game is still writing it
     Given the game has written only "Bue" of the page "Buenos días a todos"
     When the player presses T
     Then the player has heard "Buenos días a todos" 2 times
 
   # ST-08: AC 1
-  @pending
   Scenario: T doesn't repeat a line kept from the previous page
     Given the game waits for A after a page with the lines "Hoy hace sol" and "y no hay nubes"
     And the player presses A and the game keeps the line "y no hay nubes" and adds "ni una gota de viento"
@@ -127,7 +124,6 @@ Feature: Text boxes
     Then the player has heard "ni una gota de viento" 2 times
 
   # ST-08: AC 2
-  @pending
   Scenario: T says nothing once the text box has closed
     Given the game waits for A after the page "Buenos días a todos"
     And the player presses T
@@ -137,7 +133,6 @@ Feature: Text boxes
     Then the player has heard "Buenos días a todos" 2 times
 
   # ST-08: AC 2
-  @pending
   Scenario: T doesn't repeat the tool's own messages
     Given the player has heard only the tool's own message
     When the player presses T
@@ -147,14 +142,12 @@ Feature: Text boxes
     Then the player has heard "Hoy hace sol" 2 times
 
   # ST-08: AC 3
-  @pending
   Scenario: T interrupts what is being spoken
     Given the player is still hearing the page "Buenos días a todos"
     When the player presses T
     Then the repetition of "Buenos días a todos" interrupts what was being spoken
 
   # ST-08: AC 3
-  @pending
   Scenario: T pressed again starts the page over
     Given the game waits for A after the page "Buenos días a todos"
     And the player presses T
@@ -163,7 +156,6 @@ Feature: Text boxes
     And the player has heard "Buenos días a todos" 3 times
 
   # ST-08: AC 3
-  @pending
   Scenario: Going on interrupts the repetition
     Given the game waits for A after the page "Buenos días a todos"
     And the player presses T
@@ -172,7 +164,6 @@ Feature: Text boxes
     Then "Hoy hace sol" interrupts "Buenos días a todos"
 
   # ST-08: AC 4
-  @pending
   Scenario: T repeats the page on screen when the text went on by itself
     Given the player is still hearing the page "Buenos días a todos"
     And the game starts the page "Hoy hace sol" without the player pressing A
@@ -182,7 +173,6 @@ Feature: Text boxes
 
   # ST-08: AC 1
   # Core plan D1.
-  @pending
   Scenario: T repeats a question while its menu is on screen
     Given the game waits for A after the page "Hoy hace sol"
     And the player presses A and the page stays on screen under a menu
@@ -191,7 +181,6 @@ Feature: Text boxes
 
   # ST-08: AC 2
   # Core plan D2.
-  @pending
   Scenario: T says nothing once the game has gone to another screen
     Given the game waits for A after the page "Hoy hace sol"
     And the player presses A and the page stays on screen under a menu
@@ -203,7 +192,6 @@ Feature: Text boxes
 
   # ST-08: AC 1
   # Core plan D3.
-  @pending
   Scenario: T says nothing on a page with only a symbol
     Given the game waits for A after the page "Hoy hace sol"
     And the player presses T
@@ -214,7 +202,6 @@ Feature: Text boxes
 
   # ST-08: AC 2
   # Core plan D4.
-  @pending
   Scenario: T doesn't bring back a page when an empty text box opens
     Given the game waits for A after the page "Hoy hace sol"
     And the player presses T
@@ -226,7 +213,6 @@ Feature: Text boxes
 
   # ST-08: AC 3
   # Core plan §2: the repetition doesn't touch going on.
-  @pending
   Scenario: T between going on and the next page doesn't stop it interrupting
     Given the game waits for A after the page "Buenos días a todos"
     And the player presses A
@@ -236,7 +222,6 @@ Feature: Text boxes
 
   # ST-08: AC 1
   # Core plan §2: the contract with the tool.
-  @pending
   Scenario: A repetition that can't be spoken shows that speech is unavailable
     Given the game waits for A after the page "Hoy hace sol"
     And the speech can't speak

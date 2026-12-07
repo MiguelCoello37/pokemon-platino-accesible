@@ -89,7 +89,7 @@ The end-to-end suite gets no scenario: it presses no keys. Its scenarios still p
 
 ## 6. Steps
 
-- [ ] 1 — `GameWindow`, used by `FocusHandOver`; the end-to-end suite green.
+- [x] 1 — `GameWindow`, used by `FocusHandOver`; the end-to-end suite green.
 - [x] 2 — `RepeatKey` and its wiring. Build the tool, and run `dotnet format` on
   Windows.
 - [x] 3 — The end-to-end suite green; build the launcher.
