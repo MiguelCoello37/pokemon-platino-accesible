@@ -11,13 +11,15 @@ public sealed class ListSteps
     private readonly TextBoxGame _game;
     private readonly ListGame _list;
     private readonly ToolSession _tool;
+    private readonly StartMenuGame _startMenu;
     private IReadOnlyList<string> _options = Array.Empty<string>();
 
-    public ListSteps(TextBoxGame game, ListGame list, ToolSession tool)
+    public ListSteps(TextBoxGame game, ListGame list, ToolSession tool, StartMenuGame startMenu)
     {
         _game = game;
         _list = list;
         _tool = tool;
+        _startMenu = startMenu;
     }
 
     // The tool's window then shows what the session says after the list appears.
@@ -37,10 +39,20 @@ public sealed class ListSteps
         _game.FinishWriting();
     }
 
+    // The start menu and the lists move the same way: the step acts on whichever is on screen.
     [Given("the player presses {word} and {string} is selected")]
     [When("the player presses {word} and {string} is selected")]
-    public void WhenThePlayerMovesTheSelection(string key, string selected) =>
-        _list.Press(Button(key), IndexOf(selected));
+    public void WhenThePlayerMovesTheSelection(string key, string selected)
+    {
+        if (_startMenu.IsOnScreen)
+        {
+            _startMenu.Press(Button(key), _startMenu.IndexOf(selected));
+        }
+        else
+        {
+            _list.Press(Button(key), IndexOf(selected));
+        }
+    }
 
     [When("the player presses {word} and the selection doesn't move")]
     public void WhenThePlayerPressesPastTheEnd(string key) => _list.Press(Button(key), IndexOf(_list.Selected));

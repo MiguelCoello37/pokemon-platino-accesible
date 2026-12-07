@@ -40,7 +40,8 @@ public sealed class GameSession
     /// between two frames, also with the game paused.
     /// <list type="bullet">
     /// <item><see cref="Shortcut.RepeatPage"/> says the page on screen again, interrupting, and then
-    /// the selected option and the prompt, without interrupting; with none, says nothing.</item>
+    /// the selected option and the prompt, without interrupting; with the start menu on screen, only
+    /// its option, interrupting; with none, says nothing.</item>
     /// <item><see cref="Shortcut.TouchScreen"/> touches the screen where the game waits for a touch,
     /// saying nothing; otherwise says why nothing was touched, interrupting.</item>
     /// </list>

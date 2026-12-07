@@ -161,13 +161,13 @@ By ear (criterion 7): in the [tool's plan](../tool/st-17-start-menu.md).
 
 ## 6. Steps
 
-- [ ] 1 — `ISpeech.Silence()`, in `FakeSpeech` and in the tool (its plan, step 1); the
+- [x] 1 — `ISpeech.Silence()`, in `FakeSpeech` and in the tool (its plan, step 1); the
   steps and `StartMenuGame`. With `ACCESSIBLE_PLATINUM_RUN_PENDING=1`, ST-17's scenarios are
   red because no option is heard; the rest is green.
-- [ ] 2 — `StringLists`, with no change in what is said.
-- [ ] 3 — `StartMenu`, `StartMenuView`, `TrainerCardOption`, and `StartMenuSpeech` with rules 1
+- [x] 2 — `StringLists`, with no change in what is said.
+- [x] 3 — `StartMenu`, `StartMenuView`, `TrainerCardOption`, and `StartMenuSpeech` with rules 1
   and 2.
-- [ ] 4 — Rule 3 and `Repeat()`: all green. `dotnet test` and
+- [x] 4 — Rule 3 and `Repeat()`: all green. `dotnet test` and
   `dotnet format --verify-no-changes` clean.
 - [ ] 5 — The tool's plan, from its step 2.
 
@@ -191,6 +191,18 @@ says the player hears.
   already showed it.
 
 ## 9. Implementation
+
+- `FakeSpeech` records each `Silence()` as how many texts had been said by then; `SilencedAfter(index)` tells
+  whether one came after a text. The step "X stops being spoken" lives in `TextBoxSteps`, beside the other
+  steps about what is heard, and both stricter steps use `SilencedAfter`.
+- `StartMenuSteps` holds the start menu's own steps. The press step of `ListSteps` acts on the start menu when
+  `StartMenuGame.IsOnScreen`; "time passes" needed no change, as it only lets frames pass.
+- In `StartMenuGame` the scenarios' options are numbered as the Pokédex, the Bag, the options and the exit (0, 2,
+  5, 6): none is the trainer card, so a wrong offset for the options' numbers can't find it by chance.
+- `StartMenuSpeech` tells a move by the selected option's index, as `ListSpeech` does. It handles no press past
+  either end, as the menu goes round.
+- `GameSession.Press`'s summary says what T says with the start menu on screen.
+- No deviation from §2.
 
 ## 10. Review
 

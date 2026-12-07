@@ -54,8 +54,8 @@ The end-to-end suite gets no scenario: it presses no keys. It must stay green.
 
 ## 6. Steps
 
-- [ ] 1 — `Tolk_Silence` and the two `Silence()`, with the core's step 1. The tool builds.
-- [ ] 2 — `stack.md`: a "Hear the start menu" section with the checks of §5.
+- [x] 1 — `Tolk_Silence` and the two `Silence()`, with the core's step 1. The tool builds.
+- [x] 2 — `stack.md`: a "Hear the start menu" section with the checks of §5.
 - [ ] 3 — On Windows: `dotnet format` of the tool and the launcher, the end-to-end suite
   green, the launcher built, and the checks with the user.
 
@@ -66,6 +66,8 @@ The end-to-end suite gets no scenario: it presses no keys. It must stay green.
 None of its own: core plan, D5.
 
 ## 9. Implementation
+
+- As §2. The tool and the launcher build on Windows and pass `dotnet format --verify-no-changes`.
 
 ## 10. Review
 

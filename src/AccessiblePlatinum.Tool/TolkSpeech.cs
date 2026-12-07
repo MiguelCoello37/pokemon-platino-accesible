@@ -21,6 +21,14 @@ public sealed class TolkSpeech : ISpeech, IDisposable
 
     public bool Speak(string text, bool interrupt) => _loaded && NativeTolk.Tolk_Output(text, interrupt);
 
+    public void Silence()
+    {
+        if (_loaded)
+        {
+            NativeTolk.Tolk_Silence();
+        }
+    }
+
     /// <summary>
     /// Returns when the text has been said, or after `limit`: SAPI goes silent
     /// when its process ends. NVDA doesn't report when it speaks, so with it

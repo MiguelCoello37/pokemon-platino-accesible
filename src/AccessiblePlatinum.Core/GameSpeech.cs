@@ -7,6 +7,7 @@ namespace AccessiblePlatinum.Core;
 internal sealed class GameSpeech
 {
     private readonly NewPresses _presses;
+    private readonly StartMenuSpeech _startMenu;
     private readonly TextBoxSpeech _textBoxes;
     private readonly ListSpeech _lists;
     private readonly PokeBallWait _pokeBall;
@@ -14,15 +15,17 @@ internal sealed class GameSpeech
     public GameSpeech(IMemory memory, AddressTable addresses, ISpeech speech, ITouchScreen touchScreen, string touchKey, string language)
     {
         _presses = new NewPresses(memory, addresses);
+        _startMenu = new StartMenuSpeech(memory, addresses, speech, language);
         _textBoxes = new TextBoxSpeech(memory, addresses, speech);
         _lists = new ListSpeech(memory, addresses, speech, language);
         _pokeBall = new PokeBallWait(memory, addresses, speech, touchScreen, touchKey, language);
     }
 
     /// <summary>
-    /// Looks at the game after a frame and says what started: the text boxes
-    /// first, so a question goes before its option, and the prompt last. False
-    /// when something couldn't be spoken.
+    /// Looks at the game after a frame and says what started: the start menu
+    /// before the text boxes, so stopping its option never cuts the page that
+    /// follows it; the text boxes before the lists, so a question goes before its
+    /// option; and the prompt last. False when something couldn't be spoken.
     /// </summary>
     public bool AfterFrame()
     {
@@ -33,18 +36,25 @@ internal sealed class GameSpeech
         }
 
         var pressed = _presses.AfterFrame();
-        var spoken = _textBoxes.AfterFrame(pressed);
+        var spoken = _startMenu.AfterFrame();
+        spoken &= _textBoxes.AfterFrame(pressed);
         spoken &= _lists.AfterFrame(pressed);
         return _pokeBall.AfterFrame() && spoken;
     }
 
     /// <summary>
-    /// Says again what is on screen: the page, interrupting, then the selected
-    /// option and the prompt. False when something couldn't be spoken; with
-    /// nothing, says nothing.
+    /// Says again what is on screen: with the start menu, its option alone,
+    /// interrupting, even over a page left under it (plan core/st-17, D3); otherwise
+    /// the page, interrupting, then the selected option and the prompt. False when
+    /// something couldn't be spoken; with nothing, says nothing.
     /// </summary>
     public bool Repeat()
     {
+        if (_startMenu.OnScreen)
+        {
+            return _startMenu.Repeat();
+        }
+
         var spoken = _textBoxes.RepeatPage();
         spoken &= _lists.Repeat();
         return _pokeBall.Repeat() && spoken;

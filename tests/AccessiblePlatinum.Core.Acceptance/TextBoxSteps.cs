@@ -31,8 +31,11 @@ public sealed class TextBoxSteps
         StartAndWait(TextBoxGame.Page(first, second));
 
     [Given("the player is still hearing {string}")]
-    public void GivenThePlayerIsStillHearing(string text) =>
+    public void GivenThePlayerIsStillHearing(string text)
+    {
         Assert.That(_speech.Said.Last().Text, Is.EqualTo(text), "the last thing said");
+        Assert.That(_speech.SilencedAfter(_speech.Said.Count - 1), Is.False, $"\"{text}\" was stopped");
+    }
 
     [Given("the game has written only {string} of the page {string}")]
     [When("the game has written only {string} of the page {string}")]
@@ -148,6 +151,14 @@ public sealed class TextBoxSteps
     {
         var heard = IndexOf(text);
         Assert.That(_speech.Said.Skip(heard + 1).Any(s => s.Interrupt), Is.False, $"something interrupted \"{text}\"");
+        Assert.That(_speech.SilencedAfter(heard), Is.False, $"\"{text}\" was stopped");
+    }
+
+    [Then("{string} stops being spoken")]
+    public void ThenStopsBeingSpoken(string text)
+    {
+        Assert.That(_speech.Said.Last().Text, Is.EqualTo(text), "the last thing said");
+        Assert.That(_speech.SilencedAfter(_speech.Said.Count - 1), Is.True, $"\"{text}\" wasn't stopped");
     }
 
     [Then("{string} interrupts {string}")]

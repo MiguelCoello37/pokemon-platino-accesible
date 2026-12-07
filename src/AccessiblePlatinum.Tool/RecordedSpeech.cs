@@ -37,4 +37,7 @@ public sealed class RecordedSpeech : ISpeech
 
         return spoken;
     }
+
+    // The record is of texts said: a silence leaves no line.
+    public void Silence() => _inner.Silence();
 }

@@ -164,6 +164,20 @@ Since ST-10, C in the game's window touches the Poké Ball for you when Rowan as
 
 If a page is missing by ear, start BizHawk with `ACCESSIBLE_PLATINUM_SPEECH_FILE` set to a file: the tool writes there what it said.
 
+### Hear the start menu
+
+Since ST-17 the selected option of the [start menu](glossary/start-menu.md) is heard, alone, with no position. From the launcher, with NVDA, and the save state in slot 3 (F3), in the player's house. BizHawk's default key for the game's X is S; A is X, and B is Z:
+
+1. S: the selected option, alone, with no position, as a word and not spelled.
+2. Down until it has gone round, and up the same: each option at once. The player's name is heard as "…, ficha de entrenador".
+3. T: the option again, interrupting.
+4. The trainer card with A, then B: the option is heard again on the way back. The same with the Bag.
+5. Closing with S, with B and with "Salir": nothing is said. T then says nothing.
+6. "Guardar": the game's question is heard, uncut. B: the menu is heard again.
+7. Once with NVDA closed (SAPI): 1 and 2, and closing with B in the middle of "…, ficha de entrenador" cuts it. With NVDA the key that closes the menu already cuts the speech, so only SAPI or a gamepad shows that the tool stops it.
+
+The end-to-end suite has no scenario for it: it presses no keys.
+
 ## The launcher on Windows
 
 The launcher is what the player runs. It checks BizHawk's version, asks for

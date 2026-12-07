@@ -50,6 +50,10 @@ internal static class NativeTolk
     [return: MarshalAs(UnmanagedType.I1)]
     public static extern bool Tolk_Output(string text, [MarshalAs(UnmanagedType.I1)] bool interrupt);
 
+    [DllImport(TolkDll, CallingConvention = CallingConvention.Cdecl)]
+    [return: MarshalAs(UnmanagedType.I1)]
+    public static extern bool Tolk_Silence();
+
     /// <summary>True while speaking, for engines that report it (SAPI); NVDA doesn't.</summary>
     [DllImport(TolkDll, CallingConvention = CallingConvention.Cdecl)]
     [return: MarshalAs(UnmanagedType.I1)]

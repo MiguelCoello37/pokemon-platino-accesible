@@ -26,5 +26,8 @@ public enum MessageId
     /// <summary>Arguments: the option's text, its position from 1, how many options the list has.</summary>
     ListOption,
 
+    /// <summary>Arguments: the player's name, the only text the game writes on the start menu's trainer card option.</summary>
+    TrainerCardOption,
+
     NothingToTouch,
 }

@@ -8,4 +8,11 @@ public interface ISpeech
     /// expected outcome, not an error. `interrupt` cuts what is being said.
     /// </summary>
     bool Speak(string text, bool interrupt);
+
+    /// <summary>
+    /// Stops what is being said, at once; with nothing being said, does nothing.
+    /// Returns nothing: speech that doesn't work already showed it when something
+    /// was said (plan core/st-17, D5).
+    /// </summary>
+    void Silence();
 }
