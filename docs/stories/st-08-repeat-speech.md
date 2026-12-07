@@ -1,6 +1,6 @@
 ---
 id: ST-08
-state: planned
+state: in progress
 scenarios: tests/features/text-boxes.feature
 plan: docs/plans/core/st-08-repeat-speech.md, docs/plans/tool/st-08-repeat-speech.md
 ---
