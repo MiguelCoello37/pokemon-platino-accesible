@@ -125,6 +125,18 @@ The end-to-end suite checks that the tool says "Listo. Platino, español" with t
 4. With the Windows display language in English: still "Listo. Platino, español"
    (the ROM's language wins); with the ROM closed, "Can't read the game's memory".
 
+### Hear a new game
+
+Since ST-07 the tool says each [page](glossary/page.md) of a text box as the game starts writing it, once. With your Spanish Platinum, started from the launcher, and no save to continue from:
+
+1. Start a new game. Every page of Professor Rowan's speech is heard, from the first to the first list of options, and not again while the game finishes writing it.
+2. Press A (BizHawk's default for it is the X key) only when a page has been heard: the next page is heard.
+3. Press A while a page is still being spoken: the next page interrupts it.
+4. With NVDA, pressing X to hurry the writing cuts the page being spoken: NVDA stops its own speech at every key, before the tool knows of it (core plan, D1). With a gamepad, or with NVDA closed (SAPI), the page isn't cut.
+5. The game runs as smoothly as before.
+
+If a page is missing by ear, start BizHawk with `ACCESSIBLE_PLATINUM_SPEECH_FILE` set to a file: the tool writes there what it said.
+
 ## The launcher on Windows
 
 The launcher is what the player runs. It checks BizHawk's version, asks for
