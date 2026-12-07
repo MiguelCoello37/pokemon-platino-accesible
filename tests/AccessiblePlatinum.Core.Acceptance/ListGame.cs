@@ -41,15 +41,13 @@ public sealed class ListGame
     private const int HeldFrames = 40;
 
     private readonly FakeMemory _memory;
-    private readonly ToolSession _tool;
     private readonly TextBoxGame _game;
     private IReadOnlyList<string> _options = new List<string>();
     private int _selected;
 
-    public ListGame(FakeMemory memory, ToolSession tool, TextBoxGame game)
+    public ListGame(FakeMemory memory, TextBoxGame game)
     {
         _memory = memory;
-        _tool = tool;
         _game = game;
     }
 
@@ -58,8 +56,7 @@ public sealed class ListGame
 
     /// <summary>
     /// The list appears under the question: the question's text printer ends with
-    /// its page left on screen, then the list is complete. The tool's window shows
-    /// what the session says after it.
+    /// its page left on screen, then the list is complete.
     /// </summary>
     public void Appear(IReadOnlyList<string> options, int selected)
     {
@@ -73,9 +70,8 @@ public sealed class ListGame
         WriteOptions();
         WriteList();
         WriteScreen(RowanScreenAddress, listOpen: true);
-        WriteUInt32(ScreenDataAddress, RowanScreenAddress);
+        _memory.WriteUInt32(ScreenDataAddress, RowanScreenAddress);
         _game.Frame();
-        _tool.WindowText = _tool.Game!.WindowText;
     }
 
     /// <summary>
@@ -89,6 +85,15 @@ public sealed class ListGame
         WriteList();
         _game.SetButtons(button, button, button);
         _game.Frame();
+    }
+
+    /// <summary>The button goes down, with no list on screen, and stays held.</summary>
+    public void HoldDown(ushort button)
+    {
+        ReleaseButtons();
+        _game.SetButtons(button, button, button);
+        _game.Frame();
+        KeepHolding(button);
     }
 
     /// <summary>The button stays held: it went down only in the frame before, and the game repeats it now and then.</summary>
@@ -128,7 +133,7 @@ public sealed class ListGame
     {
         ReleaseButtons();
         WriteScreen(OtherScreenAddress, listOpen: true);
-        WriteUInt32(ScreenDataAddress, OtherScreenAddress);
+        _memory.WriteUInt32(ScreenDataAddress, OtherScreenAddress);
         for (var frame = 0; frame < 3; frame++)
         {
             _game.Frame();
@@ -163,9 +168,9 @@ public sealed class ListGame
             _memory.Write(address + offset, Filler);
         }
 
-        WriteUInt32(address + 0x2C, listOpen ? 1u : 0u);
-        WriteUInt32(address + 0x40, ListAddress);
-        WriteUInt32(address + 0x44, OptionsAddress);
+        _memory.WriteUInt32(address + 0x2C, listOpen ? 1u : 0u);
+        _memory.WriteUInt32(address + 0x40, ListAddress);
+        _memory.WriteUInt32(address + 0x44, OptionsAddress);
     }
 
     // ListMenu: the options (a pointer) at 0x00, the window (a pointer) at 0x0C, the count (2 bytes)
@@ -177,11 +182,11 @@ public sealed class ListGame
             _memory.Write(ListAddress + offset, Filler);
         }
 
-        WriteUInt32(ListAddress + 0x00, OptionsAddress);
-        WriteUInt32(ListAddress + 0x0C, RowanScreenAddress + 0x30);
-        WriteUInt16(ListAddress + 0x10, (ushort)_options.Count);
-        WriteUInt16(ListAddress + 0x2C, 0);
-        WriteUInt16(ListAddress + 0x2E, (ushort)_selected);
+        _memory.WriteUInt32(ListAddress + 0x00, OptionsAddress);
+        _memory.WriteUInt32(ListAddress + 0x0C, RowanScreenAddress + 0x30);
+        _memory.WriteUInt16(ListAddress + 0x10, (ushort)_options.Count);
+        _memory.WriteUInt16(ListAddress + 0x2C, 0);
+        _memory.WriteUInt16(ListAddress + 0x2E, (ushort)_selected);
     }
 
     // StringList: 8 bytes per option, its String (a pointer) and then its value.
@@ -191,32 +196,20 @@ public sealed class ListGame
         for (var i = 0; i < _options.Count; i++)
         {
             var text = FirstOptionTextAddress + (OptionTextSpacing * (uint)i);
-            WriteUInt32(OptionsAddress + (8 * (uint)i), text);
-            WriteUInt32(OptionsAddress + (8 * (uint)i) + 4, (uint)(i + 1));
+            _memory.WriteUInt32(OptionsAddress + (8 * (uint)i), text);
+            _memory.WriteUInt32(OptionsAddress + (8 * (uint)i) + 4, (uint)(i + 1));
 
             var characters = TextBoxGame.Page(_options[i]);
-            WriteUInt16(text + 0, 64);
-            WriteUInt16(text + 2, (ushort)characters.Count);
-            WriteUInt16(text + 4, Integrity1);
-            WriteUInt16(text + 6, Integrity2);
+            _memory.WriteUInt16(text + 0, 64);
+            _memory.WriteUInt16(text + 2, (ushort)characters.Count);
+            _memory.WriteUInt16(text + 4, Integrity1);
+            _memory.WriteUInt16(text + 6, Integrity2);
             for (var c = 0; c < characters.Count; c++)
             {
-                WriteUInt16(text + 8 + (2 * (uint)c), characters[c]);
+                _memory.WriteUInt16(text + 8 + (2 * (uint)c), characters[c]);
             }
 
-            WriteUInt16(text + 8 + (2 * (uint)characters.Count), Terminator);
+            _memory.WriteUInt16(text + 8 + (2 * (uint)characters.Count), Terminator);
         }
-    }
-
-    private void WriteUInt16(uint address, ushort value)
-    {
-        _memory.Write(address, (byte)(value & 0xFF));
-        _memory.Write(address + 1, (byte)(value >> 8));
-    }
-
-    private void WriteUInt32(uint address, uint value)
-    {
-        WriteUInt16(address, (ushort)(value & 0xFFFF));
-        WriteUInt16(address + 2, (ushort)(value >> 16));
     }
 }

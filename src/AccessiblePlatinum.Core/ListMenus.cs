@@ -1,45 +1,15 @@
 namespace AccessiblePlatinum.Core;
 
-/// <summary>What a list holds: where its window and options are, how many options, the selected one and its text.</summary>
-internal sealed class ListView
-{
-    public ListView(uint windowAddress, uint optionsAddress, int count, int selected, string selectedText)
-    {
-        WindowAddress = windowAddress;
-        OptionsAddress = optionsAddress;
-        Count = count;
-        Selected = selected;
-        SelectedText = selectedText;
-    }
-
-    /// <summary>The address of the window the list is drawn in.</summary>
-    public uint WindowAddress { get; }
-
-    /// <summary>The address of its options.</summary>
-    public uint OptionsAddress { get; }
-
-    public int Count { get; }
-
-    /// <summary>The selected option, from 0.</summary>
-    public int Selected { get; }
-
-    public string SelectedText { get; }
-
-    public bool SelectedIsFirst => Selected == 0;
-
-    public bool SelectedIsLast => Selected == Count - 1;
-}
-
 /// <summary>
-/// The game's layout of a list, a `ListMenu`, and of its options, a `StringList`;
-/// the same in every ROM version (pret/pokeplatinum: include/list_menu.h,
-/// src/list_menu.c, include/string_list.h).
+/// The game's layout of a list, a `ListMenu`, and of its options, a `StringList`
+/// (pret/pokeplatinum: include/list_menu.h, src/list_menu.c, include/string_list.h).
 /// </summary>
 internal static class ListMenus
 {
     // ListMenu: the options (a pointer), the window (a pointer), the number of options (2 bytes),
     // and listPos and cursorPos (2 bytes each), whose sum is the selected option. The decompilation's
-    // field names put listPos at 0x28; a trace of the user's game found it at 0x2C (plan core/st-09, section 1).
+    // field names put listPos at 0x28; a trace of the Spanish Platinum found it at 0x2C (plan core/st-09,
+    // section 1). Only that ROM version has been traced: a new one checks these two offsets first.
     private const int OptionsOffset = 0x00;
     private const int WindowOffset = 0x0C;
     private const int CountOffset = 0x10;
@@ -73,6 +43,6 @@ internal static class ListMenus
             return null;
         }
 
-        return new ListView(window, options, count, selected, GameText.Speech(characters, 0, characters.Length));
+        return new ListView(window, options, count, selected, characters);
     }
 }

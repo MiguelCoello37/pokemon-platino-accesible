@@ -267,12 +267,12 @@ public sealed class TextBoxGame
 
     private void Write()
     {
-        WriteUInt32(HeldButtonsAddress, _heldButtons);
-        WriteUInt32(PressedButtonsAddress, _buttons);
-        WriteUInt32(RepeatedButtonsAddress, _repeatedButtons);
+        _memory.WriteUInt32(HeldButtonsAddress, _heldButtons);
+        _memory.WriteUInt32(PressedButtonsAddress, _buttons);
+        _memory.WriteUInt32(RepeatedButtonsAddress, _repeatedButtons);
         for (uint slot = 0; slot < 8; slot++)
         {
-            WriteUInt32(SlotsAddress + 4 * slot, slot == 0 && _open ? TaskAddress : 0);
+            _memory.WriteUInt32(SlotsAddress + 4 * slot, slot == 0 && _open ? TaskAddress : 0);
         }
 
         if (_everDrawn)
@@ -286,9 +286,9 @@ public sealed class TextBoxGame
             return;
         }
 
-        WriteUInt32(TaskAddress + 0x10, PrinterAddress);
-        WriteUInt32(PrinterAddress + 0x00, _textAddress + 8 + 2 * (uint)_pointer);
-        WriteUInt32(PrinterAddress + 0x04, WindowAddress);
+        _memory.WriteUInt32(TaskAddress + 0x10, PrinterAddress);
+        _memory.WriteUInt32(PrinterAddress + 0x00, _textAddress + 8 + 2 * (uint)_pointer);
+        _memory.WriteUInt32(PrinterAddress + 0x04, WindowAddress);
         _memory.Write(PrinterAddress + 0x28, _state);
         _memory.Write(PrinterAddress + 0x2C, 0);
 
@@ -297,29 +297,29 @@ public sealed class TextBoxGame
             _memory.Write(_textAddress - offset, 0);
         }
 
-        WriteUInt16(_textAddress + 0, 1024);
-        WriteUInt16(_textAddress + 2, (ushort)_text.Count);
-        WriteUInt16(_textAddress + 4, Integrity1);
-        WriteUInt16(_textAddress + 6, Integrity2);
+        _memory.WriteUInt16(_textAddress + 0, 1024);
+        _memory.WriteUInt16(_textAddress + 2, (ushort)_text.Count);
+        _memory.WriteUInt16(_textAddress + 4, Integrity1);
+        _memory.WriteUInt16(_textAddress + 6, Integrity2);
         for (var i = 0; i < _text.Count; i++)
         {
-            WriteUInt16(_textAddress + 8 + 2 * (uint)i, _text[i]);
+            _memory.WriteUInt16(_textAddress + 8 + 2 * (uint)i, _text[i]);
         }
 
-        WriteUInt16(_textAddress + 8 + 2 * (uint)_text.Count, Terminator);
+        _memory.WriteUInt16(_textAddress + 8 + 2 * (uint)_text.Count, Terminator);
     }
 
     // Window: the BgConfig pointer, the layer, left, top, width, height, palette, then the first tile.
     private void WriteWindow()
     {
         var fields = new byte[] { Layer, Left, Top, Width, Height, Palette };
-        WriteUInt32(WindowAddress + 0x00, _windowWiped ? 0 : BgConfigAddress);
+        _memory.WriteUInt32(WindowAddress + 0x00, _windowWiped ? 0 : BgConfigAddress);
         for (uint i = 0; i < fields.Length; i++)
         {
             _memory.Write(WindowAddress + 0x04 + i, _windowWiped ? (byte)0 : fields[i]);
         }
 
-        WriteUInt16(WindowAddress + 0x0A, _windowWiped ? (ushort)0 : BaseTile);
+        _memory.WriteUInt16(WindowAddress + 0x0A, _windowWiped ? (ushort)0 : BaseTile);
     }
 
     // BgConfig: 8 layers from 0x08, 0x2C bytes each: the tilemap pointer, and the type (0, plain) at 0x14.
@@ -334,7 +334,7 @@ public sealed class TextBoxGame
         }
 
         _memory.Write(layer + 0x14, 0);
-        WriteUInt32(layer + 0x00, _tilemapFreed ? 0 : TilemapAddress);
+        _memory.WriteUInt32(layer + 0x00, _tilemapFreed ? 0 : TilemapAddress);
         if (_tilemapFreed)
         {
             return;
@@ -345,20 +345,8 @@ public sealed class TextBoxGame
             for (uint column = 0; column < Width; column++)
             {
                 var cell = _boxDrawn ? (ushort)((BaseTile + row * Width + column) | (Palette << 12)) : (ushort)0;
-                WriteUInt16(TilemapAddress + 2 * (32 * (Top + row) + Left + column), cell);
+                _memory.WriteUInt16(TilemapAddress + 2 * (32 * (Top + row) + Left + column), cell);
             }
         }
-    }
-
-    private void WriteUInt16(uint address, ushort value)
-    {
-        _memory.Write(address, (byte)(value & 0xFF));
-        _memory.Write(address + 1, (byte)(value >> 8));
-    }
-
-    private void WriteUInt32(uint address, uint value)
-    {
-        WriteUInt16(address, (ushort)(value & 0xFFFF));
-        WriteUInt16(address + 2, (ushort)(value >> 16));
     }
 }

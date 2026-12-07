@@ -108,7 +108,7 @@ public sealed class TextBoxSteps
     [When("the player presses T again while the repetition is being spoken")]
     public void WhenThePlayerPressesT()
     {
-        _tool.Game!.RepeatPage();
+        _tool.Game!.Repeat();
         _tool.WindowText = _tool.Game.WindowText;
     }
 

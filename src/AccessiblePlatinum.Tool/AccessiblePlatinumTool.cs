@@ -38,7 +38,7 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
         var record = Environment.GetEnvironmentVariable(RecordedSpeech.RecordVariable);
         _spoken = string.IsNullOrEmpty(record) ? _speech : new RecordedSpeech(_speech, record!);
         _handOver = new FocusHandOver(this, () => _spoken.Speak(_lastMessage.Text, interrupt: true));
-        _repeatKey = new RepeatKey(RepeatPage);
+        _repeatKey = new RepeatKey(Repeat);
         ClientSize = new System.Drawing.Size(400, 120);
         Controls.Add(_lastMessage);
     }
@@ -75,14 +75,14 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
     }
 
     /// <summary>The player pressed T in the game's window: between two frames, also with the game paused.</summary>
-    private void RepeatPage()
+    private void Repeat()
     {
         if (_session is null)
         {
             return;
         }
 
-        _session.RepeatPage();
+        _session.Repeat();
         ShowWindowText(_session);
     }
 

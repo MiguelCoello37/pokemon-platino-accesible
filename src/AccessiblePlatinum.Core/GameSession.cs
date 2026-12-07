@@ -35,7 +35,7 @@ public sealed class GameSession
     /// the list on screen, without interrupting; with neither, says nothing. It can
     /// be called at any moment between two frames, also with the game paused.
     /// </summary>
-    public void RepeatPage()
+    public void Repeat()
     {
         if (_speech is not null && !_speech.Repeat())
         {

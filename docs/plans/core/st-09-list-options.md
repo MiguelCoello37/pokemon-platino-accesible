@@ -299,6 +299,34 @@ The user approved D1, and leaving NVDA's cut with a held key as it is (§4), on
 
 ## 10. Review
 
+Over `ce33444...` (steps 1 to 5; step 6 ran after). The user decided each finding on 2026-12-07; the purely internal ones (10, 14, 17 to 21) were left to the developer. Outcome after the source, kind and place.
+
+| # | Source | Kind | Finding | Where | Outcome |
+|---|---|---|---|---|---|
+| 1 | generic-standards | hard | The "list" entry avoids "list menu, choice box, cursor", and code names use them. | `ListMenus.cs`, `RowanLists.cs`, `docs/glossary/list.md` | fixed: the entry says the modules that read memory keep the game's own names, to check each read against the decompilation |
+| 2 | generic-standards | hard | A list that can't be read is silent, with no message. | `ListSpeech.cs:32` | justified: §3, "a list that can't be read is no list, as for text boxes" |
+| 3 | generic-standards | judgement | `GameSession.RepeatPage` also says the option now. | `GameSession.cs:38` | fixed: `GameSession.Repeat`, and the tool calls it so (a rename in the tool: §9) |
+| 4 | generic-standards | judgement | `TextPrinters.PointerSize` repeats `MainRam`'s. | `TextPrinters.cs:49` | justified: it is the slots' stride, not a pointer read |
+| 5 | generic-standards | judgement | `ListView` lives in `ListMenus.cs`. | `ListView.cs` | fixed: a file of its own |
+| 6 | generic-standards | judgement | `WriteUInt16/32` and the button masks repeated in `ListGame` and `TextBoxGame`. | `FakeMemory.cs` | fixed the writers (in `FakeMemory` now); justified the masks: plain numbers on purpose, as for every fake |
+| 7 | generic-standards | judgement | Buttons are `ushort` in the tests while the core has `Buttons`. | `ListSteps.cs`, `TextBoxGame.SetButtons` | justified: the fakes never share the core's constants |
+| 8 | generic-standards | judgement | `GivenThePlayerIsHoldingDown` drives `TextBoxGame` itself. | `ListSteps.cs`, `ListGame.HoldDown` | fixed: `ListGame.HoldDown` |
+| 9 | generic-spec | hard | `stack.md` sends the player to open the Poké Ball with the mouse; criterion 6 gives it to the agent. | `docs/stack.md` | kept, the user's choice; for this check the agent left a save state in slot 2 (§9) |
+| 10 | generic-spec | judgement | The fake never moves `listPos`: reading `cursorPos` alone passes. | `ListGame.cs` `WriteList` | justified: the trace shows Rowan's lists move `cursorPos` (0x2E) with `listPos` at 0; no list in scope scrolls |
+| 11 | generic-spec | judgement | D2's check of the options is never what rejects a list. | `RowanLists.cs:38` | justified: the case met (another screen) differs by window; the options check stays, as D2 asks |
+| 12 | generic-spec | judgement | Reading `heldKeys` instead of `pressedKeys` passes. | `NewPresses.cs:25` | justified: new presses are the buttons that went down since the frame before, the same for both (§9) |
+| 13 | generic-spec | judgement | No scenario for B doing nothing on an open list. | `menus.feature` | justified: not a criterion; only up and down repeat (`ListSpeech.cs:50`); by ear, check 3 |
+| 14 | generic-spec | judgement | `GameString.Read` allocates before checking the length. | `GameString.cs:28` | fixed: the length is checked first |
+| 15 | standards-core | hard | "Screen" (what the game is running) is used as a term and isn't in the glossary. | `menus.feature`, `AddressTable.ScreenData` | fixed: `docs/glossary/screen.md` |
+| 16 | standards-core | hard | `NewPresses` takes memory it can't read as no press, silently. | `NewPresses.cs:25` | justified: ST-07's rule, moved unchanged; memory that can't be read is said at the start |
+| 17 | standards-core | judgement | `ListMenus` reads the layout and also decodes the text for speech. | `ListView.cs`, `ListSpeech.cs:60` | fixed: `ListView` holds the characters; `ListSpeech` decodes them |
+| 18 | standards-core | judgement | `ListSpeech` calls `RowanLists.Find`: a new screen with lists would change it. | `ListSpeech.cs` | justified: D1, the later story that reads another screen adds the finder it needs |
+| 19 | standards-core | judgement | `NewPresses.Listened` holds what its callers need. | `NewPresses.cs` | fixed: no mask; each caller looks at the buttons it uses |
+| 20 | standards-core | judgement | `ListGame` copies the tool's window text, as only steps do. | `ListSteps.cs` | fixed: the step does it |
+| 21 | standards-core | judgement | `ListPosOffset` is called the same in every version on one trace of the Spanish ROM. | `ListMenus.cs` | fixed: the comment says only that ROM version was traced |
+
+The project spec review found nothing beyond these.
+
 ## 11. Retro
 
 ### Planning

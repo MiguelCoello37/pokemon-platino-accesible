@@ -10,20 +10,24 @@ public sealed class ListSteps
 {
     private readonly TextBoxGame _game;
     private readonly ListGame _list;
+    private readonly ToolSession _tool;
     private IReadOnlyList<string> _options = Array.Empty<string>();
 
-    public ListSteps(TextBoxGame game, ListGame list)
+    public ListSteps(TextBoxGame game, ListGame list, ToolSession tool)
     {
         _game = game;
         _list = list;
+        _tool = tool;
     }
 
+    // The tool's window then shows what the session says after the list appears.
     [Given("a list appears with the options {string} and {string}, with {string} selected")]
     [When("a list appears with the options {string} and {string}, with {string} selected")]
     public void WhenAListAppears(string first, string second, string selected)
     {
         _options = new[] { first, second };
         _list.Appear(_options, IndexOf(selected));
+        _tool.WindowText = _tool.Game!.WindowText;
     }
 
     [Given("the game has finished writing the page {string}")]
@@ -49,12 +53,7 @@ public sealed class ListSteps
     }
 
     [Given("the player is holding down")]
-    public void GivenThePlayerIsHoldingDown()
-    {
-        _game.SetButtons(ListGame.ButtonDown, ListGame.ButtonDown, ListGame.ButtonDown);
-        _game.Frame();
-        _list.KeepHolding(ListGame.ButtonDown);
-    }
+    public void GivenThePlayerIsHoldingDown() => _list.HoldDown(ListGame.ButtonDown);
 
     [When("the game moves the selection to {string} because down is still held")]
     public void WhenTheGameMovesTheSelectionWhileHeld(string selected) =>

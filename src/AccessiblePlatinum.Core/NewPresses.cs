@@ -4,7 +4,6 @@ namespace AccessiblePlatinum.Core;
 internal sealed class NewPresses
 {
     private const int ButtonsSize = 2;
-    private const Buttons Listened = Buttons.A | Buttons.B | Buttons.Up | Buttons.Down;
 
     private readonly IMemory _memory;
     private readonly uint _address;
@@ -16,11 +15,14 @@ internal sealed class NewPresses
         _address = addresses.PressedButtons;
     }
 
-    /// <summary>The buttons that went down in this frame. Memory that can't be read leaves them as they were: no new press.</summary>
+    /// <summary>
+    /// The buttons that went down in this frame, every one the game has: each caller
+    /// looks at those it uses. Memory that can't be read leaves them as they were: no new press.
+    /// </summary>
     public Buttons AfterFrame()
     {
         var bytes = new byte[ButtonsSize];
-        var now = _memory.TryReadBytes(_address, bytes) ? (Buttons)LittleEndian.UInt16(bytes, 0) & Listened : _previous;
+        var now = _memory.TryReadBytes(_address, bytes) ? (Buttons)LittleEndian.UInt16(bytes, 0) : _previous;
         var pressed = now & ~_previous;
         _previous = now;
         return pressed;

@@ -18,6 +18,20 @@ public sealed class FakeMemory : IMemory
 
     public void Write(uint address, byte value) => _bytes[address] = value;
 
+    /// <summary>Two bytes, the low one first, as the DS keeps them.</summary>
+    public void WriteUInt16(uint address, ushort value)
+    {
+        Write(address, (byte)(value & 0xFF));
+        Write(address + 1, (byte)(value >> 8));
+    }
+
+    /// <summary>Four bytes, the low one first, as the DS keeps them.</summary>
+    public void WriteUInt32(uint address, uint value)
+    {
+        WriteUInt16(address, (ushort)(value & 0xFFFF));
+        WriteUInt16(address + 2, (ushort)(value >> 16));
+    }
+
     /// <summary>Takes a byte out, so reading it fails while the rest stays readable.</summary>
     public void Forget(uint address) => _bytes.Remove(address);
 

@@ -55,6 +55,9 @@ internal sealed class ListSpeech
     /// <summary>Says the selected option again, after whatever was repeated before it. False when it couldn't be spoken; with no list, says nothing.</summary>
     public bool Repeat() => _list is null || Say(_list, interrupt: false);
 
-    private bool Say(ListView list, bool interrupt) =>
-        _speech.Speak(Messages.Text(MessageId.ListOption, _language, list.SelectedText, list.Selected + 1, list.Count), interrupt);
+    private bool Say(ListView list, bool interrupt)
+    {
+        var option = GameText.Speech(list.SelectedCharacters, 0, list.SelectedCharacters.Length);
+        return _speech.Speak(Messages.Text(MessageId.ListOption, _language, option, list.Selected + 1, list.Count), interrupt);
+    }
 }

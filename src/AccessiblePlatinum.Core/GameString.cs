@@ -26,8 +26,13 @@ internal static class GameString
         }
 
         var length = LittleEndian.UInt16(header, LengthOffset);
+        if (length > MaxCharacters)
+        {
+            return null;
+        }
+
         var bytes = new byte[length * CharacterSize];
-        if (length > MaxCharacters || !memory.TryReadBytes(address + CharactersOffset, bytes))
+        if (!memory.TryReadBytes(address + CharactersOffset, bytes))
         {
             return null;
         }
