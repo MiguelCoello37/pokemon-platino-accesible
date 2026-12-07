@@ -62,7 +62,8 @@ the game too, and minimizing BizHawk no longer minimizes the tool's window.
 Regression scenario: "The tool's window doesn't cover the game once it is ready"
 (`tests/features/end-to-end/ready.feature`), red before the fix, green after, with
 ISSUE-01's still green. Also seen on 2026-12-07 in a screenshot with BizHawk
-maximized; closing the game's window still closes BizHawk. Not checked by ear.
+maximized; closing the game's window still closes BizHawk. Tried by the user from the
+launcher on 2026-12-08: it works well.
 
 ## Review
 
