@@ -1,6 +1,6 @@
 ---
 id: ST-10
-state: planned
+state: in progress
 scenarios: tests/features/touch-screen.feature
 plan: docs/plans/core/st-10-touch-key.md, docs/plans/tool/st-10-touch-key.md
 ---
