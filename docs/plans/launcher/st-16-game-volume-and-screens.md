@@ -116,13 +116,14 @@ By hand, with the user listening, on Windows:
 
 ## 6. Steps
 
-- [ ] 1 — `BizHawkConfigTests` red; `Update` and `ApplyStartSettings`; green.
-- [ ] 2 — `BizHawkEmulator` and `BizHawkRun` call it. The launcher and the suite build,
+- [x] 1 — `BizHawkConfigTests` red; `Update` and `ApplyStartSettings`; green.
+- [x] 2 — `BizHawkEmulator` and `BizHawkRun` call it. The launcher and the suite build,
   `dotnet format` is clean for both on Windows, and the suite is green.
-- [ ] 3 — `stack.md`: how BizHawk starts, in "The launcher on Windows" (with "The other
+- [x] 3 — `stack.md`: how BizHawk starts, in "The launcher on Windows" (with "The other
   settings are kept" made exact) and in "The end-to-end suite on Windows"; checks 2, 3
   and 4 of §5 in "Check the launcher by hand" (AC 5).
-- [ ] 4 — The checks by hand of §5, with the user.
+- [x] 4 — The checks by hand of §5, with the user: check 3 and the SAPI half of check 4
+  skipped at the user's choice (§9).
 
 ## 7. Open questions
 
@@ -143,6 +144,37 @@ By hand, with the user listening, on Windows:
   lasts until the next start, as criterion 2 asks.
 
 ## 9. Implementation
+
+- `BizHawkConfig.Section(parent, name)` (private) gets a child object of the file, or
+  adds an empty one; `Trust` and `ApplyStartSettings` both use it with `Update`, as §2 says.
+  The values are constants too: `HalfVolume`, `SideBySide`, `Upright`.
+- `BizHawkEmulator` keeps the `BizHawkConfig` in a field and hands the same one to
+  `ToolInstaller`.
+- Tests: §5's five, and a sixth, "Trusting the same tool again leaves the file as it was",
+  because `Trust` now writes through `Update`. Red: the three tests of the new behaviour
+  failed (no file written, the settings left as they were); the no-change test and the two
+  of `Trust` passed, as they guard what already held. Green: 6 of 6.
+- `stack.md`: §5's check 2 is in check 4 of "Check the launcher by hand"; checks 3 and 4
+  are its new checks 7 and 8.
+- New, at the user's offer: [docs/implementation/](../../implementation/index.md), a small
+  wiki of what was looked up in BizHawk, so it isn't looked up again: its `config.ini`,
+  and its window, menus and dialogs, also from a script. Indexed in `docs/index.md`.
+- Checks by hand, on 2026-12-07:
+  1. The suite, 18 of 18: its 2 scenarios, the 10 unit tests it had and the 6 new. A capture
+     of one scenario's window: 1040 × 468, the screens side by side.
+  2. The launcher with its `config.ini` set aside: BizHawk asked nothing, "Listo. Platino,
+     español" was heard and the game sounded at half volume (the user). A capture on one
+     of Rowan's pages: Rowan and his text on the left, the touch screen on the right. The
+     new `config.ini` holds only `LastWrittenFrom`, the trust and the six values. The file
+     set aside went back, unchanged.
+  3. Not done as written: the user chose to skip it. Seen instead: the volume raised to 100
+     in BizHawk's Sound dialog was in the `config.ini` BizHawk wrote on closing, with the
+     launcher's layout kept, so a change lasts until the next start. That the next start
+     puts the values back and changes nothing else rests on the unit tests 2 to 4. The
+     layout couldn't be changed from a script ([bizhawk-window.md](../../implementation/bizhawk-window.md#driving-its-menus-from-a-script)).
+  4. With NVDA, T on one of Rowan's pages: the speech as loud with the game at 50 and at
+     100 (the user). With SAPI: not checked, the user's choice. §1 holds that SAPI isn't
+     lowered (the volume scales the game's own stream); no one heard it.
 
 ## 10. Review
 
