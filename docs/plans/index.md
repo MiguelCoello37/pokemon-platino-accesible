@@ -23,5 +23,7 @@ Per-component indexes: [core](core/index.md), [tool](tool/index.md),
 | [st-07-rowan-speech](tool/st-07-rowan-speech.md) | tool | [ST-07](../stories/st-07-rowan-speech.md) |
 | [st-08-repeat-speech](core/st-08-repeat-speech.md) | core | [ST-08](../stories/st-08-repeat-speech.md) |
 | [st-08-repeat-speech](tool/st-08-repeat-speech.md) | tool | [ST-08](../stories/st-08-repeat-speech.md) |
+| [st-09-list-options](core/st-09-list-options.md) | core | [ST-09](../stories/st-09-list-options.md) |
 | [st-10-touch-key](core/st-10-touch-key.md) | core | [ST-10](../stories/st-10-touch-key.md) |
 | [st-10-touch-key](tool/st-10-touch-key.md) | tool | [ST-10](../stories/st-10-touch-key.md) |
+| [st-16-game-volume-and-screens](launcher/st-16-game-volume-and-screens.md) | launcher | [ST-16](../stories/st-16-game-volume-and-screens.md) |

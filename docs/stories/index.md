@@ -20,7 +20,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-08](st-08-repeat-speech.md) — Repeat what was just said with one key | functional | implemented |
 | [ST-09](st-09-list-options.md) — Hear the options of a list | functional | implemented |
 | [ST-10](st-10-touch-key.md) — Open Rowan's Poké Ball with a key | functional | planned |
-| [ST-16](st-16-game-volume-and-screens.md) — BizHawk always starts at half volume and with the screens side by side | technical | ready |
+| [ST-16](st-16-game-volume-and-screens.md) — BizHawk always starts at half volume and with the screens side by side | technical | planned |
 | [ST-11](st-11-boy-or-girl.md) — Hear whether the boy or the girl is selected | functional | pending |
 | [ST-12](st-12-write-a-name.md) — Write a name on the game's keyboard | functional | pending |
 | [ST-13](st-13-main-menu.md) — Hear the title screen and the main menu | functional | pending |

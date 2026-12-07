@@ -3,6 +3,7 @@ id: ST-16
 state: ready
 holder: tech-lead
 kind: technical
+plan: docs/plans/launcher/st-16-game-volume-and-screens.md
 ---
 # ST-16 — BizHawk always starts at half volume and with the screens side by side
 
@@ -10,6 +11,8 @@ kind: technical
 
 Implements [decision 0001](../architecture/decisions/0001-stack.md), points 5
 and 8. Depends on ST-04 and ST-06.
+
+**Plan:** [launcher](../plans/launcher/st-16-game-volume-and-screens.md)
 
 For now the launcher is a development one: it always starts BizHawk with the
 same volume and screens, as the end-to-end suite does.
