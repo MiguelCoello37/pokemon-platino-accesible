@@ -23,9 +23,9 @@ for the touch. "No" shows the control information again
    goes on.
 
 [DOUBT: how is it answered? One key for each answer, or choosing between them
-and confirming with P?]
+and confirming with C?]
 
-[DOUBT: what do T and P do while the game waits here?]
+[DOUBT: what do T and C do while the game waits here?]
 
 ## Out of scope
 

@@ -12,7 +12,7 @@ Feature: Touch screen
   Scenario: The key is heard after the text when the game waits for the touch
     Given the player is still hearing the page "Abre la bola"
     When the game starts waiting for a touch on the Poké Ball
-    Then the player hears "Pulsa P para tocar la Poké Ball" after "Abre la bola"
+    Then the player hears "Pulsa C para tocar la Poké Ball" after "Abre la bola"
     And nothing interrupted "Abre la bola"
 
   # ST-10: AC 1
@@ -20,23 +20,23 @@ Feature: Touch screen
   Scenario: The key is heard once while the game waits
     Given the game waits for a touch on the Poké Ball after the page "Abre la bola"
     When time passes and the player presses nothing
-    Then the player has heard "Pulsa P para tocar la Poké Ball" 1 time
+    Then the player has heard "Pulsa C para tocar la Poké Ball" 1 time
 
   # ST-10: AC 2
   @pending
-  Scenario: P touches the Poké Ball and the game goes on
+  Scenario: C touches the Poké Ball and the game goes on
     Given the game waits for a touch on the Poké Ball after the page "Abre la bola"
-    And the player is still hearing "Pulsa P para tocar la Poké Ball"
-    When the player presses P
+    And the player is still hearing "Pulsa C para tocar la Poké Ball"
+    When the player presses C
     Then the Poké Ball has been touched 1 time
     When the Poké Ball opens and the game starts the page "Hoy hace sol"
-    Then "Hoy hace sol" interrupts "Pulsa P para tocar la Poké Ball"
+    Then "Hoy hace sol" interrupts "Pulsa C para tocar la Poké Ball"
 
   # ST-10: AC 2
   @pending
-  Scenario: Holding P touches the Poké Ball once
+  Scenario: Holding C touches the Poké Ball once
     Given the game waits for a touch on the Poké Ball after the page "Abre la bola"
-    When the player presses P and keeps holding it while the Poké Ball opens
+    When the player presses C and keeps holding it while the Poké Ball opens
     Then the Poké Ball has been touched 1 time
     And the player doesn't hear "Nada que tocar"
 
@@ -44,12 +44,12 @@ Feature: Touch screen
   @pending
   Scenario: Another button makes the game ask again, and the key is heard again
     Given the game waits for a touch on the Poké Ball after the page "Abre la bola"
-    And the player is still hearing "Pulsa P para tocar la Poké Ball"
+    And the player is still hearing "Pulsa C para tocar la Poké Ball"
     When the player presses A and the game starts the page "Toca la bola"
-    Then "Toca la bola" interrupts "Pulsa P para tocar la Poké Ball"
+    Then "Toca la bola" interrupts "Pulsa C para tocar la Poké Ball"
     When the game starts waiting for a touch on the Poké Ball
-    Then the player hears "Pulsa P para tocar la Poké Ball" after "Toca la bola"
-    And the player has heard "Pulsa P para tocar la Poké Ball" 2 times
+    Then the player hears "Pulsa C para tocar la Poké Ball" after "Toca la bola"
+    And the player has heard "Pulsa C para tocar la Poké Ball" 2 times
 
   # ST-10: AC 4
   @pending
@@ -57,56 +57,56 @@ Feature: Touch screen
     Given the game waits for a touch on the Poké Ball after the page "Abre la bola"
     When the player presses T
     Then the repetition of "Abre la bola" interrupts what was being spoken
-    And the player hears "Pulsa P para tocar la Poké Ball" after "Abre la bola"
-    And the player has heard "Pulsa P para tocar la Poké Ball" 2 times
+    And the player hears "Pulsa C para tocar la Poké Ball" after "Abre la bola"
+    And the player has heard "Pulsa C para tocar la Poké Ball" 2 times
 
   # ST-10: AC 4
   @pending
   Scenario: T doesn't say the key once the Poké Ball has been touched
     Given the game waits for a touch on the Poké Ball after the page "Abre la bola"
-    And the player has heard "Pulsa P para tocar la Poké Ball" 1 time
-    And the player presses P
+    And the player has heard "Pulsa C para tocar la Poké Ball" 1 time
+    And the player presses C
     And the Poké Ball opens and the game starts the page "Hoy hace sol"
     When the player presses T
     Then the player has heard "Hoy hace sol" 2 times
-    And the player has heard "Pulsa P para tocar la Poké Ball" 1 time
+    And the player has heard "Pulsa C para tocar la Poké Ball" 1 time
 
   # ST-10: AC 5
   @pending
-  Scenario: P says there is nothing to touch while a page is being spoken
+  Scenario: C says there is nothing to touch while a page is being spoken
     Given the player is still hearing the page "Hoy hace sol"
-    When the player presses P
+    When the player presses C
     Then "Nada que tocar" interrupts "Hoy hace sol"
     And the screen hasn't been touched
 
   # ST-10: AC 5
   @pending
-  Scenario: P says there is nothing to touch once the Poké Ball has opened
+  Scenario: C says there is nothing to touch once the Poké Ball has opened
     Given the game waits for a touch on the Poké Ball after the page "Abre la bola"
-    And the player presses P
+    And the player presses C
     And the Poké Ball opens and the game starts the page "Hoy hace sol"
-    When the player presses P
+    When the player presses C
     Then "Nada que tocar" interrupts "Hoy hace sol"
     And the Poké Ball has been touched 1 time
 
   # ST-10: AC 5
   @pending
-  Scenario: P says nothing with a ROM version that isn't supported
-    Given the player presses P
+  Scenario: C says nothing with a ROM version that isn't supported
+    Given the player presses C
     And the player has heard "Nada que tocar" 1 time
     And the game's memory holds a ROM header with game code "CPUE" and revision 0
     And the tool has started
-    When the player presses P
+    When the player presses C
     Then the player has heard "Nada que tocar" 1 time
     And the screen hasn't been touched
 
   # ST-10: AC 6
   @pending
-  Scenario: The tool touches the screen only when the player presses P
+  Scenario: The tool touches the screen only when the player presses C
     Given the game waits for a touch on the Poké Ball after the page "Abre la bola"
-    And the player has heard "Pulsa P para tocar la Poké Ball" 1 time
+    And the player has heard "Pulsa C para tocar la Poké Ball" 1 time
     When time passes and the player presses nothing
     And the player presses T
     Then the screen hasn't been touched
-    When the player presses P
+    When the player presses C
     Then the Poké Ball has been touched 1 time
