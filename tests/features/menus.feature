@@ -206,3 +206,93 @@ Feature: Menus
     And the player is still hearing "Mochila"
     When the player chooses "Mochila" and the game goes to another screen
     Then "Mochila" stops being spoken
+
+  # ST-18: AC 1
+  @pending
+  Scenario: The overworld's Yes/No is heard after the question
+    Given the player is still hearing the page "¿Quieres pan?"
+    When the overworld's Yes/No appears with the options "Vale" and "Paso", with "Vale" selected
+    Then the player hears "Vale, 1 de 2" after "¿Quieres pan?"
+    And nothing interrupted "¿Quieres pan?"
+
+  # ST-18: AC 1
+  @pending
+  Scenario: The overworld's Yes/No is heard once while nothing moves
+    Given the overworld's Yes/No appears with the options "Vale" and "Paso", with "Vale" selected
+    When time passes and the player presses nothing
+    Then the player has heard "Vale, 1 de 2" 1 time
+
+  # ST-18: AC 2
+  @pending
+  Scenario: A second question in a row says its answer too
+    Given the overworld's Yes/No appears with the options "Vale" and "Paso", with "Vale" selected
+    And the player presses A, the overworld's Yes/No closes and the game starts the page "¿Seguro?"
+    When the overworld's Yes/No appears with the options "Vale" and "Paso", with "Vale" selected
+    Then the player has heard "Vale, 1 de 2" 2 times
+    And the player hears "Vale, 1 de 2" after "¿Seguro?"
+
+  # ST-18: AC 3
+  @pending
+  Scenario: Moving in the overworld's Yes/No says the new answer at once
+    Given the player is still hearing the page "¿Quieres pan?"
+    And the overworld's Yes/No appears with the options "Vale" and "Paso", with "Vale" selected
+    When the player presses down and "Paso" is selected
+    Then "Paso, 2 de 2" interrupts "¿Quieres pan?"
+    And the last thing the player hears is "Paso, 2 de 2"
+
+  # ST-18: AC 4
+  @pending
+  Scenario Outline: Pressing past the end of the overworld's Yes/No says the same answer again
+    Given the overworld's Yes/No appears with the options "Vale" and "Paso", with "<option>" selected
+    When the player presses <key> and the selection doesn't move
+    Then the player has heard "<heard>" 2 times
+    And the repetition of "<heard>" interrupts what was being spoken
+
+    Examples:
+      | option | key  | heard        |
+      | Vale   | up   | Vale, 1 de 2 |
+      | Paso   | down | Paso, 2 de 2 |
+
+  # ST-18: AC 5
+  @pending
+  Scenario: T repeats the overworld's question and then the selected answer
+    Given the game has finished writing the page "¿Quieres pan?"
+    And the overworld's Yes/No appears with the options "Vale" and "Paso", with "Vale" selected
+    When the player presses T
+    Then the repetition of "¿Quieres pan?" interrupts what was being spoken
+    And the player hears "Vale, 1 de 2" after "¿Quieres pan?"
+    And the player has heard "Vale, 1 de 2" 2 times
+
+  # ST-18: AC 5
+  @pending
+  Scenario: T doesn't say an answer once the overworld's Yes/No has closed
+    Given the overworld's Yes/No appears with the options "Vale" and "Paso", with "Vale" selected
+    And the player has heard "Vale, 1 de 2" 1 time
+    And the player presses A, the overworld's Yes/No closes and the game starts the page "Hoy hace sol"
+    When the player presses T
+    Then the player has heard "Hoy hace sol" 2 times
+    And the player has heard "Vale, 1 de 2" 1 time
+
+  # ST-18: AC 6
+  @pending
+  Scenario Outline: Answering the overworld's Yes/No stops the answer being spoken
+    Given the overworld's Yes/No appears with the options "Vale" and "Paso", with "Paso" selected
+    And the player is still hearing "Paso, 2 de 2"
+    When the player presses <button> and the overworld's Yes/No closes with no more text
+    Then "Paso, 2 de 2" stops being spoken
+    And the last thing the player hears is "Paso, 2 de 2"
+
+    Examples:
+      | button |
+      | A      |
+      | B      |
+
+  # ST-18: AC 6
+  @pending
+  Scenario: The page after an answer is heard whole
+    Given the overworld's Yes/No appears with the options "Vale" and "Paso", with "Vale" selected
+    And the player is still hearing "Vale, 1 de 2"
+    When the player presses A, the overworld's Yes/No closes and the game starts the page "Hoy hace sol"
+    Then "Vale, 1 de 2" stops being spoken
+    And the last thing the player hears is "Hoy hace sol"
+    And nothing interrupted "Hoy hace sol"
