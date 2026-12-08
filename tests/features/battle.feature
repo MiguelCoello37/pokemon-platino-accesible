@@ -232,3 +232,81 @@ Feature: Battle
       When the player presses T
       Then the player has heard "Hoy hace sol" 2 times
       And the player hears "Pelea" once "Hoy hace sol" ends
+
+  Rule: The battle's texts
+
+    Background:
+      Given the actions menu has these options:
+        | place        | word    |
+        | top          | Pelea   |
+        | bottom left  | Mochila |
+        | bottom       | Escape  |
+        | bottom right | Equipo  |
+
+    # ST-22: AC 1
+    @pending
+    Scenario: The battle's question is heard after the turn's text and before the action
+      Given the player is still hearing the page "Hoy hace sol"
+      When the game asks "¿Qué hará Bolita?" and the actions menu appears with "top" selected
+      Then the player hears "¿Qué hará Bolita?" after "Hoy hace sol"
+      And nothing interrupted "Hoy hace sol"
+      And the player hears "Pelea" once "¿Qué hará Bolita?" ends
+
+    # ST-22: AC 3
+    @pending
+    Scenario: T says the battle's question, not the text before it
+      Given the player has heard the page "Hoy hace sol" start
+      And the game asks "¿Qué hará Bolita?" and the actions menu appears with "top" selected
+      And the player chooses the option and the moves menu appears with "top left" selected
+      When the player presses T
+      Then the player has heard "¿Qué hará Bolita?" 2 times
+      And the player has heard "Hoy hace sol" 1 time
+
+    # ST-22: AC 1
+    @pending
+    Scenario: The battle's question is heard again in the next turn
+      Given the game asks "¿Qué hará Bolita?" and the actions menu appears with "top" selected
+      And the player has heard "¿Qué hará Bolita?" 1 time
+      And the player chooses a move and the game starts the page "Hoy hace sol"
+      When the game asks "¿Qué hará Bolita?" and the actions menu appears with "top" selected
+      Then the player has heard "¿Qué hará Bolita?" 2 times
+
+    # ST-22: AC 2, 3
+    @pending
+    Scenario: Going back to the actions menu doesn't say the question again
+      Given the game asks "¿Qué hará Bolita?" and the actions menu appears with "top" selected
+      And the player chooses the option and the moves menu appears with "top left" selected
+      When the player goes back to the actions menu
+      Then the player has heard "¿Qué hará Bolita?" 1 time
+      And the last thing the player hears is "Pelea"
+      When the player presses T
+      Then the player has heard "¿Qué hará Bolita?" 2 times
+
+    # ST-22: AC 4
+    @pending
+    Scenario: Moving around the actions menu interrupts the question
+      Given the game asks "¿Qué hará Bolita?" and the actions menu appears with "top" selected
+      And the player is still hearing "¿Qué hará Bolita?"
+      When the player moves down and the game selects "bottom" in the actions menu
+      Then "Escape" interrupts "¿Qué hará Bolita?"
+
+    # ST-22: AC 5
+    @pending
+    Scenario: Choosing an action lets the next text interrupt the question
+      Given the game asks "¿Qué hará Bolita?" and the actions menu appears with "bottom" selected
+      And the player is still hearing "¿Qué hará Bolita?"
+      When the player chooses the option and the game starts the page "Hoy hace sol"
+      Then "Hoy hace sol" interrupts "¿Qué hará Bolita?"
+
+    # ST-22: AC 5
+    @pending
+    Scenario: In a battle, only a press the game waits for lets the next text interrupt
+      Given the battle has started
+      And the player is still hearing the page "Hoy hace sol"
+      When the player presses A during an animation
+      And the game starts the page "Ahora vamos"
+      Then the player hears "Ahora vamos" after "Hoy hace sol"
+      And nothing interrupted "Hoy hace sol"
+      When the game waits for the player to press A
+      And the player presses A and the game starts the page "Vamos allá"
+      Then "Vamos allá" interrupts "Ahora vamos"
