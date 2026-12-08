@@ -1,6 +1,7 @@
 ---
 id: ST-18
 state: pending
+holder: po-st-18
 ---
 # ST-18 — Hear the Yes/No of saving and of conversations
 
