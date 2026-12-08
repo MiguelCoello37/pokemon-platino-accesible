@@ -1,7 +1,6 @@
 ---
 id: ST-21
-state: pending
-holder: po-st-21
+state: ready
 scenarios: tests/features/battle.feature
 ---
 # ST-21 — Hear Fight, Bag, Pokémon and Run in a battle
