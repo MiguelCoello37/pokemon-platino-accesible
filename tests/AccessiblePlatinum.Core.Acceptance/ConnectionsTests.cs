@@ -15,6 +15,19 @@ public sealed class ConnectionsTests
     [Test]
     public void TheOutdoorsHave128Accesses() => Assert.That(EveryAccess(), Has.Length.EqualTo(128));
 
+    // An access that ran backwards would have no tiles to walk to.
+    [Test]
+    public void EachAccessIsARowOrAColumnFromItsFirstTile()
+    {
+        var wrong = EveryAccess()
+            .Where(each => (each.Access.First.X != each.Access.Last.X && each.Access.First.Z != each.Access.Last.Z)
+                || each.Access.First.X > each.Access.Last.X
+                || each.Access.First.Z > each.Access.Last.Z)
+            .Select(each => $"{each.Map} to {each.Access.Destination} at {each.Access.First}")
+            .ToList();
+        Assert.That(wrong, Is.Empty);
+    }
+
     [Test]
     public void EachMapsAccessesToOneMapAreInOrderWithAGapBetweenThem()
     {

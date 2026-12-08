@@ -1,11 +1,10 @@
-using System.Collections.Generic;
 using System.Linq;
 
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
-/// The selected place of the map and what J, K and L do with it (ST-19). Keeps the map it
-/// saw in the last frame of the overworld.
+/// The selected place of the map, among its doors and connections, and what J, K and L do
+/// with it (ST-19, ST-25). Keeps the map it saw in the last frame of the overworld.
 /// </summary>
 internal sealed class PlaceSpeech
 {
@@ -50,7 +49,7 @@ internal sealed class PlaceSpeech
         }
 
         Follow(view);
-        if (view.ReadDoors() is not { } doors || StillHidden(view) is not { } hidden)
+        if (view.ReadDoors() is not { } doors || HiddenPaths.StillHiddenFrom(view) is not { } hidden)
         {
             return Say(Messages.Text(MessageId.MemoryUnreadable, _language));
         }
@@ -83,26 +82,6 @@ internal sealed class PlaceSpeech
 
         _selected = selected.Key;
         return Say(sentence);
-    }
-
-    // The maps whose paths the game still hides from this one; null when the land can't be read.
-    private static List<uint>? StillHidden(OverworldView view)
-    {
-        var hidden = new List<uint>();
-        foreach (var path in HiddenPaths.On(view.Map))
-        {
-            if (view.ReadLand(path.CellX, path.CellZ) is not { } land)
-            {
-                return null;
-            }
-
-            if (land != path.OpenLand)
-            {
-                hidden.Add(path.Destination);
-            }
-        }
-
-        return hidden;
     }
 
     private void Follow(OverworldView view)

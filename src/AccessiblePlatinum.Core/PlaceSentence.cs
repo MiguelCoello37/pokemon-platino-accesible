@@ -5,8 +5,9 @@ using System.Linq;
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
-/// How a place is said (ST-19): its name, numbered when the map repeats it, and the steps
-/// from the player to its nearest door, sideways first.
+/// How a place is said (ST-19, ST-25): its name, numbered when the map repeats it or a
+/// connection has several accesses, and the steps from the player to its nearest tile,
+/// sideways first.
 /// </summary>
 internal sealed class PlaceSentence
 {

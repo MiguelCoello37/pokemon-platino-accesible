@@ -41,7 +41,7 @@ Feature: Places
     When the player presses L and keeps holding it
     Then the last thing the player hears is "Tienda Pokémon, 5 arriba"
 
-  # ST-19: AC 2
+  # ST-19: AC 2; ST-25: AC 1, on a town with neither doors in the scenario nor connections
   Scenario Outline: A map with no places
     Given the map has no places
     When the player presses <key>

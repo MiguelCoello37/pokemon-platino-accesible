@@ -73,6 +73,7 @@ public sealed class PlacesGame
     private readonly GameFrames _frames;
     private IReadOnlyList<GameDoor> _doors = Array.Empty<GameDoor>();
     private (int X, int Z)? _person;
+    private uint _mapMatrix = MapMatrixAddress;
     private int _map;
     private bool _inOverworld;
 
@@ -155,6 +156,13 @@ public sealed class PlacesGame
         _frames.Frame();
     }
 
+    /// <summary>The map matrix's pointer leaves main RAM, or comes back, and a frame passes.</summary>
+    public void SetMapMatrixReadable(bool readable)
+    {
+        _mapMatrix = readable ? MapMatrixAddress : 0;
+        _frames.Frame();
+    }
+
     /// <summary>A person of the map stands on a tile, and a frame passes.</summary>
     public void PlacePerson(int x, int z)
     {
@@ -227,7 +235,7 @@ public sealed class PlacesGame
         _memory.WriteUInt32(FieldSystemAddress + 0x0C, SaveDataAddress);
         _memory.WriteUInt32(FieldSystemAddress + 0x14, MapHeaderDataAddress);
         _memory.WriteUInt32(FieldSystemAddress + 0x1C, LocationAddress);
-        _memory.WriteUInt32(FieldSystemAddress + 0x2C, MapMatrixAddress);
+        _memory.WriteUInt32(FieldSystemAddress + 0x2C, _mapMatrix);
         _memory.WriteUInt32(LocationAddress + 0x00, (uint)_map);
         _memory.WriteUInt32(LocationAddress + 0x04, 0xFFFFFFFF);
         _memory.WriteUInt32(LocationAddress + 0x08, (uint)X);

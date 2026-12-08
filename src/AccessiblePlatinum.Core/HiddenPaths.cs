@@ -21,5 +21,24 @@ internal static class HiddenPaths
         [Route224] = new[] { new HiddenPath(SeabreakPath, 28, 15, 119) },
     };
 
-    public static IReadOnlyList<HiddenPath> On(uint map) => Maps.TryGetValue(map, out var paths) ? paths : Array.Empty<HiddenPath>();
+    /// <summary>The maps whose paths the game still hides from the player's map; null when the land can't be read.</summary>
+    public static IReadOnlyCollection<uint>? StillHiddenFrom(OverworldView view)
+    {
+        var hidden = new List<uint>();
+        var paths = Maps.TryGetValue(view.Map, out var found) ? found : Array.Empty<HiddenPath>();
+        foreach (var path in paths)
+        {
+            if (view.ReadLand(path.CellX, path.CellZ) is not { } land)
+            {
+                return null;
+            }
+
+            if (land != path.OpenLand)
+            {
+                hidden.Add(path.Destination);
+            }
+        }
+
+        return hidden;
+    }
 }

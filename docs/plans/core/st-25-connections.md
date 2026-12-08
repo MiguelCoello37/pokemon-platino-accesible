@@ -269,6 +269,29 @@ On 2026-12-08. D3 and D4 are the user's; the others, the tech lead's.
 
 ## 10. Review
 
+On 2026-12-08, over `520da14...` (the branch point). Proposed actions; the outcome goes in each line once decided.
+
+| # | Source | Kind | Where | Finding | Proposed action |
+|---|---|---|---|---|---|
+| R1 | standards-core | hard | `PlaceSpeech.cs` `StillHidden` | god-module: the rule of when a hidden path is still hidden lives in the speech | fix: into `HiddenPaths` |
+| R2 | standards-core | hard | `HiddenPaths.cs`, `OverworldView.ReadLand` | lenguaje-del-dominio: "hidden path" is a new term with no glossary entry; "cell" and "land" too | fix: glossary entry for hidden path; cell and land are the game's memory layout, as offsets |
+| R3 | standards-core | judgement | `HiddenPaths.cs`, `Connections.cs` | magic-address: cells, lands and tiles cite the plan, not pret or the ROM | justify: they were read from the ROM and memory, outside pret; §1 is their source, as ST-19's closed doors |
+| R4 | standards-core | judgement | `OutdoorMaps`, `ConnectionNames`, `Connections`, `PlaceNames` | a new outdoor map touches four tables | justify: the outdoors are fixed by the game; each table has one reason to change |
+| R5 | standards-core | judgement | `ConnectionsSteps.cs:17` | the reason given for the steps' own map numbers no longer holds | fix: record the real reason, a wrong core table can't pass |
+| R6 | generic-standards, spec | judgement | `connections.feature:110`, `ConnectionsSteps.cs:141` | the person in the way can't fail today: nothing reads people for places | justify: it guards against a future filter by reachability |
+| R7 | generic-standards | judgement | `PlaceSpeech.cs:53` | on Routes 214 and 224, land that can't be read silences the doors too | justify: §2 says so; it is what ST-19 does with doors that can't be read |
+| R8 | generic-standards | judgement | `Access.cs`, `Place.cs:40` | an access with its first tile after its last would have no tiles, and `NearestTile` would throw | fix: a table test that every access runs forward |
+| R9 | generic-standards | judgement | `MapConnections.cs:24` | `!.Value` would throw for a destination with no name | justify: `EveryMapAConnectionLeadsToHasAName` covers it |
+| R10 | generic-standards | judgement | `PlaceSentence.cs:8`, `PlaceSpeech.cs:7` | the comments speak only of doors and ST-19 | fix |
+| R11 | standards-core | judgement | `IsExternalInit.cs` | a polyfill only for three records | justify: records give value equality for free; the polyfill is internal |
+| R12 | spec | hard | `connections.feature` | the scenarios are still `@pending` | none: the tag comes off in the close commit |
+| R13 | spec | judgement | `connections.feature:103` | the water scenario checks the table, not logic | justify: the table is the behaviour; it fails if a sea access is missing |
+| R14 | spec | judgement | `PlaceSpeech.StillHidden` | no scenario for land that can't be read | fix: a scenario, as ST-19 has for doors |
+| R15 | spec | judgement | `OverworldView.ReadLand` | only the pointer is checked against main RAM | justify: the read beyond it fails and is the same "can't read" |
+| R16 | spec | judgement | `places.feature:44` | "A map with no places" now also stands for ST-25's criterion 1 | fix: cite ST-25 AC 1 on it |
+| R17 | spec | judgement | `Connections.cs` | no Route 218, 208 or Veilstone connections | none: those are crossed through gates, doors of ST-19; the walk of §1 found no edge |
+| R18 | spec | judgement | `connections.feature` | holding and interrupting aren't covered for a connection | justify: one code path with places, covered by ST-19 |
+
 ## 11. Retro
 
 ### Planning
