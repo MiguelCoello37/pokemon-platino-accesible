@@ -1,6 +1,6 @@
 ---
 id: ST-18
-state: planned
+state: in progress
 scenarios: tests/features/menus.feature
 plan: docs/plans/core/st-18-overworld-yes-no.md
 ---
