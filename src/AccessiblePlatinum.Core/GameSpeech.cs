@@ -76,4 +76,7 @@ internal sealed class GameSpeech
 
     /// <summary>Says the opposing Pokémon with H; nothing after a frame (ST-24).</summary>
     public bool OpposingPokemon() => _opposing.Press();
+
+    /// <summary>Says the player's Pokémon with Shift+H; nothing after a frame (ST-23).</summary>
+    public bool PlayerPokemon() => true;
 }

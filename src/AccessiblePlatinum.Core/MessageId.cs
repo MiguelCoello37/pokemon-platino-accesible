@@ -63,6 +63,9 @@ public enum MessageId
 
     /// <summary>Arguments: a whole number from 0 to 100.</summary>
     Percent,
+
+    /// <summary>Arguments: the HP left and the maximum.</summary>
+    HpOf,
     Asleep,
     Poisoned,
     Burned,

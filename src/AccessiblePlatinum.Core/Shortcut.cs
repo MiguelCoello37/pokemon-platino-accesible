@@ -20,4 +20,7 @@ public enum Shortcut
 
     /// <summary>Say the opposing Pokémon in battle, as their boxes on the top screen show them.</summary>
     OpposingPokemon,
+
+    /// <summary>Say the player's Pokémon in battle, as their boxes on the top screen show them.</summary>
+    PlayerPokemon,
 }

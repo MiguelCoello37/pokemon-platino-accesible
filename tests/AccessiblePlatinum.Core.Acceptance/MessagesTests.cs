@@ -57,4 +57,9 @@ public sealed class MessagesTests
             Messages.Text(MessageId.Sentences, "en", sentence, Messages.Text(MessageId.Male, "en")),
             Is.EqualTo("Brasa, level 5, female, 83 percent, poisoned, caught. male"));
     }
+
+    // The scenarios hear the player's Pokémon in Spanish.
+    [Test]
+    public void ThePlayersHpInEnglish() =>
+        Assert.That(Messages.Text(MessageId.HpOf, "en", 17, 23), Is.EqualTo("17 of 23 HP"));
 }
