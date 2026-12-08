@@ -18,9 +18,9 @@ internal sealed class PlaceSentence
     }
 
     /// <summary>The whole sentence; null when the saved game a mailbox's name needs can't be read.</summary>
-    public string? Of(Place place, Door door, OverworldView view) =>
+    public string? Of(Place place, Tile tile, OverworldView view) =>
         Name(place, view.SavedGame) is { } name
-            ? Messages.Text(MessageId.Joined, _language, name, Directions(door, view.X, view.Z))
+            ? Messages.Text(MessageId.Joined, _language, name, Directions(tile, view.Player))
             : null;
 
     // The mailboxes' names come from the saved game.
@@ -40,11 +40,11 @@ internal sealed class PlaceSentence
     }
 
     // A direction with no steps isn't said, and none at all is "here".
-    private string Directions(Door door, int x, int z)
+    private string Directions(Tile tile, Tile player)
     {
         var parts = new List<string>();
-        var sideways = door.X - x;
-        var ahead = door.Z - z;
+        var sideways = tile.X - player.X;
+        var ahead = tile.Z - player.Z;
         if (sideways != 0)
         {
             parts.Add(Messages.Text(sideways < 0 ? MessageId.StepsLeft : MessageId.StepsRight, _language, Math.Abs(sideways)));

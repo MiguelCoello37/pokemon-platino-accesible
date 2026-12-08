@@ -2,7 +2,10 @@ using System.Collections.Generic;
 
 namespace AccessiblePlatinum.Core;
 
-/// <summary>The overworld as one frame showed it: the map, the player's tile, and where to read its doors and the saved game.</summary>
+/// <summary>
+/// The overworld as one frame showed it: the map, the player's tile, and where to read its
+/// doors, the land of the outdoors and the saved game.
+/// </summary>
 internal sealed class OverworldView
 {
     // WarpEvent: x, z and the map it leads to (2 bytes each).
@@ -11,26 +14,31 @@ internal sealed class OverworldView
     private const int DoorZOffset = 0x02;
     private const int DoorDestinationOffset = 0x04;
 
+    // MapMatrix: the land of each cell of the outdoors (2 bytes each), by rows of 30 (plan core/st-25,
+    // section 1: pret/pokeplatinum, commit 79f40c4, include/map_matrix.h).
+    private const uint LandOffset = 0xA92;
+    private const uint LandSize = 2;
+    private const int CellsPerRow = 30;
+
     private readonly IMemory _memory;
     private readonly uint _doors;
     private readonly int _doorCount;
+    private readonly uint _mapMatrix;
 
-    public OverworldView(IMemory memory, uint map, int x, int z, uint doors, int doorCount, SavedGame savedGame)
+    public OverworldView(IMemory memory, uint map, Tile player, uint doors, int doorCount, uint mapMatrix, SavedGame savedGame)
     {
         _memory = memory;
         Map = map;
-        X = x;
-        Z = z;
+        Player = player;
         _doors = doors;
         _doorCount = doorCount;
+        _mapMatrix = mapMatrix;
         SavedGame = savedGame;
     }
 
     public uint Map { get; }
 
-    public int X { get; }
-
-    public int Z { get; }
+    public Tile Player { get; }
 
     /// <summary>The game being played, as the overworld keeps it: the rival's name and the player's gender.</summary>
     public SavedGame SavedGame { get; }
@@ -47,9 +55,18 @@ internal sealed class OverworldView
                 return null;
             }
 
-            doors.Add(new Door(LittleEndian.UInt16(bytes, DoorXOffset), LittleEndian.UInt16(bytes, DoorZOffset), LittleEndian.UInt16(bytes, DoorDestinationOffset)));
+            var tile = new Tile(LittleEndian.UInt16(bytes, DoorXOffset), LittleEndian.UInt16(bytes, DoorZOffset));
+            doors.Add(new Door(tile, LittleEndian.UInt16(bytes, DoorDestinationOffset)));
         }
 
         return doors;
+    }
+
+    /// <summary>The land of a cell of the outdoors; null when it can't be read, also when the map matrix is outside main RAM.</summary>
+    public int? ReadLand(int cellX, int cellZ)
+    {
+        var land = new byte[LandSize];
+        var address = _mapMatrix + LandOffset + (LandSize * (uint)((cellZ * CellsPerRow) + cellX));
+        return MainRam.Contains(_mapMatrix) && _memory.TryReadBytes(address, land) ? LittleEndian.UInt16(land, 0) : null;
     }
 }

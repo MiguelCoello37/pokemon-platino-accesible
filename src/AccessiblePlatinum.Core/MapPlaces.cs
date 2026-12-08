@@ -13,7 +13,7 @@ internal static class MapPlaces
 {
     public static IReadOnlyList<Place> Of(uint map, IReadOnlyList<Door> doors)
     {
-        var open = Enumerable.Range(0, doors.Count).Where(i => !ClosedDoors.Contains(map, doors[i].X, doors[i].Z)).ToList();
+        var open = Enumerable.Range(0, doors.Count).Where(i => !ClosedDoors.Contains(map, doors[i].Tile.X, doors[i].Tile.Z)).ToList();
         var group = open.ToDictionary(i => i, i => i);
 
         int Root(int door) => group[door] == door ? door : group[door] = Root(group[door]);
@@ -34,7 +34,8 @@ internal static class MapPlaces
         {
             var name = names[i];
             var number = names.Count(n => n == name) > 1 ? names.Take(i + 1).Count(n => n == name) : (int?)null;
-            places.Add(new Place(name, number, joined[i]));
+            var tiles = joined[i].Select(door => doors[door].Tile).ToList();
+            places.Add(new Place(name, number, tiles, new PlaceKey(PlaceKind.Door, joined[i][0])));
         }
 
         return places;
@@ -43,7 +44,7 @@ internal static class MapPlaces
     // Plan core/st-19, D7: in every building with exits apart to the same map, the same z inside is the same wall outside.
     private static bool AreOnePlace(uint map, Door first, Door second)
     {
-        if (first.X == second.X && first.Z == second.Z)
+        if (first.Tile == second.Tile)
         {
             return true;
         }
@@ -55,9 +56,9 @@ internal static class MapPlaces
 
         var here = MapKinds.Of(map);
         var there = MapKinds.Of(first.Destination);
-        var sideBySide = first.StepsFrom(second.X, second.Z) == 1;
+        var sideBySide = first.Tile.StepsFrom(second.Tile) == 1;
         var intoOneBuilding = here.IsOutside && there.IsIndoors;
-        var outOnOneSide = here.IsIndoors && there.IsOutside && first.Z == second.Z;
+        var outOnOneSide = here.IsIndoors && there.IsOutside && first.Tile.Z == second.Tile.Z;
         return sideBySide || intoOneBuilding || outOnOneSide;
     }
 }

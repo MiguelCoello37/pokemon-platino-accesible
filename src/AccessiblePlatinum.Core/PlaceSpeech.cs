@@ -14,7 +14,7 @@ internal sealed class PlaceSpeech
     private readonly string _language;
     private readonly PlaceSentence _sentence;
     private uint? _map;
-    private int? _selected;
+    private PlaceKey? _selected;
 
     public PlaceSpeech(IMemory memory, AddressTable addresses, ISpeech speech, string language)
     {
@@ -55,16 +55,17 @@ internal sealed class PlaceSpeech
         }
 
         var places = MapPlaces.Of(view.Map, doors)
-            .Select(place => (Place: place, Door: place.Doors.Select(i => doors[i]).OrderBy(door => door.StepsFrom(view.X, view.Z)).First()))
-            .OrderBy(place => place.Door.StepsFrom(view.X, view.Z))
-            .ThenBy(place => place.Place.FirstDoor)
+            .Select(place => (Place: place, Tile: place.NearestTile(view.Player)))
+            .OrderBy(place => place.Tile.StepsFrom(view.Player))
+            .ThenBy(place => place.Place.Key.Kind)
+            .ThenBy(place => place.Place.Key.Position)
             .ToList();
         if (places.Count == 0)
         {
             return Say(Messages.Text(MessageId.NoPlaces, _language));
         }
 
-        var current = places.FindIndex(place => place.Place.FirstDoor == _selected);
+        var current = places.FindIndex(place => place.Place.Key == _selected);
         var next = current < 0 ? 0 : shortcut switch
         {
             Shortcut.NextPlace => (current + 1) % places.Count,
@@ -72,13 +73,13 @@ internal sealed class PlaceSpeech
             _ => current,
         };
 
-        var (selected, door) = places[next];
-        if (_sentence.Of(selected, door, view) is not { } sentence)
+        var (selected, tile) = places[next];
+        if (_sentence.Of(selected, tile, view) is not { } sentence)
         {
             return Say(Messages.Text(MessageId.MemoryUnreadable, _language));
         }
 
-        _selected = selected.FirstDoor;
+        _selected = selected.Key;
         return Say(sentence);
     }
 

@@ -1,25 +1,41 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace AccessiblePlatinum.Core;
 
-/// <summary>A place: its name, its number when the name is repeated on the map, and its doors.</summary>
+/// <summary>Whether a place is entered through a door or by walking into the next map (ST-25).</summary>
+internal enum PlaceKind
+{
+    Door,
+    Connection,
+}
+
+/// <summary>
+/// What a place is remembered by while selected (plan core/st-19, D4; core/st-25): its kind and
+/// its first door among the map's, or its access's position in the map's table.
+/// </summary>
+internal readonly record struct PlaceKey(PlaceKind Kind, int Position);
+
+/// <summary>A place: its name, its number when the name is repeated on the map, and the tiles the player walks to.</summary>
 internal sealed class Place
 {
-    public Place(PlaceNameId name, int? number, IReadOnlyList<int> doors)
+    private readonly IReadOnlyList<Tile> _tiles;
+
+    public Place(PlaceNameId name, int? number, IReadOnlyList<Tile> tiles, PlaceKey key)
     {
         Name = name;
         Number = number;
-        Doors = doors;
+        _tiles = tiles;
+        Key = key;
     }
 
     public PlaceNameId Name { get; }
 
-    /// <summary>From 1, in the order the game keeps the doors; null when no other place has the name.</summary>
+    /// <summary>From 1, among the places of the map with its name and kind; null when no other has it.</summary>
     public int? Number { get; }
 
-    /// <summary>Its doors, by their position among the map's, in the game's order.</summary>
-    public IReadOnlyList<int> Doors { get; }
+    public PlaceKey Key { get; }
 
-    /// <summary>What the place is remembered by while selected (plan core/st-19, D4).</summary>
-    public int FirstDoor => Doors[0];
+    /// <summary>The tile of the place the player reaches first from where they stand; the first of equals.</summary>
+    public Tile NearestTile(Tile player) => _tiles.OrderBy(tile => tile.StepsFrom(player)).First();
 }
