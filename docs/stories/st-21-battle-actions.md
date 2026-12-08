@@ -1,6 +1,7 @@
 ---
 id: ST-21
 state: pending
+holder: po-st-21
 ---
 # ST-21 — Hear Fight, Bag, Pokémon and Run in a battle
 
