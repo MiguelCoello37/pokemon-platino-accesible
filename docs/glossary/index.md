@@ -29,12 +29,13 @@ create its file and add its row here.
 | [status condition](status-condition.md) | Asleep, poisoned, burned, frozen or paralyzed, as a battle box shows it. | status effect, ailment |
 | [trainer card](trainer-card.md) | The card with the player's data, a start menu option the game shows only as the player's name; heard as "Lucas, ficha de entrenador". | player card, ID card, profile |
 | [screen](screen.md) | What the game is running at a moment, with its own way of showing things and taking keys: Rowan's speech, the keyboard for the name. Not a page. | scene, mode, state |
-| [navigation aid](navigation-aid.md) | Speech that helps move around the overworld without sight, pointing only at what is on screen and at the places of the current map. | cheat, hint |
+| [navigation aid](navigation-aid.md) | Speech that helps move around the overworld without sight, pointing only at what is on screen and at the places, connections, people and visible objects of the current map. | cheat, hint |
 | [place](place.md) | Something on the map the player can enter or leave by walking into it: a building, a cave, a gate and, indoors, the exit, the stairs or the lift. | warp, location, point of interest |
 | [map](map.md) | One area of the overworld the game loads at a time: a town, a route, a floor, a cave's level. | location, zone, level (alone) |
 | [door](door.md) | A tile that takes the player to another map: a building's door, a cave's mouth, the stairs, a lift; a place has one or several. | warp, entrance, exit (a place's name) |
 | [connection](connection.md) | Where the player walks or surfs from one map into the next with no door; heard in the same list as the places. | exit, border, warp |
 | [access](access.md) | One gap through which a connection is crossed; separate ones are numbered. | entrance, gap, opening |
+| [category](category.md) | The part of the map's list that J, K and L go through: everything, only the connections or only the places. | filter, group, type |
 | [hidden path](hidden-path.md) | A connection the game keeps out of the outdoors until late; heard once opened. | secret path, locked connection |
 | [step](step.md) | Moving one tile left, right, up or down, never diagonally; a place is heard with the steps to its nearest door. | tile, square, distance |
 | [mailbox](mailbox.md) | The sign by a house's door that names who lives there; those houses are named as it does. | sign (any), nameplate, letterbox |

@@ -24,10 +24,11 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-17](st-17-start-menu.md) — Hear the start menu | functional | implemented |
 | [ST-19](st-19-places.md) — Go through the places of the map with J and L | functional | implemented |
 | [ST-20](st-20-battle-moves.md) — Hear the moves in a battle | functional | implemented |
-| [ST-24](st-24-opposing-pokemon.md) — Hear how the opposing Pokémon is in a battle | functional | planned |
+| [ST-24](st-24-opposing-pokemon.md) — Hear how the opposing Pokémon is in a battle | functional | implemented |
 | [ST-23](st-23-battle-pokemon.md) — Hear how my Pokémon is in a battle | functional | implemented |
 | [ST-21](st-21-battle-actions.md) — Hear Fight, Bag, Pokémon and Run in a battle | functional | implemented |
-| [ST-25](st-25-connections.md) — Hear the connections of the map among its places | functional | planned |
+| [ST-25](st-25-connections.md) — Hear the connections of the map among its places | functional | implemented |
+| [ST-26](st-26-categories.md) — Choose what J and L go through, by category | functional | ready |
 | [ST-22](st-22-battle-text.md) — Hear what happens in a battle | functional | pending |
 | [ST-18](st-18-overworld-yes-no.md) — Hear the Yes/No of saving and of conversations | functional | implemented |
 | [ST-11](st-11-boy-or-girl.md) — Hear whether the boy or the girl is selected | functional | pending |
