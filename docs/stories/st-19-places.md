@@ -1,7 +1,6 @@
 ---
 id: ST-19
-state: ready
-holder: tech-lead-st-19
+state: planned
 scenarios: tests/features/places.feature
 ---
 # ST-19 — Go through the places of the map with J and L
