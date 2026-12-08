@@ -252,6 +252,21 @@ The tech lead's, on 2026-12-08. The user confirmed that day "Edificio" for the h
 
 ## 9. Implementation
 
+- **Every place's name is a `PlaceNameId`**, the generic ones too ("Salida", the stairs, "Edificio"), in
+  `PlaceNames`' tables; `MessageId` keeps only the steps, the numbering, "aquí", "No hay lugares" and "Ahora
+  no". One type for a name lets `MapPlaces` number repeated names and `PlaceSpeech` say them alike. The two
+  mailboxes are ids too (`RivalsHouse`, `AssistantsHouse`), resolved when said from the saved game.
+- **`Overworld.TryRead` is false only when the running screen's data can't be read.** A structure it points
+  to that can't be read means another screen, as `StartMenu.Find` does: the fakes of other screens leave most
+  of main RAM unwritten. A mailbox that can't be read says `MemoryUnreadable`.
+- **The data are generated once** from `~/.cache/ap/pokeplatinum` (79f40c4), by a script outside the
+  repository: `MapKinds` (593 maps, 21 by hand) and, for the tests, `GameDoors` (every door of every map, 498
+  maps). Each map number in `ClosedDoors` and `PlaceNames` was checked against `MapKinds`' names.
+- **`StartMenuGame` doesn't change**: `PlacesGame` writes its pointers into the same `FieldSystem` in every
+  frame, after the start menu's fake has filled it.
+- `KnownMap`, `MapKind`, `Door`, `Place`, `OverworldView` and `PlaceNameId` have a file each; `MapKinds`,
+  `DoorNames` and `PlaceNames` are public, as `GamePage`, for their unit tests.
+
 ## 10. Review
 
 ## 11. Retro

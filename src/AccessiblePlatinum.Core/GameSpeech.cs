@@ -11,9 +11,11 @@ internal sealed class GameSpeech
     private readonly TextBoxSpeech _textBoxes;
     private readonly ListSpeech _lists;
     private readonly PokeBallWait _pokeBall;
+    private readonly PlaceSpeech _places;
 
     public GameSpeech(IMemory memory, AddressTable addresses, ISpeech speech, ITouchScreen touchScreen, string touchKey, string language)
     {
+        _places = new PlaceSpeech(memory, addresses, speech, language);
         _presses = new NewPresses(memory, addresses);
         _startMenu = new StartMenuSpeech(memory, addresses, speech, language);
         _textBoxes = new TextBoxSpeech(memory, addresses, speech);
@@ -39,6 +41,7 @@ internal sealed class GameSpeech
         var spoken = _startMenu.AfterFrame();
         spoken &= _textBoxes.AfterFrame(pressed);
         spoken &= _lists.AfterFrame(pressed);
+        _places.AfterFrame();
         return _pokeBall.AfterFrame() && spoken;
     }
 
@@ -61,4 +64,7 @@ internal sealed class GameSpeech
     }
 
     public bool Touch() => _pokeBall.Touch();
+
+    /// <summary>Selects a place of the map with J, K or L, and says it; T never says one (ST-19, criterion 6).</summary>
+    public bool Place(Shortcut shortcut) => _places.Press(shortcut);
 }

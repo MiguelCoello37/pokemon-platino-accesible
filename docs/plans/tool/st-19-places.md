@@ -59,6 +59,8 @@ None of its own.
 
 ## 9. Implementation
 
+As planned. Built and formatted on Windows; the build installed the tool into `BIZHAWK_HOME`.
+
 ## 10. Review
 
 ## 11. Retro

@@ -44,6 +44,9 @@ public sealed class GameSession
     /// its option, interrupting; with none, says nothing.</item>
     /// <item><see cref="Shortcut.TouchScreen"/> touches the screen where the game waits for a touch,
     /// saying nothing; otherwise says why nothing was touched, interrupting.</item>
+    /// <item><see cref="Shortcut.PreviousPlace"/>, <see cref="Shortcut.SelectedPlace"/> and
+    /// <see cref="Shortcut.NextPlace"/> select a place of the map and say it with its steps, interrupting;
+    /// outside the overworld they say it isn't the moment.</item>
     /// </list>
     /// </summary>
     public void Press(Shortcut shortcut, bool held)
@@ -57,6 +60,7 @@ public sealed class GameSession
         {
             Shortcut.RepeatPage => _speech.Repeat(),
             Shortcut.TouchScreen => _speech.Touch(),
+            Shortcut.PreviousPlace or Shortcut.SelectedPlace or Shortcut.NextPlace => _speech.Place(shortcut),
             _ => throw new System.ArgumentOutOfRangeException(nameof(shortcut), shortcut, "Not a shortcut"),
         };
         if (!spoken)

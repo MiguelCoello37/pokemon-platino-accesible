@@ -8,4 +8,13 @@ public enum Shortcut
 
     /// <summary>Touch the touch screen where the game waits for a touch.</summary>
     TouchScreen,
+
+    /// <summary>Select the place before the selected one, nearer the player, and say it.</summary>
+    PreviousPlace,
+
+    /// <summary>Say the selected place again, with the steps from where the player is now.</summary>
+    SelectedPlace,
+
+    /// <summary>Select the place after the selected one, further from the player, and say it.</summary>
+    NextPlace,
 }

@@ -178,6 +178,19 @@ Since ST-17 the selected option of the [start menu](glossary/start-menu.md) is h
 
 The end-to-end suite has no scenario for it: it presses no keys.
 
+### Hear the places
+
+Since ST-19 J, K and L go through the [places](glossary/place.md) of the map: L the next one further away, J the one before, K the selected one again, each with the steps to its door. From the launcher, with NVDA, and the save state in slot 3 (F3), outside in Twinleaf Town. The game's directions are BizHawk's arrow keys:
+
+1. J, K and L: a place and its steps, with no letter heard from NVDA. Held, once.
+2. Walk with K until the exit is "aquí", leave, and find the rival's door the same way.
+3. The start menu open: L says a place, T the option. In the Bag: "Ahora no".
+4. With Shift, Ctrl and Alt, and in another program: nothing.
+5. The names of criterion 13 of [ST-19](stories/st-19-places.md), as far as the player's game has got.
+6. Once with NVDA closed (SAPI): 1.
+
+The end-to-end suite has no scenario for it: it presses no keys.
+
 ## The launcher on Windows
 
 The launcher is what the player runs. It checks BizHawk's version, asks for

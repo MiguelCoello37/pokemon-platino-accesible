@@ -30,4 +30,25 @@ public enum MessageId
     TrainerCardOption,
 
     NothingToTouch,
+
+    /// <summary>Arguments: two parts of what is said, in order: a place's name and its steps, or the steps one way and the other.</summary>
+    Joined,
+
+    /// <summary>Arguments: a place's name, its number among the places of the map with that name.</summary>
+    PlaceNumbered,
+
+    /// <summary>Arguments: how many steps.</summary>
+    StepsLeft,
+
+    /// <summary>Arguments: how many steps.</summary>
+    StepsRight,
+
+    /// <summary>Arguments: how many steps.</summary>
+    StepsUp,
+
+    /// <summary>Arguments: how many steps.</summary>
+    StepsDown,
+    Here,
+    NoPlaces,
+    NotNow,
 }

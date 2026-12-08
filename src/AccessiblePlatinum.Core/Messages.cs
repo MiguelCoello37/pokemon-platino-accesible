@@ -23,6 +23,15 @@ public static class Messages
             [MessageId.ListOption] = "{0}, {1} of {2}",
             [MessageId.TrainerCardOption] = "{0}, trainer card",
             [MessageId.NothingToTouch] = "Nothing to touch",
+            [MessageId.Joined] = "{0}, {1}",
+            [MessageId.PlaceNumbered] = "{0} {1}",
+            [MessageId.StepsLeft] = "{0} left",
+            [MessageId.StepsRight] = "{0} right",
+            [MessageId.StepsUp] = "{0} up",
+            [MessageId.StepsDown] = "{0} down",
+            [MessageId.Here] = "here",
+            [MessageId.NoPlaces] = "No places",
+            [MessageId.NotNow] = "Not now",
         },
         ["es"] = new()
         {
@@ -40,6 +49,15 @@ public static class Messages
             [MessageId.ListOption] = "{0}, {1} de {2}",
             [MessageId.TrainerCardOption] = "{0}, ficha de entrenador",
             [MessageId.NothingToTouch] = "Nada que tocar",
+            [MessageId.Joined] = "{0}, {1}",
+            [MessageId.PlaceNumbered] = "{0} {1}",
+            [MessageId.StepsLeft] = "{0} a la izquierda",
+            [MessageId.StepsRight] = "{0} a la derecha",
+            [MessageId.StepsUp] = "{0} arriba",
+            [MessageId.StepsDown] = "{0} abajo",
+            [MessageId.Here] = "aquí",
+            [MessageId.NoPlaces] = "No hay lugares",
+            [MessageId.NotNow] = "Ahora no",
         },
     };
 
