@@ -117,7 +117,6 @@ Feature: Battle
         | bottom right | Equipo  |
 
     # ST-21: AC 1, 2
-    @pending
     Scenario: The selected action waits for what is being spoken
       Given the player is still hearing the page "Hoy hace sol"
       When the actions menu appears with "top" selected
@@ -125,7 +124,6 @@ Feature: Battle
       And the player hears "Pelea" once "Hoy hace sol" ends
 
     # ST-21: AC 1
-    @pending
     Scenario: The selected action is heard at once in silence, and only once
       Given nothing is being spoken
       And the actions menu appears with "bottom left" selected
@@ -133,7 +131,6 @@ Feature: Battle
       Then the player has heard "Mochila" 1 time
 
     # ST-21: AC 1
-    @pending
     Scenario: The action is heard again when the actions menu appears again
       Given the actions menu appears with "top" selected
       And the player has heard "Pelea" 1 time
@@ -142,7 +139,6 @@ Feature: Battle
       Then the player has heard "Pelea" 2 times
 
     # ST-21: AC 2
-    @pending
     Scenario Outline: An action is heard with the word the menu shows
       Given the actions menu shows "<word>" in "<place>"
       When the actions menu appears with "<place>" selected
@@ -159,7 +155,6 @@ Feature: Battle
         | bottom right | Tierra |
 
     # ST-21: AC 3
-    @pending
     Scenario Outline: Moving around the actions menu says the new option at once
       Given the actions menu appears with "<from>" selected
       And the player is still hearing "<before>"
@@ -174,7 +169,6 @@ Feature: Battle
         | bottom right | Equipo  | up    | top          | Pelea   |
 
     # ST-21: AC 3
-    @pending
     Scenario: Moving before the first action is heard says only the new one
       Given the player is still hearing the page "Hoy hace sol"
       And the actions menu appears with "top" selected
@@ -183,7 +177,6 @@ Feature: Battle
       And the player hasn't heard "Pelea"
 
     # ST-21: AC 4
-    @pending
     Scenario Outline: A press at the edge of the actions menu says nothing
       Given the actions menu appears with "bottom left" selected
       And the player is still hearing "Mochila"
@@ -197,7 +190,6 @@ Feature: Battle
         | left |
 
     # ST-21: AC 5
-    @pending
     Scenario: Choosing an action stops it being spoken
       Given the actions menu appears with "top" selected
       And the player is still hearing "Pelea"
@@ -206,7 +198,6 @@ Feature: Battle
       And the last thing the player hears is "Pelea"
 
     # ST-21: AC 1, 5
-    @pending
     Scenario: An action chosen before it is heard is never heard
       Given the player is still hearing the page "Hoy hace sol"
       And the actions menu appears with "top" selected
@@ -216,7 +207,6 @@ Feature: Battle
       Then the player hasn't heard "Pelea"
 
     # ST-21: AC 6
-    @pending
     Scenario: An action is heard once a button makes the game show it selected
       Given the player is still hearing the page "Hoy hace sol"
       And the actions menu appears with nothing selected
@@ -225,7 +215,6 @@ Feature: Battle
       Then "Pelea" interrupts "Hoy hace sol"
 
     # ST-21: AC 7
-    @pending
     Scenario: T says the text box, not the action
       Given the player has heard the page "Hoy hace sol" start
       And "Hoy hace sol" is no longer being spoken
@@ -236,7 +225,6 @@ Feature: Battle
       And the player has heard "Pelea" 1 time
 
     # ST-21: AC 7
-    @pending
     Scenario: T keeps the action waiting until the page ends
       Given the player is still hearing the page "Hoy hace sol"
       And the actions menu appears with "top" selected and the page still on screen

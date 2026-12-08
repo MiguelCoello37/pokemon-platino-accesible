@@ -66,10 +66,10 @@ The end-to-end suite gets no scenario: it presses no keys. It must stay green.
 
 ## 6. Steps
 
-- [ ] 1 — The new client in `third_party/tolk`, its README and `build-tolk.cmd`. The tool still speaks through NVDA.
-- [ ] 2 — `NativeNvda`, `TolkSpeech.IsSpeaking` and `RecordedSpeech.IsSpeaking`; the tool and the launcher build.
-- [ ] 3 — `stack.md`: a "Hear the actions in a battle" section with the checks of §5.
-- [ ] 4 — On Windows: `dotnet format` of the tool and the launcher, the end-to-end suite green, the launcher built, and
+- [x] 1 — The new client in `third_party/tolk`, its README and `build-tolk.cmd`. The tool still speaks through NVDA.
+- [x] 2 — `NativeNvda`, `TolkSpeech.IsSpeaking` and `RecordedSpeech.IsSpeaking`; the tool and the launcher build.
+- [x] 3 — `stack.md`: a "Hear the actions in a battle" section with the checks of §5.
+- [x] 4 — On Windows: `dotnet format` of the tool and the launcher, the end-to-end suite green, the launcher built, and
   the checks with the user.
 
 ## 7. Open questions
@@ -89,6 +89,9 @@ None.
 
 ## 9. Implementation
 
+As designed. `boolean` in NVDA's header is one byte, so the answer is marshalled as `I1`. The license that comes with
+the client is the one already in `third_party/tolk`. The checks of §5 were heard by the user on 2026-12-08, all of them.
+
 ## 10. Review
 
 None of its own: the reviews' findings go in the [core plan](../core/st-21-battle-actions.md#10-review).
@@ -98,3 +101,7 @@ None of its own: the reviews' findings go in the [core plan](../core/st-21-battl
 ### Planning
 
 See the [core plan](../core/st-21-battle-actions.md#planning).
+
+### Delivery
+
+See the [core plan](../core/st-21-battle-actions.md#delivery).

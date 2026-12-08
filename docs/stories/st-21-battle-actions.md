@@ -1,6 +1,7 @@
 ---
 id: ST-21
-state: in progress
+state: implemented
+date: 2026-12-08
 scenarios: tests/features/battle.feature
 plan: docs/plans/core/st-21-battle-actions.md, docs/plans/tool/st-21-battle-actions.md
 ---

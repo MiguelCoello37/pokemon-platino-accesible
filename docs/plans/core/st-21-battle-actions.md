@@ -138,12 +138,12 @@ By ear: criterion 8, in the [tool's plan](../tool/st-21-battle-actions.md#5-test
 
 ## 6. Steps
 
-- [ ] 1 — `ISpeech.IsSpeaking`, with the [tool's](../tool/st-21-battle-actions.md#6-steps) steps 1 and 2.
-- [ ] 2 — The fakes and the steps; ST-21's scenarios red because no action is heard.
-- [ ] 3 — `BattleSubscreen` out of `MovesMenu`, `BattleTexts` and `RomWords`; everything that was green still is.
-- [ ] 4 — `ActionsMenu`, `ActionsMenuView` and `ActionWords`.
-- [ ] 5 — `ActionsMenuSpeech` in `GameSpeech`: the scenarios and the NUnit tests green.
-- [ ] 6 — The rest of the tool's steps.
+- [x] 1 — `ISpeech.IsSpeaking`, with the [tool's](../tool/st-21-battle-actions.md#6-steps) steps 1 and 2.
+- [x] 2 — The fakes and the steps; ST-21's scenarios red because no action is heard.
+- [x] 3 — `BattleSubscreen` out of `MovesMenu`, `BattleTexts` and `RomWords`; everything that was green still is.
+- [x] 4 — `ActionsMenu`, `ActionsMenuView` and `ActionWords`.
+- [x] 5 — `ActionsMenuSpeech` in `GameSpeech`: the scenarios and the NUnit tests green.
+- [x] 6 — The rest of the tool's steps.
 
 They fit the 2 days.
 
@@ -165,7 +165,37 @@ None.
 
 ## 9. Implementation
 
+- **Red.** With the contract, the fakes and the steps, 18 of the 19 cases failed because no action was heard. The 19th
+  is the one §5 foresaw.
+- **`BattleSubscreen`** isn't static: `Find` gives an object with the menu's number and the cursor, so neither menu
+  reads them again. It checks that the subscreen points back before reading the rest; what `MovesMenu` finds is the same.
+- **`ActionPlace`** is an enum of its own. `BattleTexts` names the two buttons to go back `ActionsGoBack` and `MovesGoBack`.
+- **The plans of ST-20 and ST-24** cited lines of `MovesMenu.cs` that are now in `BattleSubscreen.cs`. Their citations
+  were corrected and both stories are in the adapter's `stories.legacy` (the user, 2026-12-08).
+- **By ear** (criterion 8), the user heard everything as the tool plan's §5 says, with the mouse and with SAPI too. The
+  double battle and the Safari Zone are left for when the player gets there.
+
 ## 10. Review
+
+Two reviewers, each with the generic and the project's brief for its axis.
+
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| R1 | generic-standards | hard | `NativeNvda.cs` | NVDA may write a 4-byte `BOOL` where one byte is marshalled. | refuted: `nvdaController.h` of 2026.3.2 declares `boolean *`, one byte |
+| R2 | generic-standards | hard | `GameSpeech.cs`, `AfterFrame` | In a frame where a page starts, the waiting option would go before it. | justified: no text printer runs while the menu opens (§1); the order is the design's |
+| R3 | generic-standards | judgement | `ActionsMenuSpeech.cs` | NVDA speaking for another program makes the option wait, with no limit. | justified: the user keeps it (2026-12-08); an arrow says the new option at once |
+| R4 | generic-standards | judgement | `NativeNvda.cs` | Without the client, an exception in each frame. | refuted: the answer is false, so the option is said and nobody asks again |
+| R5 | standards-tool | judgement | `TolkSpeech.cs` | The 100 ms are a "when" in an adapter, and `WaitUntilSaid` keeps its own idea of speaking. | justified: the tool plan's D2 and §2; they translate NVDA's delay |
+| R6 | standards-core | judgement | `ActionsMenu.cs` | Memory that can't be read is silence, not a message. | justified: §3, as in the moves menu |
+| R7 | standards-core | judgement | `ActionsMenu.cs` | It isn't said which offsets were traced. | justified: the summary says it, and §1 has the table |
+| R8 | generic-standards | judgement | `FakeMoveWords.cs`, `ActionsMenuGame.cs`, `build-tolk.cmd` | Two `GoBackText` with different meanings; a "what" comment; an over-long line. | fixed |
+| R9 | spec | judgement | `ActionsMenuTests.cs` | No test of the button to go back in the Safari Zone. | fixed: a test |
+| R10 | spec | judgement | `ActionsMenuTests.cs` | No test of coming back from the moves menu, the Bag or the Pokémon screen. | justified: traced in §1 and checked by ear |
+| R11 | spec | judgement | `ActionsMenuSpeech.cs` | A second menu with the cursor already shown would say nothing. | justified: choosing clears the cursor (§1); the double battle is in §4 |
+| R12 | spec | judgement | `ActionsMenuSpeech.cs` | It also silences when the menu can't be read, and an option that couldn't be spoken isn't tried again. | justified: the design's table; every other speech does the same |
+| R13 | spec | judgement | `battle.feature` | "An action chosen before it is heard…" passes with no code; "nothing selected" waits only four frames. | justified: §5 pairs the first; the second fails if the option is said on opening |
+
+The user decided R3; the rest don't change what the player hears.
 
 ## 11. Retro
 
@@ -178,3 +208,13 @@ None.
 - Gates: `scripts/sanchin check`.
 - Friction: three runs to find out what NVDA means by "speaking"; the result is in
   [nvda-speaking.md](../../implementation/nvda-speaking.md).
+
+### Delivery
+
+- Corrections: none to the design.
+- Repeated questions: none.
+- Escaped: the plan didn't foresee that moving code out of `MovesMenu.cs` would break line citations in closed plans,
+  which the validator neither accepts nor lets correct.
+- Gates: `dotnet format --verify-no-changes`, `dotnet test` (674) and `scripts/sanchin check` in WSL; the tool and the
+  launcher built and formatted on Windows; the end-to-end suite 21 of 21; the user checked by ear.
+- Friction: the reviewer had no header of NVDA's client, so its only serious finding was a false alarm.
