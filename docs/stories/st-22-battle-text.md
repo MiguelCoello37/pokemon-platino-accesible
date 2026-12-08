@@ -1,6 +1,7 @@
 ---
 id: ST-22
 state: pending
+holder: product-owner
 ---
 # ST-22 — Hear what happens in a battle
 
