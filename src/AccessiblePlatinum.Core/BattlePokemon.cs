@@ -70,7 +70,8 @@ internal static class BattlePokemon
         }
 
         var battle = LittleEndian.UInt32(pointer, 0);
-        if (!MainRam.Contains(battle))
+        // Another screen's structure may end too near the end of main RAM to be a battle: it is no battle.
+        if (!MainRam.Contains(battle) || !MainRam.Contains(battle + BattleSystemLength - 1))
         {
             return true;
         }
@@ -85,7 +86,7 @@ internal static class BattlePokemon
         for (var battler = 0; battler < Battlers; battler++)
         {
             var data = LittleEndian.UInt32(system, BattlersOffset + (battler * MainRam.PointerSize));
-            if (!MainRam.Contains(data))
+            if (!MainRam.Contains(data) || !MainRam.Contains(data + BoxOffset + BoxLength - 1))
             {
                 continue;
             }

@@ -1,6 +1,7 @@
 ---
 id: ST-24
-state: in progress
+state: implemented
+date: 2026-12-08
 plan: docs/plans/core/st-24-opposing-pokemon.md, docs/plans/tool/st-24-opposing-pokemon.md
 scenarios: tests/features/battle-pokemon.feature
 ---

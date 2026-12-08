@@ -151,6 +151,10 @@ public sealed class BattlePokemonGame
         }
     }
 
+    /// <summary>For the unit tests: the opposing battler points into the last bytes of main RAM, too near its end for a box, until the next change.</summary>
+    public void PointBattlerToTheEndOfMainRam(string name) =>
+        _memory.WriteUInt32(BattleAddress + 0x34 + (4 * (uint)_boxes.IndexOf(Opposing(name))), 0x023FFFF0);
+
     /// <summary>For the unit tests: the box points elsewhere, as the battle writes it, until the next change.</summary>
     public void PointBoxElsewhere(string name) => _memory.WriteUInt32(BoxAddress(_boxes.IndexOf(Opposing(name))) + 0x0C, BattleAddress + 4);
 

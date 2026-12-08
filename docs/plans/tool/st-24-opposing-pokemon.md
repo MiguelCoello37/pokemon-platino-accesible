@@ -44,9 +44,9 @@ The end-to-end suite gets no scenario: it presses no keys. It must stay green.
 
 ## 6. Steps
 
-- [ ] 1 — The binding, with the core's step 3. The tool builds.
-- [ ] 2 — `stack.md`: a "Hear the opposing Pokémon" section with the checks of §5.
-- [ ] 3 — On Windows: `dotnet format` of the tool, the end-to-end suite green, the launcher built, and the checks
+- [x] 1 — The binding, with the core's step 3. The tool builds.
+- [x] 2 — `stack.md`: a "Hear the opposing Pokémon" section with the checks of §5.
+- [x] 3 — On Windows: `dotnet format` of the tool, the end-to-end suite green, the launcher built, and the checks
   with the user.
 
 ## 7. Open questions
@@ -59,7 +59,12 @@ None of its own.
 
 ## 9. Implementation
 
+As planned: H in `ShortcutKeys`, its summary, and the section in `stack.md`. The checks of §5 were all heard as they
+say (the core plan's §9 tells of the Bidoof's gender).
+
 ## 10. Review
+
+No finding of its own: the reviews found the binding as the contract says. See the [core plan](../core/st-24-opposing-pokemon.md#10-review).
 
 ## 11. Retro
 
@@ -68,3 +73,5 @@ None of its own.
 See the [core plan](../core/st-24-opposing-pokemon.md#planning).
 
 ### Delivery
+
+See the [core plan](../core/st-24-opposing-pokemon.md#delivery).

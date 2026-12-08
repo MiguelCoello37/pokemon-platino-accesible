@@ -141,11 +141,11 @@ By ear: criterion 13, in the [tool's plan](../tool/st-24-opposing-pokemon.md#5-t
 
 ## 6. Steps
 
-- [ ] 1 — The shortcut, the messages, the fake and the steps; the seventeen scenarios red because H says nothing.
-- [ ] 2 — `HpBar` with `HpBarTests`.
-- [ ] 3 — `BattlePokemon`, `BattlePokemonView`, `BattlePokemonSentence` and `OpposingPokemonSpeech` in `GameSpeech`:
+- [x] 1 — The shortcut, the messages, the fake and the steps; the seventeen scenarios red because H says nothing.
+- [x] 2 — `HpBar` with `HpBarTests`.
+- [x] 3 — `BattlePokemon`, `BattlePokemonView`, `BattlePokemonSentence` and `OpposingPokemonSpeech` in `GameSpeech`:
   the scenarios green, and the other NUnit tests.
-- [ ] 4 — The [tool's steps](../tool/st-24-opposing-pokemon.md#6-steps).
+- [x] 4 — The [tool's steps](../tool/st-24-opposing-pokemon.md#6-steps).
 
 They fit the 2 days.
 
@@ -164,7 +164,36 @@ None.
 
 ## 9. Implementation
 
+- **Red.** Step 1 wired H to a `GameSpeech.OpposingPokemon` that said nothing: the seventeen scenarios (29 cases),
+  run with `scenarios.run_pending`, all failed on what was heard, after the fake learnt to write ♂ and ♀ (two failed
+  first on a missing character code).
+- **`BoxGender` and `BoxCondition`** are enums in `BattlePokemonView.cs`, numbered as the box keeps them; a byte the
+  decompilation doesn't name is none.
+- **`CharCodes`** gained the ♂ and ♀ codes, for D2, and `End`, which ends the name in `BattleMon`.
+- **`TextBoxGame`** encodes ♂ and ♀ for the fakes.
+- **`BattlePokemon.TryReadOpposing`** reads the `BattleSystem` once, up to the battlers; a structure that doesn't fit
+  in main RAM is no battle or no box (R1).
+- **The fake** puts a box on the player's side in every battle, in the battlers' order of the game, so the order and
+  the filter by type can't pass empty. A box at rest keeps a `damage` and an `hpTemp` that aren't 0.
+- **`BattlePokemonTests`** got a fourth test, for R1.
+- **By ear** (criterion 13), the user heard everything as the tool plan's §5 says. The wild Bidoof of slot 6 was
+  heard male; the save state is taken before the encounter, so the Pokémon depends on the frame, and a screenshot
+  showed the male symbol.
+
 ## 10. Review
+
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| R1 | generic-spec | judgement | `BattlePokemon.cs:79-95` | A battler pointer in the last bytes of main RAM makes the box's read fail, and H says the memory can't be read instead of "Ahora no". | fixed: a structure that doesn't fit in main RAM is no battle or no box; `ABattlerTooNearTheEndOfMainRamIsNoBox` |
+| R2 | generic-standards | judgement | `MessagesTests.cs`, `AnOpposingPokemonInEnglish` | Joins the messages itself, not through `BattlePokemonSentence`: an order change in English would pass. | justified: §5 asks for the messages in English; the order is the scenarios', in Spanish |
+| R3 | generic-spec | judgement | `BattlePokemon.cs:112,120` | An unknown gender or condition byte becomes none, untested. | justified: the decompilation gives no other values |
+| R4 | generic-standards | judgement | `MessageId.cs`, `Sentences` | Its summary says "the two opposing Pokémon"; the join is pairwise. | fixed |
+| R5 | spec | hard | `battle-pokemon.feature:188-385` | The ST-24 scenarios still carry `@pending`, so the gate skips them. | no change: the tag comes off in the close commit (delivery §3.2) |
+| R6 | standards-core | judgement | `BattlePokemonView.cs:34,42` | "Box" and "status condition" aren't in the glossary (lenguaje-del-dominio). | fixed: `battle box` and `status condition` in the glossary |
+| R7 | spec | judgement | the Bag, Pokémon screen and Safari scenarios | They go through the same code as the basic one. | justified: they guard against finding the battle through its touch screen, as `MovesMenu` does |
+| R8 | spec | judgement | §6, §9 | Steps unticked and the deviations unrecorded. | fixed |
+
+The user let the developer decide every finding: none changes what the player hears.
 
 ## 11. Retro
 
@@ -178,3 +207,13 @@ None.
 - Friction: from the main checkout `claim` needs `--as`. A touch from Lua didn't open the Bag; the buttons did.
 
 ### Delivery
+
+- Corrections: none to the plan. The user asked whether the Bidoof heard male was right; the planning trace had seen
+  a female, and a screenshot settled it.
+- Repeated questions: none.
+- Escaped: the generic review found a read that could fail near the end of main RAM (R1); fixed with a test. The
+  project review counted the `@pending` tag as a finding before the close (R5).
+- Gates: `dotnet format --verify-no-changes` and `dotnet test` in WSL, the pre-push hook, `scripts/sanchin check`;
+  the tool and the launcher built and formatted on Windows; the end-to-end suite 21 of 21; the user checked by ear.
+- Friction: a save state taken before an encounter gives another Pokémon on another frame, so a by-ear check of
+  the gender needs a screenshot to compare with.

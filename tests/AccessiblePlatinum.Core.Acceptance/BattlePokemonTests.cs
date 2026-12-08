@@ -38,6 +38,15 @@ public sealed class BattlePokemonTests
         Assert.That(PressH(), Is.EqualTo("Ahora no"));
     }
 
+    [Test]
+    public void ABattlerTooNearTheEndOfMainRamIsNoBox()
+    {
+        Start(pixels: 24);
+        _battle.PointBattlerToTheEndOfMainRam("Brasa");
+
+        Assert.That(PressH(), Is.EqualTo("Ahora no"));
+    }
+
     // 6 of 48 pixels are 12.5 percent.
     [Test]
     public void HalfAPercentGoesUp()

@@ -70,6 +70,6 @@ public enum MessageId
     Paralyzed,
     Caught,
 
-    /// <summary>Arguments: two whole sentences, in order: the two opposing Pokémon.</summary>
+    /// <summary>Arguments: two whole sentences, in order, such as one opposing Pokémon's and the next one's.</summary>
     Sentences,
 }
