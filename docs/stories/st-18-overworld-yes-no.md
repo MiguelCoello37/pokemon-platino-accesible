@@ -1,7 +1,6 @@
 ---
 id: ST-18
-state: pending
-holder: po-st-18
+state: ready
 scenarios: tests/features/menus.feature
 ---
 # ST-18 — Hear the Yes/No of saving and of conversations
