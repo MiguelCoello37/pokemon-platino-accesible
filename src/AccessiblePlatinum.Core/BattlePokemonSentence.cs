@@ -1,0 +1,70 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace AccessiblePlatinum.Core;
+
+/// <summary>
+/// How a battle's box is said (ST-24): the name, the level, the gender, the HP bar as a
+/// percentage, the status condition and the caught mark, in that order.
+/// </summary>
+internal sealed class BattlePokemonSentence
+{
+    private readonly string _language;
+
+    public BattlePokemonSentence(string language)
+    {
+        _language = language;
+    }
+
+    /// <summary>The whole sentence; null when the name says nothing.</summary>
+    public string? Of(BattlePokemonView pokemon)
+    {
+        var name = pokemon.Name;
+        var gender = pokemon.Gender;
+
+        // A box with no gender of its own shows the one in the name, as with a Nidoran without a nickname (plan core/st-24, D2).
+        if (gender == BoxGender.None && name.Length > 0 && name[name.Length - 1] is CharCodes.Male or CharCodes.Female)
+        {
+            gender = name[name.Length - 1] == CharCodes.Male ? BoxGender.Male : BoxGender.Female;
+            name = name.Take(name.Length - 1).ToArray();
+        }
+
+        var spoken = GameText.Speech(name, 0, name.Length).Trim();
+        if (spoken.Length == 0)
+        {
+            return null;
+        }
+
+        var parts = new List<string> { spoken, Messages.Text(MessageId.Level, _language, pokemon.Level) };
+        if (gender != BoxGender.None)
+        {
+            parts.Add(Messages.Text(gender == BoxGender.Male ? MessageId.Male : MessageId.Female, _language));
+        }
+
+        parts.Add(Messages.Text(MessageId.Percent, _language, Percent(pokemon.FilledPixels)));
+        if (Condition(pokemon.Condition) is { } condition)
+        {
+            parts.Add(Messages.Text(condition, _language));
+        }
+
+        if (pokemon.Caught)
+        {
+            parts.Add(Messages.Text(MessageId.Caught, _language));
+        }
+
+        return parts.Aggregate((first, second) => Messages.Text(MessageId.Joined, _language, first, second));
+    }
+
+    // The filled part of the bar, rounded to the nearest whole number, half up.
+    private static int Percent(int pixels) => ((pixels * 100) + (HpBar.Pixels / 2)) / HpBar.Pixels;
+
+    private static MessageId? Condition(BoxCondition condition) => condition switch
+    {
+        BoxCondition.Asleep => MessageId.Asleep,
+        BoxCondition.Poisoned => MessageId.Poisoned,
+        BoxCondition.Burned => MessageId.Burned,
+        BoxCondition.Frozen => MessageId.Frozen,
+        BoxCondition.Paralyzed => MessageId.Paralyzed,
+        _ => null,
+    };
+}

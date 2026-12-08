@@ -9,7 +9,8 @@ namespace AccessiblePlatinum.Tool;
 /// <summary>
 /// The project's keys, pressed alone in the game's window: T asks for the page to
 /// be said again (plan tool/st-08), C for the screen to be touched (plan
-/// tool/st-10), J, K and L for the places of the map (plan tool/st-19). The key goes no further: neither the game nor the screen reader's
+/// tool/st-10), J, K and L for the places of the map (plan tool/st-19), H for the opposing
+/// Pokémon in battle (plan tool/st-24). The key goes no further: neither the game nor the screen reader's
 /// echo of typed characters gets it (plan tool/st-08, D1). Windows' key repeats are
 /// passed on as held, and the core ignores them (plan core/st-10, D4). With a
 /// modifier, in another window or with BizHawk's menu open, the key passes
@@ -33,6 +34,7 @@ internal sealed class ShortcutKeys : IMessageFilter, IDisposable
         [Keys.J] = Shortcut.PreviousPlace,
         [Keys.K] = Shortcut.SelectedPlace,
         [Keys.L] = Shortcut.NextPlace,
+        [Keys.H] = Shortcut.OpposingPokemon,
     };
 
     private readonly Action<Shortcut, bool> _press;

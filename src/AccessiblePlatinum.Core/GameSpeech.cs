@@ -13,12 +13,14 @@ internal sealed class GameSpeech
     private readonly ListSpeech _lists;
     private readonly PokeBallWait _pokeBall;
     private readonly PlaceSpeech _places;
+    private readonly OpposingPokemonSpeech _opposing;
 
     public GameSpeech(IMemory memory, IRom rom, RomVersion version, ISpeech speech, ITouchScreen touchScreen, string touchKey, string language)
     {
         var addresses = version.Addresses;
         _movesMenu = new MovesMenuSpeech(memory, addresses, new MoveWords(rom, version.Rom), speech, language);
         _places = new PlaceSpeech(memory, addresses, speech, language);
+        _opposing = new OpposingPokemonSpeech(memory, addresses, speech, language);
         _presses = new NewPresses(memory, addresses);
         _startMenu = new StartMenuSpeech(memory, addresses, speech, language);
         _textBoxes = new TextBoxSpeech(memory, addresses, speech);
@@ -72,5 +74,6 @@ internal sealed class GameSpeech
     /// <summary>Selects a place of the map with J, K or L, and says it; T never says one (ST-19, criterion 6).</summary>
     public bool Place(Shortcut shortcut) => _places.Press(shortcut);
 
-    public bool OpposingPokemon() => true;
+    /// <summary>Says the opposing Pokémon with H; nothing after a frame (ST-24).</summary>
+    public bool OpposingPokemon() => _opposing.Press();
 }

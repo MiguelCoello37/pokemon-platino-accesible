@@ -1,0 +1,58 @@
+using System.Linq;
+using NUnit.Framework;
+
+namespace AccessiblePlatinum.Core.Acceptance;
+
+/// <summary>What the game may hold that the scenarios don't show: a fainted Pokémon still on screen, a box that isn't one, a half percentage.</summary>
+public sealed class BattlePokemonTests
+{
+    private FakeSpeech _speech = null!;
+    private BattlePokemonGame _battle = null!;
+    private GameSession _game = null!;
+
+    [SetUp]
+    public void StartTheTool()
+    {
+        var memory = new FakeMemory();
+        memory.WriteRomHeader("CPUS", 0);
+        _speech = new FakeSpeech();
+        _battle = new BattlePokemonGame(memory);
+        _game = GameSession.Start(memory, new FakeRom(), _speech, new FakeTouchScreen(), "C", "es");
+    }
+
+    // Until its box starts to slide out (plan core/st-24, D1).
+    [Test]
+    public void AFaintedPokemonIsHeardUntilItsBoxLeaves()
+    {
+        Start(pixels: 0);
+
+        Assert.That(PressH(), Is.EqualTo("Brasa, nivel 5, macho, 0 por ciento"));
+    }
+
+    [Test]
+    public void ABoxThatDoesntPointBackToTheBattleIsNoBox()
+    {
+        Start(pixels: 24);
+        _battle.PointBoxElsewhere("Brasa");
+
+        Assert.That(PressH(), Is.EqualTo("Ahora no"));
+    }
+
+    // 6 of 48 pixels are 12.5 percent.
+    [Test]
+    public void HalfAPercentGoesUp()
+    {
+        Start(pixels: 6);
+
+        Assert.That(PressH(), Is.EqualTo("Brasa, nivel 5, macho, 13 por ciento"));
+    }
+
+    private void Start(int pixels) =>
+        _battle.Start(BattlePokemonGame.Kind.Trainer, new[] { new BattlePokemonGame.Shown("Brasa", 5, "male", pixels, "none") });
+
+    private string PressH()
+    {
+        _game.Press(Shortcut.OpposingPokemon, held: false);
+        return _speech.Said.Last().Text;
+    }
+}

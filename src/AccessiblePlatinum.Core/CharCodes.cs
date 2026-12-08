@@ -16,6 +16,13 @@ internal static class CharCodes
     /// <summary>The stop where the game waits for A and scrolls one line (charmap `25BD`).</summary>
     public const ushort WaitScroll = 0x25BD;
 
+    /// <summary>The male and female symbols (charmap `01BB` and `01BC`), which a Pokémon's name may end with.</summary>
+    public const ushort Male = 0x01BB;
+    public const ushort Female = 0x01BC;
+
+    /// <summary>Ends a text kept in a fixed room, such as a Pokémon's name.</summary>
+    public const ushort End = 0xFFFF;
+
     /// <summary>Opens a format code: the marker, a type, a count and that many parameters.</summary>
     private const ushort FormatMarker = 0xFFFE;
 

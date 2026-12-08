@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 
 namespace AccessiblePlatinum.Core.Acceptance;
@@ -36,4 +37,24 @@ public sealed class MessagesTests
     [Test]
     public void AnEmptySlotInEnglish() =>
         Assert.That(Messages.Text(MessageId.EmptyMoveSlot, "en"), Is.EqualTo("Empty"));
+
+    // The scenarios hear the opposing Pokémon in Spanish; this is one whole sentence's messages in English.
+    [Test]
+    public void AnOpposingPokemonInEnglish()
+    {
+        var parts = new[]
+        {
+            "Brasa",
+            Messages.Text(MessageId.Level, "en", 5),
+            Messages.Text(MessageId.Female, "en"),
+            Messages.Text(MessageId.Percent, "en", 83),
+            Messages.Text(MessageId.Poisoned, "en"),
+            Messages.Text(MessageId.Caught, "en"),
+        };
+        var sentence = parts.Aggregate((first, second) => Messages.Text(MessageId.Joined, "en", first, second));
+
+        Assert.That(
+            Messages.Text(MessageId.Sentences, "en", sentence, Messages.Text(MessageId.Male, "en")),
+            Is.EqualTo("Brasa, level 5, female, 83 percent, poisoned, caught. male"));
+    }
 }

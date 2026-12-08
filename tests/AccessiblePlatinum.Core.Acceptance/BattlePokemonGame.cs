@@ -151,21 +151,8 @@ public sealed class BattlePokemonGame
         }
     }
 
-    // For the unit tests: raw bytes written into the boxes as they are.
-
+    /// <summary>For the unit tests: the box points elsewhere, as the battle writes it, until the next change.</summary>
     public void PointBoxElsewhere(string name) => _memory.WriteUInt32(BoxAddress(_boxes.IndexOf(Opposing(name))) + 0x0C, BattleAddress + 4);
-
-    public void SetBar(string name, int state, int hp, int maximum, int damage, int hpDrawn)
-    {
-        var box = Opposing(name);
-        box.State = (byte)state;
-        box.Moving = false;
-        box.Hp = hp;
-        box.MaximumHp = maximum;
-        box.Damage = damage;
-        box.HpDrawn = hpDrawn;
-        Write();
-    }
 
     private static Box PlayerBox(byte type) => new(new Shown("Hojas", 9, "female", 30, "none"), type);
 
@@ -197,7 +184,8 @@ public sealed class BattlePokemonGame
     {
         Fill(BattlersAddress + ((uint)battler * BattlerLength), BattlerLength);
         var address = BoxAddress(battler);
-        _memory.Write(address, box.Moving ? (byte)1 : box.State);
+        // The box's state: 1 while the bar moves, 2 at rest.
+        _memory.Write(address, (byte)(box.Moving ? 1 : 2));
         _memory.WriteUInt32(address + 0x0C, BattleAddress);
         _memory.Write(address + 0x25, box.Type);
         _memory.WriteUInt32(address + 0x28, (uint)box.Hp);
@@ -275,7 +263,6 @@ public sealed class BattlePokemonGame
 
         public bool Moving { get; set; }
 
-        public byte State { get; set; } = 2;
 
         public bool Caught { get; set; }
 
