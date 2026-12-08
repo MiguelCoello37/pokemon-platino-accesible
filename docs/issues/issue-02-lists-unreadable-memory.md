@@ -18,12 +18,16 @@ Since ST-17 the start menu does the same (its review, finding 3, by the user's
 choice): with the memory unreadable it counts as closed, so its option stops,
 and T says nothing of it.
 
+Since ST-18 the overworld's Yes/No does the same: with the memory unreadable
+it counts as closed, so its answer stops, and T says nothing of it.
+
 ## Root cause
 
 `RowanLists.Find` returns no list both when the running screen has none and
 when `RowanScreen.TryRead` can't read the memory
 (`src/AccessiblePlatinum.Core/RowanLists.cs`). `StartMenu.Find` returns no
-menu in both cases too (`src/AccessiblePlatinum.Core/StartMenu.cs`).
+menu in both cases too (`src/AccessiblePlatinum.Core/StartMenu.cs`), and
+`OverworldYesNo.Find` no Yes/No (`src/AccessiblePlatinum.Core/OverworldYesNo.cs`).
 
 ## Workaround
 

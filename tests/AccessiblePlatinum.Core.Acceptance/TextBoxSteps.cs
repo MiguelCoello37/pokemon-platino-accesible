@@ -168,6 +168,17 @@ public sealed class TextBoxSteps
         Assert.That(_speech.SilencedAfter(_speech.Said.Count - 1), Is.True, $"\"{text}\" wasn't stopped");
     }
 
+    // The silence fell between the two, and nothing else was said between them.
+    [Then("{string} stops being spoken before {string}")]
+    public void ThenStopsBeingSpokenBefore(string text, string next)
+    {
+        var heard = _speech.Said.FindLastIndex(s => s.Text == text);
+        Assert.That(heard, Is.GreaterThanOrEqualTo(0), $"\"{text}\" wasn't said");
+        Assert.That(heard + 1, Is.LessThan(_speech.Said.Count), $"nothing was said after \"{text}\"");
+        Assert.That(_speech.Said[heard + 1].Text, Is.EqualTo(next), $"the next thing said after \"{text}\"");
+        Assert.That(_speech.Silences, Does.Contain(heard + 1), $"\"{text}\" wasn't stopped before \"{next}\"");
+    }
+
     [Then("{string} interrupts {string}")]
     public void ThenInterrupts(string later, string earlier)
     {

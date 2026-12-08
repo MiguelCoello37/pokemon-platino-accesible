@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace AccessiblePlatinum.Core.Acceptance;
 
@@ -8,7 +10,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// their texts. Addresses and offsets are plain numbers here on purpose, as for the
 /// text boxes (plan core/st-09, section 1).
 /// </summary>
-public sealed class ListGame
+public sealed class ListGame : IMenuGame
 {
     public const ushort ButtonA = 0x01;
     public const ushort ButtonB = 0x02;
@@ -49,8 +51,17 @@ public sealed class ListGame
         _frames = frames;
     }
 
+    /// <summary>Whether the list is on screen, as far as the scenario has gone.</summary>
+    public bool IsOnScreen { get; private set; }
+
     /// <summary>The text of the selected option.</summary>
     public string Selected => _options[_selected];
+
+    public int IndexOf(string option)
+    {
+        var index = _options.ToList().IndexOf(option);
+        return index >= 0 ? index : throw new ArgumentException($"\"{option}\" isn't one of the list's options");
+    }
 
     /// <summary>
     /// The list appears under the question: the question's text printer ends with
@@ -70,6 +81,7 @@ public sealed class ListGame
         WriteScreen(RowanScreenAddress, listOpen: true);
         _memory.WriteUInt32(ScreenDataAddress, RowanScreenAddress);
         _frames.Frame();
+        IsOnScreen = true;
     }
 
     /// <summary>
@@ -121,6 +133,7 @@ public sealed class ListGame
         WriteScreen(RowanScreenAddress, listOpen: false);
         _frames.SetButtons(button, button, button);
         _frames.Frame();
+        IsOnScreen = false;
     }
 
     /// <summary>
@@ -136,6 +149,8 @@ public sealed class ListGame
         {
             _frames.Frame();
         }
+
+        IsOnScreen = false;
     }
 
     /// <summary>Frames pass with nothing changed and nothing pressed.</summary>

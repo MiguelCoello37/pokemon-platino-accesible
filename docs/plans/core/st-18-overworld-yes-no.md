@@ -132,14 +132,14 @@ its first save asks once, so the two questions need a second save.
 
 ## 6. Steps
 
-- [ ] 1 — The steps and `OverworldYesNoGame`. With `ACCESSIBLE_PLATINUM_RUN_PENDING=1`, ST-18's scenarios are red
+- [x] 1 — The steps and `OverworldYesNoGame`. With `ACCESSIBLE_PLATINUM_RUN_PENDING=1`, ST-18's scenarios are red
   because no answer is heard; the rest is green.
-- [ ] 2 — `OverworldTask` and `Menus` out of `StartMenu`, and `ListSpeech` with its `Func<ListView?>`: no change in
+- [x] 2 — `OverworldTask` and `Menus` out of `StartMenu`, and `ListSpeech` with its `Func<ListView?>`: no change in
   what is said.
-- [ ] 3 — `OverworldYesNo` and its `ListSpeech` in `GameSpeech`, after each frame and in `Repeat()`: criteria 1 to 5
+- [x] 3 — `OverworldYesNo` and its `ListSpeech` in `GameSpeech`, after each frame and in `Repeat()`: criteria 1 to 5
   green.
-- [ ] 4 — `StopIfClosed()`: all green. `dotnet test` and `dotnet format --verify-no-changes` clean.
-- [ ] 5 — The glossary's "list", a line in ISSUE-02, and a section in `stack.md` with the checks by ear.
+- [x] 4 — `StopIfClosed()`: all green. `dotnet test` and `dotnet format --verify-no-changes` clean.
+- [x] 5 — The glossary's "list", a line in ISSUE-02, and a section in `stack.md` with the checks by ear.
 - [ ] 6 — On Windows: the launcher built, the end-to-end suite green, and the checks by ear with the user.
 
 ## 7. Open questions
@@ -156,6 +156,13 @@ The tech lead's, on 2026-12-08. The trace left no choice that changes what the s
   small reads, and Rowan's path stays as it is.
 
 ## 9. Implementation
+
+- **The fakes share `IMenuGame`** (start menu, Rowan's lists, the Yes/No): `ListSteps` acts on the first on screen,
+  and falls back to Rowan's list as before. `ListGame` gained `IsOnScreen` and `IndexOf`, which left the steps.
+- **`StartMenuGame` writes the whole `Menu`** (0x18 bytes, it wrote 0x0C): `Menus` reads up to `cursorPos`, at
+  0x15, for both menus. The real `Menu` is that long, so nothing in the core changed for it.
+- **`MenuFields`** holds what `Menus.Read` returns, in a file of its own, as `ListView`; the plan named no type.
+- **The steps escape the slash** of "Yes/No" (`Yes\/No`): in a Cucumber expression `/` is an alternative.
 
 ## 10. Review
 

@@ -11,7 +11,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// and states are plain numbers here on purpose, as for the lists (plan core/st-17,
 /// section 1).
 /// </summary>
-public sealed class StartMenuGame
+public sealed class StartMenuGame : IMenuGame
 {
     public const ushort ButtonX = 0x400;
 
@@ -34,7 +34,7 @@ public sealed class StartMenuGame
     private const uint ScreenLength = 0x48;
     private const uint TaskLength = 0x1C;
     private const uint StartMenuLength = 0x38;
-    private const uint MenuLength = 0x0C;
+    private const uint MenuLength = 0x18;
     private const byte Filler = 0xA5;
 
     // StartMenu's states, as the trace of the player's game saw them (plan core/st-17, section 1).

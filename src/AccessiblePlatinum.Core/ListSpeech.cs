@@ -1,24 +1,37 @@
+using System;
+
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
-/// Says the selected option of the list on screen and its position, when the list
+/// Says the selected option of a list on screen and its position, when the list
 /// appears and each time the selection moves or the player presses past either
 /// end; says it again when asked. Keeps the list it saw in the last frame.
 /// </summary>
 internal sealed class ListSpeech
 {
-    private readonly IMemory _memory;
-    private readonly AddressTable _addresses;
+    private readonly Func<ListView?> _find;
     private readonly ISpeech _speech;
     private readonly string _language;
     private ListView? _list;
 
-    public ListSpeech(IMemory memory, AddressTable addresses, ISpeech speech, string language)
+    /// <param name="find">Where the list is: the one on screen, or null.</param>
+    public ListSpeech(Func<ListView?> find, ISpeech speech, string language)
     {
-        _memory = memory;
-        _addresses = addresses;
+        _find = find;
         _speech = speech;
         _language = language;
+    }
+
+    /// <summary>
+    /// Stops the option being spoken when the list seen in the last frame has
+    /// closed. Called before the text boxes, so it never cuts the page that follows.
+    /// </summary>
+    public void StopIfClosed()
+    {
+        if (_list is not null && _find() is null)
+        {
+            _speech.Silence();
+        }
     }
 
     /// <summary>
@@ -28,7 +41,7 @@ internal sealed class ListSpeech
     public bool AfterFrame(Buttons pressed)
     {
         var previous = _list;
-        _list = RowanLists.Find(_memory, _addresses);
+        _list = _find();
         if (_list is null)
         {
             return true;

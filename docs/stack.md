@@ -180,6 +180,19 @@ Since ST-17 the selected option of the [start menu](glossary/start-menu.md) is h
 
 The end-to-end suite has no scenario for it: it presses no keys.
 
+### Hear the Yes/No of saving and of conversations
+
+Since ST-18 the selected answer of the overworld's Yes/No is heard after the question, with its position, as in Rowan's [lists](glossary/list.md); answering stops it. From the launcher, with NVDA. Saving replaces the saved game: first copy `NDS/SaveRAM` from the launcher's BizHawk folder, and put it back with BizHawk closed at the end. The save state in slot 3 (F3) is in Twinleaf Town and holds no saved game: its first save asks once, the second asks twice. BizHawk's default key for the game's X is S; A is X, and B is Z:
+
+1. F3, S, GUARDAR: the question whole, then "SÍ, 1 de 2", as a word and not spelled. Up: again. Down: "NO, 2 de 2". T: the question and the answer.
+2. X on NO: the answer stops, and the start menu's GUARDAR is heard.
+3. GUARDAR and X on SÍ: the pages after it are heard whole, to the end.
+4. GUARDAR again: "SÍ, 1 de 2" after each of the two questions.
+5. A question, and Z while the answer is heard: it stops.
+6. The nurse of a Pokémon Center, answered Yes and No.
+
+The end-to-end suite has no scenario for it: it presses no keys.
+
 ### Hear the places
 
 Since ST-19 J, K and L go through the [places](glossary/place.md) of the map: L the next one further away, J the one before, K the selected one again, each with the steps to its door. From the launcher, with NVDA, and the save state in slot 3 (F3), outside in Twinleaf Town. The game's directions are BizHawk's arrow keys:

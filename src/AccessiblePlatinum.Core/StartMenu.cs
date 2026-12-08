@@ -10,14 +10,6 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal static class StartMenu
 {
-    // FieldSystem: the running task (a pointer).
-    private const uint TaskOffset = 0x10;
-
-    // FieldTask: its data (a pointer), here the StartMenu, and the FieldSystem it runs in (a pointer).
-    private const int TaskDataOffset = 0x0C;
-    private const int TaskFieldSysOffset = 0x18;
-    private const int TaskLength = 0x1C;
-
     // StartMenu: its window first, inside it; the menu (a pointer), the options (a pointer), the selected
     // option (2 bytes), the state (2 bytes), and which option each one is (a byte each).
     private const int MenuOffset = 0x20;
@@ -26,12 +18,6 @@ internal static class StartMenu
     private const int StateOffset = 0x2A;
     private const int OptionIdsOffset = 0x30;
     private const int StartMenuLength = 0x37;
-
-    // Menu: the options (a pointer), the window (a pointer), how many options (a byte).
-    private const int ChoicesOffset = 0x00;
-    private const int WindowOffset = 0x04;
-    private const int CountOffset = 0x0A;
-    private const int MenuLength = 0x0B;
 
     /// <summary>The most options the start menu has: Pokédex, Pokémon, Bag, trainer card, save, options and exit.</summary>
     private const int MaxOptions = 7;
@@ -51,19 +37,11 @@ internal static class StartMenu
     /// </summary>
     public static StartMenuView? Find(IMemory memory, AddressTable addresses)
     {
-        if (!MainRam.TryReadPointer(memory, addresses.ScreenData, out var screen)
-            || !MainRam.TryReadPointer(memory, screen + TaskOffset, out var task))
+        if (!OverworldTask.TryFind(memory, addresses, out _, out var startMenu))
         {
             return null;
         }
 
-        var taskBytes = new byte[TaskLength];
-        if (!memory.TryReadBytes(task, taskBytes) || LittleEndian.UInt32(taskBytes, TaskFieldSysOffset) != screen)
-        {
-            return null;
-        }
-
-        var startMenu = LittleEndian.UInt32(taskBytes, TaskDataOffset);
         var bytes = new byte[StartMenuLength];
         if (!MainRam.Contains(startMenu) || !memory.TryReadBytes(startMenu, bytes))
         {
@@ -71,20 +49,18 @@ internal static class StartMenu
         }
 
         var state = LittleEndian.UInt16(bytes, StateOffset);
-        var menu = LittleEndian.UInt32(bytes, MenuOffset);
         var options = LittleEndian.UInt32(bytes, OptionsOffset);
         var selected = LittleEndian.UInt16(bytes, CursorPosOffset);
-        var menuBytes = new byte[MenuLength];
         if ((state != StateChoosing && state != StateFadingIn)
-            || !MainRam.Contains(menu) || !MainRam.Contains(options) || !memory.TryReadBytes(menu, menuBytes))
+            || !MainRam.Contains(options)
+            || Menus.Read(memory, LittleEndian.UInt32(bytes, MenuOffset)) is not { } menu)
         {
             return null;
         }
 
-        var count = menuBytes[CountOffset];
-        if (LittleEndian.UInt32(menuBytes, WindowOffset) != startMenu
-            || LittleEndian.UInt32(menuBytes, ChoicesOffset) != options
-            || count > MaxOptions || selected >= count
+        if (menu.Window != startMenu
+            || menu.Choices != options
+            || menu.Count > MaxOptions || selected >= menu.Count
             || StringLists.ReadOption(memory, options, selected) is not { } characters)
         {
             return null;

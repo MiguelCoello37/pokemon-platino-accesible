@@ -12,6 +12,7 @@ internal sealed class GameSpeech
     private readonly ActionsMenuSpeech _actionsMenu;
     private readonly TextBoxSpeech _textBoxes;
     private readonly ListSpeech _lists;
+    private readonly ListSpeech _yesNo;
     private readonly PokeBallWait _pokeBall;
     private readonly PlaceSpeech _places;
     private readonly BattlePokemonSpeech _opposing;
@@ -29,7 +30,8 @@ internal sealed class GameSpeech
         _presses = new NewPresses(memory, addresses);
         _startMenu = new StartMenuSpeech(memory, addresses, speech, language);
         _textBoxes = new TextBoxSpeech(memory, addresses, speech);
-        _lists = new ListSpeech(memory, addresses, speech, language);
+        _lists = new ListSpeech(() => RowanLists.Find(memory, addresses), speech, language);
+        _yesNo = new ListSpeech(() => OverworldYesNo.Find(memory, addresses), speech, language);
         _pokeBall = new PokeBallWait(memory, addresses, speech, touchScreen, touchKey, language);
     }
 
@@ -51,8 +53,10 @@ internal sealed class GameSpeech
         var spoken = _startMenu.AfterFrame();
         spoken &= _movesMenu.AfterFrame();
         spoken &= _actionsMenu.AfterFrame();
+        _yesNo.StopIfClosed();
         spoken &= _textBoxes.AfterFrame(pressed);
         spoken &= _lists.AfterFrame(pressed);
+        spoken &= _yesNo.AfterFrame(pressed);
         _places.AfterFrame();
         return _pokeBall.AfterFrame() && spoken;
     }
@@ -72,6 +76,7 @@ internal sealed class GameSpeech
 
         var spoken = _textBoxes.RepeatPage();
         spoken &= _lists.Repeat();
+        spoken &= _yesNo.Repeat();
         return _pokeBall.Repeat() && spoken;
     }
 
