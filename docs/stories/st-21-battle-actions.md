@@ -1,6 +1,7 @@
 ---
 id: ST-21
 state: ready
+holder: tech-lead-st-21
 scenarios: tests/features/battle.feature
 ---
 # ST-21 — Hear Fight, Bag, Pokémon and Run in a battle
