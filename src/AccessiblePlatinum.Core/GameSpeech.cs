@@ -53,6 +53,7 @@ internal sealed class GameSpeech
         var spoken = _startMenu.AfterFrame();
         spoken &= _movesMenu.AfterFrame();
         spoken &= _actionsMenu.AfterFrame();
+        // Only the Yes/No stops when it closes: the next page interrupts Rowan's lists (plan core/st-18, D2).
         _yesNo.StopIfClosed();
         spoken &= _textBoxes.AfterFrame(pressed);
         spoken &= _lists.AfterFrame(pressed);

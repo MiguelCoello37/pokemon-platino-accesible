@@ -95,6 +95,8 @@ Rowan's lists never call `StopIfClosed()`: ST-09 says the next page interrupts t
 - **The answers are in capitals** ("SÍ", "NO"). A voice could spell one. Checked by ear; if one is spelled, it goes
   back to the product owner.
 - **Other scripts use the same Yes/No** (day care, link rooms…): they are heard too, as conversations.
+  Shops and the PC aren't: they run their own screens, not a script's `ShowYesNoMenu` (review, finding 14). A shop
+  question that went through a conversation would be heard; checked by ear if one turns up.
 - **A save state loaded with the Yes/No open over another with the same answer selected** says nothing. T says it.
 - **ST-21, in progress, also edits `GameSpeech`, `FakeSpeech` and `TextBoxSteps`**: whichever lands second rebases.
 
@@ -161,10 +163,40 @@ The tech lead's, on 2026-12-08. The trace left no choice that changes what the s
   and falls back to Rowan's list as before. `ListGame` gained `IsOnScreen` and `IndexOf`, which left the steps.
 - **`StartMenuGame` writes the whole `Menu`** (0x18 bytes, it wrote 0x0C): `Menus` reads up to `cursorPos`, at
   0x15, for both menus. The real `Menu` is that long, so nothing in the core changed for it.
-- **`MenuFields`** holds what `Menus.Read` returns, in a file of its own, as `ListView`; the plan named no type.
+- **`MenuView`** holds what `Menus.Read` returns, in a file of its own, as `ListView`; the plan named no type.
 - **The steps escape the slash** of "Yes/No" (`Yes\/No`): in a Cucumber expression `/` is an alternative.
+- **`OverworldTask.TryReadBgConfig`** reads the `FieldSystem`'s `bgConfig` for the window check, beside the task; and
+  `OverworldYesNo.Find` also checks that the `Menu`'s options and window are in main RAM, for the freed `Menu` that
+  saving reuses (section 1).
+- **ST-17 is legacy** in the adapter, and its plan cites `StartMenu.cs:54` for the state check that was at line 79:
+  this story moved the task and the `Menu` out of `StartMenu` (the user's choice, as ST-21 did for ST-20 and ST-24).
+- **The fake shows the reused `Menu`** for a frame before the second question, with pointers outside main RAM, as the
+  trace saw; not right after the answer, where the whole `Menu` with an empty window guards D1.
 
 ## 10. Review
+
+Over `9e5c75b...4ce1b7a`, by the generic review and the reviewer, on 2026-12-08. The user decided
+finding 14 and left the rest to the developer.
+
+| # | Source | Kind | Where | Finding | Action and outcome |
+|---|---|---|---|---|---|
+| 1 | generic-standards | judgement | `OverworldYesNoGame.cs`, `ListGame.cs`, `StartMenuGame.cs` | `IndexOf`, `Fill` and the `FieldSystem` and task writers repeat across the fakes. | justify: each fake keeps its own plain numbers on purpose, so a wrong one doesn't hide behind a shared one — done |
+| 2 | generic-standards | judgement | `OverworldTask.cs:26` | `TryFind` gives two bare `uint`s, unlike `Menus.Read`. | justify: the `TryX` shape of `RowanScreen.TryRead`; `StartMenu` needs only one of them — done |
+| 3 | generic-standards | judgement | `MenuFields.cs` | The name says nothing beyond "fields". | fix: `MenuView`, as `ListView` and `StartMenuView` — done |
+| 4 | generic-standards | judgement | `GameSpeech.cs:56` | Only the Yes/No calls `StopIfClosed()`, with no why. | fix: a comment citing D2 — done |
+| 5 | generic-standards | judgement | `ListSpeech.cs` | The Yes/No is looked for twice a frame. | justify: D4 — done |
+| 6 | generic-standards | judgement | `ListSteps.cs:24` | `MenuOnScreen` falls back to Rowan's list. | justify: his steps after a list has gone acted on it before — done |
+| 7 | generic-standards | judgement | `ListSteps.cs:50` | The step for a press past the end acts on any menu on screen. | justify: section 5 asks for it — done |
+| 8 | generic-spec | judgement | `.claude/sanchin.yaml`, ST-17's plan | ST-17 made legacy and its citation moved, not in section 9. | fix: recorded in section 9 — done |
+| 9 | generic-spec | judgement | `GameSpeech.cs` | No scenario holds `StopIfClosed()` before the text boxes: the page starts 2 frames after the answer. | justify: the trace's 2 frames, which a faithful fake keeps; the order is D4's, and its comment says so — done |
+| 10 | generic-spec | judgement | `OverworldYesNoGame.Answer` | With no more text, no scenario holds the cut in the press frame. | justify: 2 frames later can't be heard, as ST-17's finding 1; T after the answer guards the window check — done |
+| 11 | generic-spec | judgement | `OverworldYesNoGame.cs` | Between two questions the fake keeps the `Menu` whole; the trace saw it reused. | fix: a frame with the reused `Menu` before the second question — done |
+| 12 | generic-standards | judgement | `OverworldYesNo.cs` | No scenario for what `Find` rejects. | justify: told by its structures as ST-17's D1, checked by ear — done |
+| 13 | spec | judgement | `OverworldTask.cs:44`, `OverworldYesNo.cs` | `TryReadBgConfig` and the main-RAM checks aren't in section 9. | fix: recorded in section 9 — done |
+| 14 | spec | judgement | `OverworldYesNo.cs:31` | A shop's or the PC's Yes/No could be heard, against the story's scope. | justify: they run their own screens; a line in section 4 (the user's choice) — done |
+| 15 | standards-core | hard | `menus.feature` | The story's scenarios still carry `@pending`. | contest: delivery §3.2 drops the tag in the close commit — done |
+| 16 | standards-core | judgement | `docs/glossary/list.md` | "Yes/No" and "answer" have no entry. | fix: the list's entry says a Yes/No's two options are its answers — done |
+| 17 | standards-core | judgement | `OverworldYesNo.cs:18` | The `Window` offset doesn't cite its layout. | fix: cites `include/bg_window.h` — done |
 
 ## 11. Retro
 

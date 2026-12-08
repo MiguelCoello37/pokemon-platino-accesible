@@ -15,7 +15,7 @@ internal static class OverworldYesNo
     private const int CtrlUiOffset = 0x24;
     private const int ScriptManagerLength = 0x28;
 
-    // Window: its BgConfig (a pointer), the overworld's while open, 0 once answered.
+    // Window (include/bg_window.h): its BgConfig (a pointer), the overworld's while open, 0 once answered.
     private const uint WindowBgConfigOffset = 0x00;
 
     private const int Answers = 2;

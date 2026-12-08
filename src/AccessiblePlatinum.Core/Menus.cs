@@ -17,7 +17,7 @@ internal static class Menus
     private const int Length = 0x16;
 
     /// <summary>The `Menu` at `address`; null when it isn't in main RAM or can't be read. Its pointers aren't checked.</summary>
-    public static MenuFields? Read(IMemory memory, uint address)
+    public static MenuView? Read(IMemory memory, uint address)
     {
         var bytes = new byte[Length];
         if (!MainRam.Contains(address) || !memory.TryReadBytes(address, bytes))
@@ -25,7 +25,7 @@ internal static class Menus
             return null;
         }
 
-        return new MenuFields(
+        return new MenuView(
             LittleEndian.UInt32(bytes, ChoicesOffset),
             LittleEndian.UInt32(bytes, WindowOffset),
             bytes[CountOffset],

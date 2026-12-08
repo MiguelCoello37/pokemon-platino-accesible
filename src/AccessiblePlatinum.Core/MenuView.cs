@@ -1,9 +1,9 @@
 namespace AccessiblePlatinum.Core;
 
 /// <summary>What a `Menu` holds: where its options and window are, how many options, and the selected one.</summary>
-internal sealed class MenuFields
+internal sealed class MenuView
 {
-    public MenuFields(uint choices, uint window, int count, int cursorPos)
+    public MenuView(uint choices, uint window, int count, int cursorPos)
     {
         Choices = choices;
         Window = window;

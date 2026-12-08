@@ -41,6 +41,7 @@ public sealed class OverworldYesNoGame : IMenuGame
     private readonly GameFrames _frames;
     private IReadOnlyList<string> _options = Array.Empty<string>();
     private int _selected;
+    private bool _answered;
 
     public OverworldYesNoGame(FakeMemory memory, TextBoxGame game, GameFrames frames)
     {
@@ -65,6 +66,12 @@ public sealed class OverworldYesNoGame : IMenuGame
         }
 
         _frames.ReleaseButtons();
+        if (_answered)
+        {
+            WriteReusedMenu();
+            _frames.Frame();
+        }
+
         _options = options;
         _selected = selected;
         FakeOptions.Write(_memory, OptionsAddress, FirstOptionTextAddress, options);
@@ -99,6 +106,7 @@ public sealed class OverworldYesNoGame : IMenuGame
         _frames.SetButtons(button, button, button);
         _frames.Frame();
         IsOnScreen = false;
+        _answered = true;
 
         _frames.SetButtons(0, button, 0);
         _frames.Frame();
@@ -151,6 +159,14 @@ public sealed class OverworldYesNoGame : IMenuGame
         _memory.WriteUInt32(MenuAddress + 0x04, WindowAddress);
         _memory.Write(MenuAddress + 0x0A, (byte)_options.Count);
         _memory.Write(MenuAddress + 0x15, (byte)_selected);
+    }
+
+    // Before the next question, the freed Menu is reused while saving: its pointers become numbers outside main RAM.
+    private void WriteReusedMenu()
+    {
+        WriteMenu();
+        _memory.WriteUInt32(MenuAddress + 0x00, 0x0000_1234);
+        _memory.WriteUInt32(MenuAddress + 0x04, 0x0000_5678);
     }
 
     // Window: bgConfig (a pointer) at 0x00, the FieldSystem's while open, 0 once emptied.
