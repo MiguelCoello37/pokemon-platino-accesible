@@ -1,6 +1,7 @@
 ---
 id: ST-27
 state: ready
+holder: tech-lead
 scenarios: tests/features/bag.feature
 ---
 # ST-27 — Hear the items of the Bag
