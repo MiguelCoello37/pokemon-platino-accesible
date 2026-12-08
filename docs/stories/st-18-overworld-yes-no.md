@@ -3,6 +3,7 @@ id: ST-18
 state: ready
 holder: tech-lead-st-18
 scenarios: tests/features/menus.feature
+plan: docs/plans/core/st-18-overworld-yes-no.md
 ---
 # ST-18 — Hear the Yes/No of saving and of conversations
 
@@ -18,6 +19,8 @@ Saving and conversations share one Yes/No: it starts on Yes, doesn't go round,
 and B answers No. Saving over a saved game asks twice, first whether to save
 and then whether to overwrite (`scrcmd.c`, `menu.c` and `common.s` in
 `pret/pokeplatinum`).
+
+**Plans:** [core](../plans/core/st-18-overworld-yes-no.md)
 
 ## Gherkin
 

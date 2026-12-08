@@ -293,6 +293,6 @@ Feature: Menus
     Given the overworld's Yes/No appears with the options "Vale" and "Paso", with "Vale" selected
     And the player is still hearing "Vale, 1 de 2"
     When the player presses A, the overworld's Yes/No closes and the game starts the page "Hoy hace sol"
-    Then "Vale, 1 de 2" stops being spoken
+    Then "Vale, 1 de 2" stops being spoken before "Hoy hace sol"
     And the last thing the player hears is "Hoy hace sol"
     And nothing interrupted "Hoy hace sol"

@@ -1,0 +1,180 @@
+# Plan — The core says the selected answer of the overworld's Yes/No (ST-18)
+
+[Docs](../../index.md) · [Plans](../index.md)
+
+**Story:** [ST-18 — Hear the Yes/No of saving and of conversations](../../stories/st-18-overworld-yes-no.md) · **Other plans:** none: the tool gets no new key, and `ISpeech` already speaks and stops
+
+## 1. Current state
+
+- `ListSpeech` already follows criteria 1 to 5 for Rowan's lists, but finds only his
+  (`src/AccessiblePlatinum.Core/ListSpeech.cs:33`), and doesn't stop the option when the list closes.
+- `GameSpeech` runs the lists after the text boxes (`src/AccessiblePlatinum.Core/GameSpeech.cs:51`). Criterion 6
+  needs the silence before them, or it would cut the page that follows.
+- `StartMenu` holds the way to the overworld's running task and the layout of a `Menu`
+  (`src/AccessiblePlatinum.Core/StartMenu.cs:14`). The Yes/No needs both.
+
+### How the game shows the Yes/No
+
+Read in `pret/pokeplatinum` (commit `79f40c4`: `src/scrcmd.c`, `src/menu.c`, `src/bg_window.c`,
+`src/script_manager.c` and their headers):
+
+- Scripts run as the overworld's task, whose data is a `ScriptManager`. Its `ctrlUI` is the Yes/No's `Menu`.
+  Only `ShowYesNoMenu` writes it. The nurse and saving both use that command.
+- Answering frees the `Menu` and leaves `ctrlUI` pointing at it. It also empties its window: `bgConfig` goes to 0.
+  **So the window tells open from closed, not `ctrlUI`.**
+- No new address is needed: `AddressTable.ScreenData` leads to the `FieldSystem`, as in ST-17.
+
+| Structure | Field | Offset |
+|---|---|---|
+| `FieldSystem` | `bgConfig` (pointer) | `0x08` |
+| | `task` (pointer); its `env` at `0x0C` and `fieldSys` at `0x18`, as in ST-17 | `0x10` |
+| `ScriptManager` | `magic` (4 bytes): `0x3643F` | `0x00` |
+| | `ctrlUI` (pointer): a `Menu`, 0 until the script's first Yes/No | `0x24` |
+| `Menu` | `choices` (pointer): a `StringList` | `0x00` |
+| | `window` (pointer) | `0x04` |
+| | `ySize` (1 byte): how many options, here 2 | `0x0A` |
+| | `cursorPos` (1 byte): the selected option, from 0 | `0x15` |
+| `Window` | `bgConfig` (pointer): the `FieldSystem`'s while open, 0 once closed | `0x00` |
+
+### In the user's ROM
+
+Traced on 2026-12-08, frame by frame, on a hidden BizHawk 2.11.1 with its own save folder, from a copy of the save
+state in slot 3. Every offset is as in the decompilation.
+
+- The question's text printer went, and 4 frames later the Yes/No was there, with "SÍ" selected. The question's text
+  box stayed on screen throughout, by `TextBoxPlace`'s own check: T will find its page.
+- A press and its move are seen in the same frame. Up on Yes, down on No and left moved nothing. Down held for 80
+  frames moved once.
+- A and B: the window was empty in the frame of the press.
+- Answering No opened the start menu again: it can be chosen from 8 frames after the press.
+- Answering Yes: the next page started 2 frames after the press.
+- Saving over a saved game: the second Yes/No came 59 frames after the first answer, **at the same addresses**. It
+  was seen closed in every frame between.
+- Once closed, the freed `Menu` is reused while saving: its pointers become numbers outside main RAM.
+- The nurse wasn't traced: no save state is beside one, and her script uses the same command.
+
+## 2. Design
+
+### Modules
+
+- `OverworldTask` (new, static) — out of `StartMenu`: the `FieldSystem` and its running task's data, when the task
+  points back to it. `StartMenu` uses it.
+- `Menus` (new, static) — out of `StartMenu`: the layout of a `Menu`, beside `ListMenus`: options, window, how many,
+  and the selected one. `StartMenu` uses the first three, and keeps its own `cursorPos`.
+- `OverworldYesNo` (new, static) — `static ListView? Find(IMemory, AddressTable)`. It accepts the `Menu` only if the
+  task's data starts with `magic`, its window's `bgConfig` is the `FieldSystem`'s, it has 2 options and the selected
+  one is one of them. Null otherwise, or when anything can't be read.
+- `ListSpeech` — takes where its list is, a `Func<ListView?>`, in place of the memory and the addresses. What it says
+  after each frame and with T doesn't change. New: `void StopIfClosed()`, which calls `Silence()` when the last frame
+  had a list and now there is none.
+
+### The order
+
+`GameSpeech` has two `ListSpeech`: Rowan's lists and the overworld's Yes/No.
+
+1. `AfterFrame()`: the Yes/No's `StopIfClosed()` goes with the menus, before the text boxes; its `AfterFrame(pressed)`
+   goes after them, beside Rowan's.
+2. `Repeat()`: the page, Rowan's list, the Yes/No, the prompt. At most one of the two lists is ever on screen.
+
+Rowan's lists never call `StopIfClosed()`: ST-09 says the next page interrupts them, and this story doesn't change it
+(D2).
+
+## 3. Constitution checklist
+
+- atdd: ok — the story's nine scenarios; no unit test
+- core-puro: ok — only `IMemory` and `ISpeech`
+- adaptadores-finos: n/a — no adapter changes
+- lenguaje-del-dominio: ok — it is a "list", whose glossary entry names the overworld's Yes/No too; the layout modules keep the game's names
+- fallos-esperados-sin-excepciones: ok — a Yes/No that can't be read is none, as for lists and the start menu; what T says then is ISSUE-02, which gets a line about it; speech that fails shows `SpeechUnavailable`
+- god-module: ok — where the Yes/No is and what is said of it are two modules; the task and the `Menu` leave `StartMenu`
+- magic-address: ok — no new address; the offsets and `magic` are named in their modules, citing the decompilation and the trace
+- literal-speech-text: ok — the answers are the game's text, in the existing `ListOption`
+
+## 4. Risks
+
+- **The answers are in capitals** ("SÍ", "NO"). A voice could spell one. Checked by ear; if one is spelled, it goes
+  back to the product owner.
+- **Other scripts use the same Yes/No** (day care, link rooms…): they are heard too, as conversations.
+- **A save state loaded with the Yes/No open over another with the same answer selected** says nothing. T says it.
+- **ST-21, in progress, also edits `GameSpeech`, `FakeSpeech` and `TextBoxSteps`**: whichever lands second rebases.
+
+## 5. Tests
+
+`tests/features/menus.feature`: the story's nine scenarios. None passes today: each needs an answer to be heard.
+
+### The steps
+
+- `OverworldYesNoGame` (new, beside `StartMenuGame`) writes §1's structures, with the other fields not zero. The page
+  before it stays on screen (`KeepPageOnScreenUnderAMenu`).
+- Closing: the button goes down and the window's `bgConfig` is 0 in the same frame, with `ctrlUI` and the `Menu`
+  whole. With no more text, the task goes 2 frames later. With a page, the page starts 2 frames later and the task
+  stays.
+- The second Yes/No is written at the same addresses as the first.
+- "The player presses … and … is selected" and "… and the selection doesn't move" (`ListSteps`) act on whichever menu
+  is on screen. With three of them, the fakes share an interface instead of one more branch.
+- "X stops being spoken before Y" (new, beside "X stops being spoken"): a silence came after X and before Y, and Y is
+  the next thing said. The existing step asks for X to be the last thing said, so it could never pass in "The page
+  after an answer is heard whole", which now uses the new one.
+
+### By ear (criterion 7)
+
+From the launcher, with NVDA. First copy `NDS/SaveRAM` from the launcher's BizHawk folder, and put it back with
+BizHawk closed at the end. The save state in slot 3 is now in Pueblo Hojaverde, outdoors, and holds no saved game:
+its first save asks once, so the two questions need a second save.
+
+1. Slot 3, X, GUARDAR: the question whole, then "SÍ, 1 de 2". Up: again. Down: "NO, 2 de 2". T: question and answer.
+2. A on NO: the answer stops, and the start menu's GUARDAR is heard.
+3. GUARDAR and A on SÍ: the pages after it are heard whole, to the end.
+4. GUARDAR again: "SÍ, 1 de 2" after each of the two questions.
+5. A question, and B with the answer being spoken: it stops.
+6. The nurse of a Pokémon Center, Yes and No. No save state is beside one: slots 4 and 6 are on a route, so walk from
+   there or ask the player for one.
+
+## 6. Steps
+
+- [ ] 1 — The steps and `OverworldYesNoGame`. With `ACCESSIBLE_PLATINUM_RUN_PENDING=1`, ST-18's scenarios are red
+  because no answer is heard; the rest is green.
+- [ ] 2 — `OverworldTask` and `Menus` out of `StartMenu`, and `ListSpeech` with its `Func<ListView?>`: no change in
+  what is said.
+- [ ] 3 — `OverworldYesNo` and its `ListSpeech` in `GameSpeech`, after each frame and in `Repeat()`: criteria 1 to 5
+  green.
+- [ ] 4 — `StopIfClosed()`: all green. `dotnet test` and `dotnet format --verify-no-changes` clean.
+- [ ] 5 — The glossary's "list", a line in ISSUE-02, and a section in `stack.md` with the checks by ear.
+- [ ] 6 — On Windows: the launcher built, the end-to-end suite green, and the checks by ear with the user.
+
+## 7. Open questions
+
+## 8. Decisions
+
+The tech lead's, on 2026-12-08. The trace left no choice that changes what the story says the player hears.
+
+- **D1** — The Yes/No is told by its structures (the script's `magic`, the window's `bgConfig`), not by the address of
+  the code that waits for it, as in ST-09's D2 and ST-17's D1.
+- **D2** — Only the overworld's Yes/No stops its answer when it closes. Rowan's lists stay as ST-09 says.
+- **D3** — One `ListSpeech` class for both lists, unlike ST-17's D4: here what is said, and when, is the same.
+- **D4** — `StopIfClosed()` looks for the list once more in the frame, instead of splitting `AfterFrame` in two: a few
+  small reads, and Rowan's path stays as it is.
+
+## 9. Implementation
+
+## 10. Review
+
+## 11. Retro
+
+### Planning
+
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: the cross-check found that "The page after an answer is heard whole" used a step that could never pass
+  there; its wording changed, not its meaning.
+- Gates: `scripts/sanchin check`.
+- Friction: the story calls slot 3 the player's house; the player has saved over it since. `scripts/sanchin claim`
+  still needs `--as` from the main checkout (as in ST-17).
+
+### Delivery
+
+- Corrections:
+- Repeated questions:
+- Escaped:
+- Gates:
+- Friction:
