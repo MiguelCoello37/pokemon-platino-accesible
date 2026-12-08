@@ -57,7 +57,7 @@ The end-to-end suite gets no scenario: it presses no keys. It must stay green.
 - [x] 2 — The check of §4, on a hidden BizHawk with the user's ROM: a temporary line in the tool writes to a file the
   game code at `0x0C` of the ROM, and it is `CPUS`. The line goes; the result goes in `bizhawk-memory.md`.
 - [x] 3 — `stack.md`: a "Hear the moves in a battle" section with the checks of §5.
-- [ ] 4 — On Windows: `dotnet format` of the tool, the end-to-end suite green, the launcher built, and the checks
+- [x] 4 — On Windows: `dotnet format` of the tool, the end-to-end suite green, the launcher built, and the checks
   with the user.
 
 ## 7. Open questions
@@ -77,11 +77,21 @@ None of its own: core plan, D2.
   [bizhawk-memory.md](../../implementation/bizhawk-memory.md).
 - **ST-02's findings T7 and T9** cited lines of `BizHawkMemory.cs` whose code moved to `BizHawkDomain.cs`; `check`
   failed on them, and they now cite the lines where that code is.
+- **Step 4.** The end-to-end suite passed 19 of 21: `TheGameHasTheFocusOnceItIsReady` and
+  `TheToolsWindowDoesntCoverTheGameOnceItIsReady` failed, the tool's window keeping the focus. They failed the same
+  on `main` without this story, run from the same session, so they were taken as Windows refusing the focus to a
+  window started from a background process, not as this change. The user checked the seven points of §5 by ear.
 
 ## 10. Review
+
+None of its own: the reviews' findings are in the [core plan](../core/st-20-battle-moves.md#10-review).
 
 ## 11. Retro
 
 ### Planning
 
 See the [core plan](../core/st-20-battle-moves.md#planning).
+
+### Delivery
+
+See the [core plan](../core/st-20-battle-moves.md#delivery).

@@ -6,14 +6,11 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// <summary>
 /// A battle's moves menu as the game keeps it: the running screen's data is the
 /// `BattleSystem`, which points to its `BattleSubscreen`, which points back and holds
-/// the moves, their PP, the menu's number and the cursor; and the words of the moves
-/// in the cartridge. Plain numbers, as in every fake (plan core/st-20, section 1).
+/// the moves, their PP, the menu's number and the cursor. The moves' words go in
+/// the cartridge. Plain numbers, as in every fake (plan core/st-20, section 1).
 /// </summary>
 public sealed class MovesMenuGame
 {
-    public const ushort ButtonRight = 0x10;
-    public const ushort ButtonLeft = 0x20;
-
     /// <summary>The option of the button to go back, after the four slots.</summary>
     public const int GoBack = 4;
 
@@ -26,15 +23,7 @@ public sealed class MovesMenuGame
     private const byte MovesMenu = 11;
     private const byte ActionsMenu = 1;
 
-    // The cartridge's files and banks in the Spanish Platinum.
-    private const int TextsFile = 379;
-    private const int MoveDataFile = 420;
-    private const int BattleTextsBank = 368;
-    private const int TypeNamesBank = 624;
-    private const int MoveNamesBank = 647;
-    private const int GoBackText = 929;
-
-    // Move numbers for the scenarios' moves, one after another from here.
+    // Not 0: a slot read as a move number would be heard as another move.
     private const int FirstMove = 16;
 
     private readonly FakeMemory _memory;
@@ -183,36 +172,15 @@ public sealed class MovesMenuGame
 
     private void WriteWords()
     {
-        var types = _slots.Select(slot => slot.Type).Where(type => type is not null).Distinct().ToList();
-        var names = new string?[FirstMove + _slots.Length];
-        var data = new List<byte[]>();
-        for (var move = 0; move < names.Length; move++)
+        var moves = new List<(int, string, string)>();
+        for (var slot = 0; slot < _slots.Length; slot++)
         {
-            var bytes = Enumerable.Repeat(Filler, 16).ToArray();
-            if (move >= FirstMove && _slots[move - FirstMove].Name is { } name)
+            if (_slots[slot] is { Name: { } name, Type: { } type })
             {
-                names[move] = name;
-                bytes[4] = (byte)types.IndexOf(_slots[move - FirstMove].Type);
+                moves.Add((FirstMove + slot, name, type));
             }
-
-            data.Add(bytes);
         }
 
-        var battleTexts = new string?[GoBackText + 1];
-        battleTexts[GoBackText] = _goBack;
-        var banks = new byte[MoveNamesBank + 1][];
-        for (var bank = 0; bank < banks.Length; bank++)
-        {
-            banks[bank] = bank switch
-            {
-                BattleTextsBank => FakeRom.Bank(battleTexts),
-                TypeNamesBank => FakeRom.Bank(types),
-                MoveNamesBank => FakeRom.Bank(names),
-                _ => FakeRom.Bank(new string?[] { "Otro texto" }),
-            };
-        }
-
-        _rom.SetFile(TextsFile, FakeRom.Archive(banks));
-        _rom.SetFile(MoveDataFile, FakeRom.Archive(data));
+        FakeMoveWords.Write(_rom, moves, _goBack);
     }
 }

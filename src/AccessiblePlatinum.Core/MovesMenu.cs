@@ -5,7 +5,9 @@ namespace AccessiblePlatinum.Core;
 /// screen's data, and points to its touch screen, a `BattleSubscreen`, which holds the
 /// menu (pret/pokeplatinum, commit 79f40c4: include/battle/battle_subscreen.h,
 /// include/struct_defs/battle_system.h, src/battle/battle_subscreen.c). The offsets
-/// are the ones a trace of the Spanish Platinum found (plan core/st-20, section 1).
+/// are the ones a trace of the Spanish Platinum found (plan core/st-20, section 1). A new
+/// ROM version checks the menu's number and the cursor first: they are 0x20 further than
+/// the decompilation suggests.
 /// </summary>
 internal static class MovesMenu
 {
@@ -30,6 +32,7 @@ internal static class MovesMenu
     private const int CursorRowOffset = 1;
     private const int CursorColumnOffset = 2;
     private const byte MovesMenuNumber = 11;
+    private const byte CursorShown = 1;
 
     // The two rows of moves, and under them the button to go back, which takes either column.
     private const int Columns = 2;
@@ -52,7 +55,7 @@ internal static class MovesMenu
         var cursor = new byte[CursorLength];
         var moves = new byte[MovesLength];
         if (!memory.TryReadBytes(subscreen + CursorOffset, cursor)
-            || cursor[CursorShownOffset] != 1 || cursor[CursorRowOffset] > GoBackRow || cursor[CursorColumnOffset] >= Columns
+            || cursor[CursorShownOffset] != CursorShown || cursor[CursorRowOffset] > GoBackRow || cursor[CursorColumnOffset] >= Columns
             || !memory.TryReadBytes(subscreen, moves)
             || LittleEndian.UInt32(moves, BattleSystemOffset) != battle)
         {

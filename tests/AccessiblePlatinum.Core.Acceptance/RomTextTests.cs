@@ -45,6 +45,18 @@ public sealed class RomTextTests
         Assert.That(RomText.Read(Rom(), file, bank, entry), Is.Null);
 
     [Test]
+    public void AnEntryThatGoesPastItsBankIsNull()
+    {
+        // The next bank follows, so without the check its bytes would be read as the rest of the text.
+        var bank = FakeRom.Bank(new[] { "Uno", "Pisotón" });
+        var rom = new FakeRom();
+        rom.SetFile(File, FakeRom.Archive(new[] { bank[..^4], FakeRom.Bank(new[] { "Otro texto largo" }) }));
+
+        Assert.That(RomText.Read(rom, File, bank: 0, entry: 1), Is.Null);
+        Assert.That(RomText.Read(rom, File, bank: 0, entry: 0), Is.Not.Null);
+    }
+
+    [Test]
     public void ACartridgeCutShortIsNull()
     {
         var rom = Rom();

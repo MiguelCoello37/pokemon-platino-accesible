@@ -12,6 +12,8 @@ public sealed class ListGame
 {
     public const ushort ButtonA = 0x01;
     public const ushort ButtonB = 0x02;
+    public const ushort ButtonRight = 0x10;
+    public const ushort ButtonLeft = 0x20;
     public const ushort ButtonUp = 0x40;
     public const ushort ButtonDown = 0x80;
 

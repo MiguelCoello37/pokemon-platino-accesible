@@ -68,7 +68,6 @@ public sealed class FakeRom : IRom
         archive.AddRange(UInt16(0));
         archive.AddRange(table);
 
-        // One directory, the root, with no names.
         archive.AddRange(Encoding.ASCII.GetBytes("BTNF"));
         archive.AddRange(UInt32(16));
         archive.AddRange(UInt32(4));

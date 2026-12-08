@@ -15,28 +15,24 @@ Feature: Battle
     And the button to go back says "Volver"
 
   # ST-20: AC 1, 2
-  @pending
   Scenario: The selected move is heard with its type and its PP
     When the moves menu appears with "top right" selected
     Then the last thing the player hears is "Pisotón, Barro, 12 de 40 PP"
     And the player hasn't heard "Soplido, Viento, 35 de 35 PP"
 
   # ST-20: AC 1
-  @pending
   Scenario: The moves menu interrupts what is being spoken
     Given the player is still hearing the page "Hoy hace sol"
     When the moves menu appears with "top left" selected
     Then "Soplido, Viento, 35 de 35 PP" interrupts "Hoy hace sol"
 
   # ST-20: AC 1
-  @pending
   Scenario: A move is heard once while nothing moves
     Given the moves menu appears with "top left" selected
     When time passes and the player presses nothing
     Then the player has heard "Soplido, Viento, 35 de 35 PP" 1 time
 
   # ST-20: AC 1, 2
-  @pending
   Scenario: The move is heard again in the next turn, with the PP it has left
     Given the moves menu appears with "top left" selected
     And the player has heard "Soplido, Viento, 35 de 35 PP" 1 time
@@ -45,13 +41,11 @@ Feature: Battle
     Then the last thing the player hears is "Soplido, Viento, 34 de 35 PP"
 
   # ST-20: AC 2
-  @pending
   Scenario: A move with no PP left
     When the moves menu appears with "top left" selected and 0 PP left
     Then the last thing the player hears is "Soplido, Viento, 0 de 35 PP"
 
   # ST-20: AC 3, 4
-  @pending
   Scenario Outline: Moving around the moves menu says the new option at once
     Given the moves menu appears with "<from>" selected
     And the player is still hearing "<before>"
@@ -71,7 +65,6 @@ Feature: Battle
       | bottom left | Vacío  | down  | go back      | Volver |
 
   # ST-20: AC 5
-  @pending
   Scenario Outline: A press at the edge of the moves menu says nothing
     Given the moves menu appears with "top left" selected
     And the player is still hearing "Soplido, Viento, 35 de 35 PP"
@@ -85,7 +78,6 @@ Feature: Battle
       | left |
 
   # ST-20: AC 6
-  @pending
   Scenario Outline: Leaving the moves menu stops the option being spoken
     Given the moves menu appears with "top left" selected
     And the player is still hearing "Soplido, Viento, 35 de 35 PP"
@@ -99,7 +91,6 @@ Feature: Battle
       | B      |
 
   # ST-20: AC 7
-  @pending
   Scenario: T says the text box, not the move
     Given the player has heard the page "Hoy hace sol" start
     And the moves menu appears with "top left" selected and the page still on screen
@@ -109,7 +100,6 @@ Feature: Battle
     And the player has heard "Soplido, Viento, 35 de 35 PP" 1 time
 
   # ST-20: AC 8
-  @pending
   Scenario: A move is heard once the game shows it selected
     Given the moves menu appears with nothing selected
     And the player hasn't heard "Soplido, Viento, 35 de 35 PP"
