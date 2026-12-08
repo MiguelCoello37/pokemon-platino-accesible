@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 
 namespace AccessiblePlatinum.Core;
@@ -49,12 +50,13 @@ internal sealed class PlaceSpeech
         }
 
         Follow(view);
-        if (view.ReadDoors() is not { } doors)
+        if (view.ReadDoors() is not { } doors || StillHidden(view) is not { } hidden)
         {
             return Say(Messages.Text(MessageId.MemoryUnreadable, _language));
         }
 
         var places = MapPlaces.Of(view.Map, doors)
+            .Concat(MapConnections.Of(view.Map, hidden))
             .Select(place => (Place: place, Tile: place.NearestTile(view.Player)))
             .OrderBy(place => place.Tile.StepsFrom(view.Player))
             .ThenBy(place => place.Place.Key.Kind)
@@ -81,6 +83,26 @@ internal sealed class PlaceSpeech
 
         _selected = selected.Key;
         return Say(sentence);
+    }
+
+    // The maps whose paths the game still hides from this one; null when the land can't be read.
+    private static List<uint>? StillHidden(OverworldView view)
+    {
+        var hidden = new List<uint>();
+        foreach (var path in HiddenPaths.On(view.Map))
+        {
+            if (view.ReadLand(path.CellX, path.CellZ) is not { } land)
+            {
+                return null;
+            }
+
+            if (land != path.OpenLand)
+            {
+                hidden.Add(path.Destination);
+            }
+        }
+
+        return hidden;
     }
 
     private void Follow(OverworldView view)

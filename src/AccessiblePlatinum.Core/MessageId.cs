@@ -37,6 +37,9 @@ public enum MessageId
     /// <summary>Arguments: a place's name, its number among the places of the map with that name.</summary>
     PlaceNumbered,
 
+    /// <summary>Arguments: the name of the map a connection leads to, its access's number among those to that map.</summary>
+    AccessNumbered,
+
     /// <summary>Arguments: how many steps.</summary>
     StepsLeft,
 
