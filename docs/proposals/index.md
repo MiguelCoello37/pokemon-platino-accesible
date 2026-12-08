@@ -15,3 +15,5 @@ a story through the product owner.
 | Going through signs and mailboxes, obstacles (trees to cut, rocks to break or push) and things to examine (the PC, the TV, bookshelves, berry plants). | [ST-26](../stories/st-26-categories.md) |
 | The details of the game that saving shows: place, name, badges, Pokédex and time. | [ST-18](../stories/st-18-overworld-yes-no.md) |
 | Conversations that offer other answers than Yes and No, with lists that can be longer than the screen. | [ST-18](../stories/st-18-overworld-yes-no.md) |
+| The menu of an item in the Bag (use, give, trash, assign), with what the game says and asks after it. The user wants it right after ST-27. | [ST-27](../stories/st-27-bag-items.md) |
+| Moving an item of the Bag to another position with Select. | [ST-27](../stories/st-27-bag-items.md) |
