@@ -2,16 +2,17 @@
 
 [Docs](../../index.md) · [Plans](../index.md)
 
-**Story:** [ST-20 — Hear the moves in a battle](../../stories/st-20-battle-moves.md) · **Other plans:** the tool's, to write
-
-**Draft.** The architect closed Q1 on 2026-12-08 (D2); the design of the words, the tests and the steps are still to write.
+**Story:** [ST-20 — Hear the moves in a battle](../../stories/st-20-battle-moves.md) · **Other plans:** [tool](../tool/st-20-battle-moves.md)
 
 ## 1. Current state
 
 - `GameSpeech.AfterFrame` says the start menu, the text boxes, Rowan's lists and the prompt
   (`src/AccessiblePlatinum.Core/GameSpeech.cs:32`). Nothing reads a battle.
 - `ISpeech.Silence()` exists since ST-17.
-- The core reads only the ARM9 bus, through `IMemory`.
+- The core reads only the ARM9 bus, through `IMemory`. `GameSession.Start` receives it
+  (`src/AccessiblePlatinum.Core/GameSession.cs:29`), and only the tool and one acceptance step call it
+  (`tests/AccessiblePlatinum.Core.Acceptance/AnnouncementSteps.cs:38`).
+- `GameText.Speech` already turns the game's characters into text; the ROM's are the same ones.
 
 ### How the game keeps the moves menu
 
@@ -66,16 +67,52 @@ the end of the battle:
 
 ## 2. Design
 
+### The contract with the tool
+
+```csharp
+/// The cartridge the player loaded, read only, from its first byte.
+public interface IRom
+{
+    /// False when any of it can't be read, which is an expected outcome, not an error.
+    bool TryReadBytes(uint offset, byte[] bytes);
+}
+```
+
+`GameSession.Start(IMemory memory, IRom rom, ISpeech speech, …)`: the new argument goes second. Nothing is read
+from the ROM at the start, only when there is something to say.
+
+### The menu
+
 - `MovesMenu` (new, static) — the layout of §1. `Find(IMemory, AddressTable)` gives a view only if the subscreen
-  points back to the `BattleSystem`, the menu's number is 11, `isActive` is 1, and the row and column are in
-  range. Null otherwise: closed, or nothing selected.
-- `MovesMenuView` (new) — the selected row and column, the move's number and its PP, or that it is an empty slot or the button.
-- `MovesMenuSpeech` (new) — a view and none in the frame before, or another row or column: say it, interrupting.
-  None, and one before: `Silence()`. Row 2 is one option, whatever its column.
+  points back to the `BattleSystem`, the menu's number is 11, `isActive` is 1, and the row (0 to 2) and column
+  (0 or 1) are in range. Null otherwise: closed, or nothing selected.
+- `MovesMenuView` (new) — which option is selected, from 0 to 4: the slot (row × 2 + column), or 4 for the button,
+  whatever its column; and the slot's move number (0 is empty), PP left and maximum.
+
+### The words
+
+- `RomTable` (new) — a ROM version's numbers in its cartridge, beside its `AddressTable` in `RomVersion`:
+  `TextsFile` 379, `MoveDataFile` 420, `MoveNamesBank` 647, `TypeNamesBank` 624, `BattleTextsBank` 368 and
+  `GoBackText` 929. `RomVersions` fills it and cites §1.
+- `RomArchive` (new, static) — finds a member of a NARC: the file table's address is at `0x48` of the ROM's header
+  (GBATEK), 8 bytes per file, start and end; inside the file, the NARC's three blocks, each found with the size of
+  the one before. Gives the member's offset and length; false when the number is out of range, a block's mark is wrong, or
+  anything can't be read.
+- `RomText` (new, static) — one entry of a text bank, as `src/message.c` decrypts it: the number of entries and the
+  seed (2 bytes each), then 8 bytes per entry, offset and length, then the characters, up to `0xFFFF`. Null when the
+  entry isn't there, is longer than `GameString.MaxCharacters`, or can't be read.
+- `MoveWords` (new) — over the three above: a move's name, its type's name (byte 4 of its data gives the type) and
+  the button's text, through `GameText.Speech`. Null when it can't be read or decodes to nothing.
+- Nothing is kept between readings (D3).
+
+### What is said
+
+- `MovesMenuSpeech` (new) — a view and none in the frame before, or another option: say it, interrupting. None,
+  and one before: `Silence()` (D4). Null words: `MemoryUnreadable`, in their place, once per selection.
 - `GameSpeech.AfterFrame` runs it beside the start menu, before the text boxes, so stopping an option never cuts
   the page that follows. `Repeat()` doesn't change (criterion 7).
-- `MessageId`: the move with its type and PP, and the empty slot.
-- Where the words come from: the loaded ROM (D2). Its modules are still to design.
+- `MessageId.Move`: "{0}, {1}, {2} de {3} PP" ("{0}, {1}, {2} of {3} PP"). `MessageId.EmptyMoveSlot`: "Vacío"
+  ("Empty").
 
 ## 3. Constitution checklist
 
@@ -92,16 +129,41 @@ the end of the battle:
 
 - **Only a single battle was traced.** In a double battle the same fields hold the Pokémon choosing.
 - **Only the Spanish Platinum was traced.**
+- **The synthetic ROM is written by whoever writes the decoder**, so both can share a mistake. §1's script decoded
+  the user's ROM, and criterion 9 checks it by ear.
 
 ## 5. Tests
 
-`tests/features/battle.feature`. The fakes hold the `BattleSystem` and a synthetic ROM with the words (D2). The
-fake's turn keeps the menu's number at 11 with the cursor cleared, as the game does. By ear: criterion 9.
+`tests/features/battle.feature`, ST-20's ten scenarios, with three new files. Numbers are plain in the fakes, as in
+the others:
+
+- `FakeRom : IRom` — the file table, the two NARCs and the encrypted banks, with the scenario's words. The tool
+  starts before the scenario gives them, so it is written later.
+- `MovesMenuGame` — the `BattleSystem` and its subscreen. Opening: the number 11 for two frames, then `isActive`.
+  Closing: the cursor cleared in the frame of the press, the number still 11. The rest isn't zero.
+- `MovesMenuSteps` — also "the player hasn't heard {string}", which no step has yet.
+
+NUnit:
+
+- `RomTextTests`: a text with accents; an entry, a bank and a file out of range; a ROM cut short; each is null, with
+  no exception.
+- `MovesMenuTests`: no view when the subscreen doesn't point back, with another menu's number, or with a row or column out of range.
+  Moving between the button's two columns says nothing. With the ROM unreadable, `MemoryUnreadable` once.
+- `MessagesTests`: the two messages in English.
+
+By ear: criterion 9, in the [tool's plan](../tool/st-20-battle-moves.md#5-tests).
 
 ## 6. Steps
 
-To close. Expected: the tool reads BizHawk's `ROM` domain, checked first; the steps and fakes, red; the menu in memory; the words; the speech; the tool; the
-checks by ear. They fit the 2 days.
+- [ ] 1 — `IRom`, `GameSession.Start` with it, and the [tool's](../tool/st-20-battle-moves.md#6-steps) steps 1 and
+  2: BizHawk's `ROM` domain answers from the tool. If it doesn't, stop: decision 0003 gets a revision.
+- [ ] 2 — The fakes and the steps; `@pending` off ST-20's scenarios; red because no move is heard.
+- [ ] 3 — `RomTable`, `RomArchive`, `RomText` and `MoveWords`, with `RomTextTests`.
+- [ ] 4 — `MovesMenu`, `MovesMenuView`, the two messages and `MovesMenuSpeech` in `GameSpeech`: the ten scenarios
+  green, and the NUnit tests.
+- [ ] 5 — The rest of the tool's steps.
+
+They fit the 2 days.
 
 ## 7. Open questions
 
@@ -112,6 +174,10 @@ None.
 - **D1** — The types are said as the game writes them, the two abbreviated ones too (the user, 2026-12-08).
 - **D2** — The words are read from the ROM the player loaded, read only, through an interface of the core that the
   tool fills from BizHawk's `ROM` domain ([decision 0003](../../architecture/decisions/0003-read-the-rom.md); Q1).
+- **D3** — Nothing read from the ROM is kept: it is read once per selection, a few dozen bytes each time, and a
+  cache would have to be emptied with each game.
+- **D4** — Leaving the menu stops whatever is being spoken, also a page the player asked for with T. `ISpeech`
+  doesn't know what is being spoken, the start menu does the same (ST-17), and the press moves the game on anyway.
 
 ## 9. Implementation
 
@@ -125,4 +191,4 @@ None.
 - Repeated questions: none.
 - Escaped: the story was set ready without checking that the words it asks for are in memory.
 - Gates: `scripts/sanchin check`.
-- Friction: none.
+- Friction: planning took two sessions, with the architect's between them.

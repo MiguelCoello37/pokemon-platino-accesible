@@ -30,3 +30,4 @@ Per-component indexes: [core](core/index.md), [tool](tool/index.md),
 | [st-17-start-menu](core/st-17-start-menu.md) | core | [ST-17](../stories/st-17-start-menu.md) |
 | [st-17-start-menu](tool/st-17-start-menu.md) | tool | [ST-17](../stories/st-17-start-menu.md) |
 | [st-20-battle-moves](core/st-20-battle-moves.md) | core | [ST-20](../stories/st-20-battle-moves.md) |
+| [st-20-battle-moves](tool/st-20-battle-moves.md) | tool | [ST-20](../stories/st-20-battle-moves.md) |

@@ -3,6 +3,7 @@ id: ST-20
 state: ready
 holder: tech-lead-st-20
 scenarios: tests/features/battle.feature
+plan: docs/plans/core/st-20-battle-moves.md, docs/plans/tool/st-20-battle-moves.md
 ---
 # ST-20 — Hear the moves in a battle
 
@@ -12,6 +13,8 @@ As a player, I want to hear the move selected in a battle, with its type and
 its PP, so that I choose my attack knowing what it is.
 
 Depends on ST-17.
+
+**Plans:** [core](../plans/core/st-20-battle-moves.md), [tool](../plans/tool/st-20-battle-moves.md)
 
 The [moves menu](../glossary/moves-menu.md) is on the touch screen: four
 moves in two rows of two, and the button to go back under them. Each move
