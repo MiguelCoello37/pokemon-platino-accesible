@@ -1,6 +1,6 @@
 ---
 id: ST-20
-state: planned
+state: in progress
 scenarios: tests/features/battle.feature
 plan: docs/plans/core/st-20-battle-moves.md, docs/plans/tool/st-20-battle-moves.md
 ---
