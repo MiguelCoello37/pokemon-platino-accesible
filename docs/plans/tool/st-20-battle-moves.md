@@ -75,6 +75,8 @@ None of its own: core plan, D2.
   slot 5. It said "Listo. Platino, español" and the first battle's move with its name, its type in capitals (D1) and
   its PP: the `ROM` domain answers from the tool. Nothing temporary entered the code; the result is in
   [bizhawk-memory.md](../../implementation/bizhawk-memory.md).
+- **ST-02's findings T7 and T9** cited lines of `BizHawkMemory.cs` whose code moved to `BizHawkDomain.cs`; `check`
+  failed on them, and they now cite the lines where that code is.
 
 ## 10. Review
 
