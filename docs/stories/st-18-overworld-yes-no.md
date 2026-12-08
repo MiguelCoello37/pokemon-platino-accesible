@@ -1,7 +1,6 @@
 ---
 id: ST-18
-state: ready
-holder: tech-lead-st-18
+state: planned
 scenarios: tests/features/menus.feature
 plan: docs/plans/core/st-18-overworld-yes-no.md
 ---
