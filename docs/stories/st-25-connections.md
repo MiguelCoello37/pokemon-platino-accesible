@@ -1,6 +1,6 @@
 ---
 id: ST-25
-state: planned
+state: in progress
 scenarios: tests/features/connections.feature
 plan: docs/plans/core/st-25-connections.md
 ---
