@@ -28,7 +28,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-23](st-23-battle-pokemon.md) — Hear how my Pokémon is in a battle | functional | implemented |
 | [ST-21](st-21-battle-actions.md) — Hear Fight, Bag, Pokémon and Run in a battle | functional | implemented |
 | [ST-25](st-25-connections.md) — Hear the connections of the map among its places | functional | implemented |
-| [ST-26](st-26-categories.md) — Choose what J and L go through, by category | functional | ready |
+| [ST-26](st-26-categories.md) — Choose what J and L go through, by category | functional | implemented |
 | [ST-27](st-27-bag-items.md) — Hear the items of the Bag | functional | ready |
 | [ST-22](st-22-battle-text.md) — Hear what happens in a battle | functional | ready |
 | [ST-18](st-18-overworld-yes-no.md) — Hear the Yes/No of saving and of conversations | functional | implemented |

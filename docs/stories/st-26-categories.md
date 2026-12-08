@@ -1,6 +1,7 @@
 ---
 id: ST-26
-state: in progress
+state: implemented
+date: 2026-12-08
 plan: docs/plans/core/st-26-categories.md, docs/plans/tool/st-26-categories.md
 scenarios: tests/features/categories.feature
 ---

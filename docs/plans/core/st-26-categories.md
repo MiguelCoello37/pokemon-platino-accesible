@@ -137,8 +137,13 @@ Generic review (`/mattpocock-skills:code-review`, two sub-agents) and the projec
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: the user wanted the indoor part of criterion 4 as a scenario, not only checked by ear; written in delivery,
+  with the user's leave, as a product-owner change of coverage, not of the criterion.
+- Repeated questions: none.
+- Escaped: the planning cross-check missed that no scenario had "Lugares" indoors, and that one example of "J, K and L stay
+  in the category" passes in red; the review found the first, red found the second. The D1 unit first checked a selection
+  that a cleared one would also give.
+- Gates: `dotnet test` (949 with the pending scenarios), `dotnet format`, `scripts/sanchin check`; on Windows the launcher's
+  build, format of the tool and the launcher, and the end-to-end suite (21). The e2e suite failed in the worktree until
+  `e2e.local.json`, which git ignores, was copied from the main checkout.
+- Friction: the review's two sub-agents carried both the generic and the project brief, for the cost of two.

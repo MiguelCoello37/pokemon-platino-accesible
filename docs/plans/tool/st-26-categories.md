@@ -43,10 +43,10 @@ The end-to-end suite gets no scenario: it presses no keys. It must stay green.
 
 ## 6. Steps
 
-- [ ] 1 — The bindings. The tool builds.
+- [x] 1 — The bindings. The tool builds.
 - [x] 2 — `stack.md`, "Hear the places": the checks of §5, and Shift out of its check 4. The glossary's "shortcut" names the
   three keys.
-- [ ] 3 — On Windows: `dotnet format` of the tool and the launcher, the end-to-end suite green, the launcher built, and the
+- [x] 3 — On Windows: `dotnet format` of the tool and the launcher, the end-to-end suite green, the launcher built, and the
   checks with the user.
 
 ## 7. Open questions
