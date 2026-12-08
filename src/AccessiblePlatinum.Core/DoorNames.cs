@@ -11,17 +11,17 @@ public static class DoorNames
         var here = MapKinds.Of(from);
         var there = MapKinds.Of(to);
 
-        if (PlaceNames.Between(from, to) is { } pair)
+        if (ReviewedPlaces.Between(from, to) is { } pair)
         {
             return pair;
         }
 
-        if (PlaceNames.Room(to) is { } room)
+        if (ReviewedPlaces.Room(to) is { } room)
         {
             return room;
         }
 
-        if (PlaceNames.WayBackFrom(from) is { } wayBack)
+        if (ReviewedPlaces.WayBackFrom(from) is { } wayBack)
         {
             return wayBack;
         }
@@ -31,9 +31,10 @@ public static class DoorNames
             return PlaceNameId.Exit;
         }
 
-        if (here.IsOutside && there.Kind != MapKind.Outdoors && there.Kind != MapKind.None)
+        if ((here.Kind == MapKind.Outdoors && there.Kind is not (MapKind.Outdoors or MapKind.None))
+            || (here.Kind == MapKind.NaturalArea && (there.IsIndoors || there.Kind == MapKind.Cave)))
         {
-            return PlaceNames.Of(to) ?? SeenFromOutside(there.Kind);
+            return ReviewedPlaces.Of(to) ?? SeenFromOutside(there.Kind);
         }
 
         if (there.IsOutside)

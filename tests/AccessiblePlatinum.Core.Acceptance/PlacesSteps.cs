@@ -14,10 +14,11 @@ public sealed class PlacesSteps
     private const int MadeUpX = 170;
     private const int MadeUpZ = 860;
 
-    // The steps a place is said with, in the player's Spanish game.
-    // A building of a made-up map, and where its door is: "a Poké Mart 5 steps up".
-    private const string Building = @"a (?:Pokémon Center|Poké Mart|house) \d+ steps? (?:up|down|left|right)";
+    // A building of a made-up map, and where its door is: "a Poké Mart 5 steps up", "a house 5 steps right and 5 steps up".
+    private const string Building = @"a (?:Pokémon Center|Poké Mart|house) " + Where;
+    private const string Where = @"\d+ steps? (?:up|down|left|right)(?: and \d+ steps? (?:up|down))?";
 
+    // The steps a place is said with, in the player's Spanish game.
     private const string StepsPattern = @"(?:, \d+ a la (?:izquierda|derecha))?(?:, \d+ (?:arriba|abajo))?|, aquí";
 
     // Where the player stands on a real map when a scenario doesn't say: away from every door.
@@ -83,14 +84,15 @@ public sealed class PlacesSteps
     // The maps the made-up scenarios use: a town whose doors lead to its own buildings.
     private static readonly Dictionary<string, (string Map, Dictionary<string, string> Buildings)> MadeUpTowns = new()
     {
-        ["first"] = ("SANDGEM_TOWN", new() { ["a Pokémon Center"] = "SANDGEM_TOWN_POKECENTER_1F", ["a Poké Mart"] = "SANDGEM_TOWN_MART", ["a house"] = "SANDGEM_TOWN_HOUSE" }),
-        ["second"] = ("JUBILIFE_CITY", new() { ["a Pokémon Center"] = "JUBILIFE_CITY_POKECENTER_1F", ["a Poké Mart"] = "JUBILIFE_CITY_MART", ["a house"] = "JUBILIFE_CITY_SOUTH_HOUSE_1F" }),
+        ["first"] = ("JUBILIFE_CITY", new() { ["a Pokémon Center"] = "JUBILIFE_CITY_POKECENTER_1F", ["a Poké Mart"] = "JUBILIFE_CITY_MART", ["a house"] = "JUBILIFE_CITY_SOUTH_HOUSE_1F" }),
+        ["second"] = ("SANDGEM_TOWN", new() { ["a Pokémon Center"] = "SANDGEM_TOWN_POKECENTER_1F", ["a Poké Mart"] = "SANDGEM_TOWN_MART", ["a house"] = "SANDGEM_TOWN_HOUSE" }),
     };
 
     private readonly PlacesGame _places;
     private readonly FakeSpeech _speech;
     private readonly ToolSession _tool;
     private string _map = string.Empty;
+    private ((string Name, int Number) Map, IReadOnlyList<GameDoor> Doors) _firstMap;
     private List<string> _wentThrough = new();
 
     public PlacesSteps(PlacesGame places, FakeSpeech speech, ToolSession tool)
@@ -126,6 +128,22 @@ public sealed class PlacesSteps
         var (map, doors) = MadeUp("second", Buildings(list));
         _map = map.Name;
         _places.GoTo(map.Number, doors, MadeUpX, MadeUpZ);
+    }
+
+    [When("the player goes back to the first map")]
+    public void WhenThePlayerGoesBackToTheFirstMap()
+    {
+        _map = _firstMap.Map.Name;
+        _places.GoTo(_firstMap.Map.Number, _firstMap.Doors, MadeUpX, MadeUpZ);
+    }
+
+    // Jubilife City keeps two doors out of use, where a script can put another door.
+    [When("the game moves the door of the Poké Mart onto a door that is out of use")]
+    public void WhenTheGameMovesTheMartsDoor()
+    {
+        Assert.That(_map, Is.EqualTo("JUBILIFE_CITY"), "the map whose doors out of use are known");
+        var mart = GameDoors.Maps["JUBILIFE_CITY_MART"].Number;
+        _places.MoveDoor(_firstMap.Doors.ToList().FindIndex(door => door.Destination == mart), 128, 736);
     }
 
     // J, K and L are requests of the player, with no frame in between, as T and C.
@@ -232,11 +250,11 @@ public sealed class PlacesSteps
         Assert.That(_speech.Said.Last().Text, Does.Match($"^{Regex.Escape(name)}{number}, {steps} arriba$"));
     }
 
-    [Then(@"^the player has heard the places ""(.+)"", ""(.+)"" and ""(.+)""$")]
-    public void ThenThePlayerHasHeardThePlaces(string first, string second, string third)
+    [Then(@"^the only stairs up the player has heard are ""(.+)"", ""(.+)"" and ""(.+)""$")]
+    public void ThenTheStairsUpHeardAre(string first, string second, string third)
     {
-        var names = _wentThrough.Select(NameOf).ToList();
-        Assert.That(names, Is.SupersetOf(new[] { first, second, third }));
+        var stairs = _wentThrough.Select(NameOf).Where(name => name.StartsWith("Escaleras de subida", StringComparison.Ordinal));
+        Assert.That(stairs, Is.EquivalentTo(new[] { first, second, third }));
     }
 
     [Then("the player has heard a place whose name starts with {string}")]
@@ -283,7 +301,7 @@ public sealed class PlacesSteps
 
     // "a Pokémon Center 2 steps up, a Poké Mart 5 steps up and a house 9 steps up"
     private static IReadOnlyList<(string Building, int Dx, int Dz)> Buildings(string list) =>
-        Regex.Matches(list, @"(a (?:Pokémon Center|Poké Mart|house)) (\d+ steps? \w+)")
+        Regex.Matches(list, @"(a (?:Pokémon Center|Poké Mart|house)) (" + Where + ")")
             .Select(item => (item.Groups[1].Value, Offset(item.Groups[2].Value).Dx, Offset(item.Groups[2].Value).Dz))
             .ToList();
 
@@ -300,6 +318,7 @@ public sealed class PlacesSteps
     {
         var (map, doors) = MadeUp(town, buildings);
         _map = map.Name;
+        _firstMap = (map, doors);
         _places.Show(map.Number, doors, MadeUpX, MadeUpZ);
     }
 

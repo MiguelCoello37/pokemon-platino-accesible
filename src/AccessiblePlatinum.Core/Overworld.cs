@@ -36,9 +36,10 @@ internal static class Overworld
     private static readonly uint[] EventSizes = { 0x14, 0x20, 0x0C, 0x10 };
 
     /// <summary>
-    /// False when the memory can't be read. With it read, `view` is null when the
-    /// running screen isn't the overworld: its map's events don't point where their counts
-    /// put them (plan core/st-19, D3).
+    /// False when the memory can't be read, also a structure the running screen's data
+    /// leads to. With it read, `view` is null when the running screen isn't the overworld:
+    /// a pointer leaves main RAM, or its map's events don't point where their counts put
+    /// them (plan core/st-19, D3).
     /// </summary>
     public static bool TryRead(IMemory memory, AddressTable addresses, out OverworldView? view)
     {
@@ -50,73 +51,91 @@ internal static class Overworld
         }
 
         var fieldSystem = LittleEndian.UInt32(pointer, 0);
-        var pointers = new byte[FieldSystemPointersLength];
-        if (!MainRam.Contains(fieldSystem) || !memory.TryReadBytes(fieldSystem + SaveDataOffset, pointers))
+        if (!MainRam.Contains(fieldSystem))
         {
             return true;
+        }
+
+        var pointers = new byte[FieldSystemPointersLength];
+        if (!memory.TryReadBytes(fieldSystem + SaveDataOffset, pointers))
+        {
+            return false;
         }
 
         var saveData = LittleEndian.UInt32(pointers, 0);
         var mapHeaderData = LittleEndian.UInt32(pointers, MapHeaderDataOffset);
         var location = LittleEndian.UInt32(pointers, LocationOffset);
-        var place = new byte[LocationLength];
-        if (!MainRam.Contains(saveData) || !MainRam.Contains(location) || !memory.TryReadBytes(location, place)
-            || Doors(memory, mapHeaderData) is not { } doors)
+        if (!MainRam.Contains(saveData) || !MainRam.Contains(location) || !MainRam.Contains(mapHeaderData))
         {
             return true;
         }
 
-        view = new OverworldView(
-            memory,
-            LittleEndian.UInt32(place, MapOffset),
-            (int)LittleEndian.UInt32(place, XOffset),
-            (int)LittleEndian.UInt32(place, ZOffset),
-            doors.Address,
-            doors.Count,
-            saveData);
+        var place = new byte[LocationLength];
+        if (!memory.TryReadBytes(location, place) || !TryReadDoors(memory, mapHeaderData, out var doors))
+        {
+            return false;
+        }
+
+        if (doors is { } found)
+        {
+            view = new OverworldView(
+                memory,
+                LittleEndian.UInt32(place, MapOffset),
+                (int)LittleEndian.UInt32(place, XOffset),
+                (int)LittleEndian.UInt32(place, ZOffset),
+                found.Address,
+                found.Count,
+                new SavedGame(memory, saveData));
+        }
+
         return true;
     }
 
-    // Where the doors are and how many: null unless every kind of event is where the counts before it put it.
-    private static (uint Address, int Count)? Doors(IMemory memory, uint mapHeaderData)
+    // False when the events can't be read. With them read, `doors` is where the doors are and how many,
+    // or null unless every kind of event is where the counts before it put it.
+    private static bool TryReadDoors(IMemory memory, uint mapHeaderData, out (uint Address, int Count)? doors)
     {
+        doors = null;
         var header = new byte[HeaderLength];
-        if (!MainRam.Contains(mapHeaderData) || !memory.TryReadBytes(mapHeaderData, header))
+        if (!memory.TryReadBytes(mapHeaderData, header))
         {
-            return null;
+            return false;
         }
 
         var offset = EventsOffset;
-        (uint Address, int Count)? doors = null;
+        (uint Address, int Count)? warps = null;
         var count = new byte[CountSize];
         for (var kind = 0; kind < Kinds; kind++)
         {
             var events = LittleEndian.UInt32(header, CountSize * kind);
             var start = LittleEndian.UInt32(header, PointersOffset + (CountSize * kind));
-            if (!memory.TryReadBytes(mapHeaderData + offset, count) || LittleEndian.UInt32(count, 0) != events)
+            if (!memory.TryReadBytes(mapHeaderData + offset, count))
             {
-                return null;
+                return false;
             }
 
             offset += CountSize;
-            if (start != (events == 0 ? 0 : mapHeaderData + offset) || events > EventsRoom / EventSizes[kind])
+            if (LittleEndian.UInt32(count, 0) != events
+                || start != (events == 0 ? 0 : mapHeaderData + offset)
+                || events > EventsRoom / EventSizes[kind])
             {
-                return null;
+                return true;
             }
 
             if (kind == WarpKind)
             {
-                doors = (start, (int)events);
+                warps = (start, (int)events);
             }
 
             offset += events * EventSizes[kind];
             if (offset > EventsOffset + EventsRoom)
             {
-                return null;
+                return true;
             }
         }
 
-        return doors;
+        doors = warps;
+        return true;
     }
 }
 

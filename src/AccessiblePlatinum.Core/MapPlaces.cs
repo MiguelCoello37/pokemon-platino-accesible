@@ -55,7 +55,7 @@ internal static class MapPlaces
 
         var here = MapKinds.Of(map);
         var there = MapKinds.Of(first.Destination);
-        var sideBySide = Math.Abs(first.X - second.X) + Math.Abs(first.Z - second.Z) == 1;
+        var sideBySide = first.StepsFrom(second.X, second.Z) == 1;
         var intoOneBuilding = here.IsOutside && there.IsIndoors;
         var outOnOneSide = here.IsIndoors && there.IsOutside && first.Z == second.Z;
         return sideBySide || intoOneBuilding || outOnOneSide;

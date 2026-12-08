@@ -44,8 +44,8 @@ The end-to-end suite gets no scenario: it presses no keys. It must stay green.
 
 ## 6. Steps
 
-- [ ] 1 — The bindings, with the core's step 1. The tool builds.
-- [ ] 2 — `stack.md`: a "Hear the places" section with the checks of §5. The glossary's "shortcut" names the three keys.
+- [x] 1 — The bindings, with the core's step 1. The tool builds.
+- [x] 2 — `stack.md`: a "Hear the places" section with the checks of §5. The glossary's "shortcut" names the three keys.
 - [ ] 3 — On Windows: `dotnet format` of the tool and the launcher, the end-to-end suite green, the
   launcher built, and the checks with the user.
 
@@ -62,6 +62,8 @@ None of its own.
 As planned. Built and formatted on Windows; the build installed the tool into `BIZHAWK_HOME`.
 
 ## 10. Review
+
+No finding on the tool; the story's findings are in the [core plan](../core/st-19-places.md#10-review). Only §6's steps, unticked (spec): fix.
 
 ## 11. Retro
 

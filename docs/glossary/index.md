@@ -26,13 +26,17 @@ create its file and add its row here.
 | [screen](screen.md) | What the game is running at a moment, with its own way of showing things and taking keys: Rowan's speech, the keyboard for the name. Not a page. | scene, mode, state |
 | [navigation aid](navigation-aid.md) | Speech that helps move around the overworld without sight, pointing only at what is on screen and at the places of the current map. | cheat, hint |
 | [place](place.md) | Something on the map the player can enter or leave by walking into it: a building, a cave, a gate and, indoors, the exit, the stairs or the lift. | warp, location, point of interest |
+| [map](map.md) | One area of the overworld the game loads at a time: a town, a route, a floor, a cave's level. | location, zone, level (alone) |
+| [door](door.md) | A tile that takes the player to another map: a building's door, a cave's mouth, the stairs, a lift; a place has one or several. | warp, entrance, exit (a place's name) |
+| [step](step.md) | Moving one tile left, right, up or down, never diagonally; a place is heard with the steps to its nearest door. | tile, square, distance |
+| [mailbox](mailbox.md) | The sign by a house's door that names who lives there; those houses are named as it does. | sign (any), nameplate, letterbox |
 | [overworld](overworld.md) | The map the player walks around in, outside menus and battles. | world, map screen |
 | [tool](tool.md) | The project as the player runs it: the BizHawk external tool, opened from BizHawk's menu or by the launcher. It "starts" when opened and again whenever a ROM is loaded or closed. | plugin, mod, addon |
 | [tool's window](tools-window.md) | The tool's own window in BizHawk, holding the last message said, for a screen reader to find. | form, dialog; not "text box", which is the game's |
 | [game's window](games-window.md) | BizHawk's main window, where the game runs and takes the player's keys; the project's shortcuts, such as T, work only there. | main form, emulator window; not the tool's window |
 | [message](message.md) | Something the project itself says about the program (not the game's text, nor a prompt): a fixed text with one translation per language, such as "No puedo leer la memoria del juego". | string, announcement |
 | [prompt](prompt.md) | What the project says so that the player can answer something the game is asking for right now, such as "Pulsa C para tocar la Poké Ball"; T repeats it while the game waits. | hint, message |
-| [shortcut](shortcut.md) | One of the project's own keys, pressed alone in the game's window: T repeats, C touches. | hotkey (BizHawk's own), key binding, command |
+| [shortcut](shortcut.md) | One of the project's own keys, pressed alone in the game's window: T repeats, C touches, J, K and L go through the places. | hotkey (BizHawk's own), key binding, command |
 | [top screen](top-screen.md) | The DS's top display, where the game shows its text boxes; on the left of the touch screen since ST-16. Not a screen in the game's sense. | upper screen, main screen, display (alone) |
 | [touch screen](touch-screen.md) | The DS's bottom display, which the project touches for the player only on the shortcut for it; not a screen in the game's sense. | bottom screen, lower screen, display (alone) |
 | [touch](touch.md) | A press on one point of the touch screen, which some screens wait for instead of a button. | tap, click |

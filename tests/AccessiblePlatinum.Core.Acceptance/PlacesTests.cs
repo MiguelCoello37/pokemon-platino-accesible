@@ -48,6 +48,15 @@ public sealed class PlacesTests
         Assert.That(wrong, Is.Empty);
     }
 
+    // The 41 doors of the game that never work, each on its map's own tile: a table shifted by one map would miss them.
+    [Test]
+    public void EachDoorThatNeverWorksIsADoorOfItsMap()
+    {
+        var closed = EveryDoor().Count(d => ClosedDoors.Contains((uint)d.Data.Number, d.Door.X, d.Door.Z));
+
+        Assert.That(closed, Is.EqualTo(41));
+    }
+
     [TestCaseSource(nameof(EveryNameInEveryLanguage))]
     public void EveryNameHasItsText(PlaceNameId name, string language)
     {

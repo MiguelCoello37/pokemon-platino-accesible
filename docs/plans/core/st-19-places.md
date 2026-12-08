@@ -216,13 +216,13 @@ By ear: in the [tool's plan](../tool/st-19-places.md).
 
 ## 6. Steps
 
-- [ ] 1 — The three shortcuts, the steps and `PlacesGame`. ST-19's scenarios are red because no place is heard.
-- [ ] 2 — `Overworld`, and the keys' answers with no places, outside the overworld and with unreadable memory.
-- [ ] 3 — `MapKinds` and `ClosedDoors` with the unit tests, `DoorNames`, `MapPlaces`, and the generic names with their numbers.
-- [ ] 4 — `PlaceSpeech`: the steps, the order, going round, and the selected place across frames.
-- [ ] 5 — `PlaceNames`: Twinleaf Town to Jubilife City, the rooms, the areas, and the rival's and the assistant's names. All green; `dotnet test` and
+- [x] 1 — The three shortcuts, the steps and `PlacesGame`. ST-19's scenarios are red because no place is heard.
+- [x] 2 — `Overworld`, and the keys' answers with no places, outside the overworld and with unreadable memory.
+- [x] 3 — `MapKinds` and `ClosedDoors` with the unit tests, `DoorNames`, `MapPlaces`, and the generic names with their numbers.
+- [x] 4 — `PlaceSpeech`: the steps, the order, going round, and the selected place across frames.
+- [x] 5 — `PlaceNames`: Twinleaf Town to Jubilife City, the rooms, the areas, and the rival's and the assistant's names. All green; `dotnet test` and
   `dotnet format --verify-no-changes` clean.
-- [ ] 6 — The tool's plan.
+- [x] 6 — The tool's plan.
 
 ## 7. Open questions
 
@@ -256,18 +256,63 @@ The tech lead's, on 2026-12-08. The user confirmed that day "Edificio" for the h
   `PlaceNames`' tables; `MessageId` keeps only the steps, the numbering, "aquí", "No hay lugares" and "Ahora
   no". One type for a name lets `MapPlaces` number repeated names and `PlaceSpeech` say them alike. The two
   mailboxes are ids too (`RivalsHouse`, `AssistantsHouse`), resolved when said from the saved game.
-- **`Overworld.TryRead` is false only when the running screen's data can't be read.** A structure it points
-  to that can't be read means another screen, as `StartMenu.Find` does: the fakes of other screens leave most
-  of main RAM unwritten. A mailbox that can't be read says `MemoryUnreadable`.
+- **`Overworld.TryRead` is false whenever memory it needs can't be read**, the structures the running screen's
+  data leads to too: a key then says `MemoryUnreadable` (the user's choice in the review, finding 16). Another
+  screen is told by a pointer out of main RAM or events that don't match (D3), and is "Ahora no". In a frame,
+  a read that fails is let go: the next key reads again and says it. A mailbox that can't be read says
+  `MemoryUnreadable` too, and leaves the selection as it was.
+- **The readers are split by layout** (findings 7, 23): `Overworld` finds the structures; `OverworldView` holds
+  the map, the tile and reads the doors; `SavedGame` reads the rival's name and the player's gender
+  (`ReadPlayerIsGirl`, not the plan's gender reader). `PlaceSpeech` keeps the selection and the order,
+  `PlaceSentence` the wording; `Door.StepsFrom` counts the steps for both the order and `MapPlaces`.
+- **`ReviewedPlaces` holds the maps' reviewed names** (what a door leads to, the rooms, the pairs);
+  `PlaceNames` only their text in each language (finding 18). `AssistantsHouse`'s own text, never said, is
+  neutral.
+- **`DoorNames` rule 4 from a natural area** names only doors to a building or a cave, as the plan says; from
+  outdoors, every door to what isn't outdoors.
 - **The data are generated once** from `~/.cache/ap/pokeplatinum` (79f40c4), by a script outside the
   repository: `MapKinds` (593 maps, 21 by hand) and, for the tests, `GameDoors` (every door of every map, 498
   maps). Each map number in `ClosedDoors` and `PlaceNames` was checked against `MapKinds`' names.
 - **`StartMenuGame` doesn't change**: `PlacesGame` writes its pointers into the same `FieldSystem` in every
   frame, after the start menu's fake has filled it.
-- `KnownMap`, `MapKind`, `Door`, `Place`, `OverworldView` and `PlaceNameId` have a file each; `MapKinds`,
-  `DoorNames` and `PlaceNames` are public, as `GamePage`, for their unit tests.
+- `KnownMap`, `MapKind`, `Door`, `Place`, `OverworldView`, `SavedGame`, `PlaceSentence` and `PlaceNameId` have
+  a file each; `MapKinds`, `DoorNames`, `PlaceNames`, `ReviewedPlaces` and `ClosedDoors` are public, as
+  `GamePage`, for their unit tests.
 
 ## 10. Review
+
+Over `b5656c4...d2431c6`. Source, kind, where, and the action. Every fix was made and every justification stands; the scenarios added are in the story's delta.
+
+| # | Source | Kind | Where | Finding | Action |
+|---|---|---|---|---|---|
+| 1 | generic-spec | hard | `PlacesGame.GoToAnotherScreen` | The other screen leaves the save pointer as filler, so D3's check of the events is never reached. | fix: a valid save pointer in the fake |
+| 2 | generic-spec | hard | `places.feature` | No scenario needs `PlaceSpeech.AfterFrame`: leaving a map and coming back with no press in between. | fix: a scenario (AC 5) |
+| 3 | generic-spec | hard | `places.feature:96`, `:87` | Walking 4 steps keeps the house third: remembering the position would pass too (D4). | fix: walk 6 steps, so its rank changes |
+| 4 | generic-spec | judgement | `PlaceSpeech.Press` | The place is selected before a mailbox's name fails to be read. | fix |
+| 5 | generic-standards, standards-core | hard | glossary | "door", "step", "map" and "mailbox" have no entry (lenguaje-del-dominio). | fix |
+| 6 | generic-standards | judgement | `Overworld`, `PlacesGame` | "warp" and "location", which the glossary avoids. | justify: the decompilation's names for its structures, as `StartMenu` |
+| 7 | generic-standards | judgement | `OverworldView` | Reads the doors and the saved game: two layouts. | fix: `SavedGame` |
+| 8 | generic-standards | judgement | `PlaceSpeech` | Selection, order and wording in one module. | fix: the wording to `PlaceSentence` |
+| 9 | generic-standards | judgement | `Overworld.TryRead` | Reads the screen's pointer by hand, not with `MainRam.TryReadPointer`. | justify: that one can't tell memory that can't be read from a pointer out of main RAM |
+| 10 | generic-standards | judgement | `PlaceSpeech.Steps`, `MapPlaces` | (x, z) travel together; steps computed twice. | fix: `Door.StepsTo` |
+| 11 | generic-standards | judgement | `ClosedDoors` | Map numbers with names in comments. | justify: a table by map, as `MapKinds` |
+| 12 | generic-standards | judgement | `MessageId.Joined`, `Of`, `KnownMap` | Names that say little. | justify: `Joined` joins any two parts; `Of` reads with its class |
+| 13 | generic-standards | judgement | `PlacesGame` | Named offsets mixed with plain ones. | justify: fakes use plain numbers on purpose |
+| 14 | generic-standards | judgement | `PlacesSteps` | A comment above the wrong constant. | fix |
+| 15 | standards-core | hard | `PlaceSpeech.AfterFrame` | A frame whose memory can't be read is dropped silently (fallos-esperados). | fix: say why in the code: a press says it |
+| 16 | standards-core | judgement | `Overworld.TryRead` | A structure that can't be read inside the overworld is "Ahora no", not "No puedo leer la memoria". | fix (the user's choice): "No puedo leer la memoria del juego"; recorded in §9 |
+| 17 | standards-core | judgement | `MapPlaces` | Also numbers the names. | justify: the plan's module |
+| 18 | standards-core | judgement | `PlaceNames` | Map numbers and wording in one module (god-module). | fix: the maps' names to `ReviewedPlaces` |
+| 19 | spec | hard | AC 3 | No scenario tells steps sideways plus ahead from another measure. | fix: an example with doors to the side |
+| 20 | spec | hard | AC 5 | No scenario for a selected place that stops being one of the map's. | fix: a scenario |
+| 21 | spec | judgement | `PlacesSteps` (staircases) | `SupersetOf` lets more stairs up pass. | fix: exactly three |
+| 22 | spec | hard | §6 of both plans | Steps not ticked. | fix |
+| 23 | spec | hard | `OverworldView` | The readers moved off `Overworld`, and `ReadPlayerIsGirl` renamed, not in §9. | fix: record (with 7) |
+| 24 | spec | judgement | `ClosedDoors` | No unit test, though step 3 names one. | fix: each door that never works is a door of its map |
+| 25 | spec | judgement | `DoorNames` rule 4 | Wider than the plan from a natural area. | fix: towards a building or a cave only |
+| 26 | spec | judgement | `PlaceNames` | `AssistantsHouse` has a text never said, feminine. | fix: neutral |
+| 27 | spec | judgement | `PlacesTests` | Checks "fr" too. | justify: the fallback to English, as `MessagesTests` |
+| 28 | spec | judgement | `PlacesTests` | A test §5 doesn't list. | justify: harmless |
 
 ## 11. Retro
 

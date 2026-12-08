@@ -86,26 +86,37 @@ Feature: Places
   # ST-19: AC 4
   Scenario: The order follows the player
     Given the map has a Pokémon Center 2 steps up, a Poké Mart 5 steps up and a house 9 steps up
-    And the player presses the keys L, L one after another
-    And the player has heard "Tienda Pokémon, 5 arriba" 1 time
+    And the player presses the keys L, L, L one after another
+    And the player has heard "Casa, 9 arriba" 1 time
     When the player walks 8 steps up
     And the player presses L
-    Then the last thing the player hears is "Centro Pokémon, 6 abajo"
+    Then the last thing the player hears is "Tienda Pokémon, 3 abajo"
+
+  # ST-19: AC 3
+  Scenario Outline: The steps are counted along the way, not across
+    Given the map has a Poké Mart 5 steps right and 5 steps up and a Pokémon Center 8 steps up
+    When the player presses the keys <keys> one after another
+    Then the last thing the player hears is "<heard>"
+
+    Examples:
+      | keys | heard                                    |
+      | L    | Centro Pokémon, 8 arriba                 |
+      | L, L | Tienda Pokémon, 5 a la derecha, 5 arriba |
 
   # ST-19: AC 4, 5
   Scenario Outline: Walking next to another place keeps the selected one
     Given the map has a Pokémon Center 2 steps up, a Poké Mart 5 steps up and a house 9 steps up
     And the player presses the keys L, L, L one after another
     And the player has heard "Casa, 9 arriba" 1 time
-    When the player walks 4 steps up, one by one
+    When the player walks 6 steps up, one by one
     And the player presses <key>
     Then the last thing the player hears is "<heard>"
 
-    Examples: the order is now the Poké Mart, the Pokémon Center and the house
-      | key | heard                    |
-      | K   | Casa, 5 arriba           |
-      | J   | Centro Pokémon, 2 abajo  |
-      | L   | Tienda Pokémon, 1 arriba |
+    Examples: the order is now the Poké Mart, the house and the Pokémon Center
+      | key | heard                   |
+      | K   | Casa, 3 arriba          |
+      | J   | Tienda Pokémon, 1 abajo |
+      | L   | Centro Pokémon, 4 abajo |
 
   # ST-19: AC 5
   Scenario: K says the selected place from where the player is now
@@ -122,6 +133,25 @@ Feature: Places
     When the player goes to a map with a house 3 steps up and a Poké Mart 7 steps up
     And the player presses K
     Then the last thing the player hears is "Casa, 3 arriba"
+
+  # ST-19: AC 5
+  Scenario: Coming back to a map leaves no place selected
+    Given the map has a Pokémon Center 2 steps up, a Poké Mart 5 steps up and a house 9 steps up
+    And the player presses the keys L, L one after another
+    And the player has heard "Tienda Pokémon, 5 arriba" 1 time
+    When the player goes to a map with a house 3 steps up and a Poké Mart 7 steps up
+    And the player goes back to the first map
+    And the player presses K
+    Then the last thing the player hears is "Centro Pokémon, 2 arriba"
+
+  # ST-19: AC 5
+  Scenario: A selected place that stops being one leaves none selected
+    Given the map has a Pokémon Center 2 steps up and a Poké Mart 5 steps up
+    And the player presses the keys L, L one after another
+    And the player has heard "Tienda Pokémon, 5 arriba" 1 time
+    When the game moves the door of the Poké Mart onto a door that is out of use
+    And the player presses K
+    Then the last thing the player hears is "Centro Pokémon, 2 arriba"
 
   # ST-19: AC 6, 11
   Scenario: T says what is on screen, not the place
@@ -204,7 +234,7 @@ Feature: Places
   Scenario: Each separate staircase is a place
     Given the player is on the ground floor of Victory Road
     When the player goes through all the places with L
-    Then the player has heard the places "Escaleras de subida 1", "Escaleras de subida 2" and "Escaleras de subida 3"
+    Then the only stairs up the player has heard are "Escaleras de subida 1", "Escaleras de subida 2" and "Escaleras de subida 3"
 
   # ST-19: AC 9
   Scenario: A door the player can never reach isn't a place

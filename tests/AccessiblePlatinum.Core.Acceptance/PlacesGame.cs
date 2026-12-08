@@ -112,6 +112,14 @@ public sealed class PlacesGame
         _frames.Frame();
     }
 
+    /// <summary>A script moves a door of the map, as the game does with some, and a frame passes.</summary>
+    public void MoveDoor(int door, int x, int z)
+    {
+        _doors = _doors.Select((d, i) => i == door ? d with { X = x, Z = z } : d).ToList();
+        WriteEvents();
+        _frames.Frame();
+    }
+
     public void StandAt(int x, int z)
     {
         X = x;
@@ -131,6 +139,8 @@ public sealed class PlacesGame
             _memory.Write(OtherScreenAddress + offset, Filler);
         }
 
+        // A save pointer the overworld would take, so only the events tell this screen apart (D3).
+        _memory.WriteUInt32(OtherScreenAddress + 0x0C, SaveDataAddress);
         _memory.WriteUInt32(OtherScreenAddress + 0x14, OtherStructureAddress);
         _memory.WriteUInt32(OtherScreenAddress + 0x1C, LocationAddress);
         for (uint offset = 0; offset < EventsOffset + 0x10; offset++)

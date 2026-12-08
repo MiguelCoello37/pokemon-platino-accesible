@@ -1,0 +1,73 @@
+using System.Collections.Generic;
+
+namespace AccessiblePlatinum.Core;
+
+/// <summary>
+/// The game being played as the overworld keeps it in memory, a `SaveData`
+/// (pret/pokeplatinum, commit 79f40c4: include/savedata.h, src/savedata.c,
+/// include/savedata_misc.h): only what the places' names need. The layout is the
+/// decompilation's; a trace of the Spanish Platinum found it as it says (plan
+/// core/st-19, section 1).
+/// </summary>
+internal sealed class SavedGame
+{
+    // SaveData: its body, and the table of where the body keeps each page: the id, the size and the
+    // place (4 bytes each), 16 bytes each.
+    private const uint BodyOffset = 0x14;
+    private const uint PageTableOffset = 0x20024;
+    private const uint PageInfoSize = 0x10;
+    private const int PageLocationOffset = 0x08;
+
+    // The pages of the player (PlayerSave) and of the rest (MiscSaveBlock), by their number; in them, the
+    // player's gender (1 byte, 1 a girl) and the rival's name, of up to 8 characters ended by 0xFFFF.
+    private const uint PlayerPage = 1;
+    private const uint MiscPage = 10;
+    private const uint GenderOffset = 0x1C;
+    private const byte Girl = 1;
+    private const uint RivalNameOffset = 0x724;
+    private const int RivalNameLength = 8;
+    private const ushort EndOfName = 0xFFFF;
+
+    private readonly IMemory _memory;
+    private readonly uint _address;
+
+    public SavedGame(IMemory memory, uint address)
+    {
+        _memory = memory;
+        _address = address;
+    }
+
+    /// <summary>The name the player gave their rival, in the game's characters; null when it can't be read.</summary>
+    public ushort[]? ReadRivalName()
+    {
+        var bytes = new byte[RivalNameLength * 2];
+        if (Page(MiscPage) is not { } page || !_memory.TryReadBytes(page + RivalNameOffset, bytes))
+        {
+            return null;
+        }
+
+        var name = new List<ushort>();
+        for (var i = 0; i < RivalNameLength && LittleEndian.UInt16(bytes, 2 * i) != EndOfName; i++)
+        {
+            name.Add(LittleEndian.UInt16(bytes, 2 * i));
+        }
+
+        return name.ToArray();
+    }
+
+    /// <summary>Whether the player is a girl; null when it can't be read.</summary>
+    public bool? ReadPlayerIsGirl() =>
+        Page(PlayerPage) is { } page && _memory.TryReadByte(page + GenderOffset, out var gender) ? gender == Girl : null;
+
+    // Where the body keeps a page, checked by the id the table gives it.
+    private uint? Page(uint page)
+    {
+        var info = new byte[PageInfoSize];
+        if (!_memory.TryReadBytes(_address + PageTableOffset + (PageInfoSize * page), info) || LittleEndian.UInt32(info, 0) != page)
+        {
+            return null;
+        }
+
+        return _address + BodyOffset + LittleEndian.UInt32(info, PageLocationOffset);
+    }
+}

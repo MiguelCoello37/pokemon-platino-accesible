@@ -9,7 +9,7 @@ namespace AccessiblePlatinum.Core;
 /// commit 79f40c4) on any other tile, and the tiles where its scripts move a door
 /// not in use (SetWarpEventPos), listed for every map of the ROM.
 /// </summary>
-internal static class ClosedDoors
+public static class ClosedDoors
 {
     private static readonly Dictionary<uint, (int X, int Z)[]> Tiles = new()
     {

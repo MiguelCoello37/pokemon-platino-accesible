@@ -120,9 +120,12 @@ J, K and L are free in BizHawk's default hotkeys and DS controls.
 - + tests/features/places.feature: With no place selected, any key says the nearest one
 - + tests/features/places.feature: L goes further away, J comes back, and both go round
 - + tests/features/places.feature: The order follows the player
+- + tests/features/places.feature: The steps are counted along the way, not across
 - + tests/features/places.feature: Walking next to another place keeps the selected one
 - + tests/features/places.feature: K says the selected place from where the player is now
 - + tests/features/places.feature: Changing map leaves no place selected
+- + tests/features/places.feature: Coming back to a map leaves no place selected
+- + tests/features/places.feature: A selected place that stops being one leaves none selected
 - + tests/features/places.feature: T says what is on screen, not the place
 - + tests/features/places.feature: T says nothing of a place with nothing on screen
 - + tests/features/places.feature: The buildings of Twinleaf Town have their names

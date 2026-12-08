@@ -1,0 +1,62 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace AccessiblePlatinum.Core;
+
+/// <summary>
+/// How a place is said (ST-19): its name, numbered when the map repeats it, and the steps
+/// from the player to its nearest door, sideways first.
+/// </summary>
+internal sealed class PlaceSentence
+{
+    private readonly string _language;
+
+    public PlaceSentence(string language)
+    {
+        _language = language;
+    }
+
+    /// <summary>The whole sentence; null when the saved game a mailbox's name needs can't be read.</summary>
+    public string? Of(Place place, Door door, OverworldView view) =>
+        Name(place, view.SavedGame) is { } name
+            ? Messages.Text(MessageId.Joined, _language, name, Directions(door, view.X, view.Z))
+            : null;
+
+    // The mailboxes' names come from the saved game.
+    private string? Name(Place place, SavedGame savedGame)
+    {
+        string? name = place.Name switch
+        {
+            PlaceNameId.RivalsHouse => savedGame.ReadRivalName() is { } rival
+                ? PlaceNames.Text(place.Name, _language, GameText.Speech(rival, 0, rival.Length))
+                : null,
+            PlaceNameId.AssistantsHouse => savedGame.ReadPlayerIsGirl() is { } isGirl
+                ? PlaceNames.Text(isGirl ? PlaceNameId.LucasHouse : PlaceNameId.DawnsHouse, _language)
+                : null,
+            _ => PlaceNames.Text(place.Name, _language),
+        };
+        return name is not null && place.Number is { } number ? Messages.Text(MessageId.PlaceNumbered, _language, name, number) : name;
+    }
+
+    // A direction with no steps isn't said, and none at all is "here".
+    private string Directions(Door door, int x, int z)
+    {
+        var parts = new List<string>();
+        var sideways = door.X - x;
+        var ahead = door.Z - z;
+        if (sideways != 0)
+        {
+            parts.Add(Messages.Text(sideways < 0 ? MessageId.StepsLeft : MessageId.StepsRight, _language, Math.Abs(sideways)));
+        }
+
+        if (ahead != 0)
+        {
+            parts.Add(Messages.Text(ahead < 0 ? MessageId.StepsUp : MessageId.StepsDown, _language, Math.Abs(ahead)));
+        }
+
+        return parts.Count == 0
+            ? Messages.Text(MessageId.Here, _language)
+            : parts.Aggregate((first, second) => Messages.Text(MessageId.Joined, _language, first, second));
+    }
+}

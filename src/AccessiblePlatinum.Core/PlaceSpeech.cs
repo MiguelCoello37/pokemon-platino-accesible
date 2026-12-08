@@ -1,12 +1,9 @@
-using System;
-using System.Collections.Generic;
 using System.Linq;
 
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
-/// The selected place of the map, what J, K and L do with it, and how a place is said:
-/// its name and the steps to its nearest door, sideways first (ST-19). Keeps the map it
+/// The selected place of the map and what J, K and L do with it (ST-19). Keeps the map it
 /// saw in the last frame of the overworld.
 /// </summary>
 internal sealed class PlaceSpeech
@@ -15,6 +12,7 @@ internal sealed class PlaceSpeech
     private readonly AddressTable _addresses;
     private readonly ISpeech _speech;
     private readonly string _language;
+    private readonly PlaceSentence _sentence;
     private uint? _map;
     private int? _selected;
 
@@ -24,11 +22,13 @@ internal sealed class PlaceSpeech
         _addresses = addresses;
         _speech = speech;
         _language = language;
+        _sentence = new PlaceSentence(language);
     }
 
     /// <summary>Looks at the game after a frame: another map, in the overworld, leaves no place selected. Says nothing.</summary>
     public void AfterFrame()
     {
+        // A frame that can't be read is let go: the next key pressed reads it again and says so.
         if (Overworld.TryRead(_memory, _addresses, out var view) && view is not null)
         {
             Follow(view);
@@ -55,8 +55,8 @@ internal sealed class PlaceSpeech
         }
 
         var places = MapPlaces.Of(view.Map, doors)
-            .Select(place => (Place: place, Door: Nearest(place, doors, view)))
-            .OrderBy(place => Steps(place.Door, view))
+            .Select(place => (Place: place, Door: place.Doors.Select(i => doors[i]).OrderBy(door => door.StepsFrom(view.X, view.Z)).First()))
+            .OrderBy(place => place.Door.StepsFrom(view.X, view.Z))
             .ThenBy(place => place.Place.FirstDoor)
             .ToList();
         if (places.Count == 0)
@@ -73,16 +73,14 @@ internal sealed class PlaceSpeech
         };
 
         var (selected, door) = places[next];
+        if (_sentence.Of(selected, door, view) is not { } sentence)
+        {
+            return Say(Messages.Text(MessageId.MemoryUnreadable, _language));
+        }
+
         _selected = selected.FirstDoor;
-        return Name(selected, view) is { } name
-            ? Say(Messages.Text(MessageId.Joined, _language, name, Directions(door, view)))
-            : Say(Messages.Text(MessageId.MemoryUnreadable, _language));
+        return Say(sentence);
     }
-
-    private static int Steps(Door door, OverworldView view) => Math.Abs(door.X - view.X) + Math.Abs(door.Z - view.Z);
-
-    private static Door Nearest(Place place, IReadOnlyList<Door> doors, OverworldView view) =>
-        place.Doors.Select(i => doors[i]).OrderBy(door => Steps(door, view)).First();
 
     private void Follow(OverworldView view)
     {
@@ -91,43 +89,6 @@ internal sealed class PlaceSpeech
             _map = view.Map;
             _selected = null;
         }
-    }
-
-    // The name, numbered when the map repeats it; the mailboxes' names come from the saved game. Null when it can't be read.
-    private string? Name(Place place, OverworldView view)
-    {
-        string? name = place.Name switch
-        {
-            PlaceNameId.RivalsHouse => view.ReadRivalName() is { } rival
-                ? PlaceNames.Text(place.Name, _language, GameText.Speech(rival, 0, rival.Length))
-                : null,
-            PlaceNameId.AssistantsHouse => view.ReadPlayerIsGirl() is { } isGirl
-                ? PlaceNames.Text(isGirl ? PlaceNameId.LucasHouse : PlaceNameId.DawnsHouse, _language)
-                : null,
-            _ => PlaceNames.Text(place.Name, _language),
-        };
-        return name is not null && place.Number is { } number ? Messages.Text(MessageId.PlaceNumbered, _language, name, number) : name;
-    }
-
-    // Sideways first; a direction with no steps isn't said, and none at all is "here".
-    private string Directions(Door door, OverworldView view)
-    {
-        var parts = new List<string>();
-        var sideways = door.X - view.X;
-        var ahead = door.Z - view.Z;
-        if (sideways != 0)
-        {
-            parts.Add(Messages.Text(sideways < 0 ? MessageId.StepsLeft : MessageId.StepsRight, _language, Math.Abs(sideways)));
-        }
-
-        if (ahead != 0)
-        {
-            parts.Add(Messages.Text(ahead < 0 ? MessageId.StepsUp : MessageId.StepsDown, _language, Math.Abs(ahead)));
-        }
-
-        return parts.Count == 0
-            ? Messages.Text(MessageId.Here, _language)
-            : parts.Aggregate((first, second) => Messages.Text(MessageId.Joined, _language, first, second));
     }
 
     private bool Say(string text) => _speech.Speak(text, interrupt: true);

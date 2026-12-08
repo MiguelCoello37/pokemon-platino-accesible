@@ -15,4 +15,7 @@ internal sealed class Door
     public int Z { get; }
 
     public uint Destination { get; }
+
+    /// <summary>The steps the player walks to reach the door from a tile, never crossing diagonally.</summary>
+    public int StepsFrom(int x, int z) => System.Math.Abs(X - x) + System.Math.Abs(Z - z);
 }
