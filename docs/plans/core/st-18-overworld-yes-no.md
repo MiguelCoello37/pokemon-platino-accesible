@@ -142,7 +142,7 @@ its first save asks once, so the two questions need a second save.
   green.
 - [x] 4 — `StopIfClosed()`: all green. `dotnet test` and `dotnet format --verify-no-changes` clean.
 - [x] 5 — The glossary's "list", a line in ISSUE-02, and a section in `stack.md` with the checks by ear.
-- [ ] 6 — On Windows: the launcher built, the end-to-end suite green, and the checks by ear with the user.
+- [x] 6 — On Windows: the launcher built, the end-to-end suite green, and the checks by ear with the user.
 
 ## 7. Open questions
 
@@ -172,6 +172,10 @@ The tech lead's, on 2026-12-08. The trace left no choice that changes what the s
   this story moved the task and the `Menu` out of `StartMenu` (the user's choice, as ST-21 did for ST-20 and ST-24).
 - **The fake shows the reused `Menu`** for a frame before the second question, with pointers outside main RAM, as the
   trace saw; not right after the answer, where the whole `Menu` with an empty window guards D1.
+- **Step 6:** the launcher built and formatted on Windows. The end-to-end suite passed 19 of 21: the two focus
+  scenarios (ISSUE-01's) failed, and failed the same from `main`, so not by this change: Windows doesn't let BizHawk
+  take the focus while the run is driven from another program in front. The user checked steps 1 to 6 by ear, all as
+  written; the saved game was copied first and put back after.
 
 ## 10. Review
 
@@ -212,8 +216,12 @@ finding 14 and left the rest to the developer.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none of the plan's design. The user asked, by ear, about the shop's Yes/No: out of scope, as the story
+  says.
+- Repeated questions: the by-ear check was asked twice: the first question showed no steps, only the chat did.
+- Escaped: the review found the fake kept the freed `Menu` whole between questions, unlike the trace (finding 11).
+- Gates: `dotnet test` with and without `ACCESSIBLE_PLATINUM_RUN_PENDING`, `dotnet format`, `scripts/sanchin check`,
+  the pre-push hook; on Windows the launcher's build and format and the end-to-end suite.
+- Friction: "Yes/No" in a step is a Cucumber alternative, and its unbound steps showed as skipped, not failed. An
+  implemented plan's stale citation needs its story in `legacy` before it can be edited. The end-to-end focus
+  scenarios fail when the run isn't in front.

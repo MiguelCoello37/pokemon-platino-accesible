@@ -1,6 +1,7 @@
 ---
 id: ST-18
-state: in progress
+state: implemented
+date: 2026-12-08
 scenarios: tests/features/menus.feature
 plan: docs/plans/core/st-18-overworld-yes-no.md
 ---
