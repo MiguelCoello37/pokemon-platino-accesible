@@ -1,7 +1,6 @@
 @echo off
 rem Builds Tolk.dll (x64) from a pinned commit of github.com/dkager/tolk into
-rem build\tolk\, with the NVDA controller client and the licenses from the
-rem same commit. The x64 line of Tolk's src\Makefile without /D_WITH_JNI and
+rem build\tolk\, with the licenses from the same commit. The x64 line of Tolk's src\Makefile without /D_WITH_JNI and
 rem TolkJNI.cpp, so no JDK is needed (plan tool/st-02, D4). /Brepro drops
 rem timestamps, so the same compiler gives the same Tolk.dll, byte for byte.
 rem
@@ -47,14 +46,12 @@ cl /nologo /O2 /EHsc /LD /Gw /W4 /WL /D_EXPORTING /DUNICODE /Fe:"%OUT%\Tolk.dll"
     User32.lib Ole32.lib OleAut32.lib /Brepro /link /Brepro || goto :failsrc
 popd
 
-copy /y "%SRC%\libs\x64\nvdaControllerClient64.dll" "%OUT%\" >nul || goto :fail
 copy /y "%SRC%\LICENSE.txt" "%OUT%\" >nul || goto :fail
 copy /y "%SRC%\LICENSE-NVDA.txt" "%OUT%\" >nul || goto :fail
 
 echo Built %OUT%\Tolk.dll from dkager/tolk %TOLK_COMMIT%
 cl 2>&1 | findstr /c:"Version"
 certutil -hashfile "%OUT%\Tolk.dll" SHA256 | findstr /v ":"
-certutil -hashfile "%OUT%\nvdaControllerClient64.dll" SHA256 | findstr /v ":"
 popd
 exit /b 0
 

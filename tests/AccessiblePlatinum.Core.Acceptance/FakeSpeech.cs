@@ -13,13 +13,20 @@ public sealed class FakeSpeech : ISpeech
 
     public bool CanSpeak { get; set; } = true;
 
+    /// <summary>Set by the scenarios: saying a text doesn't change it.</summary>
+    public bool IsSpeaking { get; set; }
+
     public bool Speak(string text, bool interrupt)
     {
         Said.Add((text, interrupt));
         return CanSpeak;
     }
 
-    public void Silence() => Silences.Add(Said.Count);
+    public void Silence()
+    {
+        Silences.Add(Said.Count);
+        IsSpeaking = false;
+    }
 
     /// <summary>Whether speech was stopped after the text said at `index` in <see cref="Said"/>.</summary>
     public bool SilencedAfter(int index) => Silences.Any(saidBefore => saidBefore > index);

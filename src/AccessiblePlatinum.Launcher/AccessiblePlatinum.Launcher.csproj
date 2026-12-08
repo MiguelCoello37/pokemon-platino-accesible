@@ -29,6 +29,7 @@
 
   <!-- The tool's Tolk classes, compiled here too (D3). -->
   <ItemGroup>
+    <Compile Include="..\AccessiblePlatinum.Tool\NativeNvda.cs" Link="Tolk\NativeNvda.cs" />
     <Compile Include="..\AccessiblePlatinum.Tool\NativeTolk.cs" Link="Tolk\NativeTolk.cs" />
     <Compile Include="..\AccessiblePlatinum.Tool\TolkSpeech.cs" Link="Tolk\TolkSpeech.cs" />
   </ItemGroup>

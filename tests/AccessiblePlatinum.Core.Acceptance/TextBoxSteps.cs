@@ -20,8 +20,14 @@ public sealed class TextBoxSteps
     }
 
     [Given("the player has heard the page {string} start")]
-    [Given("the player is still hearing the page {string}")]
     public void GivenThePageHasStarted(string page) => _game.StartPage(TextBoxGame.Page(page), written: 1);
+
+    [Given("the player is still hearing the page {string}")]
+    public void GivenThePlayerIsStillHearingThePage(string page)
+    {
+        GivenThePageHasStarted(page);
+        _speech.IsSpeaking = true;
+    }
 
     [Given("the game waits for A after the page {string}")]
     public void GivenTheGameWaitsAfterThePage(string page) => StartAndWait(TextBoxGame.Page(page));
@@ -35,6 +41,7 @@ public sealed class TextBoxSteps
     {
         Assert.That(_speech.Said.Last().Text, Is.EqualTo(text), "the last thing said");
         Assert.That(_speech.SilencedAfter(_speech.Said.Count - 1), Is.False, $"\"{text}\" was stopped");
+        _speech.IsSpeaking = true;
     }
 
     [Given("the game has written only {string} of the page {string}")]

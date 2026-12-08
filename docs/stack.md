@@ -207,6 +207,23 @@ Since ST-20 the selected option of a battle's [moves menu](glossary/moves-menu.m
 
 The end-to-end suite has no scenario for it: it presses no keys.
 
+### Hear the actions in a battle
+
+Since ST-21 the selected option of a battle's [actions menu](glossary/actions-menu.md) is heard once what is being spoken ends; moving the selection says the new one at once. The words are read from the ROM the player loaded. From the launcher, with NVDA 2026.3 or later, with the same keys:
+
+1. The save state in slot 6 (F6), a wild Bidoof: "Luchar". The arrows, all around: "Bolsa", "Huir" and "Pokémon", each at once. At an edge, silence.
+2. X on Luchar, and back with Z: "Luchar" again. The same after the Bag and the Pokémon screen, each with its option.
+3. A whole turn: the option is heard after the turn's last text, without cutting it.
+4. X before the option is heard: the text stops and the option is never heard.
+5. T while the turn's last text is heard and the menu is already open: if a page is on screen, the page and then the option; if not, nothing changes. T once the option was heard never says it.
+6. Fight opened by touching the screen with the mouse, and back by touching its button: silence until an arrow is pressed, and then the option.
+7. The save state in slot 5 (F5), back with Z: "Luchar", and the arrows say nothing.
+8. Once with NVDA closed (SAPI): 1 and 3.
+
+With JAWS or an older NVDA the tool can't tell when the speech ends: the option goes to the screen reader's queue, and T pressed meanwhile loses it.
+
+The end-to-end suite has no scenario for it: it presses no keys.
+
 ### Hear the opposing Pokémon
 
 Since ST-24 H says the [opposing Pokémon](glossary/opposing-pokemon.md) in battle as its box on the top screen shows it: the name, the level, the gender, the HP bar as a percentage, the status condition and "capturado". From the launcher, with NVDA. BizHawk's default keys for the game: the arrows, X for A, and Z for B:

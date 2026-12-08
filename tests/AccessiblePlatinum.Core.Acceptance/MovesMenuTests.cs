@@ -10,6 +10,7 @@ public sealed class MovesMenuTests
 
     private FakeRom _rom = null!;
     private FakeSpeech _speech = null!;
+    private BattleSubscreenGame _subscreen = null!;
     private MovesMenuGame _menu = null!;
 
     [SetUp]
@@ -21,7 +22,8 @@ public sealed class MovesMenuTests
         _speech = new FakeSpeech();
         var tool = new ToolSession();
         var frames = new GameFrames(memory, tool);
-        _menu = new MovesMenuGame(memory, _rom, new TextBoxGame(memory, frames), frames);
+        _subscreen = new BattleSubscreenGame(memory, new TextBoxGame(memory, frames), frames);
+        _menu = new MovesMenuGame(memory, _rom, _subscreen, frames);
         _menu.SetSlot(0, "Soplido", "Viento", 35, 35);
         tool.Game = GameSession.Start(memory, _rom, _speech, new FakeTouchScreen(), "C", "es");
     }
@@ -30,7 +32,7 @@ public sealed class MovesMenuTests
     public void TheCursorShowingIsEnoughToHearTheMove()
     {
         _menu.Appear(option: null, keepPage: false);
-        _menu.WriteCursor(0, 0);
+        _subscreen.WriteCursor(0, 0);
         _menu.Frame();
 
         Assert.That(Heard(Tackle), Is.EqualTo(1));
@@ -40,8 +42,8 @@ public sealed class MovesMenuTests
     public void NoMoveWhenTheSubscreenDoesntPointBackToTheBattle()
     {
         _menu.Appear(option: null, keepPage: false);
-        _menu.PointSubscreenElsewhere();
-        _menu.WriteCursor(0, 0);
+        _subscreen.PointElsewhere();
+        _subscreen.WriteCursor(0, 0);
         _menu.Frame();
 
         Assert.That(Heard(Tackle), Is.Zero);
@@ -51,8 +53,8 @@ public sealed class MovesMenuTests
     public void NoMoveWithAnotherMenusNumber()
     {
         _menu.Appear(option: null, keepPage: false);
-        _menu.WriteMenuNumber(10);
-        _menu.WriteCursor(0, 0);
+        _subscreen.WriteMenuNumber(10);
+        _subscreen.WriteCursor(0, 0);
         _menu.Frame();
 
         Assert.That(Heard(Tackle), Is.Zero);
@@ -64,7 +66,7 @@ public sealed class MovesMenuTests
     {
         _menu.Appear(option: null, keepPage: false);
         var before = _speech.Said.Count;
-        _menu.WriteCursor((byte)row, (byte)column);
+        _subscreen.WriteCursor((byte)row, (byte)column);
         _menu.Frame();
 
         Assert.That(_speech.Said, Has.Count.EqualTo(before));
@@ -74,7 +76,7 @@ public sealed class MovesMenuTests
     public void MovingBetweenTheButtonsTwoColumnsSaysNothing()
     {
         _menu.Appear(MovesMenuGame.GoBack, keepPage: false);
-        _menu.WriteCursor(2, 0);
+        _subscreen.WriteCursor(2, 0);
         _menu.Frame();
 
         Assert.That(Heard("Volver"), Is.EqualTo(1));

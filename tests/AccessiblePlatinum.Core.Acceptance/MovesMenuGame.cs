@@ -4,22 +4,14 @@ using System.Linq;
 namespace AccessiblePlatinum.Core.Acceptance;
 
 /// <summary>
-/// A battle's moves menu as the game keeps it: the running screen's data is the
-/// `BattleSystem`, which points to its `BattleSubscreen`, which points back and holds
-/// the moves, their PP, the menu's number and the cursor. The moves' words go in
-/// the cartridge. Plain numbers, as in every fake (plan core/st-20, section 1).
+/// A battle's moves menu as the game keeps it: the battle's touch screen also holds
+/// the moves and their PP. The moves' words go in the cartridge. Plain numbers, as in every fake (plan core/st-20, section 1).
 /// </summary>
 public sealed class MovesMenuGame
 {
     /// <summary>The option of the button to go back, after the four slots.</summary>
     public const int GoBack = 4;
 
-    private const uint ScreenDataAddress = 0x021BF880;
-    private const uint BattleAddress = 0x02150000;
-    private const uint SubscreenAddress = 0x02160000;
-    private const uint BattleLength = 0x1A0;
-    private const uint SubscreenLength = 0x6E0;
-    private const byte Filler = 0xA5;
     private const byte MovesMenu = 11;
     private const byte ActionsMenu = 1;
 
@@ -28,7 +20,7 @@ public sealed class MovesMenuGame
 
     private readonly FakeMemory _memory;
     private readonly FakeRom _rom;
-    private readonly TextBoxGame _game;
+    private readonly BattleSubscreenGame _subscreen;
     private readonly GameFrames _frames;
     private readonly (string? Name, string? Type, int PpLeft, int PpMaximum)[] _slots = new (string?, string?, int, int)[4];
     private string _goBack = "Volver";
@@ -36,11 +28,11 @@ public sealed class MovesMenuGame
     /// <summary>The option the game shows selected; null when none.</summary>
     public int? Selected { get; private set; }
 
-    public MovesMenuGame(FakeMemory memory, FakeRom rom, TextBoxGame game, GameFrames frames)
+    public MovesMenuGame(FakeMemory memory, FakeRom rom, BattleSubscreenGame subscreen, GameFrames frames)
     {
         _memory = memory;
         _rom = rom;
-        _game = game;
+        _subscreen = subscreen;
         _frames = frames;
     }
 
@@ -66,18 +58,8 @@ public sealed class MovesMenuGame
     /// </summary>
     public void Appear(int? option, bool keepPage)
     {
-        if (keepPage)
-        {
-            _game.KeepPageOnScreenUnderAMenu();
-        }
-        else if (_game.IsWriting)
-        {
-            _game.CloseTextBox();
-        }
-
-        _frames.ReleaseButtons();
         WriteWords();
-        WriteBattle();
+        _subscreen.Start(battleType: 0, keepPage);
         WriteSubscreen(ActionsMenu, cursor: null);
         _frames.Frame();
         WriteSubscreen(MovesMenu, cursor: null);
@@ -111,62 +93,19 @@ public sealed class MovesMenuGame
         _frames.ReleaseButtons();
     }
 
-    // For the unit tests: raw bytes written into the subscreen as it is, for the next frame.
-
-    public void PointSubscreenElsewhere() => _memory.WriteUInt32(SubscreenAddress, BattleAddress + 4);
-
-    public void WriteMenuNumber(byte number) => _memory.Write(SubscreenAddress + 0x68B, number);
-
-    public void WriteCursor(byte row, byte column)
-    {
-        _memory.Write(SubscreenAddress + 0x6DC, 1);
-        _memory.Write(SubscreenAddress + 0x6DD, row);
-        _memory.Write(SubscreenAddress + 0x6DE, column);
-    }
-
     public void Frame() => _frames.Frame();
-
-    private void WriteBattle()
-    {
-        for (uint offset = 0; offset < BattleLength; offset++)
-        {
-            _memory.Write(BattleAddress + offset, Filler);
-        }
-
-        _memory.WriteUInt32(BattleAddress + 0x19C, SubscreenAddress);
-        _memory.WriteUInt32(ScreenDataAddress, BattleAddress);
-    }
 
     private void WriteSubscreen(byte menu, int? cursor)
     {
         Selected = cursor;
-        for (uint offset = 0; offset < SubscreenLength; offset++)
-        {
-            _memory.Write(SubscreenAddress + offset, Filler);
-        }
-
-        _memory.WriteUInt32(SubscreenAddress, BattleAddress);
+        // On the button, the cursor keeps the column it came from.
+        _subscreen.Write(menu, cursor is { } option ? (option / 2, option == GoBack ? 1 : option % 2) : null);
         for (var slot = 0; slot < _slots.Length; slot++)
         {
             var move = _slots[slot].Name is null ? 0 : FirstMove + slot;
-            _memory.WriteUInt16(SubscreenAddress + 0x1C + (2 * (uint)slot), (ushort)move);
-            _memory.Write(SubscreenAddress + 0x24 + (uint)slot, (byte)_slots[slot].PpLeft);
-            _memory.Write(SubscreenAddress + 0x28 + (uint)slot, (byte)_slots[slot].PpMaximum);
-        }
-
-        _memory.Write(SubscreenAddress + 0x68B, menu);
-        if (cursor is { } option)
-        {
-            _memory.Write(SubscreenAddress + 0x6DC, 1);
-            _memory.Write(SubscreenAddress + 0x6DD, (byte)(option == GoBack ? 2 : option / 2));
-            // On the button, the cursor keeps the column it came from.
-            _memory.Write(SubscreenAddress + 0x6DE, (byte)(option == GoBack ? 1 : option % 2));
-        }
-        else
-        {
-            _memory.Write(SubscreenAddress + 0x6DC, 0);
-            _memory.Write(SubscreenAddress + 0x6DD, 0);
-            _memory.Write(SubscreenAddress + 0x6DE, 0);
+            _memory.WriteUInt16(BattleSubscreenGame.SubscreenAddress + 0x1C + (2 * (uint)slot), (ushort)move);
+            _memory.Write(BattleSubscreenGame.SubscreenAddress + 0x24 + (uint)slot, (byte)_slots[slot].PpLeft);
+            _memory.Write(BattleSubscreenGame.SubscreenAddress + 0x28 + (uint)slot, (byte)_slots[slot].PpMaximum);
         }
     }
 
@@ -181,6 +120,6 @@ public sealed class MovesMenuGame
             }
         }
 
-        FakeMoveWords.Write(_rom, moves, _goBack);
+        FakeMoveWords.Write(_rom, moves, new Dictionary<int, string> { [FakeMoveWords.GoBackText] = _goBack });
     }
 }

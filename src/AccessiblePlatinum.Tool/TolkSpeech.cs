@@ -17,12 +17,36 @@ public sealed class TolkSpeech : ISpeech, IDisposable
 
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(20);
 
+    /// <summary>
+    /// How long a text just accepted counts as being spoken: NVDA takes 30 to 50 ms to say
+    /// it is speaking (docs/implementation/nvda-speaking.md; plan tool/st-21, D2).
+    /// </summary>
+    private static readonly TimeSpan AboutToSpeak = TimeSpan.FromMilliseconds(100);
+
+    private readonly Stopwatch _sinceAccepted = new();
+
     private readonly bool _loaded = NativeTolk.TryLoad();
 
-    public bool Speak(string text, bool interrupt) => _loaded && NativeTolk.Tolk_Output(text, interrupt);
+    public bool IsSpeaking =>
+        _loaded
+        && ((_sinceAccepted.IsRunning && _sinceAccepted.Elapsed < AboutToSpeak)
+            || NativeTolk.Tolk_IsSpeaking()
+            || NativeNvda.IsSpeaking());
+
+    public bool Speak(string text, bool interrupt)
+    {
+        var accepted = _loaded && NativeTolk.Tolk_Output(text, interrupt);
+        if (accepted)
+        {
+            _sinceAccepted.Restart();
+        }
+
+        return accepted;
+    }
 
     public void Silence()
     {
+        _sinceAccepted.Reset();
         if (_loaded)
         {
             NativeTolk.Tolk_Silence();
@@ -31,8 +55,8 @@ public sealed class TolkSpeech : ISpeech, IDisposable
 
     /// <summary>
     /// Returns when the text has been said, or after `limit`: SAPI goes silent
-    /// when its process ends. NVDA doesn't report when it speaks, so with it
-    /// this returns after <see cref="StartLimit"/>; it goes on by itself.
+    /// when its process ends. Tolk can't tell when NVDA speaks, so with it
+    /// this returns after <see cref="StartLimit"/>; NVDA goes on by itself.
     /// </summary>
     public void WaitUntilSaid(TimeSpan limit)
     {

@@ -9,6 +9,7 @@ internal sealed class GameSpeech
     private readonly NewPresses _presses;
     private readonly StartMenuSpeech _startMenu;
     private readonly MovesMenuSpeech _movesMenu;
+    private readonly ActionsMenuSpeech _actionsMenu;
     private readonly TextBoxSpeech _textBoxes;
     private readonly ListSpeech _lists;
     private readonly PokeBallWait _pokeBall;
@@ -19,7 +20,9 @@ internal sealed class GameSpeech
     public GameSpeech(IMemory memory, IRom rom, RomVersion version, ISpeech speech, ITouchScreen touchScreen, string touchKey, string language)
     {
         var addresses = version.Addresses;
-        _movesMenu = new MovesMenuSpeech(memory, addresses, new MoveWords(rom, version.Rom), speech, language);
+        var words = new RomWords(rom, version.Rom.TextsFile);
+        _movesMenu = new MovesMenuSpeech(memory, addresses, new MoveWords(rom, version.Rom, words), speech, language);
+        _actionsMenu = new ActionsMenuSpeech(memory, addresses, new ActionWords(words, version.Rom.BattleTexts), speech, language);
         _places = new PlaceSpeech(memory, addresses, speech, language);
         _opposing = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Opposing);
         _player = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Player);
@@ -32,7 +35,7 @@ internal sealed class GameSpeech
 
     /// <summary>
     /// Looks at the game after a frame and says what started: the start menu and
-    /// the moves menu before the text boxes, so stopping an option never cuts the
+    /// the battle's menus before the text boxes, so stopping an option never cuts the
     /// page that follows it; the text boxes before the lists, so a question goes before its
     /// option; and the prompt last. False when something couldn't be spoken.
     /// </summary>
@@ -47,6 +50,7 @@ internal sealed class GameSpeech
         var pressed = _presses.AfterFrame();
         var spoken = _startMenu.AfterFrame();
         spoken &= _movesMenu.AfterFrame();
+        spoken &= _actionsMenu.AfterFrame();
         spoken &= _textBoxes.AfterFrame(pressed);
         spoken &= _lists.AfterFrame(pressed);
         _places.AfterFrame();

@@ -12,14 +12,16 @@ internal sealed class MoveWords
 
     private readonly IRom _rom;
     private readonly RomTable _table;
+    private readonly RomWords _words;
 
-    public MoveWords(IRom rom, RomTable table)
+    public MoveWords(IRom rom, RomTable table, RomWords words)
     {
         _rom = rom;
         _table = table;
+        _words = words;
     }
 
-    public string? Name(int move) => Text(_table.MoveNamesBank, move);
+    public string? Name(int move) => _words.Text(_table.MoveNamesBank, move);
 
     public string? TypeName(int move)
     {
@@ -29,18 +31,8 @@ internal sealed class MoveWords
         {
             return null;
         }
-        return Text(_table.TypeNamesBank, type[0]);
+        return _words.Text(_table.TypeNamesBank, type[0]);
     }
 
-    public string? GoBack() => Text(_table.BattleTextsBank, _table.GoBackText);
-
-    private string? Text(int bank, int entry)
-    {
-        if (RomText.Read(_rom, _table.TextsFile, bank, entry) is not { } characters)
-        {
-            return null;
-        }
-        var text = GameText.Speech(characters, 0, characters.Length);
-        return string.IsNullOrWhiteSpace(text) ? null : text;
-    }
+    public string? GoBack() => _words.Text(_table.BattleTexts.Bank, _table.BattleTexts.MovesGoBack);
 }

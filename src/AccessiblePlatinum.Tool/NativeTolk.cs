@@ -54,7 +54,7 @@ internal static class NativeTolk
     [return: MarshalAs(UnmanagedType.I1)]
     public static extern bool Tolk_Silence();
 
-    /// <summary>True while speaking, for engines that report it (SAPI); NVDA doesn't.</summary>
+    /// <summary>True while speaking, for engines that report it (SAPI); for NVDA, <see cref="NativeNvda"/>.</summary>
     [DllImport(TolkDll, CallingConvention = CallingConvention.Cdecl)]
     [return: MarshalAs(UnmanagedType.I1)]
     public static extern bool Tolk_IsSpeaking();

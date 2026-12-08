@@ -7,14 +7,13 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 public sealed class RomTable
 {
-    public RomTable(int textsFile, int moveDataFile, int moveNamesBank, int typeNamesBank, int battleTextsBank, int goBackText)
+    public RomTable(int textsFile, int moveDataFile, int moveNamesBank, int typeNamesBank, BattleTexts battleTexts)
     {
         TextsFile = textsFile;
         MoveDataFile = moveDataFile;
         MoveNamesBank = moveNamesBank;
         TypeNamesBank = typeNamesBank;
-        BattleTextsBank = battleTextsBank;
-        GoBackText = goBackText;
+        BattleTexts = battleTexts;
     }
 
     /// <summary>The file of every text bank, `msgdata/pl_msg.narc`.</summary>
@@ -29,9 +28,6 @@ public sealed class RomTable
     /// <summary>The bank of the types' names, by type.</summary>
     public int TypeNamesBank { get; }
 
-    /// <summary>The bank of the battle's texts.</summary>
-    public int BattleTextsBank { get; }
-
-    /// <summary>The moves menu's button to go back (`BattleStrings_Text_Cancel2`), in <see cref="BattleTextsBank"/>.</summary>
-    public int GoBackText { get; }
+    /// <summary>The battle menus' words.</summary>
+    public BattleTexts BattleTexts { get; }
 }

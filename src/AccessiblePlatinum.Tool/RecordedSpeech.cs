@@ -23,6 +23,8 @@ public sealed class RecordedSpeech : ISpeech
         _path = path;
     }
 
+    public bool IsSpeaking => _inner.IsSpeaking;
+
     public bool Speak(string text, bool interrupt)
     {
         var spoken = _inner.Speak(text, interrupt);

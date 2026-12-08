@@ -3,6 +3,9 @@ namespace AccessiblePlatinum.Core;
 /// <summary>Says text to the player. Implemented by the tool; the core knows no speech engine.</summary>
 public interface ISpeech
 {
+    /// <summary>Whether something is being said, or is about to be. False too when the engine can't tell.</summary>
+    bool IsSpeaking { get; }
+
     /// <summary>
     /// Says the text. Returns false when it couldn't be spoken, which is an
     /// expected outcome, not an error. `interrupt` cuts what is being said.
