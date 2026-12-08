@@ -2,6 +2,7 @@
 id: ST-24
 state: ready
 holder: tech-lead-st-24
+plan: docs/plans/core/st-24-opposing-pokemon.md, docs/plans/tool/st-24-opposing-pokemon.md
 scenarios: tests/features/battle-pokemon.feature
 ---
 # ST-24 — Hear how the opposing Pokémon is in a battle
@@ -13,6 +14,8 @@ in battle, so that I decide whether to keep attacking, throw a Poké Ball or run
 
 Depends on ST-20. It is built before ST-23, which does the same for the player's
 side with Shift+H.
+
+**Plans:** [core](../plans/core/st-24-opposing-pokemon.md), [tool](../plans/tool/st-24-opposing-pokemon.md)
 
 The game shows these data in a box next to each Pokémon on the top screen. For an
 opposing Pokémon the box never shows the HP in numbers, only a bar 48 pixels
