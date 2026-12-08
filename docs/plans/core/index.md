@@ -21,6 +21,7 @@ core, or the project's CI; one plan per story, named after it.
 | [st-19-places](st-19-places.md) | [ST-19](../../stories/st-19-places.md) |
 | [st-20-battle-moves](st-20-battle-moves.md) | [ST-20](../../stories/st-20-battle-moves.md) |
 | [st-21-battle-actions](st-21-battle-actions.md) | [ST-21](../../stories/st-21-battle-actions.md) |
+| [st-22-battle-text](st-22-battle-text.md) | [ST-22](../../stories/st-22-battle-text.md) |
 | [st-23-battle-pokemon](st-23-battle-pokemon.md) | [ST-23](../../stories/st-23-battle-pokemon.md) |
 | [st-24-opposing-pokemon](st-24-opposing-pokemon.md) | [ST-24](../../stories/st-24-opposing-pokemon.md) |
 | [st-25-connections](st-25-connections.md) | [ST-25](../../stories/st-25-connections.md) |

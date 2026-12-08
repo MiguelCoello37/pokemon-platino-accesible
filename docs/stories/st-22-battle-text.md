@@ -3,6 +3,7 @@ id: ST-22
 state: ready
 holder: tech-lead
 scenarios: tests/features/battle.feature
+plan: docs/plans/core/st-22-battle-text.md
 ---
 # ST-22 — Hear what happens in a battle
 
@@ -13,6 +14,8 @@ battle, the question "¿Qué debería hacer…?" included, and repeat it with T,
 that I follow the battle without losing any of it.
 
 Depends on ST-08, ST-20 and ST-21.
+
+**Plans:** [core](../plans/core/st-22-battle-text.md)
 
 ## Gherkin
 

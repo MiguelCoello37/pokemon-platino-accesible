@@ -35,6 +35,7 @@ create its file and add its row here.
 | [door](door.md) | A tile that takes the player to another map: a building's door, a cave's mouth, the stairs, a lift; a place has one or several. | warp, entrance, exit (a place's name) |
 | [connection](connection.md) | Where the player walks or surfs from one map into the next with no door; heard in the same list as the places. | exit, border, warp |
 | [access](access.md) | One gap through which a connection is crossed; separate ones are numbered. | entrance, gap, opening |
+| [battle's question](battle-question.md) | The text with which the game asks, in each turn, what a Pokémon or the player should do. | prompt, command message |
 | [pocket](pocket.md) | One of the eight parts of the Bag, each with its own items and a last entry that closes the Bag. | category, section, tab |
 | [category](category.md) | The part of the map's list that J, K and L go through: everything, only the connections or only the places. | filter, group, type |
 | [hidden path](hidden-path.md) | A connection the game keeps out of the outdoors until late; heard once opened. | secret path, locked connection |
