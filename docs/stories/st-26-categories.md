@@ -1,6 +1,6 @@
 ---
 id: ST-26
-state: pending
+state: ready
 scenarios: tests/features/categories.feature
 ---
 # ST-26 — Choose what J and L go through, by category
