@@ -1,6 +1,7 @@
 ---
 id: ST-23
 state: ready
+holder: tech-lead-st-23
 scenarios: tests/features/battle-pokemon.feature
 ---
 # ST-23 — Hear how my Pokémon is in a battle
