@@ -182,6 +182,30 @@ Feature: Places
       | doors 6 steps up and 9 steps up   | L, L, L | Centro Pokémon, 2 arriba |
       | two doors on the spot 6 steps up  | L, L, L | Centro Pokémon, 2 arriba |
 
+  # ST-19: AC 8, 9
+  Scenario Outline: Separate ways are numbered, and exits that come out together are one
+    Given the player is in <area>, where <way> is 2 steps up and is the nearest
+    When the player presses L
+    Then the player hears a place named "<name>" 2 steps up
+
+    Examples: exits of a building
+      | area                                    | way                        | name                  |
+      | the ground floor of the Pokétch Company | the west exit              | Salida                |
+      | the ground floor of the Pokétch Company | the east exit              | Salida                |
+      | the south gate of Cycling Road          | the exit on the north side | Salida and its number |
+
+    Examples: caves and meadows
+      | area           | way                                | name                           |
+      | Wayward Cave   | the west exit                      | Salida and its number          |
+      | Route 206      | the west entrance of Wayward Cave  | Cueva and its number           |
+      | Floaroma Town  | the north entrance of the meadow   | Prado Aromaflor and its number |
+
+  # ST-19: AC 8, 9
+  Scenario: Each separate staircase is a place
+    Given the player is on the ground floor of Victory Road
+    When the player goes through all the places with L
+    Then the player has heard the places "Escaleras de subida 1", "Escaleras de subida 2" and "Escaleras de subida 3"
+
   # ST-19: AC 9
   Scenario: A door the player can never reach isn't a place
     Given the player is in Jubilife City

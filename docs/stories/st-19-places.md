@@ -54,9 +54,17 @@ J, K and L are free in BizHawk's default hotkeys and DS controls.
 8. Places of one map with the same name are numbered: "Casa 1", "Casa 2". Each
    keeps its number wherever the player is. A name that isn't repeated has no
    number.
-9. Doors of one map that lead to the same place, or that are on the same spot,
-   are one place, heard with the steps to the nearest of them. A door the
-   player can never reach isn't a place.
+9. Several doors of one map are one place, heard with the steps to the nearest of
+   them, when they are on the same spot or lead to the same map and either:
+   - they are side by side;
+   - they are, seen from outside, doors of one building; or
+   - they are exits of one building that come out on the same side of it, as the
+     two of the Pokétch Company: one "Salida".
+
+   Any others are separate places, numbered as in criterion 8: the three stairs up
+   of Victory Road, the exits on opposite sides of a gate, or two entrances to one
+   cave or meadow when both are on the same map. A door the player can never
+   reach isn't a place.
 10. Inside any house or building of the game, also beyond Jubilife City, the
     places are "Salida", "Escaleras de subida", "Escaleras de bajada" and
     "Ascensor" ("Exit", "Stairs up", "Stairs down", "Lift"). The way out of a
@@ -121,6 +129,8 @@ J, K and L are free in BizHawk's default hotkeys and DS controls.
 - + tests/features/places.feature: A house keeps its number wherever the player is
 - + tests/features/places.feature: A name that isn't repeated has no number
 - + tests/features/places.feature: Two doors to the same place are one place
+- + tests/features/places.feature: Separate ways are numbered, and exits that come out together are one
+- + tests/features/places.feature: Each separate staircase is a place
 - + tests/features/places.feature: A door the player can never reach isn't a place
 - + tests/features/places.feature: Indoors, the exit, the stairs and the lift are places
 - + tests/features/places.feature: The places are heard with the start menu open
@@ -137,26 +147,8 @@ J, K and L are free in BizHawk's default hotkeys and DS controls.
 ## Plans
 
 Drafts, from the planning that found the doubts
-resolved on 2026-12-08 (criteria 7, 10 and 13 to 18):
+resolved on 2026-12-08 (criteria 7, 9, 10 and 13 to 18):
 [core](../plans/core/st-19-places.md), [tool](../plans/tool/st-19-places.md).
-
-## Doubts
-
-Found by the tech lead on 2026-12-08, naming every door of the game with the
-criteria. The user wants it solved in this story.
-
-[DOUBT: criterion 9 makes one place of all the doors of a map that lead to the same
-map, and only the nearest is heard. Beyond Jubilife City that hides ways: Victory
-Road has three separate stairs up, and the same happens in the Galactic
-buildings, Wayward Cave, Mt. Coronet, Hearthome's gym, the Pokémon Mansion and
-Turnback Cave. The user wants each separate staircase inside buildings and
-caves to be a place, numbered. Which doors are still one place? Doors side by side
-surely are. To decide: (a) two exits of one building to the same town, as in
-the Pokétch Company, one "Salida" or two; (b) from outside, two entrances far apart to the same cave
-or meadow (Wayward Cave, Floaroma Meadow, Victory Road), one place or two; a
-building with several doors stays one, as the scenario says. The tech lead's
-proposal: from outside, a building is one place whatever its doors; everywhere
-else, only doors side by side are.]
 
 ## Out of scope
 
@@ -181,5 +173,9 @@ else, only doors side by side are.]
   rooms, plain "Salida" for the way back and numbered exits in caves; the user
   wants names and destinations as far as Jubilife City. Naming Oreburgh Gate from
   both ends is the product owner's: one cave with two names would confuse.
+- Third refinement, 2026-12-08: the product owner recommended "Salida 1" and
+  "Salida 2" for the Pokétch Company; the user wants one "Salida" when the exits lead
+  to the same spot, and numbers only when they don't. "The same side of the
+  building" is the product owner's wording of that, checked against every exit of the game.
 - Friction: the vision limited navigation aids to what is on screen; the user
   widened it to the places of the current map.
