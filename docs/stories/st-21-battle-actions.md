@@ -1,7 +1,6 @@
 ---
 id: ST-21
-state: ready
-holder: tech-lead-st-21
+state: planned
 scenarios: tests/features/battle.feature
 plan: docs/plans/core/st-21-battle-actions.md, docs/plans/tool/st-21-battle-actions.md
 ---
