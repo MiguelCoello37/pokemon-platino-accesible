@@ -16,4 +16,5 @@ BizHawk tool; one plan per story, named after it.
 | [st-17-start-menu](st-17-start-menu.md) | [ST-17](../../stories/st-17-start-menu.md) |
 | [st-19-places](st-19-places.md) | [ST-19](../../stories/st-19-places.md) |
 | [st-20-battle-moves](st-20-battle-moves.md) | [ST-20](../../stories/st-20-battle-moves.md) |
+| [st-23-battle-pokemon](st-23-battle-pokemon.md) | [ST-23](../../stories/st-23-battle-pokemon.md) |
 | [st-24-opposing-pokemon](st-24-opposing-pokemon.md) | [ST-24](../../stories/st-24-opposing-pokemon.md) |

@@ -2,6 +2,7 @@
 id: ST-23
 state: ready
 holder: tech-lead-st-23
+plan: docs/plans/core/st-23-battle-pokemon.md, docs/plans/tool/st-23-battle-pokemon.md
 scenarios: tests/features/battle-pokemon.feature
 ---
 # ST-23 — Hear how my Pokémon is in a battle
@@ -12,6 +13,8 @@ As a player, I want a key that says the name, the level, the gender and the HP
 of my Pokémon in battle, so that I decide whether to attack, heal or change it.
 
 Depends on ST-20.
+
+**Plans:** [core](../plans/core/st-23-battle-pokemon.md), [tool](../plans/tool/st-23-battle-pokemon.md)
 
 The game shows these data in a box next to each Pokémon on the top screen. In a
 double battle the box shows a bar or the HP in numbers, and the player can
