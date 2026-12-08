@@ -207,6 +207,19 @@ Since ST-20 the selected option of a battle's [moves menu](glossary/moves-menu.m
 
 The end-to-end suite has no scenario for it: it presses no keys.
 
+### Hear the opposing Pokémon
+
+Since ST-24 H says the [opposing Pokémon](glossary/opposing-pokemon.md) in battle as its box on the top screen shows it: the name, the level, the gender, the HP bar as a percentage, the status condition and "capturado". From the launcher, with NVDA. BizHawk's default keys for the game: the arrows, X for A, and Z for B:
+
+1. The save state in slot 5 (F5), H: "Chimchar, nivel 5, macho, 100 por ciento", with no letter heard. Held, once.
+2. A hit with X, and H in the next turn: a lower percentage.
+3. H when Chimchar has fainted and left, and in the house after the battle: "Ahora no".
+4. The save state in slot 6 (F6), a wild Bidoof: H, and again with the Bag and the Pokémon screen open.
+5. With Shift, Ctrl and Alt, and in another program: nothing.
+6. Once with NVDA closed (SAPI): 1.
+
+The end-to-end suite has no scenario for it: it presses no keys.
+
 ## The launcher on Windows
 
 The launcher is what the player runs. It checks BizHawk's version, asks for
