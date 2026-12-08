@@ -27,7 +27,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-24](st-24-opposing-pokemon.md) — Hear how the opposing Pokémon is in a battle | functional | planned |
 | [ST-23](st-23-battle-pokemon.md) — Hear how my Pokémon is in a battle | functional | ready |
 | [ST-21](st-21-battle-actions.md) — Hear Fight, Bag, Pokémon and Run in a battle | functional | ready |
-| [ST-25](st-25-connections.md) — Hear the connections of the map among its places | functional | ready |
+| [ST-25](st-25-connections.md) — Hear the connections of the map among its places | functional | planned |
 | [ST-22](st-22-battle-text.md) — Hear what happens in a battle | functional | pending |
 | [ST-18](st-18-overworld-yes-no.md) — Hear the Yes/No of saving and of conversations | functional | ready |
 | [ST-11](st-11-boy-or-girl.md) — Hear whether the boy or the girl is selected | functional | pending |
