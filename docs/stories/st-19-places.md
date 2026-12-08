@@ -2,6 +2,7 @@
 id: ST-19
 state: planned
 scenarios: tests/features/places.feature
+plan: docs/plans/core/st-19-places.md, docs/plans/tool/st-19-places.md
 ---
 # ST-19 — Go through the places of the map with J and L
 
