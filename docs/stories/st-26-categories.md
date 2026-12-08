@@ -1,6 +1,7 @@
 ---
 id: ST-26
 state: ready
+holder: tech-lead
 scenarios: tests/features/categories.feature
 ---
 # ST-26 — Choose what J and L go through, by category
