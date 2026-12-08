@@ -10,8 +10,10 @@ for the reasons and the alternatives.
 - **Platform:** Windows, with NVDA, JAWS or another screen reader.
 - **Emulator:** BizHawk 2.11.1 (its NDS core is melonDS). The project is a
   BizHawk external tool written in C#.
-- **Information source:** the game's RAM, read while it runs; never OCR,
-  never a modified ROM.
+- **Information source:** the game's RAM, read while it runs, and the loaded
+  ROM, read only, for the words of what the game is showing
+  ([0003](architecture/decisions/0003-read-the-rom.md)); never OCR, never a
+  modified ROM.
 - **Speech:** Tolk (the running screen reader, SAPI as fallback), behind
   the project's `ISpeech` interface.
 - **Launch:** a small accessible launcher opens BizHawk with the player's

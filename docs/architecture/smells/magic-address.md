@@ -2,7 +2,7 @@
 
 [Docs](../../index.md) · [Architecture](../index.md)
 
-**When it applies:** any plan that reads the game's memory.
+**When it applies:** any plan that reads the game's memory or the ROM.
 
 ## The smell
 
@@ -25,4 +25,4 @@ documented.
 ## In a plan
 
 `magic-address: ok` when every game number the plan adds is named, in a
-table and cited; `n/a` when it reads no memory.
+table and cited; `n/a` when it reads neither.

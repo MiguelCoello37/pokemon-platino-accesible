@@ -2,9 +2,9 @@
 
 [Docs](../../index.md) · [Plans](../index.md)
 
-**Story:** [ST-20 — Hear the moves in a battle](../../stories/st-20-battle-moves.md) · **Other plans:** the tool's, to write once Q1 is closed
+**Story:** [ST-20 — Hear the moves in a battle](../../stories/st-20-battle-moves.md) · **Other plans:** the tool's, to write
 
-**Stopped on 2026-12-08, waiting for the architect (Q1).** What is below is what that decision doesn't change.
+**Draft.** The architect closed Q1 on 2026-12-08 (D2); the design of the words, the tests and the steps are still to write.
 
 ## 1. Current state
 
@@ -75,12 +75,12 @@ the end of the battle:
 - `GameSpeech.AfterFrame` runs it beside the start menu, before the text boxes, so stopping an option never cuts
   the page that follows. `Repeat()` doesn't change (criterion 7).
 - `MessageId`: the move with its type and PP, and the empty slot.
-- Where the words come from: Q1.
+- Where the words come from: the loaded ROM (D2). Its modules are still to design.
 
 ## 3. Constitution checklist
 
 - atdd: ok — the story's ten scenarios
-- core-puro: ok — whatever Q1 decides comes in through an interface
+- core-puro: ok — the ROM's bytes come in through an interface (D2)
 - adaptadores-finos: n/a — in the tool's plan
 - lenguaje-del-dominio: ok — "moves menu" is in the glossary; the layout modules keep the game's names
 - fallos-esperados-sin-excepciones: ok — words that can't be read are said as `MemoryUnreadable`, once per selection; memory that can't be read is no menu, as in ISSUE-02
@@ -95,26 +95,23 @@ the end of the battle:
 
 ## 5. Tests
 
-`tests/features/battle.feature`. The fakes hold the `BattleSystem` and, depending on Q1, the words. The
+`tests/features/battle.feature`. The fakes hold the `BattleSystem` and a synthetic ROM with the words (D2). The
 fake's turn keeps the menu's number at 11 with the cursor cleared, as the game does. By ear: criterion 9.
 
 ## 6. Steps
 
-To close with Q1. Expected: the steps and fakes, red; the menu in memory; the words; the speech; the tool; the
+To close. Expected: the tool reads BizHawk's `ROM` domain, checked first; the steps and fakes, red; the menu in memory; the words; the speech; the tool; the
 checks by ear. They fit the 2 days.
 
 ## 7. Open questions
 
-- **Q1** — For the architect: may the project read the game's texts from the ROM the player loaded?
-  [Decision 0001](../../architecture/decisions/0001-stack.md), point 2, says the only source is the
-  game's RAM. Options: A (recommended) — yes, read only, through an interface of the core that the tool fills from BizHawk's
-  `ROM` domain, with the file and bank numbers in each version's table; it also serves ST-21's menu and
-  the names of items and Pokémon. B — a table of names in the repository: it puts the game's text there, which
-  the project doesn't allow. C — look for the freed text in memory: it may already be overwritten, and the type is never there.
+None.
 
 ## 8. Decisions
 
 - **D1** — The types are said as the game writes them, the two abbreviated ones too (the user, 2026-12-08).
+- **D2** — The words are read from the ROM the player loaded, read only, through an interface of the core that the
+  tool fills from BizHawk's `ROM` domain ([decision 0003](../../architecture/decisions/0003-read-the-rom.md); Q1).
 
 ## 9. Implementation
 

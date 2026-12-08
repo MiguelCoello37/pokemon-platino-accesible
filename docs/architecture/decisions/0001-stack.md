@@ -30,6 +30,9 @@ The project needs a stack before its first story can be planned
 2. **Information source: the game's RAM**, read while it runs. Text is
    decoded from the generation-4 character encoding; menus, battle state
    and overworld state come from their structures in memory. No OCR.
+
+   *Revised, 2026-12-08 ([0003](0003-read-the-rom.md)):* the loaded ROM is a
+   second source, read only, for the words of what the game is showing.
 3. **Emulator: BizHawk, pinned at 2.11.1** (its NDS core is melonDS). The
    project is a **BizHawk external tool written in C#**: a .NET assembly
    BizHawk loads, with access to memory, input and a per-frame callback.

@@ -33,5 +33,5 @@ answers. Chosen in [decision 0002](decisions/0002-design-standards.md).
 | Smell | What it says | When it applies |
 |---|---|---|
 | [god-module](smells/god-module.md) | A module with more than one reason to change. | A plan that creates or grows a module. |
-| [magic-address](smells/magic-address.md) | A game address or size as a loose number, without name, table or source. | A plan that reads the game's memory. |
+| [magic-address](smells/magic-address.md) | A game address or size as a loose number, without name, table or source. | A plan that reads the game's memory or the ROM. |
 | [literal-speech-text](smells/literal-speech-text.md) | Text the player hears written in code instead of a message id. | A plan that makes the project say something. |

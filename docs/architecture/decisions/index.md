@@ -9,3 +9,4 @@ change, to see which decisions are in force.
 |---|---|---|
 | [0001](0001-stack.md) | Stack: a C# BizHawk external tool reading game RAM, speaking through Tolk. | accepted |
 | [0002](0002-design-standards.md) | Design standards: ATDD, a pure core, thin adapters, and three smells. | accepted |
+| [0003](0003-read-the-rom.md) | The loaded ROM is a second source, read only, for what the game is showing. | accepted |
