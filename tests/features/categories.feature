@@ -66,6 +66,19 @@ Feature: Categories
       | Shift+J, L             | Casa 1, 4 a la derecha, 5 abajo |
       | Shift+J, L, L, L, L, L | Casa 1, 4 a la derecha, 5 abajo |
 
+  # ST-26: AC 4
+  @pending
+  Scenario Outline: Indoors, the places have the exit and the stairs
+    Given the player is on the ground floor of the player's house, where <door> is 2 steps up and is the nearest
+    When the player presses the keys Shift+J, L one after another
+    Then the player has heard "Lugares, 2" 1 time
+    And the last thing the player hears is "<heard>"
+
+    Examples:
+      | door                   | heard                         |
+      | the door to the street | Salida, 2 arriba              |
+      | the stairs             | Escaleras de subida, 2 arriba |
+
   # ST-26: AC 5
   @pending
   Scenario Outline: An empty category is heard, and its keys say there is nothing

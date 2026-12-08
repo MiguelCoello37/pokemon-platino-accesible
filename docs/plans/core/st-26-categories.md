@@ -82,7 +82,7 @@ criterion 7 needs nothing else, and `Follow` doesn't touch it.
 - [x] 2 — `PlaceSpeech`'s reading apart, with no change in behaviour: all of ST-19 and ST-25 green.
 - [x] 3 — `Category`, the messages, `PressCategory` and the filter: `categories.feature` green.
 - [x] 4 — The units of §5 and the summaries that name the keys (`PlaceSpeech`, `GameSpeech`, `GameSession`).
-- [ ] 5 — The [tool's plan](../tool/st-26-categories.md).
+- [x] 5 — The [tool's plan](../tool/st-26-categories.md).
 
 ## 7. Open questions
 
@@ -103,9 +103,26 @@ None.
   so the outline still guards criterion 4; the example is kept as the first of its series.
 - Steps 2 and 3 went in together: the reading apart is `TryReadMap`, which gives the view and every place of the map, or the
   text to say instead. The whole suite, ST-19's and ST-25's scenarios unchanged, was green after it.
+- After the review, with the user, a seventeenth scenario: "Indoors, the places have the exit and the stairs", for the part of
+  criterion 4 no scenario covered. It is in the story's delta. It hears "Lugares, 2" first, so it fails without the story.
+
 ## 10. Review
 
-Not started.
+Generic review (`/mattpocock-skills:code-review`, two sub-agents) and the project's review folded into them.
+
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| 1 | spec, generic-standards | hard | plans §6, §9 | The tool plan's steps 1–2 and this plan's step 5 unticked; the tool's Implementation empty; no blank line before §10. | Fixed. |
+| 2 | spec | hard | `CategoriesTests.cs` | The D1 unit passed with the selection cleared: "Ruta 201" is the only connection in Twinleaf Town. | Fixed: it selects the house, the second entry of "Todos", and checks it is kept. |
+| 3 | spec | judgement | story, criterion 4 | No scenario had "Lugares" indoors, with the exit and the stairs. | Fixed with the user: a new scenario (§9). |
+| 4 | spec | judgement | `connections.feature`, `places.feature:45` | Scenarios still trace to criterion 1 of ST-25, superseded. | Justified: they run in "Todos", which criterion 4 of ST-26 keeps "as before"; superseding the old criterion keeps its scenarios. |
+| 5 | generic-standards, spec | judgement | `CategoriesTests.cs` | Route 214 looked up with a fallback to a made-up map. | Fixed: indexed directly. |
+| 6 | generic-standards | judgement | `PlaceSpeech.TryReadMap` | Three `out`s that travel together (data clump). | Justified: the same shape as `Overworld.TryRead`; two callers in one class. |
+| 7 | generic-standards | judgement | `PlaceSpeech.PressCategory` | The shortcut is switched on in `GameSession` and again here (repeated switches). | Justified: the pattern `Place` set in ST-19. |
+| 8 | generic-standards | judgement | `GameSpeech.Category` | Pure delegation (middle man). | Justified: `GameSpeech` is the session's one door to every speaker, as `Place`. |
+| 9 | standards-core | judgement | §3, god-module | `PlaceSpeech` also puts the map's list together. | Justified: it has done so since ST-25; the checklist's line is right about this story, which adds no reason to change. |
+| 10 | standards-core | hard | `CategoriesTests.cs` (atdd) | Units that drive `GameSession` and assert speech. | Justified: §5 asks for them, as cases the scenarios don't show, as `BattlePokemonTests` does. |
+| 11 | standards-core | hard | `Shortcut.cs`, `MessageId.cs`, `PlaceSpeech.cs` (lenguaje-del-dominio) | "entries" isn't in the glossary. | Fixed: "how many of the map's places it holds". |
 
 ## 11. Retro
 

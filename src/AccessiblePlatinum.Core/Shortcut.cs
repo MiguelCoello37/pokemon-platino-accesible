@@ -18,13 +18,13 @@ public enum Shortcut
     /// <summary>Select the place after the selected one, further from the player, and say it.</summary>
     NextPlace,
 
-    /// <summary>Go to the category before the current one, and say its name and how many entries it has on the map.</summary>
+    /// <summary>Go to the category before the current one, and say its name and how many of the map's places it holds.</summary>
     PreviousCategory,
 
-    /// <summary>Say the current category and how many entries it has on the map, without changing it.</summary>
+    /// <summary>Say the current category and how many of the map's places it holds, without changing it.</summary>
     CurrentCategory,
 
-    /// <summary>Go to the category after the current one, and say its name and how many entries it has on the map.</summary>
+    /// <summary>Go to the category after the current one, and say its name and how many of the map's places it holds.</summary>
     NextCategory,
 
     /// <summary>Say the opposing Pokémon in battle, as their boxes on the top screen show them.</summary>

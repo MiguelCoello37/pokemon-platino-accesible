@@ -78,7 +78,7 @@ internal sealed class PlaceSpeech
 
     /// <summary>
     /// The player pressed Shift+J, K or L: goes to the category before or after, or keeps it, and says it with
-    /// how many entries the map has in it, interrupting. Only a map that was read changes it (plan core/st-26, D1).
+    /// how many of the map's places it holds, interrupting. Only a map that was read changes it (plan core/st-26, D1).
     /// False when it couldn't be spoken.
     /// </summary>
     public bool PressCategory(Shortcut shortcut)

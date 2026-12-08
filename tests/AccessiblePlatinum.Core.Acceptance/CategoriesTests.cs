@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using NUnit.Framework;
 
@@ -24,29 +23,30 @@ public sealed class CategoriesTests
         tool.Game = _game;
     }
 
-    // Plan core/st-26, D1: the player hears no new category, so none is set.
+    // Plan core/st-26, D1: the player hears no new category, so none is set. The house is the second
+    // entry of "Todos", after Route 201: a selection cleared would be heard as the route.
     [Test]
     public void WithTheMemoryUnreadableShiftLKeepsTheCategoryAndWhatIsSelected()
     {
         var twinleaf = GameDoors.Maps["TWINLEAF_TOWN"];
         _places.Show(twinleaf.Number, twinleaf.Doors, 116 - 4, 875 - 5);
-        Press(Shortcut.NextCategory);
         Press(Shortcut.NextPlace);
+        Assert.That(Press(Shortcut.NextPlace), Is.EqualTo("Casa 1, 4 a la derecha, 5 abajo"));
         _memory.Readable = false;
 
         Assert.That(Press(Shortcut.NextCategory), Is.EqualTo("No puedo leer la memoria del juego"));
 
         _memory.Readable = true;
-        Assert.That(Press(Shortcut.CurrentCategory), Is.EqualTo("Conexiones, 1"));
-        Assert.That(Press(Shortcut.SelectedPlace), Is.EqualTo("Ruta 201, 7 arriba"));
+        Assert.That(Press(Shortcut.CurrentCategory), Is.EqualTo("Todos, 5"));
+        Assert.That(Press(Shortcut.SelectedPlace), Is.EqualTo("Casa 1, 4 a la derecha, 5 abajo"));
     }
 
     // Near Spring Path, on the land that tells it open (plan core/st-25, section 1).
     [Test]
     public void AHiddenPathCountsOnceTheGameOpensIt()
     {
-        var route214 = GameDoors.Maps.TryGetValue("ROUTE_214", out var map) ? map : null;
-        _places.Show(route214?.Number ?? 380, route214?.Doors ?? Array.Empty<GameDoor>(), 737, 706);
+        var route214 = GameDoors.Maps["ROUTE_214"];
+        _places.Show(route214.Number, route214.Doors, 737, 706);
         var hidden = Count(Press(Shortcut.NextCategory));
 
         _places.SetLand(23, 22, 161);

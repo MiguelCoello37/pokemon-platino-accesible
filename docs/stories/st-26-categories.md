@@ -69,6 +69,7 @@ Shift+J, Shift+K and Shift+L are free in BizHawk 2.11.1's default hotkeys.
 - + tests/features/categories.feature: Shift+K says the current category without changing it
 - + tests/features/categories.feature: Each access counts as one connection
 - + tests/features/categories.feature: J, K and L stay in the category
+- + tests/features/categories.feature: Indoors, the places have the exit and the stairs
 - + tests/features/categories.feature: An empty category is heard, and its keys say there is nothing
 - + tests/features/categories.feature: A map with connections and no places
 - + tests/features/categories.feature: Changing category starts again from the nearest
