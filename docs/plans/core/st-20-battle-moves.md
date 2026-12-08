@@ -201,8 +201,8 @@ None.
 |---|---|---|---|---|---|
 | R1 | generic-standards | judgement | `RomArchive.cs:79`, `RomText.cs:27,50` | Offsets read from the cartridge aren't checked against the member, the bank or GMIF, and the sums can wrap: a wrong number decodes another text instead of `MemoryUnreadable`. | Fixed: a member must lie inside GMIF, an entry and its characters inside the bank, and the sums are checked; `AnEntryThatGoesPastItsBankIsNull`, red without the check. |
 | R2 | generic-standards | judgement | `RomTextTests.cs:51`, `MovesMenuTests.cs` | Most failure paths have no test: a cut only at the file table, no oversize length, no type that fails alone. | Justified: the user chose not to add them; R1 has its own test. |
-| R3 | standards-core | judgement | `MovesMenu.cs:26-27` | The menu's number and the cursor are `0x20` from the decompilation and only traced in one version, with nothing telling a new version to check them. | Fixed: the summary says a new version checks them first. |
-| R4 | standards-core | judgement | `RomArchive.cs:42,49,74`, `RomText.cs:32`, `MovesMenu.cs:55` | Loose layout numbers beside named ones. | Fixed: named. |
+| R3 | standards-core | judgement | `BattleSubscreen.cs:21-22` | The menu's number and the cursor are `0x20` from the decompilation and only traced in one version, with nothing telling a new version to check them. | Fixed: the summary says a new version checks them first. |
+| R4 | standards-core | judgement | `RomArchive.cs:42,49,74`, `RomText.cs:32`, `BattleSubscreen.cs:57` | Loose layout numbers beside named ones. | Fixed: named. |
 | R5 | standards-core | judgement | `MovesMenuGame.cs:29-37,184-217` | The fake battle also builds the cartridge's words: two layers. | Fixed: `FakeMoveWords` writes them; the battle only passes its moves. |
 | R6 | standards-core | judgement | `FakeRom.cs:71`, `MovesMenuGame.cs:29,37` | Comments that say what, not why. | Fixed: two removed with the split, the move numbers' says why they don't start at 0. |
 | R7 | standards-core | judgement | `ListSteps.cs:108-109` | Left and right come from the moves menu's fake; the pad belongs to no menu. | Fixed: in `ListGame`. |

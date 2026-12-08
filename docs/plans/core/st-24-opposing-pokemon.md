@@ -10,7 +10,7 @@
   (`src/AccessiblePlatinum.Core/GameSession.cs:54`): holding H and criterion 12's silence need nothing new.
 - `PlaceSpeech.Press` is the shape to follow: can't read, not the moment, or the sentence, always interrupting
   (`src/AccessiblePlatinum.Core/PlaceSpeech.cs:41`).
-- `MovesMenu` finds the battle through its touch screen (`src/AccessiblePlatinum.Core/MovesMenu.cs:48`). That doesn't
+- `MovesMenu` finds the battle through its touch screen (`src/AccessiblePlatinum.Core/BattleSubscreen.cs:57`). That doesn't
   serve here: with the Bag or the Pokémon screen open the game has freed it.
 
 ### How the game keeps the boxes
