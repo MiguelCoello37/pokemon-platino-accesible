@@ -1,7 +1,6 @@
 ---
 id: ST-23
-state: ready
-holder: tech-lead-st-23
+state: planned
 plan: docs/plans/core/st-23-battle-pokemon.md, docs/plans/tool/st-23-battle-pokemon.md
 scenarios: tests/features/battle-pokemon.feature
 ---
