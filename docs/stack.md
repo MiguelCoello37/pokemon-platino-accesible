@@ -215,7 +215,20 @@ Since ST-24 H says the [opposing Pokémon](glossary/opposing-pokemon.md) in batt
 2. A hit with X, and H in the next turn: a lower percentage.
 3. H when Chimchar has fainted and left, and in the house after the battle: "Ahora no".
 4. The save state in slot 6 (F6), a wild Bidoof: H, and again with the Bag and the Pokémon screen open.
-5. With Shift, Ctrl and Alt, and in another program: nothing.
+5. With Ctrl and Alt, and in another program: nothing. With Shift, the player's Pokémon (below).
+6. Once with NVDA closed (SAPI): 1.
+
+The end-to-end suite has no scenario for it: it presses no keys.
+
+### Hear your Pokémon in battle
+
+Since ST-23 Shift+H says the player's Pokémon in battle as its box on the top screen shows it: the name, the level, the gender, the HP left and maximum, and the status condition. From the launcher, with NVDA, with the same keys:
+
+1. The save state in slot 5 (F5), Shift+H: "Turtwig, nivel 5, macho, 20 de 20 PS", with no letter heard. Held, once.
+2. Fight with X until Chimchar hits Turtwig, and Shift+H in the next turn: the new HP. Shift+H while the bar goes down: numbers between the old HP and the new.
+3. H still says Chimchar. Ctrl+Shift+H, Ctrl+H and Alt+H: nothing. Shift+H in another program: nothing.
+4. The save state in slot 6 (F6): Shift+H with the Bag and the Pokémon screen open. With a Potion in the Bag and HP lost, Shift+H after using it: the new HP.
+5. Shift+H after the battle, in the overworld: "Ahora no".
 6. Once with NVDA closed (SAPI): 1.
 
 The end-to-end suite has no scenario for it: it presses no keys.
