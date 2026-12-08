@@ -4,8 +4,6 @@
 
 **Story:** [ST-19 — Go through the places of the map with J and L](../../stories/st-19-places.md) · **Other plans:** [core](../core/st-19-places.md), which holds the contract
 
-**Draft**, as the core's plan.
-
 ## 1. Current state
 
 `ShortcutKeys` binds T and C (`src/AccessiblePlatinum.Tool/ShortcutKeys.cs:29`), with the rules for the
@@ -53,7 +51,7 @@ The end-to-end suite gets no scenario: it presses no keys. It must stay green.
 
 ## 7. Open questions
 
-None of its own: core plan, Q1.
+None.
 
 ## 8. Decisions
 

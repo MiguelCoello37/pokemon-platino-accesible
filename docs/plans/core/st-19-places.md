@@ -4,9 +4,6 @@
 
 **Story:** [ST-19 — Go through the places of the map with J and L](../../stories/st-19-places.md) · **Other plans:** [tool](../tool/st-19-places.md)
 
-**Draft.** The story went back to the product owner twice on 2026-12-08. The second time
-only one rule waits (§7, Q1): which doors are one place. The rest is closed.
-
 ## 1. Current state
 
 - `GameSession.Press` knows two shortcuts, T and C
@@ -163,8 +160,10 @@ its signature.
   6. Both maps with a floor, and different: the stairs up or down.
   7. "Puerta" in a building, "Paso" in a cave.
 - `MapPlaces` (new, pure) — from the map, its doors and those modules to its places: drops the closed
-  doors, joins those that are one place (Q1), and numbers the repeated names in the order
-  the game keeps the doors. That gives "Casa 1" to the northeast house, wherever the player is.
+  doors, joins those that are one place, and numbers the repeated names in the order
+  the game keeps the doors. Two doors are one place (criterion 9) on the same tile; or when they lead to the same
+  map and are on touching tiles, or go from outdoors or a natural area into a building or a lift, or are
+  exits of a building to outdoors or a natural area with the same z, that is, in the same wall (D7). That gives "Casa 1" to the northeast house, wherever the player is.
 - `PlaceSpeech` (new) — the selected place, what the three keys do, and what is said.
 - `MessageId`: the generic names, "Salida", the stairs, the lift, the steps in each direction,
   "aquí", "No hay lugares", "Ahora no".
@@ -203,6 +202,7 @@ selects none (criterion 5), and a battle or the Bag keeps it.
 
 `tests/features/places.feature`, and unit tests: every map a door leads to has a kind; each door that joins two
 floors goes up one way and down the other; every `PlaceNameId` has its text in both languages.
+A prototype of these rules over every door of the ROM gave each one a name, and the names the scenarios expect.
 
 - `PlacesGame` (new, beside `StartMenuGame`) writes the structures with plain numbers and other
   events before the doors, so a wrong size can't pass. "Goes to a battle" and "the Bag" go through
@@ -226,9 +226,7 @@ By ear: in the [tool's plan](../tool/st-19-places.md).
 
 ## 7. Open questions
 
-- **Q1** — Which doors are one place: the story's doubt on criterion 9 (the product owner's). It changes
-  one function of `MapPlaces`, which joins the doors, and D4 if doors to one map can be several places: then
-  the selected place is remembered by its first door in the game's order, which never changes while on the map.
+None.
 
 ## 8. Decisions
 
@@ -241,12 +239,16 @@ The tech lead's, on 2026-12-08. The user confirmed that day "Edificio" for the h
   another map in memory to read it from there.
 - **D3** — The overworld is told by its events pointing where they must, not by the address of its
   code, as in ST-17's D1.
-- **D4** — The selected place is remembered by where it leads, not by its position in the list,
-  which changes as the player walks.
+- **D4** — The selected place is remembered by its first door in the order the game keeps them, not by its
+  position among the places, which changes as the player walks, nor by where it leads: Victory Road has
+  three stairs up to the same floor.
 - **D5** — One story: the six steps fit the 2 days, as the 593 kinds are made from the
   decompilation's names and only about a dozen names are reviewed by hand.
 - **D6** — The doors that can't be walked through are a table, not read from the tiles in memory: the
   list is short and complete, and the game keeps the tiles of four loaded areas behind several more pointers.
+- **D7** — "The same side of the building" is told by the exits' z inside: in every building of the game with
+  exits apart to the same map, the same z inside is the same wall outside (the Pokétch Company, the Galactic
+  headquarters) and another z the opposite one (Cycling Road's south gate, the lobby on Route 213).
 
 ## 9. Implementation
 
@@ -257,7 +259,7 @@ The tech lead's, on 2026-12-08. The user confirmed that day "Edificio" for the h
 ### Planning
 
 - Corrections: the tech lead recommended leaving criterion 9 as written and the rule for separate stairs
-  for later; the user wants it in this story.
+  for later; the user wants it in this story. The three cycles ran in one session, at the user's request.
 - Repeated questions: none.
 - Escaped: the story was set ready without listing the doors of the game: doors
   between rooms, the inside of caves and the assistant's mailbox had no name in the criteria.

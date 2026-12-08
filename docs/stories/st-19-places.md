@@ -146,8 +146,6 @@ J, K and L are free in BizHawk's default hotkeys and DS controls.
 
 ## Plans
 
-Drafts, from the planning that found the doubts
-resolved on 2026-12-08 (criteria 7, 9, 10 and 13 to 18):
 [core](../plans/core/st-19-places.md), [tool](../plans/tool/st-19-places.md).
 
 ## Out of scope
