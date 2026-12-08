@@ -46,9 +46,9 @@ into the next one with no door between them: from Twinleaf Town to Route 201. An
    and doesn't count for the numbers.
 7. The way around Eterna Forest is "Exterior del Bosque Vetusto" ("Outside
    Eterna Forest"), so that it isn't taken for the forest's entrance.
-8. Every connection between the outdoor maps of Sinnoh is heard, beyond Jubilife
-   City too. (no scenario: the scenarios above take samples of it; the whole list
-   is reviewed against the game's maps)
+8. (no scenario: the others take samples; the whole list is reviewed by eye)
+   Every connection between the outdoor maps of Sinnoh is heard, beyond Jubilife
+   City too.
 9. (no scenario: checked by ear, it depends on Windows, BizHawk and NVDA) With the
    player's Spanish Platinum, from the save state in BizHawk's slot 3, the player
    finds "Ruta 201" with the keys, walks there, and then hears "Pueblo Hojaverde"
