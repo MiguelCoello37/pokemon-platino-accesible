@@ -23,6 +23,7 @@ create its file and add its row here.
 | [start menu](start-menu.md) | The menu that X opens in the overworld; heard as the selected option's name, without its position. | X menu, pause menu; not the main menu |
 | [actions menu](actions-menu.md) | The first battle menu of each turn: Fight, Bag, Pokémon and Run; heard as the option's own word. | battle menu, main menu, command menu |
 | [moves menu](moves-menu.md) | The battle menu where the player chooses a move: four slots and the button to go back; a move is heard with its type and its PP. | attack menu, fight menu |
+| [opposing Pokémon](opposing-pokemon.md) | A Pokémon fighting against the player in a battle, wild or a trainer's; its HP are shown as a bar, never in numbers. | rival's Pokémon, enemy, foe |
 | [trainer card](trainer-card.md) | The card with the player's data, a start menu option the game shows only as the player's name; heard as "Lucas, ficha de entrenador". | player card, ID card, profile |
 | [screen](screen.md) | What the game is running at a moment, with its own way of showing things and taking keys: Rowan's speech, the keyboard for the name. Not a page. | scene, mode, state |
 | [navigation aid](navigation-aid.md) | Speech that helps move around the overworld without sight, pointing only at what is on screen and at the places of the current map. | cheat, hint |

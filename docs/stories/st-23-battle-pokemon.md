@@ -77,7 +77,7 @@ BizHawk's default hotkeys and DS controls.
 
 ## Out of scope
 
-- The rivals' Pokémon: another story, in [proposals](../proposals/index.md).
+- The opposing Pokémon: [ST-24](st-24-opposing-pokemon.md), with H.
 - Saying the HP without a key when they change.
 - The experience bar, and conditions the box doesn't show, such as confusion.
 - The Pokémon of the party that aren't in battle.
