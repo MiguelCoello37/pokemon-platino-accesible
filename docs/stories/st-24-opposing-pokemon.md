@@ -1,6 +1,7 @@
 ---
 id: ST-24
 state: ready
+holder: tech-lead-st-24
 scenarios: tests/features/battle-pokemon.feature
 ---
 # ST-24 — Hear how the opposing Pokémon is in a battle
