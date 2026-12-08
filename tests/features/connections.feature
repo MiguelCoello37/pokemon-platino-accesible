@@ -7,7 +7,6 @@ Feature: Connections
     And the tool has started
 
   # ST-25: AC 1, 2
-  @pending
   Scenario Outline: Connections and places share one list, by distance
     Given the player is in Twinleaf Town, 4 steps left and 5 steps up from the door of the northeast house
     When the player presses the keys <keys> one after another
@@ -20,7 +19,6 @@ Feature: Connections
       | L, L, J | Ruta 201, 7 arriba                  |
 
   # ST-25: AC 1, 2
-  @pending
   Scenario: K says the selected connection from where the player is now
     Given the player is in Twinleaf Town, 4 steps left and 5 steps up from the door of the northeast house
     And the player presses L
@@ -29,14 +27,12 @@ Feature: Connections
     Then the last thing the player hears is "Ruta 201, 1 arriba"
 
   # ST-25: AC 1, 2
-  @pending
   Scenario: The steps go to the nearest tile of the access
     Given the player is in Twinleaf Town, 1 step below the door of the player's house
     When the player presses the keys L, J one after another
     Then the last thing the player hears is "Ruta 201, 3 a la izquierda, 23 arriba"
 
   # ST-25: AC 1, 2
-  @pending
   Scenario: After crossing, the way back is the nearest
     Given the player is in Twinleaf Town, at the edge with Route 201
     And the player presses L
@@ -46,7 +42,6 @@ Feature: Connections
     Then the last thing the player hears is "Pueblo Hojaverde, 1 abajo"
 
   # ST-25: AC 1
-  @pending
   Scenario: A map with connections and no doors
     Given the player is on Route 202, at the edge with Jubilife City
     When the player presses L
@@ -55,7 +50,6 @@ Feature: Connections
     Then the player hears a place whose name is "Pueblo Arena"
 
   # ST-25: AC 3, 4
-  @pending
   Scenario Outline: Separate accesses are numbered
     Given the player is on <map>, at the edge with <other map>, in the <access> access
     When the player presses L
@@ -73,7 +67,6 @@ Feature: Connections
       | Route 201 | Verity Lakefront | third  | Orilla Veraz, acceso 3, 1 a la izquierda |
 
   # ST-25: AC 3
-  @pending
   Scenario: An access keeps its number wherever the player is
     Given the player is on Jubilife City, at the edge with the south of Route 204, in the second access
     And the player presses L
@@ -83,7 +76,6 @@ Feature: Connections
     Then the player hears a place whose name is "Ruta 204 sur, acceso 2"
 
   # ST-25: AC 4
-  @pending
   Scenario Outline: A route in two parts is heard with its part
     Given the player is on <map>, at the edge with <other map>
     When the player presses L
@@ -99,14 +91,12 @@ Feature: Connections
       | Celestic Town          | the east of Route 211  | Ruta 211 este  |
 
   # ST-25: AC 5
-  @pending
   Scenario: A connection by water is heard
     Given the player is on Route 219, at the edge with Sandgem Town
     When the player goes through all the places with L
     Then the player has heard a place whose name starts with "Ruta 220"
 
   # ST-25: AC 6
-  @pending
   Scenario: A person in the way doesn't hide a connection
     Given the player is in Twinleaf Town, 4 steps left and 5 steps up from the door of the northeast house
     And a person stands between the player and Route 201
@@ -114,21 +104,18 @@ Feature: Connections
     Then the last thing the player hears is "Ruta 201, 7 arriba"
 
   # ST-25: AC 3, 6
-  @pending
   Scenario: An access the player can never reach isn't heard
     Given the player is on Route 216, at the edge with Route 217
     When the player presses L
     Then the last thing the player hears is "Ruta 217, 1 arriba"
 
   # ST-25: AC 7
-  @pending
   Scenario: The way around Eterna Forest isn't taken for its entrance
     Given the player is on the south of Route 205, at the edge with the outside of Eterna Forest
     When the player presses L
     Then the last thing the player hears is "Exterior del Bosque Vetusto, 1 arriba"
 
   # ST-25: AC 10
-  @pending
   Scenario Outline: A hidden path is heard once the game has opened it
     Given the player is on <map>, and the game hasn't opened <path>
     When the player goes through all the places with L

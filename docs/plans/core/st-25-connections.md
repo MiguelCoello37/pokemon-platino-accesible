@@ -239,14 +239,14 @@ The end-to-end suite gets no scenario: it presses no keys. It must stay green.
 
 ## 6. Steps
 
-- [ ] 1 — ST-19's made-up scenarios on maps with no connections, still green.
-- [ ] 2 — The new steps and `PlacesGame`'s grid. ST-25's scenarios are red because no connection is heard.
-- [ ] 3 — `Tile`, and `Place` with what it is remembered by. ST-19 still green.
-- [ ] 4 — `Access`, `Connections`, `ConnectionNames` and the texts, with their unit tests.
-- [ ] 5 — `MapConnections`, the joined list, and the numbered accesses. Green but for the hidden paths.
-- [ ] 6 — `mapMatrix`, `ReadLand` and `HiddenPaths`. All green; `dotnet test` and `dotnet format --verify-no-changes` clean.
-- [ ] 7 — `stack.md`: the checks by ear of §5 under "Hear the places".
-- [ ] 8 — On Windows: the launcher built, the end-to-end suite green, and the checks with the user.
+- [x] 1 — ST-19's made-up scenarios on maps with no connections, still green.
+- [x] 2 — The new steps and `PlacesGame`'s grid. ST-25's scenarios are red because no connection is heard.
+- [x] 3 — `Tile`, and `Place` with what it is remembered by. ST-19 still green.
+- [x] 4 — `Access`, `Connections`, `ConnectionNames` and the texts, with their unit tests.
+- [x] 5 — `MapConnections`, the joined list, and the numbered accesses. Green but for the hidden paths.
+- [x] 6 — `mapMatrix`, `ReadLand` and `HiddenPaths`. All green; `dotnet test` and `dotnet format --verify-no-changes` clean.
+- [x] 7 — `stack.md`: the checks by ear of §5 under "Hear the places".
+- [x] 8 — On Windows: the launcher built, the end-to-end suite green, and the checks with the user.
 
 ## 7. Open questions
 
@@ -267,9 +267,23 @@ On 2026-12-08. D3 and D4 are the user's; the others, the tech lead's.
 
 ## 9. Implementation
 
+On 2026-12-08. Deviations from §2 and §5, none of them a change of design:
+
+- `IsExternalInit` (internal): the core targets netstandard2.0, which lacks the type records need. `Tile`, `PlaceKey` and
+  `HiddenPath` are records for their value equality.
+- `OutdoorMaps` (new) names the map numbers the three tables share, as magic-address asks.
+- `Tile`, `Access`, `Connections`, `ConnectionNames` and `OutdoorMaps` are public, as `ClosedDoors` and `DoorNames`: the
+  acceptance project's unit tests see only public types.
+- `Access` gives its `Tiles`; `Place.NearestTile` picks among them for doors and accesses alike, so there is one nearest tile.
+- `HiddenPaths.StillHiddenFrom(view)` reads the lands and decides, not `PlaceSpeech` (review R1).
+- `ConnectionsSteps` writes the map numbers and tiles by hand, so a wrong core table can't pass (review R5).
+- The read of `mapMatrix` landed with step 3, and land that can't be read has a test in `HiddenPathsTests`, in the
+  manner of `MovesMenuTests` (review R14).
+
 ## 10. Review
 
-On 2026-12-08, over `520da14...` (the branch point). Proposed actions; the outcome goes in each line once decided.
+On 2026-12-08, over `520da14...` (the branch point). The user kept R7 as it is and left the rest to the developer, who took
+every proposed action: R1, R2, R5, R8, R10, R14 and R16 fixed; the others justified as written.
 
 | # | Source | Kind | Where | Finding | Proposed action |
 |---|---|---|---|---|---|
@@ -305,3 +319,13 @@ On 2026-12-08, over `520da14...` (the branch point). Proposed actions; the outco
   save states gave the memory layout with no need to run BizHawk.
 
 ### Delivery
+
+- Corrections: none; the user took the recommendation on R7 and left the internal findings to the developer.
+- Repeated questions: none.
+- Escaped: none found by ear. The review found the hidden-path rule placed in the speech (R1) and a term missing from the
+  glossary (R2); the plan's §2 named `HiddenPaths` as data only, which invited it.
+- Gates: `dotnet format --verify-no-changes`, `dotnet test` (840 with `@pending`), the end-to-end suite on Windows (21), the
+  launcher built, `scripts/sanchin check`.
+- Friction: the core targets netstandard2.0, so records needed `IsExternalInit` and `MinBy` wasn't there; a plan that
+  adds a record could say so. Two reviewer sub-agents gave 18 findings, 7 of them fixed; the spec review checked all 128
+  accesses against §1.
