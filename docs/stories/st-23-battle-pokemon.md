@@ -1,6 +1,6 @@
 ---
 id: ST-23
-state: pending
+state: ready
 scenarios: tests/features/battle-pokemon.feature
 ---
 # ST-23 — Hear how my Pokémon is in a battle
