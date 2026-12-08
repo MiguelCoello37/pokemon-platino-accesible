@@ -13,14 +13,16 @@ internal sealed class GameSpeech
     private readonly ListSpeech _lists;
     private readonly PokeBallWait _pokeBall;
     private readonly PlaceSpeech _places;
-    private readonly OpposingPokemonSpeech _opposing;
+    private readonly BattlePokemonSpeech _opposing;
+    private readonly BattlePokemonSpeech _player;
 
     public GameSpeech(IMemory memory, IRom rom, RomVersion version, ISpeech speech, ITouchScreen touchScreen, string touchKey, string language)
     {
         var addresses = version.Addresses;
         _movesMenu = new MovesMenuSpeech(memory, addresses, new MoveWords(rom, version.Rom), speech, language);
         _places = new PlaceSpeech(memory, addresses, speech, language);
-        _opposing = new OpposingPokemonSpeech(memory, addresses, speech, language);
+        _opposing = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Opposing);
+        _player = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Player);
         _presses = new NewPresses(memory, addresses);
         _startMenu = new StartMenuSpeech(memory, addresses, speech, language);
         _textBoxes = new TextBoxSpeech(memory, addresses, speech);
@@ -78,5 +80,5 @@ internal sealed class GameSpeech
     public bool OpposingPokemon() => _opposing.Press();
 
     /// <summary>Says the player's Pokémon with Shift+H; nothing after a frame (ST-23).</summary>
-    public bool PlayerPokemon() => true;
+    public bool PlayerPokemon() => _player.Press();
 }

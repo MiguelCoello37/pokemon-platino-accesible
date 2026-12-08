@@ -4,8 +4,9 @@ using System.Linq;
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
-/// How a battle's box is said (ST-24): the name, the level, the gender, the HP bar as a
-/// percentage, the status condition and the caught mark, in that order.
+/// How a battle's box is said (ST-24, ST-23): the name, the level, the gender, the HP, the
+/// status condition and the caught mark, in that order. The HP are the bar as a percentage
+/// on the opposing side, and the numbers left and maximum on the player's.
 /// </summary>
 internal sealed class BattlePokemonSentence
 {
@@ -41,7 +42,9 @@ internal sealed class BattlePokemonSentence
             parts.Add(Messages.Text(gender == BoxGender.Male ? MessageId.Male : MessageId.Female, _language));
         }
 
-        parts.Add(Messages.Text(MessageId.Percent, _language, Percent(pokemon.FilledPixels)));
+        parts.Add(pokemon.Side == BattleSide.Player
+            ? Messages.Text(MessageId.HpOf, _language, pokemon.Hp, pokemon.MaximumHp)
+            : Messages.Text(MessageId.Percent, _language, Percent(pokemon.FilledPixels)));
         if (Condition(pokemon.Condition) is { } condition)
         {
             parts.Add(Messages.Text(condition, _language));

@@ -56,6 +56,17 @@ public sealed class BattlePokemonTests
         Assert.That(PressH(), Is.EqualTo("Brasa, nivel 5, macho, 13 por ciento"));
     }
 
+    // The player's box has the caught mark set, as on the user's ROM; a wild battle would let it through (plan core/st-23, section 1).
+    [Test]
+    public void ThePlayersPokemonIsNeverHeardAsCaught()
+    {
+        _battle.Start(BattlePokemonGame.Kind.Wild, new[] { new BattlePokemonGame.Shown("Pico", 3, "female", 24, "none") });
+
+        _game.Press(Shortcut.PlayerPokemon, held: false);
+
+        Assert.That(_speech.Said.Last().Text, Is.EqualTo("Hojas, nivel 9, hembra, 30 de 30 PS"));
+    }
+
     private void Start(int pixels) =>
         _battle.Start(BattlePokemonGame.Kind.Trainer, new[] { new BattlePokemonGame.Shown("Brasa", 5, "male", pixels, "none") });
 

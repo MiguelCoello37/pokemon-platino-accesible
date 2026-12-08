@@ -3,15 +3,29 @@ namespace AccessiblePlatinum.Core;
 /// <summary>What a battle's box shows of a Pokémon on the top screen.</summary>
 internal sealed class BattlePokemonView
 {
-    public BattlePokemonView(ushort[] name, int level, BoxGender gender, int filledPixels, BoxCondition condition, bool caught)
+    public BattlePokemonView(
+        BattleSide side,
+        ushort[] name,
+        int level,
+        BoxGender gender,
+        int filledPixels,
+        int hp,
+        int maximumHp,
+        BoxCondition condition,
+        bool caught)
     {
+        Side = side;
         Name = name;
         Level = level;
         Gender = gender;
         FilledPixels = filledPixels;
+        Hp = hp;
+        MaximumHp = maximumHp;
         Condition = condition;
         Caught = caught;
     }
+
+    public BattleSide Side { get; }
 
     /// <summary>The name, in the game's characters.</summary>
     public ushort[] Name { get; }
@@ -22,6 +36,11 @@ internal sealed class BattlePokemonView
 
     /// <summary>The HP bar's filled pixels, from 0 to <see cref="HpBar.Pixels"/>.</summary>
     public int FilledPixels { get; }
+
+    /// <summary>The HP as the player's box draws them in numbers, from 0 to <see cref="MaximumHp"/>.</summary>
+    public int Hp { get; }
+
+    public int MaximumHp { get; }
 
     public BoxCondition Condition { get; }
 
