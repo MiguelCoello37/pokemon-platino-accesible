@@ -24,6 +24,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-17](st-17-start-menu.md) — Hear the start menu | functional | implemented |
 | [ST-19](st-19-places.md) — Go through the places of the map with J and L | functional | implemented |
 | [ST-20](st-20-battle-moves.md) — Hear the moves in a battle | functional | ready |
+| [ST-23](st-23-battle-pokemon.md) — Hear how my Pokémon is in a battle | functional | ready |
 | [ST-21](st-21-battle-actions.md) — Hear Fight, Bag, Pokémon and Run in a battle | functional | ready |
 | [ST-22](st-22-battle-text.md) — Hear what happens in a battle | functional | pending |
 | [ST-18](st-18-overworld-yes-no.md) — Hear the Yes/No of saving and of conversations | functional | pending |
