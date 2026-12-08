@@ -2,6 +2,7 @@
 id: ST-26
 state: ready
 holder: tech-lead
+plan: docs/plans/core/st-26-categories.md, docs/plans/tool/st-26-categories.md
 scenarios: tests/features/categories.feature
 ---
 # ST-26 — Choose what J and L go through, by category
@@ -13,6 +14,8 @@ connections or only the places, so that I reach what I am looking for without
 hearing the rest.
 
 Depends on ST-19 and ST-25.
+
+**Plans:** [core](../plans/core/st-26-categories.md), [tool](../plans/tool/st-26-categories.md)
 
 A [category](../glossary/category.md) is the part of the map's list that the keys
 go through. People and objects will be categories too, each added by the story

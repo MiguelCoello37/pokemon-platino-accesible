@@ -24,3 +24,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-23-battle-pokemon](st-23-battle-pokemon.md) | [ST-23](../../stories/st-23-battle-pokemon.md) |
 | [st-24-opposing-pokemon](st-24-opposing-pokemon.md) | [ST-24](../../stories/st-24-opposing-pokemon.md) |
 | [st-25-connections](st-25-connections.md) | [ST-25](../../stories/st-25-connections.md) |
+| [st-26-categories](st-26-categories.md) | [ST-26](../../stories/st-26-categories.md) |
