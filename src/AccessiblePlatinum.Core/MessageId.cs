@@ -55,4 +55,21 @@ public enum MessageId
     /// <summary>Arguments: a move's name and its type's name, as the game writes them; its PP left and maximum.</summary>
     Move,
     EmptyMoveSlot,
+
+    /// <summary>Arguments: a Pokémon's level.</summary>
+    Level,
+    Male,
+    Female,
+
+    /// <summary>Arguments: a whole number from 0 to 100.</summary>
+    Percent,
+    Asleep,
+    Poisoned,
+    Burned,
+    Frozen,
+    Paralyzed,
+    Caught,
+
+    /// <summary>Arguments: two whole sentences, in order: the two opposing Pokémon.</summary>
+    Sentences,
 }

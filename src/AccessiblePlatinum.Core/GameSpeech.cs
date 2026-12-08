@@ -71,4 +71,6 @@ internal sealed class GameSpeech
 
     /// <summary>Selects a place of the map with J, K or L, and says it; T never says one (ST-19, criterion 6).</summary>
     public bool Place(Shortcut shortcut) => _places.Press(shortcut);
+
+    public bool OpposingPokemon() => true;
 }

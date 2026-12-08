@@ -17,4 +17,7 @@ public enum Shortcut
 
     /// <summary>Select the place after the selected one, further from the player, and say it.</summary>
     NextPlace,
+
+    /// <summary>Say the opposing Pokémon in battle, as their boxes on the top screen show them.</summary>
+    OpposingPokemon,
 }

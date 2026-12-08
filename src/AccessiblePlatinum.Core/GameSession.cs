@@ -47,6 +47,8 @@ public sealed class GameSession
     /// <item><see cref="Shortcut.PreviousPlace"/>, <see cref="Shortcut.SelectedPlace"/> and
     /// <see cref="Shortcut.NextPlace"/> select a place of the map and say it with its steps, interrupting;
     /// outside the overworld they say it isn't the moment.</item>
+    /// <item><see cref="Shortcut.OpposingPokemon"/> says the opposing Pokémon in battle, from left to right,
+    /// interrupting; with none, says it isn't the moment.</item>
     /// </list>
     /// </summary>
     public void Press(Shortcut shortcut, bool held)
@@ -61,6 +63,7 @@ public sealed class GameSession
             Shortcut.RepeatPage => _speech.Repeat(),
             Shortcut.TouchScreen => _speech.Touch(),
             Shortcut.PreviousPlace or Shortcut.SelectedPlace or Shortcut.NextPlace => _speech.Place(shortcut),
+            Shortcut.OpposingPokemon => _speech.OpposingPokemon(),
             _ => throw new System.ArgumentOutOfRangeException(nameof(shortcut), shortcut, "Not a shortcut"),
         };
         if (!spoken)

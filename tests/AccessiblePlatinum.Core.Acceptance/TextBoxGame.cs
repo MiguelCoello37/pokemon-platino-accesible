@@ -205,6 +205,8 @@ public sealed class TextBoxGame
         ',' => 0x01AD,
         '.' => 0x01AE,
         '…' => 0x01AF,
+        '♂' => 0x01BB,
+        '♀' => 0x01BC,
         _ => throw new ArgumentException($"The test has no code for '{letter}'"),
     };
 
