@@ -4,8 +4,8 @@
 
 **Story:** [ST-19 — Go through the places of the map with J and L](../../stories/st-19-places.md) · **Other plans:** [tool](../tool/st-19-places.md)
 
-**Draft.** The story went back to the product owner on 2026-12-08 with the doubts this
-plan found. The facts of §1 and the design hold whatever the answers; §7 says what waits.
+**Draft.** The story went back to the product owner twice on 2026-12-08. The second time
+only one rule waits (§7, Q1): which doors are one place. The rest is closed.
 
 ## 1. Current state
 
@@ -31,6 +31,8 @@ Read in `pret/pokeplatinum` (commit `79f40c4`: `include/field/field_system.h`,
 | events | size of a bg, object, warp and coord event | `0x14`, `0x20`, `0x0C`, `0x10` |
 | `WarpEvent` | `x`, `z`, `destHeaderID`, `destWarpID` (2 bytes each) | `0x00` |
 | `SaveData` | the body; the page of `MiscSaveBlock`, number 10: its `pageID` and `location` | `0x14`; `0x200C4`, `0x200CC` |
+| | the page of `PlayerSave`, number 1: its `pageID` and `location` | `0x20034`, `0x2003C` |
+| `PlayerSave` | `info.gender` (1 byte): 0 a boy, 1 a girl | `0x1C` |
 | `MiscSaveBlock` | `rivalName`: up to 8 characters, ended by `0xFFFF` | `0x724` |
 
 - A door is a warp event. Outdoors the tiles count across all Sinnoh; indoors, from the
@@ -41,13 +43,68 @@ Read in `pret/pokeplatinum` (commit `79f40c4`: `include/field/field_system.h`,
   (`generated/map_headers.txt`, in the order of their numbers) tell what each one is
   and its floor: `_POKECENTER_`, `_MART`, `_HOUSE`, `_1F`, `_B1F`, `_ELEVATOR`. With the map's type
   (town, outdoors, indoors, cave) they settle every stair of the buildings.
-- Every door that leads to an `UNUSED_` map is one the player can't reach: the two of Jubilife
-  City, two in Sunyshore City, and six forgotten in a corner of upper floors.
-- **Scripts move the doors not in use out of reach.** Lake Verity is two maps, with
-  high and low water; on the lakefront both have doors at (80, 843) and (81, 843), and a
-  script moves one pair to z 840. So "same destination" and "same spot" aren't
-  enough for criterion 9: they are two versions of one place. The same happens at the other lakes,
-  Route 214, Route 228, Iron Island, Mt. Coronet and Spear Pillar.
+- **A door works only on a tile that lets the player through.** The tile's behaviour, in the ROM's
+  `land_data`, is a door, stairs, an entrance, an escalator or a panel (`0x5E`, `0x5F`, `0x62` to
+  `0x65`, `0x67`, `0x69` to `0x6F`). Listed for every door of the ROM: 41 doors of maps
+  in use are on any other tile and can never be walked through. They are the two of Jubilife City, those to
+  `UNUSED_` maps, what Platinum kept of Diamond's gyms in Eterna and Hearthome, the ways back in the Pokémon League,
+  and a few more.
+- **Scripts move the doors not in use** (`SetWarpEventPos`) to such a tile, always: Lake
+  Verity is two maps, with high and low water, and the lakefront keeps one pair of doors at z 843
+  and the other, in a wall, at z 840. The same at the other lakes, Route 214, Route 228, Iron Island,
+  Mt. Coronet and Spear Pillar, and for doors still closed (Canalave's inn, the windworks).
+
+The 41 doors that never work, by map:
+
+| Map | Tiles (x, z) |
+|---|---|
+| `JUBILIFE_CITY` (3) | (128, 736), (129, 736) |
+| `JUBILIFE_CITY_SOUTH_HOUSE_2F` (20) | (0, 0) |
+| `JUBILIFE_CITY_CONDOMINIUMS_2F` (25) | (0, 0) |
+| `OREBURGH_CITY_NORTHWEST_HOUSE_2F` (51) | (1, 1) |
+| `OREBURGH_CITY_NORTH_HOUSE_2F` (55) | (1, 1) |
+| `OREBURGH_CITY_EAST_HOUSE_2F` (62) | (1, 1) |
+| `ETERNA_CITY_GYM` (67) | (11, 0) |
+| `ETERNA_CITY_CONDOMINIUMS_3F` (78) | (1, 1) |
+| `HEARTHOME_CITY_GYM_ENTRANCE_ROOM` (88) | (11, 7), (12, 7) |
+| `HEARTHOME_CITY_GYM_LEADER_ROOM` (91) | (1, 17), (3, 17), (5, 17) |
+| `SUNYSHORE_CITY` (150) | (832, 750), (832, 751) |
+| `POKEMON_LEAGUE_ELEVATOR_TO_AARON_ROOM` (176) | (4, 15) |
+| `POKEMON_LEAGUE_AARON_ROOM` (177) | (8, 11) |
+| `POKEMON_LEAGUE_ELEVATOR_TO_BERTHA_ROOM` (178) | (4, 15) |
+| `POKEMON_LEAGUE_BERTHA_ROOM` (179) | (8, 11) |
+| `POKEMON_LEAGUE_ELEVATOR_TO_FLINT_ROOM` (180) | (4, 15) |
+| `POKEMON_LEAGUE_FLINT_ROOM` (181) | (8, 11) |
+| `POKEMON_LEAGUE_ELEVATOR_TO_LUCIAN_ROOM` (182) | (4, 15) |
+| `POKEMON_LEAGUE_LUCIAN_ROOM` (183) | (8, 11) |
+| `POKEMON_LEAGUE_ELEVATOR_TO_CHAMPION_ROOM` (184) | (4, 23) |
+| `POKEMON_LEAGUE_CHAMPION_ROOM` (185) | (8, 18) |
+| `POKEMON_LEAGUE_HALLWAY_TO_HALL_OF_FAME` (186) | (5, 23) |
+| `POKEMON_LEAGUE_HALL_OF_FAME` (187) | (8, 15) |
+| `PAL_PARK` (251) | (24, 52), (25, 52) |
+| `GALACTIC_HQ_1F` (305) | (41, 14) |
+| `LAKE_VALOR` (315) | (51, 7), (51, 8) |
+| `LAKE_ACUITY` (318) | (11, 50), (12, 50) |
+| `PAL_PARK_LOBBY` (393) | (7, 7) |
+| `BATTLE_FRONTIER` (559) | (23, 34), (36, 62), (60, 62), (73, 34) |
+| `DISTORTION_WORLD_1F` (573) | (31, 53) |
+
+The tiles where the scripts leave a door out of use:
+
+| Map | Tiles (x, z) |
+|---|---|
+| `CANALAVE_CITY` (33) | (59, 712) |
+| `VALLEY_WINDWORKS_OUTSIDE` (200) | (243, 650) |
+| `MT_CORONET_6F` (215) | (1, 5) |
+| `MT_CORONET_1F_NORTH_ROOM_2` (217) | (17, 16) |
+| `IRON_ISLAND_B3F` (294) | (17, 1) |
+| `VALOR_CAVERN` (316) | (10, 29) |
+| `VERITY_LAKEFRONT` (334) | (80, 840), (81, 840) |
+| `VALOR_LAKEFRONT` (336) | (713, 760), (713, 761) |
+| `ACUITY_LAKEFRONT` (340) | (305, 229), (306, 229) |
+| `ROUTE_214` (380) | (710, 670) |
+| `ROUTE_228` (406) | (783, 339) |
+| `SURVIVAL_AREA` (450) | (652, 336) |
 
 ### In the user's ROM
 
@@ -59,11 +116,15 @@ Traced on 2026-12-08 on a hidden BizHawk 2.11.1, from a copy of the save state i
   rival's house (map 412), and never while the game faded or in the start menu's first screen, for 270 frames.
 - `x` and `z` change once per step, when the step begins. Entering the house: 58 frames with no
   overworld, then the new map with its own doors. Never a mix of the two.
-- The rival's name was read whole.
+- The rival's name was read whole. The player's gender was read from the save state in slot 3: the page is
+  where the table says, with the player's name before it and the language after it (7, Spanish).
+- The ROM's own table of maps has the 593 in the decompilation's order: each one's text bank matches.
 
 The names the Spanish game shows, read from the ROM's texts. Signs: "Laboratorio Pokémon",
 "Edificio Jubileo", "Poké-reloj S.A.", "Dojo PKMN", "Jubileo TV", "Terminal Global". Areas:
-"Lago Veraz", "Caverna Veraz", "Senda Desolada", "Puerta Pirita".
+"Lago Veraz", "Caverna Veraz", "Senda Desolada", "Puerta Pirita", "Bosque Vetusto", "Prado Aromaflor", "Lago
+Valor", "Lago Agudeza", "Isla Plenilunio", "Isla Lunanueva", "Fuente Despedida". Rooms, as the TV
+station's staff call them: "Sala de Clasificación de Grupo", "Sala de Clasificación Global".
 
 ## 2. Design
 
@@ -77,18 +138,32 @@ its signature.
 - `Overworld` (new, static) — the layout of §1. `static bool TryRead(IMemory, AddressTable, out
   OverworldView? view)`, as `RowanScreen.TryRead`: false when the memory can't be read; a null view when the
   running screen isn't the overworld. It is the overworld when the four event pointers are
-  exactly where the counts put them, and no kind has more events than fit. `ReadDoors` and
-  `ReadRivalName` are asked only on a press.
+  exactly where the counts put them, and no kind has more events than fit. `ReadDoors`,
+  `ReadRivalName` and `ReadPlayerGender` are asked only on a press.
 - `OverworldView` (new) — the map, the player's tile and where the doors are.
-- `MapKinds` (new, data) — for each map its kind (outdoors, Pokémon Center, Poké Mart, house,
-  building, cave, lift, unused) and its floor, one line per map with its name in the
-  decompilation. Made once from the decompilation's names and types, then read by eye.
-  A second, short table says which maps are versions of another (Lake Verity with low water).
-- `PlaceNames` (new, data) — the reviewed names by map, as `PlaceNameId`, with one text table per
-  language through `Translations`.
-- `MapPlaces` (new, pure) — from the map, its doors and those tables to its places:
-  drops the unused ones, joins the doors with the same destination (versions counted as
-  one) or the same spot, names each place and numbers the repeated names in the order
+- `MapKinds` (new, data) — for each map with doors its kind (outdoors, natural area, Pokémon Center, Poké
+  Mart, building, cave, lift) and its floor, one line per map with its name in the decompilation.
+  Made once from the decompilation's names and types, then read by eye. By hand: the windworks, the
+  ironworks, the Old Chateau and Snowpoint Temple are buildings and Celestic Town's is a cave,
+  whatever their type; Newmoon Island is outdoors; the Galactic warehouse is on floor 1.
+- `ClosedDoors` (new, data) — the tiles of §1 where a door can't be walked through, by map: the 41, and
+  those where the scripts put a door.
+- `PlaceNames` (new, data) — the reviewed names as `PlaceNameId`, with one text table per language through
+  `Translations`: by the map a door leads to, seen from outside; by room; and by the pair of maps
+  for the exits and gates that say where they lead. Their English is the English game's.
+- `DoorNames` (new, pure) — the name of a door, from the map it is on and the one it leads to. The first that applies:
+  1. The pair has a reviewed name: the gate to Route 218, Oreburgh Gate and Ravaged Path.
+  2. It leads to a named room: the room. It is on one: "Salida al Centro Pokémon" in the Union Room,
+     "Salida a Jubileo TV" in the others.
+  3. On a lift: "Salida".
+  4. Outdoors, or on a natural area towards a building or a cave: the reviewed name, the area's,
+     "Centro Pokémon", "Tienda Pokémon", "Cueva", or "Edificio" for the rest (criterion 14: also the houses
+     beyond Jubilife City).
+  5. Towards outdoors or a natural area: "Salida". Towards a lift: "Ascensor".
+  6. Both maps with a floor, and different: the stairs up or down.
+  7. "Puerta" in a building, "Paso" in a cave.
+- `MapPlaces` (new, pure) — from the map, its doors and those modules to its places: drops the closed
+  doors, joins those that are one place (Q1), and numbers the repeated names in the order
   the game keeps the doors. That gives "Casa 1" to the northeast house, wherever the player is.
 - `PlaceSpeech` (new) — the selected place, what the three keys do, and what is said.
 - `MessageId`: the generic names, "Salida", the stairs, the lift, the steps in each direction,
@@ -114,22 +189,19 @@ selects none (criterion 5), and a battle or the Bag keeps it.
 - adaptadores-finos: n/a — in the tool's plan
 - lenguaje-del-dominio: ok — "place" is in the glossary; the layout module keeps the game's names
 - fallos-esperados-sin-excepciones: ok — unreadable memory is said on a press; in a frame nothing is said, as for C
-- god-module: ok — layout, data, the list of places and the speech are separate
+- god-module: ok — layout, data, the names, the list of places and the speech are separate
 - magic-address: ok — no new address; offsets and map numbers are named and cite their source
 - literal-speech-text: ok — every name and message has an id; the rival's name is the game's text
 
 ## 4. Risks
 
-- **A door moved out of reach** is joined with the version in use and could be the
-  nearest of the two, a few steps off. Not at Lake Verity, reached from the south. Beyond
-  Jubilife City, checked when their names are reviewed.
-- **Map numbers** were traced only for 411 and 412, and their doors lead to the
-  decompilation's numbers; the rest are taken from it.
+- **A hidden door is heard before it opens**: the one to Rotom's room in Eterna City's Galactic building is on a
+  door's tile from the start. Beyond Jubilife City, for the review of those names.
 - **Only the Spanish Platinum was traced.**
 
 ## 5. Tests
 
-`tests/features/places.feature`, and unit tests: every map has a kind; each door that joins two
+`tests/features/places.feature`, and unit tests: every map a door leads to has a kind; each door that joins two
 floors goes up one way and down the other; every `PlaceNameId` has its text in both languages.
 
 - `PlacesGame` (new, beside `StartMenuGame`) writes the structures with plain numbers and other
@@ -146,20 +218,21 @@ By ear: in the [tool's plan](../tool/st-19-places.md).
 
 - [ ] 1 — The three shortcuts, the steps and `PlacesGame`. ST-19's scenarios are red because no place is heard.
 - [ ] 2 — `Overworld`, and the keys' answers with no places, outside the overworld and with unreadable memory.
-- [ ] 3 — `MapKinds` with its unit tests, `MapPlaces`, and the generic names with their numbers.
+- [ ] 3 — `MapKinds` and `ClosedDoors` with the unit tests, `DoorNames`, `MapPlaces`, and the generic names with their numbers.
 - [ ] 4 — `PlaceSpeech`: the steps, the order, going round, and the selected place across frames.
-- [ ] 5 — `PlaceNames`: Twinleaf Town to Jubilife City, and the rival's name. All green; `dotnet test` and
+- [ ] 5 — `PlaceNames`: Twinleaf Town to Jubilife City, the rooms, the areas, and the rival's and the assistant's names. All green; `dotnet test` and
   `dotnet format --verify-no-changes` clean.
 - [ ] 6 — The tool's plan.
 
 ## 7. Open questions
 
-- **Q1** — The story's doubts (the product owner's). They change only the names of some
-  places: more kinds in `MapKinds`, more entries in `PlaceNames`, or doors left out in `MapPlaces`.
+- **Q1** — Which doors are one place: the story's doubt on criterion 9 (the product owner's). It changes
+  one function of `MapPlaces`, which joins the doors, and D4 if doors to one map can be several places: then
+  the selected place is remembered by its first door in the game's order, which never changes while on the map.
 
 ## 8. Decisions
 
-The tech lead's, on 2026-12-08.
+The tech lead's, on 2026-12-08. The user confirmed that day "Edificio" for the houses beyond Jubilife City.
 
 - **D1** — What each map is comes from a table of the project's, not from the game's memory: the
   game doesn't tell a Poké Mart from a house, nor up from down.
@@ -172,6 +245,8 @@ The tech lead's, on 2026-12-08.
   which changes as the player walks.
 - **D5** — One story: the six steps fit the 2 days, as the 593 kinds are made from the
   decompilation's names and only about a dozen names are reviewed by hand.
+- **D6** — The doors that can't be walked through are a table, not read from the tiles in memory: the
+  list is short and complete, and the game keeps the tiles of four loaded areas behind several more pointers.
 
 ## 9. Implementation
 
@@ -181,13 +256,15 @@ The tech lead's, on 2026-12-08.
 
 ### Planning
 
-- Corrections: none yet.
+- Corrections: the tech lead recommended leaving criterion 9 as written and the rule for separate stairs
+  for later; the user wants it in this story.
 - Repeated questions: none.
 - Escaped: the story was set ready without listing the doors of the game: doors
   between rooms, the inside of caves and the assistant's mailbox had no name in the criteria.
 - Gates: `scripts/sanchin check`.
 - Friction: listing every door with a script over the decompilation's `events.json` took minutes and
-  found all the gaps; it would have served the refinement too.
+  found all the gaps but one; naming them all with a prototype of the rules, in the second planning, found
+  that criterion 9 hides stairs and that "unused" was too short a list of closed doors. It would have served the refinement too.
 
 ### Delivery
 

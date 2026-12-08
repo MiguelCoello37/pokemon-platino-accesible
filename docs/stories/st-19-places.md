@@ -139,6 +139,24 @@ Drafts, from the planning that found the doubts
 resolved on 2026-12-08 (criteria 7, 10 and 13 to 18):
 [core](../plans/core/st-19-places.md), [tool](../plans/tool/st-19-places.md).
 
+## Doubts
+
+Found by the tech lead on 2026-12-08, naming every door of the game with the
+criteria. The user wants it solved in this story.
+
+[DOUBT: criterion 9 makes one place of all the doors of a map that lead to the same
+map, and only the nearest is heard. Beyond Jubilife City that hides ways: Victory
+Road has three separate stairs up, and the same happens in the Galactic
+buildings, Wayward Cave, Mt. Coronet, Hearthome's gym, the Pokémon Mansion and
+Turnback Cave. The user wants each separate staircase inside buildings and
+caves to be a place, numbered. Which doors are still one place? Doors side by side
+surely are. To decide: (a) two exits of one building to the same town, as in
+the Pokétch Company, one "Salida" or two; (b) from outside, two entrances far apart to the same cave
+or meadow (Wayward Cave, Floaroma Meadow, Victory Road), one place or two; a
+building with several doors stays one, as the scenario says. The tech lead's
+proposal: from outside, a building is one place whatever its doors; everywhere
+else, only doors side by side are.]
+
 ## Out of scope
 
 - The reviewed names of the rest of Sinnoh, the ways out on foot to a route
