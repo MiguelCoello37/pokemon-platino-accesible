@@ -211,7 +211,7 @@ Generic review (`mattpocock-skills:code-review`), then the project review (`sanc
 
 | # | Source | Kind | Where | Finding | Action and outcome |
 |---|---|---|---|---|---|
-| 1 | generic-spec | judgement | `StartMenu.cs:79`, `StartMenuGame.cs` | No scenario depends on the state check (1 or 14): without it, closing and choosing still silence, frames later, once the task or `ScreenData` goes; and a core that waits for state 1 on the way back (against D2) also passes. | justify: the cut is at once today, and a later one would be heard (the user's choice) — done |
+| 1 | generic-spec | judgement | `StartMenu.cs:54`, `StartMenuGame.cs` | No scenario depends on the state check (1 or 14): without it, closing and choosing still silence, frames later, once the task or `ScreenData` goes; and a core that waits for state 1 on the way back (against D2) also passes. | justify: the cut is at once today, and a later one would be heard (the user's choice) — done |
 | 2 | spec | judgement | `menus.feature` | Criterion 1, "opened with X": no scenario closes the menu and opens it again with the same option selected. | justify: a reopening is a first opening for the core, which forgets the menu once it closes (the user's choice) — done |
 | 3 | generic-standards | judgement | `StartMenu.cs:51`, `StartMenuSpeech.cs:31` | Memory that can't be read reads as no menu: silent, as for the lists. | issue: the start menu added to [ISSUE-02](../../issues/issue-02-lists-unreadable-memory.md) (the user's choice) — done |
 | 4 | generic-spec | judgement | `StartMenu.cs:70` | The options pointer isn't checked to be in main RAM before reading, unlike `ListMenus`. | fix: `Find` checks the options pointer is in main RAM — done |
