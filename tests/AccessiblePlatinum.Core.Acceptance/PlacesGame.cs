@@ -25,6 +25,18 @@ public sealed class PlacesGame
     private const uint LocationAddress = 0x021A1000;
     private const uint OtherScreenAddress = 0x021A2000;
     private const uint OtherStructureAddress = 0x021A3000;
+    private const uint MapMatrixAddress = 0x021A4000;
+
+    // MapMatrix: the land of each cell of the outdoors (2 bytes each), by rows of 30 (plan core/st-25, section 1).
+    private const uint LandOffset = 0xA92;
+    private const int CellsPerRow = 30;
+
+    // Any land but those that tell the hidden paths: the grid is the ROM's elsewhere.
+    private const ushort OtherLand = 0x0101;
+
+    // ObjectEvent: the tile it stands on (2 bytes each).
+    private const uint ObjectXOffset = 0x18;
+    private const uint ObjectZOffset = 0x1A;
 
     // Rowan's structure is read from the running screen's data too: as long as his, so that read doesn't fail.
     private const uint ScreenLength = 0x48;
@@ -60,6 +72,7 @@ public sealed class PlacesGame
     private readonly FakeMemory _memory;
     private readonly GameFrames _frames;
     private IReadOnlyList<GameDoor> _doors = Array.Empty<GameDoor>();
+    private (int X, int Z)? _person;
     private int _map;
     private bool _inOverworld;
 
@@ -69,6 +82,7 @@ public sealed class PlacesGame
         _frames = frames;
         _frames.Writing += Write;
         WriteSave("Barry", isGirl: false);
+        WriteGrid();
     }
 
     public int X { get; private set; }
@@ -116,6 +130,35 @@ public sealed class PlacesGame
     public void MoveDoor(int door, int x, int z)
     {
         _doors = _doors.Select((d, i) => i == door ? d with { X = x, Z = z } : d).ToList();
+        WriteEvents();
+        _frames.Frame();
+    }
+
+    /// <summary>
+    /// A step into the next map: the tile, the map and its events change in one frame, with no
+    /// frame out of the overworld (plan core/st-25, section 1).
+    /// </summary>
+    public void Cross(int map, IReadOnlyList<GameDoor> doors, int dx, int dz)
+    {
+        _map = map;
+        _doors = doors;
+        X += dx;
+        Z += dz;
+        WriteEvents();
+        _frames.Frame();
+    }
+
+    /// <summary>A cell of the outdoors gets another land, as the game does when it loads the overworld, and a frame passes.</summary>
+    public void SetLand(int cellX, int cellZ, int land)
+    {
+        _memory.WriteUInt16(MapMatrixAddress + LandOffset + (2 * (uint)((cellZ * CellsPerRow) + cellX)), (ushort)land);
+        _frames.Frame();
+    }
+
+    /// <summary>A person of the map stands on a tile, and a frame passes.</summary>
+    public void PlacePerson(int x, int z)
+    {
+        _person = (x, z);
         WriteEvents();
         _frames.Frame();
     }
@@ -171,8 +214,8 @@ public sealed class PlacesGame
         }
     }
 
-    // FieldSystem: the saved game, the map's events and the location (pointers) at 0x0C, 0x14 and 0x1C;
-    // written again each frame, since the start menu's fake fills the same structure. Location: the map
+    // FieldSystem: the saved game, the map's events, the location and the map matrix (pointers) at 0x0C, 0x14,
+    // 0x1C and 0x2C; written again each frame, since the start menu's fake fills the same structure. Location: the map
     // (4 bytes) at 0x00, the player's tile (4 bytes each) at 0x08 and 0x0C.
     private void Write()
     {
@@ -184,6 +227,7 @@ public sealed class PlacesGame
         _memory.WriteUInt32(FieldSystemAddress + 0x0C, SaveDataAddress);
         _memory.WriteUInt32(FieldSystemAddress + 0x14, MapHeaderDataAddress);
         _memory.WriteUInt32(FieldSystemAddress + 0x1C, LocationAddress);
+        _memory.WriteUInt32(FieldSystemAddress + 0x2C, MapMatrixAddress);
         _memory.WriteUInt32(LocationAddress + 0x00, (uint)_map);
         _memory.WriteUInt32(LocationAddress + 0x04, 0xFFFFFFFF);
         _memory.WriteUInt32(LocationAddress + 0x08, (uint)X);
@@ -209,6 +253,12 @@ public sealed class PlacesGame
                     _memory.Write(MapHeaderDataAddress + offset + b, Filler);
                 }
 
+                if (kind == 1 && i == 0 && _person is { } person)
+                {
+                    _memory.WriteUInt16(MapHeaderDataAddress + offset + ObjectXOffset, (ushort)person.X);
+                    _memory.WriteUInt16(MapHeaderDataAddress + offset + ObjectZOffset, (ushort)person.Z);
+                }
+
                 if (kind == 2)
                 {
                     // WarpEvent: x, z, the map it leads to and the door there (2 bytes each).
@@ -221,6 +271,18 @@ public sealed class PlacesGame
                 offset += sizes[kind];
             }
         }
+    }
+
+    // Both hidden paths start hidden: Spring Path's cell (23, 22) with land 176, Seabreak Path's (28, 15) with 115.
+    private void WriteGrid()
+    {
+        for (uint cell = 0; cell < CellsPerRow * CellsPerRow; cell++)
+        {
+            _memory.WriteUInt16(MapMatrixAddress + LandOffset + (2 * cell), OtherLand);
+        }
+
+        _memory.WriteUInt16(MapMatrixAddress + LandOffset + (2 * ((22 * CellsPerRow) + 23)), 176);
+        _memory.WriteUInt16(MapMatrixAddress + LandOffset + (2 * ((15 * CellsPerRow) + 28)), 115);
     }
 
     // The page table: each page its id, size and where the body keeps it (4 bytes each), then a checksum and its block.

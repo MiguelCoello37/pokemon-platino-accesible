@@ -81,11 +81,12 @@ public sealed class PlacesSteps
         ["Jubilife City"] = "JUBILIFE_CITY",
     };
 
-    // The maps the made-up scenarios use: a town whose doors lead to its own buildings.
+    // The maps the made-up scenarios use: towns with no connections, so only the made-up doors are heard;
+    // their doors lead to buildings whose names the scenarios hear, such as "Casa".
     private static readonly Dictionary<string, (string Map, Dictionary<string, string> Buildings)> MadeUpTowns = new()
     {
-        ["first"] = ("JUBILIFE_CITY", new() { ["a Pokémon Center"] = "JUBILIFE_CITY_POKECENTER_1F", ["a Poké Mart"] = "JUBILIFE_CITY_MART", ["a house"] = "JUBILIFE_CITY_SOUTH_HOUSE_1F" }),
-        ["second"] = ("SANDGEM_TOWN", new() { ["a Pokémon Center"] = "SANDGEM_TOWN_POKECENTER_1F", ["a Poké Mart"] = "SANDGEM_TOWN_MART", ["a house"] = "SANDGEM_TOWN_HOUSE" }),
+        ["first"] = ("CANALAVE_CITY", new() { ["a Pokémon Center"] = "JUBILIFE_CITY_POKECENTER_1F", ["a Poké Mart"] = "JUBILIFE_CITY_MART", ["a house"] = "JUBILIFE_CITY_SOUTH_HOUSE_1F" }),
+        ["second"] = ("VEILSTONE_CITY", new() { ["a Pokémon Center"] = "SANDGEM_TOWN_POKECENTER_1F", ["a Poké Mart"] = "SANDGEM_TOWN_MART", ["a house"] = "SANDGEM_TOWN_HOUSE" }),
     };
 
     private readonly PlacesGame _places;
@@ -137,13 +138,13 @@ public sealed class PlacesSteps
         _places.GoTo(_firstMap.Map.Number, _firstMap.Doors, MadeUpX, MadeUpZ);
     }
 
-    // Jubilife City keeps two doors out of use, where a script can put another door.
+    // Canalave City keeps a door out of use, where a script can put another door.
     [When("the game moves the door of the Poké Mart onto a door that is out of use")]
     public void WhenTheGameMovesTheMartsDoor()
     {
-        Assert.That(_map, Is.EqualTo("JUBILIFE_CITY"), "the map whose doors out of use are known");
+        Assert.That(_map, Is.EqualTo("CANALAVE_CITY"), "the map whose doors out of use are known");
         var mart = GameDoors.Maps["JUBILIFE_CITY_MART"].Number;
-        _places.MoveDoor(_firstMap.Doors.ToList().FindIndex(door => door.Destination == mart), 128, 736);
+        _places.MoveDoor(_firstMap.Doors.ToList().FindIndex(door => door.Destination == mart), 59, 712);
     }
 
     // J, K and L are requests of the player, with no frame in between, as T and C.
@@ -260,6 +261,13 @@ public sealed class PlacesSteps
     [Then("the player has heard a place whose name starts with {string}")]
     public void ThenThePlayerHasHeardAPlaceStartingWith(string start) =>
         Assert.That(_wentThrough.Any(heard => heard.StartsWith(start, StringComparison.Ordinal)), Is.True, string.Join(" | ", _wentThrough));
+
+    [Then("the player hasn't heard a place whose name starts with {string}")]
+    public void ThenThePlayerHasntHeardAPlaceStartingWith(string start) =>
+        Assert.That(_wentThrough.Any(heard => heard.StartsWith(start, StringComparison.Ordinal)), Is.False, string.Join(" | ", _wentThrough));
+
+    [Then("the player hears a place whose name is {string}")]
+    public void ThenThePlayerHearsAPlaceWhoseNameIs(string name) => Assert.That(NameOf(_speech.Said.Last().Text), Is.EqualTo(name));
 
     // The two houses Jubilife City keeps out of use, side by side at the north: their steps from the player.
     [Then("the player hasn't heard a place at the doors of the two unused houses")]
