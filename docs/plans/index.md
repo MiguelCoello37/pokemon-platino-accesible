@@ -29,3 +29,4 @@ Per-component indexes: [core](core/index.md), [tool](tool/index.md),
 | [st-16-game-volume-and-screens](launcher/st-16-game-volume-and-screens.md) | launcher | [ST-16](../stories/st-16-game-volume-and-screens.md) |
 | [st-17-start-menu](core/st-17-start-menu.md) | core | [ST-17](../stories/st-17-start-menu.md) |
 | [st-17-start-menu](tool/st-17-start-menu.md) | tool | [ST-17](../stories/st-17-start-menu.md) |
+| [st-20-battle-moves](core/st-20-battle-moves.md) | core | [ST-20](../stories/st-20-battle-moves.md) |
