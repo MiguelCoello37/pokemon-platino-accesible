@@ -47,6 +47,9 @@ public sealed class GameSession
     /// <item><see cref="Shortcut.PreviousPlace"/>, <see cref="Shortcut.SelectedPlace"/> and
     /// <see cref="Shortcut.NextPlace"/> select a place of the map and say it with its steps, interrupting;
     /// outside the overworld they say it isn't the moment.</item>
+    /// <item><see cref="Shortcut.PreviousCategory"/> and <see cref="Shortcut.NextCategory"/> change the category the
+    /// places go through, and <see cref="Shortcut.CurrentCategory"/> keeps it; the three say it with its count,
+    /// interrupting; outside the overworld they change nothing and say it isn't the moment.</item>
     /// <item><see cref="Shortcut.OpposingPokemon"/> says the opposing Pokémon in battle, from left to right,
     /// interrupting; with none, says it isn't the moment.</item>
     /// <item><see cref="Shortcut.PlayerPokemon"/> says the player's Pokémon in battle, the player's own first,
@@ -65,6 +68,7 @@ public sealed class GameSession
             Shortcut.RepeatPage => _speech.Repeat(),
             Shortcut.TouchScreen => _speech.Touch(),
             Shortcut.PreviousPlace or Shortcut.SelectedPlace or Shortcut.NextPlace => _speech.Place(shortcut),
+            Shortcut.PreviousCategory or Shortcut.CurrentCategory or Shortcut.NextCategory => _speech.Category(shortcut),
             Shortcut.OpposingPokemon => _speech.OpposingPokemon(),
             Shortcut.PlayerPokemon => _speech.PlayerPokemon(),
             _ => throw new System.ArgumentOutOfRangeException(nameof(shortcut), shortcut, "Not a shortcut"),

@@ -148,12 +148,12 @@ public sealed class PlacesSteps
     }
 
     // J, K and L are requests of the player, with no frame in between, as T and C.
-    [Given(@"^the player presses ([JKL])$")]
-    [When(@"^the player presses ([JKL])$")]
+    [Given(@"^the player presses ((?:Shift\+)?[JKL])$")]
+    [When(@"^the player presses ((?:Shift\+)?[JKL])$")]
     public void WhenThePlayerPresses(string key) => Press(key, held: false);
 
     // Windows repeats a held key: the tool passes each repeat on as held.
-    [When(@"^the player presses ([JKL]) and keeps holding it$")]
+    [When(@"^the player presses ((?:Shift\+)?[JKL]) and keeps holding it$")]
     public void WhenThePlayerHolds(string key)
     {
         Press(key, held: false);
@@ -161,8 +161,8 @@ public sealed class PlacesSteps
         Press(key, held: true);
     }
 
-    [Given(@"^the player presses the keys ([JKL](?:, [JKL])*) one after another$")]
-    [When(@"^the player presses the keys ([JKL](?:, [JKL])*) one after another$")]
+    [Given(@"^the player presses the keys ((?:Shift\+)?[JKL](?:, (?:Shift\+)?[JKL])*) one after another$")]
+    [When(@"^the player presses the keys ((?:Shift\+)?[JKL](?:, (?:Shift\+)?[JKL])*) one after another$")]
     public void WhenThePlayerPressesTheKeys(string keys)
     {
         foreach (var key in keys.Split(", "))
@@ -342,7 +342,10 @@ public sealed class PlacesSteps
         {
             "J" => Shortcut.PreviousPlace,
             "K" => Shortcut.SelectedPlace,
-            _ => Shortcut.NextPlace,
+            "L" => Shortcut.NextPlace,
+            "Shift+J" => Shortcut.PreviousCategory,
+            "Shift+K" => Shortcut.CurrentCategory,
+            _ => Shortcut.NextCategory,
         };
         _tool.Game!.Press(shortcut, held);
         _tool.WindowText = _tool.Game.WindowText;

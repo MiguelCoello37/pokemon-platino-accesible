@@ -9,7 +9,8 @@ namespace AccessiblePlatinum.Tool;
 /// <summary>
 /// The project's keys in the game's window: T asks for the page to be said again (plan
 /// tool/st-08), C for the screen to be touched (plan tool/st-10), J, K and L for the
-/// places of the map (plan tool/st-19), H for the opposing Pokémon in battle (plan
+/// places of the map (plan tool/st-19), Shift+J, Shift+K and Shift+L for their category
+/// (plan tool/st-26), H for the opposing Pokémon in battle (plan
 /// tool/st-24), and Shift+H for the player's (plan tool/st-23). The key goes no further:
 /// neither the game nor the screen reader's echo of typed characters gets it (plan
 /// tool/st-08, D1). Windows' key repeats are passed on as held, and the core ignores them
@@ -34,6 +35,9 @@ internal sealed class ShortcutKeys : IMessageFilter, IDisposable
         [Keys.J] = Shortcut.PreviousPlace,
         [Keys.K] = Shortcut.SelectedPlace,
         [Keys.L] = Shortcut.NextPlace,
+        [Keys.Shift | Keys.J] = Shortcut.PreviousCategory,
+        [Keys.Shift | Keys.K] = Shortcut.CurrentCategory,
+        [Keys.Shift | Keys.L] = Shortcut.NextCategory,
         [Keys.H] = Shortcut.OpposingPokemon,
         [Keys.Shift | Keys.H] = Shortcut.PlayerPokemon,
     };

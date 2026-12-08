@@ -200,7 +200,7 @@ Since ST-19 J, K and L go through the [places](glossary/place.md) of the map: L 
 1. J, K and L: a place and its steps, with no letter heard from NVDA. Held, once.
 2. Walk with K until the exit is "aquí", leave, and find the rival's door the same way.
 3. The start menu open: L says a place, T the option. In the Bag: "Ahora no".
-4. With Shift, Ctrl and Alt, and in another program: nothing.
+4. With Ctrl and Alt, and in another program: nothing.
 5. The names of criterion 13 of [ST-19](stories/st-19-places.md), as far as the player's game has got.
 6. Once with NVDA closed (SAPI): 1.
 
@@ -209,6 +209,14 @@ Since ST-25 the [connections](glossary/connection.md) of the map are among its p
 7. L until "Ruta 201", and walk there with K. The last step is "1 arriba", never "aquí".
 8. Across the edge, K: "Pueblo Hojaverde, 1 abajo".
 9. On Route 201, L all around: "Orilla Veraz" with its three accesses, and "Pueblo Arena".
+
+Since ST-26 Shift+L and Shift+J choose the [category](glossary/category.md) J, K and L go through, "Todos", "Conexiones" or "Lugares", and Shift+K says it. From the same save state:
+
+10. Shift+L: "Conexiones, 1", with no letter heard. L: "Ruta 201". Shift+L held: one category.
+11. Shift+J and Shift+L all around, and Shift+K: the same category again.
+12. In "Lugares", go into a house: Shift+K still says "Lugares", and L finds the exit.
+13. The start menu open: Shift+K says the category, T the option. In the Bag: "Ahora no".
+14. With Ctrl or Alt added, and in another program: nothing.
 
 The end-to-end suite has no scenario for it: it presses no keys.
 

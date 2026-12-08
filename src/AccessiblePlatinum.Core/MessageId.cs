@@ -31,7 +31,7 @@ public enum MessageId
 
     NothingToTouch,
 
-    /// <summary>Arguments: two parts of what is said, in order: a place's name and its steps, or the steps one way and the other.</summary>
+    /// <summary>Arguments: two parts of what is said, in order: a place's name and its steps, the steps one way and the other, or a category's name and how many entries it has.</summary>
     Joined,
 
     /// <summary>Arguments: a place's name, its number among the places of the map with that name.</summary>
@@ -53,6 +53,10 @@ public enum MessageId
     StepsDown,
     Here,
     NoPlaces,
+    NoConnections,
+    AllCategory,
+    ConnectionsCategory,
+    PlacesCategory,
     NotNow,
 
     /// <summary>Arguments: a move's name and its type's name, as the game writes them; its PP left and maximum.</summary>

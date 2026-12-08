@@ -86,6 +86,9 @@ internal sealed class GameSpeech
     /// <summary>Selects a place of the map with J, K or L, and says it; T never says one (ST-19, criterion 6).</summary>
     public bool Place(Shortcut shortcut) => _places.Press(shortcut);
 
+    /// <summary>Changes or says the category of the places with Shift+J, K or L (ST-26); T never says one.</summary>
+    public bool Category(Shortcut shortcut) => _places.PressCategory(shortcut);
+
     /// <summary>Says the opposing Pokémon with H; nothing after a frame (ST-24).</summary>
     public bool OpposingPokemon() => _opposing.Press();
 

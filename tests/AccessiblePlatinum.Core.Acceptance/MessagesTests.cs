@@ -29,6 +29,17 @@ public sealed class MessagesTests
         Assert.That(text, Does.Not.Contain("{"));
     }
 
+    // The scenarios hear the categories in Spanish (ST-26, criteria 1, 3 and 5).
+    [TestCase(MessageId.AllCategory, "All, 5")]
+    [TestCase(MessageId.ConnectionsCategory, "Connections, 5")]
+    [TestCase(MessageId.PlacesCategory, "Places, 5")]
+    public void ACategoryInEnglish(MessageId category, string heard) =>
+        Assert.That(Messages.Text(MessageId.Joined, "en", Messages.Text(category, "en"), 5), Is.EqualTo(heard));
+
+    [Test]
+    public void NoConnectionsInEnglish() =>
+        Assert.That(Messages.Text(MessageId.NoConnections, "en"), Is.EqualTo("No connections"));
+
     // The scenarios hear the moves menu in Spanish; these are its two messages in English.
     [Test]
     public void AMoveInEnglish() =>

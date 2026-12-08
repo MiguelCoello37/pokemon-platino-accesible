@@ -77,11 +77,11 @@ criterion 7 needs nothing else, and `Follow` doesn't touch it.
 
 ## 6. Steps
 
-- [ ] 1 — The steps accept the Shift keys, with the three `Shortcut`s and a `Press` that does nothing yet: the scenarios red
+- [x] 1 — The steps accept the Shift keys, with the three `Shortcut`s and a `Press` that does nothing yet: the scenarios red
   because nothing is said.
-- [ ] 2 — `PlaceSpeech`'s reading apart, with no change in behaviour: all of ST-19 and ST-25 green.
-- [ ] 3 — `Category`, the messages, `PressCategory` and the filter: `categories.feature` green.
-- [ ] 4 — The units of §5 and the summaries that name the keys (`PlaceSpeech`, `GameSpeech`, `GameSession`).
+- [x] 2 — `PlaceSpeech`'s reading apart, with no change in behaviour: all of ST-19 and ST-25 green.
+- [x] 3 — `Category`, the messages, `PressCategory` and the filter: `categories.feature` green.
+- [x] 4 — The units of §5 and the summaries that name the keys (`PlaceSpeech`, `GameSpeech`, `GameSession`).
 - [ ] 5 — The [tool's plan](../tool/st-26-categories.md).
 
 ## 7. Open questions
@@ -98,8 +98,11 @@ None.
 
 ## 9. Implementation
 
-Not started.
-
+- In red, 35 of the 36 runs of `categories.feature` failed because nothing was said. The example "Shift+L, L" of "J, K and L
+  stay in the category" passed: "Ruta 201" is also the nearest entry in "Todos". Its sibling examples fail without the filter,
+  so the outline still guards criterion 4; the example is kept as the first of its series.
+- Steps 2 and 3 went in together: the reading apart is `TryReadMap`, which gives the view and every place of the map, or the
+  text to say instead. The whole suite, ST-19's and ST-25's scenarios unchanged, was green after it.
 ## 10. Review
 
 Not started.
