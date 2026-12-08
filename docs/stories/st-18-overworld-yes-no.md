@@ -1,6 +1,7 @@
 ---
 id: ST-18
 state: ready
+holder: tech-lead-st-18
 scenarios: tests/features/menus.feature
 ---
 # ST-18 — Hear the Yes/No of saving and of conversations
