@@ -1,6 +1,6 @@
 ---
 id: ST-24
-state: planned
+state: in progress
 plan: docs/plans/core/st-24-opposing-pokemon.md, docs/plans/tool/st-24-opposing-pokemon.md
 scenarios: tests/features/battle-pokemon.feature
 ---
