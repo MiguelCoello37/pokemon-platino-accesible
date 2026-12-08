@@ -1,6 +1,7 @@
 ---
 id: ST-23
-state: in progress
+state: implemented
+date: 2026-12-08
 plan: docs/plans/core/st-23-battle-pokemon.md, docs/plans/tool/st-23-battle-pokemon.md
 scenarios: tests/features/battle-pokemon.feature
 ---

@@ -9,7 +9,6 @@ Feature: Pokémon in battle
     And the tool has started
 
   # ST-23: AC 1, 2, 3
-  @pending
   Scenario Outline: The player's Pokémon is heard with its level, its gender and its HP
     Given a battle where the player's side shows:
       | name   | level   | gender   | HP   | maximum HP | condition |
@@ -24,7 +23,6 @@ Feature: Pokémon in battle
       | Imán  | 12    | none   | 30 | 30      | Imán, nivel 12, 30 de 30 PS         |
 
   # ST-23: AC 3
-  @pending
   Scenario Outline: A gender symbol in the name is heard as the gender
     Given a battle where the player's side shows:
       | name   | level | gender | HP | maximum HP | condition |
@@ -38,7 +36,6 @@ Feature: Pokémon in battle
       | Púas♀ | Púas, nivel 6, hembra, 20 de 20 PS  |
 
   # ST-23: AC 4
-  @pending
   Scenario Outline: A status condition is heard at the end
     Given a battle where the player's side shows:
       | name  | level | gender | HP | maximum HP | condition   |
@@ -55,7 +52,6 @@ Feature: Pokémon in battle
       | frozen    | congelado  |
 
   # ST-23: AC 5
-  @pending
   Scenario: The HP heard are the ones on screen, not the ones a hit will leave
     Given a battle where the player's side shows:
       | name  | level | gender | HP | maximum HP | condition |
@@ -65,7 +61,6 @@ Feature: Pokémon in battle
     Then the last thing the player hears is "Hojas, nivel 5, macho, 17 de 23 PS"
 
   # ST-23: AC 5
-  @pending
   Scenario: The HP are heard as they are after a hit
     Given a battle where the player's side shows:
       | name  | level | gender | HP | maximum HP | condition |
@@ -76,7 +71,6 @@ Feature: Pokémon in battle
     Then the last thing the player hears is "Hojas, nivel 5, macho, 9 de 23 PS"
 
   # ST-23: AC 6
-  @pending
   Scenario Outline: In a double battle both Pokémon of the side are heard
     Given a double battle where the second Pokémon of the side is <whose>
     And the player's side shows:
@@ -92,7 +86,6 @@ Feature: Pokémon in battle
       | the partner's |
 
   # ST-23: AC 6
-  @pending
   Scenario: The player's own Pokémon is heard before the partner's, whichever side of the screen it is on
     Given a double battle where the player's own Pokémon is "Hojas" and the partner's is "Bolita"
     And "Bolita" is shown to the left of "Hojas"
@@ -104,7 +97,6 @@ Feature: Pokémon in battle
     Then the last thing the player hears is "Hojas, nivel 15, macho, 17 de 43 PS. Bolita, nivel 14, hembra, 40 de 40 PS"
 
   # ST-23: AC 7
-  @pending
   Scenario: A Pokémon that has fainted and left isn't heard
     Given a double battle where the second Pokémon of the side is the player's
     And the player's side shows:
@@ -116,7 +108,6 @@ Feature: Pokémon in battle
     Then the last thing the player hears is "Hojas, nivel 15, macho, 17 de 43 PS"
 
   # ST-23: AC 8
-  @pending
   Scenario Outline: The Pokémon is heard on the screens opened from the battle
     Given a battle where the player's side shows:
       | name  | level | gender | HP | maximum HP | condition |
@@ -131,7 +122,6 @@ Feature: Pokémon in battle
       | the screen to change Pokémon |
 
   # ST-23: AC 9
-  @pending
   Scenario Outline: Shift+H says "Not now" with no Pokémon of the side in battle
     Given <moment>
     When the player presses Shift+H
@@ -145,7 +135,6 @@ Feature: Pokémon in battle
       | a battle in the Safari Zone, where the player has no Pokémon out   |
 
   # ST-23: AC 1
-  @pending
   Scenario: Shift+H interrupts what is being spoken
     Given a battle where the player's side shows:
       | name  | level | gender | HP | maximum HP | condition |
@@ -155,7 +144,6 @@ Feature: Pokémon in battle
     Then "Hojas, nivel 5, macho, 17 de 23 PS" interrupts "Hoy hace sol"
 
   # ST-23: AC 1
-  @pending
   Scenario: Holding Shift+H says the Pokémon once
     Given a battle where the player's side shows:
       | name  | level | gender | HP | maximum HP | condition |
@@ -164,7 +152,6 @@ Feature: Pokémon in battle
     Then the player has heard "Hojas, nivel 5, macho, 17 de 23 PS" 1 time
 
   # ST-23: AC 10
-  @pending
   Scenario: Shift+H says the memory can't be read
     Given a battle where the player's side shows:
       | name  | level | gender | HP | maximum HP | condition |
@@ -175,7 +162,6 @@ Feature: Pokémon in battle
     Then "No puedo leer la memoria del juego" interrupts "Hojas, nivel 5, macho, 17 de 23 PS"
 
   # ST-23: AC 10
-  @pending
   Scenario: Shift+H says nothing with a ROM version that isn't supported
     Given the player is in the overworld, with no battle
     And the player presses Shift+H

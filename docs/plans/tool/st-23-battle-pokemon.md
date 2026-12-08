@@ -55,9 +55,9 @@ The end-to-end suite gets no scenario, since it presses no keys. It must stay gr
 
 ## 6. Steps
 
-- [ ] 1 — The bindings by key and modifiers, with the core's step 3. The tool builds.
-- [ ] 2 — `stack.md`: a "Hear your Pokémon in battle" section with the checks of §5, next to ST-24's.
-- [ ] 3 — On Windows: `dotnet format` of the tool, the end-to-end suite green, the launcher built, and the checks
+- [x] 1 — The bindings by key and modifiers, with the core's step 3. The tool builds.
+- [x] 2 — `stack.md`: a "Hear your Pokémon in battle" section with the checks of §5, next to ST-24's.
+- [x] 3 — On Windows: `dotnet format` of the tool, the end-to-end suite green, the launcher built, and the checks
   with the user.
 
 ## 7. Open questions
@@ -70,7 +70,12 @@ None of its own.
 
 ## 9. Implementation
 
+As planned: the bindings keyed by key and modifiers, the summary, and the section in `stack.md`. ST-24's check 5 there
+said Shift+H passed; it now points to the new section. The checks of §5 were all heard as they say.
+
 ## 10. Review
+
+No finding of its own: the reviews found the binding as the design says. See the [core plan](../core/st-23-battle-pokemon.md#10-review).
 
 ## 11. Retro
 
@@ -79,3 +84,5 @@ None of its own.
 See the [core plan](../core/st-23-battle-pokemon.md#planning).
 
 ### Delivery
+
+See the [core plan](../core/st-23-battle-pokemon.md#delivery).

@@ -135,13 +135,13 @@ By ear: criterion 11, in the [tool's plan](../tool/st-23-battle-pokemon.md#5-tes
 
 ## 6. Steps
 
-- [ ] 0 — ST-24 is merged; the branch starts from `main`.
-- [ ] 1 — `Shortcut.PlayerPokemon`, `HpOf`, the fake's player side and the steps. The fourteen scenarios are red
+- [x] 0 — ST-24 is merged; the branch starts from `main`.
+- [x] 1 — `Shortcut.PlayerPokemon`, `HpOf`, the fake's player side and the steps. The fourteen scenarios are red
   because Shift+H says nothing.
-- [ ] 2 — `HpNumber` with `HpNumberTests`.
-- [ ] 3 — `BattleSide`, `BattlePokemon.TryRead`, the view's HP and the sentence by side; `BattlePokemonSpeech` for
+- [x] 2 — `HpNumber` with `HpNumberTests`.
+- [x] 3 — `BattleSide`, `BattlePokemon.TryRead`, the view's HP and the sentence by side; `BattlePokemonSpeech` for
   both keys. The scenarios are green, and ST-24's still are.
-- [ ] 4 — The [tool's steps](../tool/st-23-battle-pokemon.md#6-steps).
+- [x] 4 — The [tool's steps](../tool/st-23-battle-pokemon.md#6-steps).
 
 They fit the 2 days.
 
@@ -162,7 +162,33 @@ None.
 
 ## 9. Implementation
 
+- **Red.** Step 1 wired Shift+H to a `GameSpeech.PlayerPokemon` that said nothing: the fourteen scenarios (26 cases),
+  run with `scenarios.run_pending`, all failed on what was heard; ST-24's stayed green.
+- **ST-24's names** held as this plan cites them; `OpposingPokemonSpeech.cs` became `BattlePokemonSpeech.cs`.
+- **`BattleSide`** lives in `BattlePokemon.cs`, next to the side's box types. The view carries the bar's pixels and the
+  number for either side; the sentence picks one by side.
+- **The fake**: `Shown` holds HP and a maximum, 48 when a scenario gives none, so the opposing pixels are its HP. A
+  double battle on the player's side is set up before its table (`ExpectADoubleBattle`, `ExpectOnTheLeft`). The
+  player's boxes carry the caught mark and, at rest, a stale `damage` with an `hpTemp` of 0, so D2 can't pass empty.
+  The Safari Zone's player box is now type 6, as §1 says; ST-24's fake had 7.
+- **`BattlePokemonTests`**: the caught mark on the player's box is tested in a wild battle, where the opposing rule
+  would let it through. A box of type 6 is guarded by the Safari example of the "Not now" scenario, which fills that
+  box with a Pokémon's data, not by a test of its own. R2 added the left-to-right test.
+- **By ear** (criterion 11), the user heard everything as the tool plan's §5 says.
+
 ## 10. Review
+
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| R1 | generic-standards | judgement | `BattlePokemonView.cs`, `BattlePokemon.cs` | "Player's side" and "partner" are named in the code and missing from the glossary (lenguaje-del-dominio). | fixed: `player's side`, with the partner, in the glossary, linked from `opposing Pokémon` |
+| R2 | generic-spec | judgement | `battle-pokemon.feature`, double battle | Without a partner, ordering by battler and by type agree in every scenario: the left-to-right rule of D1 is unguarded. | fixed: `WithoutAPartnerThePlayersSideIsHeardFromLeftToRight` |
+| R3 | generic-spec | judgement | `BattlePokemonTests` | §5's test of a box of type 6 is missing. | justified: the Safari example of the "Not now" scenario guards it with the box filled in |
+| R4 | generic-standards | judgement | `HpNumber.cs`, `Fraction` | Its comment says what, not why. | fixed: it says why the game counts in 256ths |
+| R5 | generic-standards | judgement | `BattlePokemon.TryRead` | The side's rules (caught, order by battler) sit with the layout: two reasons to change (god-module), and `side ==` repeats in the sentence. | justified: two sides with one rule each; a third would move them to the side |
+| R6 | generic-standards | judgement | `BattlePokemonView` | Each view carries both the pixels and the number, and each side uses one. | justified: the design's §2; both are cheap and keep one view type |
+| R7 | generic-standards | judgement | `BattlePokemonGame`, `BattlePokemonSteps` | The pending double battle is kept in four fields reset by hand, and two steps ignore their second name. | justified: test helpers; the scenarios name the same Pokémon in their tables |
+
+The user decided R1 and let the developer decide the rest: none changes what the player hears.
 
 ## 11. Retro
 
@@ -176,3 +202,13 @@ None.
 - Friction: ST-24 wasn't merged, so this plan cites its branch. The rival's Chimchar never hit Turtwig in the trace.
 
 ### Delivery
+
+- Corrections: none to the plan.
+- Repeated questions: none.
+- Escaped: the generic reviews found the left-to-right order unguarded (R2) and the glossary missing the player's
+  side (R1); both fixed.
+- Gates: `dotnet format --verify-no-changes` and `dotnet test` in WSL, the pre-push hook, `scripts/sanchin check`;
+  the tool and the launcher built and formatted on Windows; the end-to-end suite 21 of 21; the user checked by ear.
+- Friction: the developer started before ST-24 was merged and stopped at step 0; the usage limit cut the session
+  after step 2. Shell commands passed through PowerShell lose their double quotes and `|` in `grep -E`, so they went
+  into scripts.

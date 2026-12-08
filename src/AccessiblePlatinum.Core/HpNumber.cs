@@ -10,7 +10,7 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 public static class HpNumber
 {
-    // The HP passed through, below the bar's length, are 256ths.
+    // Below the bar's length a whole HP spans more than a pixel, so the game counts the HP passed through in 256ths to fill it pixel by pixel.
     private const int Fraction = 256;
 
     /// <summary>

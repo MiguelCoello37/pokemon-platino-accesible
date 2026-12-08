@@ -67,6 +67,23 @@ public sealed class BattlePokemonTests
         Assert.That(_speech.Said.Last().Text, Is.EqualTo("Hojas, nivel 9, hembra, 30 de 30 PS"));
     }
 
+    // Without a partner the game doesn't tell the player's own apart, so the screen's order is said, not the battlers' (plan core/st-23, D1).
+    [Test]
+    public void WithoutAPartnerThePlayersSideIsHeardFromLeftToRight()
+    {
+        _battle.ExpectADoubleBattle(partner: false);
+        _battle.ExpectOnTheLeft("Bolita");
+        _battle.StartWithThePlayersSide(new[]
+        {
+            new BattlePokemonGame.Shown("Hojas", 15, "male", 17, "none", 43),
+            new BattlePokemonGame.Shown("Bolita", 14, "female", 40, "none", 40),
+        });
+
+        _game.Press(Shortcut.PlayerPokemon, held: false);
+
+        Assert.That(_speech.Said.Last().Text, Is.EqualTo("Bolita, nivel 14, hembra, 40 de 40 PS. Hojas, nivel 15, macho, 17 de 43 PS"));
+    }
+
     private void Start(int pixels) =>
         _battle.Start(BattlePokemonGame.Kind.Trainer, new[] { new BattlePokemonGame.Shown("Brasa", 5, "male", pixels, "none") });
 
