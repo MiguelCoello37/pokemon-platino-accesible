@@ -1,7 +1,6 @@
 ---
 id: ST-25
-state: ready
-holder: tech-lead
+state: planned
 scenarios: tests/features/connections.feature
 ---
 # ST-25 — Hear the connections of the map among its places
