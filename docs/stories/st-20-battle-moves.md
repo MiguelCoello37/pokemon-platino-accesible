@@ -1,7 +1,6 @@
 ---
 id: ST-20
 state: ready
-holder: tech-lead-st-20
 scenarios: tests/features/battle.feature
 ---
 # ST-20 — Hear the moves in a battle
