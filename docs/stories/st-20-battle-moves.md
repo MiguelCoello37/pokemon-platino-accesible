@@ -1,6 +1,6 @@
 ---
 id: ST-20
-state: pending
+state: ready
 scenarios: tests/features/battle.feature
 ---
 # ST-20 — Hear the moves in a battle
