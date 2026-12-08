@@ -2,6 +2,7 @@
 id: ST-25
 state: planned
 scenarios: tests/features/connections.feature
+plan: docs/plans/core/st-25-connections.md
 ---
 # ST-25 — Hear the connections of the map among its places
 
