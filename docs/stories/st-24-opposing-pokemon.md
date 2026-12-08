@@ -1,6 +1,6 @@
 ---
 id: ST-24
-state: pending
+state: ready
 scenarios: tests/features/battle-pokemon.feature
 ---
 # ST-24 — Hear how the opposing Pokémon is in a battle
