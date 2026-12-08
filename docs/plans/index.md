@@ -31,6 +31,8 @@ Per-component indexes: [core](core/index.md), [tool](tool/index.md),
 | [st-17-start-menu](tool/st-17-start-menu.md) | tool | [ST-17](../stories/st-17-start-menu.md) |
 | [st-20-battle-moves](core/st-20-battle-moves.md) | core | [ST-20](../stories/st-20-battle-moves.md) |
 | [st-20-battle-moves](tool/st-20-battle-moves.md) | tool | [ST-20](../stories/st-20-battle-moves.md) |
+| [st-21-battle-actions](core/st-21-battle-actions.md) | core | [ST-21](../stories/st-21-battle-actions.md) |
+| [st-21-battle-actions](tool/st-21-battle-actions.md) | tool | [ST-21](../stories/st-21-battle-actions.md) |
 | [st-23-battle-pokemon](core/st-23-battle-pokemon.md) | core | [ST-23](../stories/st-23-battle-pokemon.md) |
 | [st-23-battle-pokemon](tool/st-23-battle-pokemon.md) | tool | [ST-23](../stories/st-23-battle-pokemon.md) |
 | [st-24-opposing-pokemon](core/st-24-opposing-pokemon.md) | core | [ST-24](../stories/st-24-opposing-pokemon.md) |

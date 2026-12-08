@@ -3,6 +3,7 @@ id: ST-21
 state: ready
 holder: tech-lead-st-21
 scenarios: tests/features/battle.feature
+plan: docs/plans/core/st-21-battle-actions.md, docs/plans/tool/st-21-battle-actions.md
 ---
 # ST-21 — Hear Fight, Bag, Pokémon and Run in a battle
 
@@ -12,6 +13,8 @@ As a player, I want to hear the selected option of the battle's first menu, so
 that I fight, open the Bag, change Pokémon or run without guessing.
 
 Depends on ST-20.
+
+**Plans:** [core](../plans/core/st-21-battle-actions.md), [tool](../plans/tool/st-21-battle-actions.md)
 
 The [actions menu](../glossary/actions-menu.md) is on the touch screen: Fight
 on top, and under it Bag, Run and Pokémon, from left to right. It appears right
