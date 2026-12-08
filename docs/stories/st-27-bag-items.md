@@ -1,6 +1,6 @@
 ---
 id: ST-27
-state: pending
+state: ready
 scenarios: tests/features/bag.feature
 ---
 # ST-27 — Hear the items of the Bag
