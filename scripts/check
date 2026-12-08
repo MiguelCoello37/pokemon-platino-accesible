@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# The local gates of this checkout in one short report: the tests, the format
+# gate and Sanchin's check. Prints the totals and, for each failed test, its
+# name and why; a long dotnet log read whole costs more than the run.
+#
+#   scripts/check                 the tests with the @pending scenarios, as a story is built
+#   scripts/check --no-pending    the tests as the pre-push gate runs them
+set -uo pipefail
+
+pending=1
+if [[ "${1:-}" == --no-pending ]]; then
+  pending=0
+fi
+
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+cd "$root"
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+status=0
+
+if (( pending )); then
+  export ACCESSIBLE_PLATINUM_RUN_PENDING=1
+fi
+if dotnet test >"$log" 2>&1; then
+  grep -E "Passed!" "$log"
+else
+  status=1
+  grep -E "Passed!|Failed!" "$log"
+  grep -E ": error " "$log" | sort -u | head -20
+  grep -E "^\s+Failed " -A8 "$log" | grep -E "^\s+Failed |Expected|But was|error:" | head -40
+fi
+
+if dotnet format --verify-no-changes >"$log" 2>&1; then
+  echo "format: ok"
+else
+  status=1
+  echo "format: FAILED"
+  grep -E "error|warning" "$log" | head -20
+fi
+
+sanchin=$("$root/scripts/sanchin" check 2>&1) || status=1
+tail -8 <<<"$sanchin"
+
+exit "$status"

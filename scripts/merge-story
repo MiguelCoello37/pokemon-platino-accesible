@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Integrates a closed story as Sanchin's delivery cycle says for `merge: local`
+# (§3.5). Run it from the story's worktree, after the close commit:
+#
+#   1. Pushes any commit the local main has and the remote lacks (another
+#      session's claim), then rebases the story's branch onto the remote main.
+#      A conflict in docs/stories/index.md keeps main's rows and only sets the
+#      story's own row to the state its commit gives; any other conflict stops.
+#   2. Runs the gates again (scripts/check --no-pending).
+#   3. Fast-forwards the primary checkout's main, pushes it, and removes the
+#      worktree and its branch.
+#
+# CI is checked from Windows, where gh is: scripts\wait-ci.ps1.
+#
+#   scripts/merge-story
+set -euo pipefail
+
+index=docs/stories/index.md
+worktree=$(git rev-parse --show-toplevel)
+branch=$(git symbolic-ref --short HEAD)
+primary=$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')
+story_file="docs/stories/$branch.md"
+
+fail() { echo "merge-story: $*" >&2; exit 1; }
+
+[[ "$worktree" != "$primary" ]] || fail "run it from the story's worktree, not the primary checkout"
+[[ -f "$story_file" ]] || fail "the branch is named after its story's file: $story_file isn't there"
+[[ -z "$(git status --porcelain)" ]] || fail "commit or drop the worktree's changes first"
+[[ "$(git -C "$primary" symbolic-ref --short HEAD)" == main ]] || fail "the primary checkout isn't on main"
+story=$(sed -n 's/^id: //p' "$story_file" | head -1)
+
+git fetch -q origin
+if [[ -n "$(git -C "$primary" log --oneline origin/main..main)" ]]; then
+  git -C "$primary" push -q origin main || fail "the local main and the remote one have diverged"
+  git fetch -q origin
+fi
+
+rebasing() { [[ -d "$(git rev-parse --git-path rebase-merge)" || -d "$(git rev-parse --git-path rebase-apply)" ]]; }
+
+git rebase -q origin/main >/dev/null 2>&1 || true
+while rebasing; do
+  conflicted=$(git diff --name-only --diff-filter=U)
+  [[ "$conflicted" == "$index" ]] || fail "resolve by hand: ${conflicted:-the rebase stopped}; then git rebase --continue and run this again"
+  # During a rebase "ours" is the remote main; the story's commit says its state.
+  state=$(git show "REBASE_HEAD:$story_file" | sed -n 's/^state: //p' | head -1)
+  git checkout -q --ours "$index"
+  sed -i "/^| \[$story\](/s/| [a-z ]* |\$/| $state |/" "$index"
+  git add "$index"
+  GIT_EDITOR=true git rebase --continue >/dev/null 2>&1 || true
+done
+git merge-base --is-ancestor origin/main HEAD || fail "the rebase didn't happen: git rebase origin/main says why"
+echo "rebased onto origin/main: $(git log --oneline -1 origin/main)"
+
+"$worktree/scripts/check" --no-pending || fail "a gate is red on the rebased branch"
+
+git -C "$primary" merge -q --ff-only "$branch"
+git -C "$primary" push -q origin main
+echo "main: $(git -C "$primary" log --oneline -1)"
+
+# e2e.local.json is git-ignored, so git worktree remove would refuse the folder.
+rm -f "$worktree/e2e.local.json"
+cd "$primary"
+git worktree remove "$worktree"
+git branch -q -d "$branch"
+echo "removed $worktree and $branch; check CI with scripts\\wait-ci.ps1 on Windows"
