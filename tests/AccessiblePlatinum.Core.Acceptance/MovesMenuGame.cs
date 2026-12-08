@@ -120,6 +120,6 @@ public sealed class MovesMenuGame
             }
         }
 
-        FakeMoveWords.Write(_rom, moves, new Dictionary<int, string> { [FakeMoveWords.GoBackText] = _goBack });
+        FakeMoveWords.Write(_rom, moves, new Dictionary<int, string> { [FakeMoveWords.MovesGoBackText] = _goBack });
     }
 }

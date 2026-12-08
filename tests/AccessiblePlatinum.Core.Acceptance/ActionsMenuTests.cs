@@ -127,6 +127,16 @@ public sealed class ActionsMenuTests
         Assert.That(Heard("Pelea"), Is.Zero);
     }
 
+    [Test]
+    public void TheButtonToGoBackIsHeardInTheSafariZoneToo()
+    {
+        _menu.ShowInstead("top", "Bola");
+        _menu.ShowInstead("bottom", "Atrás");
+        _menu.Appear("bottom", keepPage: false);
+
+        Assert.That(_speech.Said.Last().Text, Is.EqualTo("Atrás"));
+    }
+
     private int HeardWithNumber(int number)
     {
         _menu.Open(showsByItself: true, keepPage: false);

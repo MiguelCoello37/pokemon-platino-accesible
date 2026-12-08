@@ -13,7 +13,6 @@ public sealed class ActionsMenuGame
     private const uint SafariZone = 1 << 5;
     private const int FramesBeforeTheSelection = 4;
 
-    // The battle's texts, by place.
     private static readonly Dictionary<string, int> Texts = new() { ["top"] = 924, ["bottom left"] = 925, ["bottom right"] = 926, ["bottom"] = 927 };
     private static readonly Dictionary<string, int> SafariTexts = new() { ["top"] = 931, ["bottom left"] = 932, ["bottom right"] = 933 };
     private const int GoBackText = 928;

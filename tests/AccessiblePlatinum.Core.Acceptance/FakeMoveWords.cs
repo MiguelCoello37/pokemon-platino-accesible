@@ -11,7 +11,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 public static class FakeMoveWords
 {
     /// <summary>The moves menu's button to go back, in the battle's texts.</summary>
-    public const int GoBackText = 929;
+    public const int MovesGoBackText = 929;
 
     private const int TextsFile = 379;
     private const int MoveDataFile = 420;

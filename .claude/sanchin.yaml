@@ -34,7 +34,8 @@ stories:
   rules_since: '2026-12-06'
   # Their plans cite files a later story deleted or reshaped: MemoryCheck.cs (ST-03), RepeatKey.cs and
   # RowanLists.cs (ST-10). ST-08's and ST-09's criteria still in force go to new stories (user, 2026-12-07).
-  legacy: [docs/stories/st-02-walking-skeleton.md, docs/stories/st-08-repeat-speech.md, docs/stories/st-09-list-options.md]
+  # ST-20's and ST-24's plans cite lines of MovesMenu.cs that ST-21 moved to BattleSubscreen.cs (user, 2026-12-08).
+  legacy: [docs/stories/st-02-walking-skeleton.md, docs/stories/st-08-repeat-speech.md, docs/stories/st-09-list-options.md, docs/stories/st-20-battle-moves.md, docs/stories/st-24-opposing-pokemon.md]
   increment: 2 days   # a story fits this, from ready to merged
 
 scenarios:

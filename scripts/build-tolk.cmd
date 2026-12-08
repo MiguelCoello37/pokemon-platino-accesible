@@ -1,6 +1,7 @@
 @echo off
 rem Builds Tolk.dll (x64) from a pinned commit of github.com/dkager/tolk into
-rem build\tolk\, with the licenses from the same commit. The x64 line of Tolk's src\Makefile without /D_WITH_JNI and
+rem build\tolk\, with the licenses from the same commit. The x64 line of
+rem Tolk's src\Makefile without /D_WITH_JNI and
 rem TolkJNI.cpp, so no JDK is needed (plan tool/st-02, D4). /Brepro drops
 rem timestamps, so the same compiler gives the same Tolk.dll, byte for byte.
 rem
