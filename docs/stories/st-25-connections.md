@@ -54,6 +54,11 @@ into the next one with no door between them: from Twinleaf Town to Route 201. An
    player's Spanish Platinum, from the save state in BizHawk's slot 3, the player
    finds "Ruta 201" with the keys, walks there, and then hears "Pueblo Hojaverde"
    behind them.
+10. A path the game hides until late, Spring Path from Route 214 and Seabreak Path
+    from Route 224, is heard only once the game has opened it: until then the
+    screen shows no path.
+
+**Plans:** [core](../plans/core/st-25-connections.md)
 
 **Supersedes:** criterion 2 of [ST-19](st-19-places.md)
 
@@ -71,6 +76,7 @@ into the next one with no door between them: from Twinleaf Town to Route 201. An
 - + tests/features/connections.feature: A person in the way doesn't hide a connection
 - + tests/features/connections.feature: An access the player can never reach isn't heard
 - + tests/features/connections.feature: The way around Eterna Forest isn't taken for its entrance
+- + tests/features/connections.feature: A hidden path is heard once the game has opened it
 
 ## Out of scope
 

@@ -126,3 +126,18 @@ Feature: Connections
     Given the player is on the south of Route 205, at the edge with the outside of Eterna Forest
     When the player presses L
     Then the last thing the player hears is "Exterior del Bosque Vetusto, 1 arriba"
+
+  # ST-25: AC 10
+  @pending
+  Scenario Outline: A hidden path is heard once the game has opened it
+    Given the player is on <map>, and the game hasn't opened <path>
+    When the player goes through all the places with L
+    Then the player hasn't heard a place whose name starts with "<name>"
+    When the game opens <path>
+    And the player goes through all the places with L
+    Then the player has heard a place whose name starts with "<name>"
+
+    Examples:
+      | map       | path          | name          |
+      | Route 214 | Spring Path   | Vía Manantial |
+      | Route 224 | Seabreak Path | Vía Costera   |
