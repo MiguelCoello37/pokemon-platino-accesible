@@ -24,12 +24,12 @@ public sealed class GameSession
     /// With a version that isn't supported, the session says nothing more.
     /// `touchKey` is the name of the touch shortcut's key, which the prompt says.
     /// </summary>
-    public static GameSession Start(IMemory memory, ISpeech speech, ITouchScreen touchScreen, string touchKey, string displayLanguage)
+    public static GameSession Start(IMemory memory, IRom rom, ISpeech speech, ITouchScreen touchScreen, string touchKey, string displayLanguage)
     {
         var start = Startup.Run(memory, speech, displayLanguage);
         var gameSpeech = start.Version is null
             ? null
-            : new GameSpeech(memory, start.Version.Addresses, speech, touchScreen, touchKey, start.Language);
+            : new GameSpeech(memory, rom, start.Version, speech, touchScreen, touchKey, start.Language);
         return new GameSession(start, gameSpeech);
     }
 

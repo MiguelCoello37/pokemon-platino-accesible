@@ -53,10 +53,10 @@ The end-to-end suite gets no scenario: it presses no keys. It must stay green.
 
 ## 6. Steps
 
-- [ ] 1 — `BizHawkDomain`, `BizHawkMemory` over it, and `BizHawkRom`. The tool builds.
-- [ ] 2 — The check of §4, on a hidden BizHawk with the user's ROM: a temporary line in the tool writes to a file the
+- [x] 1 — `BizHawkDomain`, `BizHawkMemory` over it, and `BizHawkRom`. The tool builds.
+- [x] 2 — The check of §4, on a hidden BizHawk with the user's ROM: a temporary line in the tool writes to a file the
   game code at `0x0C` of the ROM, and it is `CPUS`. The line goes; the result goes in `bizhawk-memory.md`.
-- [ ] 3 — `stack.md`: a "Hear the moves in a battle" section with the checks of §5.
+- [x] 3 — `stack.md`: a "Hear the moves in a battle" section with the checks of §5.
 - [ ] 4 — On Windows: `dotnet format` of the tool, the end-to-end suite green, the launcher built, and the checks
   with the user.
 
@@ -69,6 +69,12 @@ None.
 None of its own: core plan, D2.
 
 ## 9. Implementation
+
+- **Step 2, without a temporary line.** With the core done, the hidden BizHawk ran the tool as it is, recording what
+  it said through `ACCESSIBLE_PLATINUM_SPEECH_FILE`, as the end-to-end suite does, from a copy of the save state in
+  slot 5. It said "Listo. Platino, español" and the first battle's move with its name, its type in capitals (D1) and
+  its PP: the `ROM` domain answers from the tool. Nothing temporary entered the code; the result is in
+  [bizhawk-memory.md](../../implementation/bizhawk-memory.md).
 
 ## 10. Review
 

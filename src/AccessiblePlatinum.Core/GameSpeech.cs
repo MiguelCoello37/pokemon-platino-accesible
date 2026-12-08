@@ -8,13 +8,16 @@ internal sealed class GameSpeech
 {
     private readonly NewPresses _presses;
     private readonly StartMenuSpeech _startMenu;
+    private readonly MovesMenuSpeech _movesMenu;
     private readonly TextBoxSpeech _textBoxes;
     private readonly ListSpeech _lists;
     private readonly PokeBallWait _pokeBall;
     private readonly PlaceSpeech _places;
 
-    public GameSpeech(IMemory memory, AddressTable addresses, ISpeech speech, ITouchScreen touchScreen, string touchKey, string language)
+    public GameSpeech(IMemory memory, IRom rom, RomVersion version, ISpeech speech, ITouchScreen touchScreen, string touchKey, string language)
     {
+        var addresses = version.Addresses;
+        _movesMenu = new MovesMenuSpeech(memory, addresses, new MoveWords(rom, version.Rom), speech, language);
         _places = new PlaceSpeech(memory, addresses, speech, language);
         _presses = new NewPresses(memory, addresses);
         _startMenu = new StartMenuSpeech(memory, addresses, speech, language);
@@ -24,9 +27,9 @@ internal sealed class GameSpeech
     }
 
     /// <summary>
-    /// Looks at the game after a frame and says what started: the start menu
-    /// before the text boxes, so stopping its option never cuts the page that
-    /// follows it; the text boxes before the lists, so a question goes before its
+    /// Looks at the game after a frame and says what started: the start menu and
+    /// the moves menu before the text boxes, so stopping an option never cuts the
+    /// page that follows it; the text boxes before the lists, so a question goes before its
     /// option; and the prompt last. False when something couldn't be spoken.
     /// </summary>
     public bool AfterFrame()
@@ -39,6 +42,7 @@ internal sealed class GameSpeech
 
         var pressed = _presses.AfterFrame();
         var spoken = _startMenu.AfterFrame();
+        spoken &= _movesMenu.AfterFrame();
         spoken &= _textBoxes.AfterFrame(pressed);
         spoken &= _lists.AfterFrame(pressed);
         _places.AfterFrame();

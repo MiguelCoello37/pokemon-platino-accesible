@@ -32,6 +32,8 @@ public static class Messages
             [MessageId.Here] = "here",
             [MessageId.NoPlaces] = "No places",
             [MessageId.NotNow] = "Not now",
+            [MessageId.Move] = "{0}, {1}, {2} of {3} PP",
+            [MessageId.EmptyMoveSlot] = "Empty",
         },
         ["es"] = new()
         {
@@ -58,6 +60,8 @@ public static class Messages
             [MessageId.Here] = "aquí",
             [MessageId.NoPlaces] = "No hay lugares",
             [MessageId.NotNow] = "Ahora no",
+            [MessageId.Move] = "{0}, {1}, {2} de {3} PP",
+            [MessageId.EmptyMoveSlot] = "Vacío",
         },
     };
 

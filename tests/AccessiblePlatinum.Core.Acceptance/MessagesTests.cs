@@ -21,10 +21,19 @@ public sealed class MessagesTests
     [TestCaseSource(nameof(EveryMessageInEveryLanguage))]
     public void TheTextHasNoPlaceholderLeft(MessageId message, string language)
     {
-        // Three arguments are the most any message takes; one placeholder too many throws.
-        var text = Messages.Text(message, language, "first", "second", "third");
+        // Four arguments are the most any message takes; one placeholder too many throws.
+        var text = Messages.Text(message, language, "first", "second", "third", "fourth");
 
         Assert.That(text, Is.Not.Empty);
         Assert.That(text, Does.Not.Contain("{"));
     }
+
+    // The scenarios hear the moves menu in Spanish; these are its two messages in English.
+    [Test]
+    public void AMoveInEnglish() =>
+        Assert.That(Messages.Text(MessageId.Move, "en", "Tackle", "Normal", 35, 35), Is.EqualTo("Tackle, Normal, 35 of 35 PP"));
+
+    [Test]
+    public void AnEmptySlotInEnglish() =>
+        Assert.That(Messages.Text(MessageId.EmptyMoveSlot, "en"), Is.EqualTo("Empty"));
 }

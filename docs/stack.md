@@ -193,6 +193,20 @@ Since ST-19 J, K and L go through the [places](glossary/place.md) of the map: L 
 
 The end-to-end suite has no scenario for it: it presses no keys.
 
+### Hear the moves in a battle
+
+Since ST-20 the selected option of a battle's [moves menu](glossary/moves-menu.md) is heard: a move with its type and its PP, "Vacío", or the button to go back. The words are read from the ROM the player loaded. From the launcher, with NVDA, and the save state in slot 5 (F5), in the first battle with the moves menu open. BizHawk's default keys for the game: the arrows, X for A, and Z for B:
+
+1. F5: the selected move, with its type and its PP.
+2. The arrows, all around: Turtwig's two moves, "Vacío" twice and "Salir", each at once. At an edge, silence.
+3. T: never the move.
+4. Z, and the menu again with X: the move again.
+5. X on a move: nothing about the menu closing. In the next turn the move is heard with one PP less.
+6. Back with Z, the menu opened by touching the screen with the mouse: silence until an arrow is pressed, and then the move.
+7. Once with NVDA closed (SAPI): 1, and Z in the middle of the move cuts it.
+
+The end-to-end suite has no scenario for it: it presses no keys.
+
 ## The launcher on Windows
 
 The launcher is what the player runs. It checks BizHawk's version, asks for

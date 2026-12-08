@@ -11,14 +11,16 @@ public sealed class AnnouncementSteps
     private const string TouchKey = "C";
 
     private readonly FakeMemory _memory;
+    private readonly FakeRom _rom;
     private readonly FakeSpeech _speech;
     private readonly DisplayLanguage _language;
     private readonly ToolSession _tool;
     private readonly FakeTouchScreen _touchScreen;
 
-    public AnnouncementSteps(FakeMemory memory, FakeSpeech speech, DisplayLanguage language, ToolSession tool, FakeTouchScreen touchScreen)
+    public AnnouncementSteps(FakeMemory memory, FakeRom rom, FakeSpeech speech, DisplayLanguage language, ToolSession tool, FakeTouchScreen touchScreen)
     {
         _memory = memory;
+        _rom = rom;
         _speech = speech;
         _language = language;
         _tool = tool;
@@ -35,7 +37,7 @@ public sealed class AnnouncementSteps
     [When("the tool starts")]
     public void WhenTheToolStarts()
     {
-        _tool.Game = GameSession.Start(_memory, _speech, _touchScreen, TouchKey, _language.Code);
+        _tool.Game = GameSession.Start(_memory, _rom, _speech, _touchScreen, TouchKey, _language.Code);
         _tool.WindowText = _tool.Game.WindowText;
         _tool.MessagesAtStart = _speech.Said.Count;
     }

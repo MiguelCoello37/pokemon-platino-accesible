@@ -155,11 +155,11 @@ By ear: criterion 9, in the [tool's plan](../tool/st-20-battle-moves.md#5-tests)
 
 ## 6. Steps
 
-- [ ] 1 — `IRom`, `GameSession.Start` with it, and the [tool's](../tool/st-20-battle-moves.md#6-steps) steps 1 and
+- [x] 1 — `IRom`, `GameSession.Start` with it, and the [tool's](../tool/st-20-battle-moves.md#6-steps) steps 1 and
   2: BizHawk's `ROM` domain answers from the tool. If it doesn't, stop: decision 0003 gets a revision.
-- [ ] 2 — The fakes and the steps; `@pending` off ST-20's scenarios; red because no move is heard.
-- [ ] 3 — `RomTable`, `RomArchive`, `RomText` and `MoveWords`, with `RomTextTests`.
-- [ ] 4 — `MovesMenu`, `MovesMenuView`, the two messages and `MovesMenuSpeech` in `GameSpeech`: the ten scenarios
+- [x] 2 — The fakes and the steps; `@pending` off ST-20's scenarios; red because no move is heard.
+- [x] 3 — `RomTable`, `RomArchive`, `RomText` and `MoveWords`, with `RomTextTests`.
+- [x] 4 — `MovesMenu`, `MovesMenuView`, the two messages and `MovesMenuSpeech` in `GameSpeech`: the ten scenarios
   green, and the NUnit tests.
 - [ ] 5 — The rest of the tool's steps.
 
@@ -180,6 +180,20 @@ None.
   doesn't know what is being spoken, the start menu does the same (ST-17), and the press moves the game on anyway.
 
 ## 9. Implementation
+
+- **Red.** The modules were written with the fakes; red was shown by running the seventeen scenarios with the moves
+  menu's line taken out of `GameSpeech`: all failed on what was heard, none on a missing step. The `@pending` tag
+  stays until the close commit, as delivery asks, not off in step 2.
+- **`RomText.Read`** takes the texts file's and the bank's numbers and finds the bank through `RomArchive` itself,
+  and is public like `GamePage`, so `RomTextTests` reach a file and a bank out of range. `MoveWords` reads through it.
+- **`GameSpeech`** receives the `RomVersion`, for its address table and its ROM table, instead of the address table.
+- **`MovesMenu.Find`** reads the menu's number first, then the cursor, then the subscreen's first bytes: outside a
+  battle it reads one byte more than the pointers each frame.
+- **`MovesMenuTests`** go through the session with the fake battle, so `MovesMenu` stays internal; one more test shows
+  the cursor alone is enough to hear the move, so the tests where nothing is heard can't pass empty.
+- **`MessagesTests`** pass four arguments to every message, the most `Move` takes.
+- **The moves' data** is one member per move, its type in byte 4: the tool's check (tool plan, step 2) heard the
+  first battle's move with its type.
 
 ## 10. Review
 

@@ -51,4 +51,8 @@ public enum MessageId
     Here,
     NoPlaces,
     NotNow,
+
+    /// <summary>Arguments: a move's name and its type's name, as the game writes them; its PP left and maximum.</summary>
+    Move,
+    EmptyMoveSlot,
 }

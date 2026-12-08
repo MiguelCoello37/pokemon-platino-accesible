@@ -18,7 +18,10 @@ public static class RomVersions
             MessageId.GamePlatinum,
             MessageId.LanguageSpanish,
             "es",
-            new AddressTable(textPrinterSlots: 0x021C06E0, pressedButtons: 0x021BF8C4, screenData: 0x021BF880, rowanHeap: 82, pokeBallWaitState: 48)),
+            new AddressTable(textPrinterSlots: 0x021C06E0, pressedButtons: 0x021BF8C4, screenData: 0x021BF880, rowanHeap: 82, pokeBallWaitState: 48),
+            // Its cartridge's numbers were found on 2026-12-08 by a script over the user's ROM (plan core/st-20, section 1):
+            // msgdata/pl_msg.narc is file 379 and poketool/waza/pl_waza_tbl.narc file 420; the banks decode right as src/message.c says.
+            new RomTable(textsFile: 379, moveDataFile: 420, moveNamesBank: 647, typeNamesBank: 624, battleTextsBank: 368, goBackText: 929)),
     };
 
     /// <summary>The supported version with this game code and revision; null when there is none.</summary>

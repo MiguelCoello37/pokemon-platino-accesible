@@ -105,6 +105,8 @@ public sealed class ListSteps
         "X" => StartMenuGame.ButtonX,
         "up" => ListGame.ButtonUp,
         "down" => ListGame.ButtonDown,
+        "left" => MovesMenuGame.ButtonLeft,
+        "right" => MovesMenuGame.ButtonRight,
         _ => throw new ArgumentException($"The test has no button \"{key}\""),
     };
 
