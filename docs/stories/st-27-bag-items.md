@@ -1,7 +1,6 @@
 ---
 id: ST-27
-state: ready
-holder: tech-lead
+state: planned
 scenarios: tests/features/bag.feature
 plan: docs/plans/core/st-27-bag-items.md
 ---
