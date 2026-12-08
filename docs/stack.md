@@ -191,6 +191,12 @@ Since ST-19 J, K and L go through the [places](glossary/place.md) of the map: L 
 5. The names of criterion 13 of [ST-19](stories/st-19-places.md), as far as the player's game has got.
 6. Once with NVDA closed (SAPI): 1.
 
+Since ST-25 the [connections](glossary/connection.md) of the map are among its places, with the steps to the nearest tile of each [access](glossary/access.md). In Twinleaf Town, from the same save state:
+
+7. L until "Ruta 201", and walk there with K. The last step is "1 arriba", never "aquí".
+8. Across the edge, K: "Pueblo Hojaverde, 1 abajo".
+9. On Route 201, L all around: "Orilla Veraz" with its three accesses, and "Pueblo Arena".
+
 The end-to-end suite has no scenario for it: it presses no keys.
 
 ### Hear the moves in a battle
