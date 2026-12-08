@@ -38,3 +38,6 @@ Per-component indexes: [core](core/index.md), [tool](tool/index.md),
 | [st-24-opposing-pokemon](core/st-24-opposing-pokemon.md) | core | [ST-24](../stories/st-24-opposing-pokemon.md) |
 | [st-24-opposing-pokemon](tool/st-24-opposing-pokemon.md) | tool | [ST-24](../stories/st-24-opposing-pokemon.md) |
 | [st-25-connections](core/st-25-connections.md) | core | [ST-25](../stories/st-25-connections.md) |
+| [st-26-categories](core/st-26-categories.md) | core | [ST-26](../stories/st-26-categories.md) |
+| [st-26-categories](tool/st-26-categories.md) | tool | [ST-26](../stories/st-26-categories.md) |
+| [st-27-bag-items](core/st-27-bag-items.md) | core | [ST-27](../stories/st-27-bag-items.md) |

@@ -49,13 +49,15 @@ Feature: Bag
 
   # ST-27: AC 3
   @pending
-  Scenario Outline: Changing pocket says the new one at once
+  Scenario Outline: Changing pocket stops what is being spoken and says the new one
     Given the pocket "Objetos" is empty
     And the pocket "Objetos clave" is empty
     And the Bag appears from the start menu on the pocket "<from>"
     And the player is still hearing the pocket "<from>"
-    When the player presses <key> and the Bag goes to the pocket "<to>"
-    Then "<heard>" interrupts what was being spoken
+    When the player presses <key>
+    Then the pocket "<from>" stops being spoken
+    When the Bag shows the pocket "<to>"
+    Then the last thing the player hears is "<heard>"
 
     Examples: one step
       | from     | key   | to       | heard                                         |
@@ -66,6 +68,16 @@ Feature: Bag
       | from          | key   | to            | heard                                          |
       | Objetos       | left  | Objetos clave | Objetos clave, 0 objetos. Cerrar bolsa, 1 de 1 |
       | Objetos clave | right | Objetos       | Objetos, 0 objetos. Cerrar bolsa, 1 de 1       |
+
+  # ST-27: AC 3
+  @pending
+  Scenario: Passing several pockets quickly says only the last one
+    Given the pocket "Objetos" is empty
+    And the pocket "Poké Balls" is empty
+    And the Bag appears from the start menu on the pocket "Objetos"
+    When the player presses right twice quickly and the Bag shows the pocket "Poké Balls"
+    Then the last thing the player hears is "Poké Balls, 0 objetos. Cerrar bolsa, 1 de 1"
+    And the player has heard "Botiquín, 2 objetos. Tila, 3 unidades, 1 de 3" 0 times
 
   # ST-27: AC 2, 4
   @pending
@@ -99,6 +111,13 @@ Feature: Bag
     Then the last thing the player hears is "MO1 Paseo, 2 de 3"
     When the player presses right and the Bag goes to the pocket "Bayas"
     Then the last thing the player hears is "Bayas, 1 objeto. 1. Baya Roja, 3 unidades, 1 de 2"
+
+  # ST-27: AC 6
+  @pending
+  Scenario: A TM below ten is heard with the game's zero
+    Given the pocket "MT y MO" has the TM 1 of the move "Siesta", 2 units
+    When the Bag appears from the start menu on the pocket "MT y MO", with the TM 1 selected
+    Then the last thing the player hears is "MT y MO, 1 objeto. MT01 Siesta, 2 unidades, 1 de 2"
 
   # ST-27: AC 7
   @pending
@@ -153,6 +172,14 @@ Feature: Bag
     And the player presses A and the menu of "Tila" opens
     When the menu closes with 2 units of "Tila" left
     Then the last thing the player hears is "Tila, 2 unidades, 1 de 3"
+
+  # ST-27: AC 10
+  @pending
+  Scenario: After moving an item with Select the selected entry is heard
+    Given the Bag appears from the start menu on the pocket "Botiquín", with "Tila" selected
+    And the player presses Select to move "Tila"
+    When the player presses B and the list comes back with "Tila" selected
+    Then the last thing the player hears is "Tila, 3 unidades, 1 de 3"
 
   # ST-27: AC 11
   @pending
