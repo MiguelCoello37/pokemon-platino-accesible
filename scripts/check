@@ -40,5 +40,7 @@ fi
 
 sanchin=$("$root/scripts/sanchin" check 2>&1) || status=1
 tail -8 <<<"$sanchin"
+# Rules with a start date, which Sanchin can't check (decision 0004, point 4).
+"$root/scripts/dated-rules" || status=1
 
 exit "$status"

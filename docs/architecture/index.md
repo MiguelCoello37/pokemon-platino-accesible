@@ -16,7 +16,8 @@ when it applies.
 ## Rules in force
 
 One file per rule; each is a line every plan's constitution checklist
-answers. Chosen in [decision 0002](decisions/0002-design-standards.md).
+answers. Chosen in [decision 0002](decisions/0002-design-standards.md), and
+[decision 0004](decisions/0004-solid.md) for solid.
 
 ### Standards
 
@@ -27,6 +28,7 @@ answers. Chosen in [decision 0002](decisions/0002-design-standards.md).
 | [adaptadores-finos](standards/adaptadores-finos.md) | The tool and the launcher only translate; decisions live in the core. | A plan that touches the tool or the launcher. |
 | [lenguaje-del-dominio](standards/lenguaje-del-dominio.md) | Scenarios and names use the glossary, not code vocabulary. | A plan that writes scenarios, steps or names. |
 | [fallos-esperados-sin-excepciones](standards/fallos-esperados-sin-excepciones.md) | Expected failures are results that end in a message, not exceptions. | A plan that reads memory, decodes text or detects a ROM. |
+| [solid](standards/solid.md) | Open/closed, substitution and interface segregation; S and D are god-module and core-puro. | A plan that creates or changes a module, in src/ or the acceptance suite. |
 
 ### Design smells
 

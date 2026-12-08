@@ -114,6 +114,7 @@ option finds it being spoken, or goes after it in the queue. `Repeat()` doesn't 
 - lenguaje-del-dominio: ok — "battle's question" goes into the glossary; the layout module keeps the game's names
 - fallos-esperados-sin-excepciones: ok — a question that can't be read is no question, as any text box
 - god-module: ok — the layout, the question and the presses are separate modules; `TextBoxSpeech` still only says pages
+- solid: ok — three new modules; `GameSpeech` is the composition point; `TextBoxSpeech` grows only in what a page is and when it interrupts (decision 0004)
 - magic-address: ok — offsets named and cited; no new address for the ROM version's table
 - literal-speech-text: ok — only the game's text
 

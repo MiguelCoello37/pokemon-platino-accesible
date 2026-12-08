@@ -125,6 +125,7 @@ items written to every pocket of the copy:
 - lenguaje-del-dominio: ok — "pocket" is in the glossary; the layout module keeps the game's names
 - fallos-esperados-sin-excepciones: ok — a description that can't be read is said as `MemoryUnreadable`; a Bag that can't be read is no Bag, as in ISSUE-02
 - god-module: ok — where the Bag is, its sentence, its descriptions and when it speaks are separate modules
+- solid: ok — new modules and table entries; only `GameSpeech`, the composition point, is edited (decision 0004)
 - magic-address: ok — offsets, states and item numbers named and cited; the address and the banks go in the version's tables
 - literal-speech-text: ok — message ids; names and descriptions are the game's text
 

@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Checks the constitution rules that carry a start date, which Sanchin's
+validator can't (decision 0004, point 4).
+
+A rule under docs/architecture/standards or smells with a line
+`**Since:** YYYY-MM-DD` must be answered in the constitution checklist of
+every plan of a story that is planned, in progress, or implemented on or
+after that date. Plans closed before it keep only the rules they were
+written under, which Sanchin checks; the adapter leaves dated rules out of
+its globs.
+
+    scripts/dated-rules
+"""
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RULE_DIRS = ("docs/architecture/standards", "docs/architecture/smells")
+STORIES = "docs/stories"
+CHECKLIST = "Constitution checklist"
+VERDICTS = ("n/a", "ok", "exception")
+OPEN_STATES = ("planned", "in progress")
+
+SINCE = re.compile(r"\*\*Since:\*\*\s*(\d{4}-\d{2}-\d{2})")
+DECISION = re.compile(r"\bD-?\d+\b")
+
+
+def dated_rules():
+    rules = {}
+    for directory in RULE_DIRS:
+        for path in sorted((ROOT / directory).glob("*.md")):
+            found = SINCE.search(path.read_text(encoding="utf-8"))
+            if path.name != "index.md" and found:
+                rules[path.stem] = found.group(1)
+    return rules
+
+
+def frontmatter(text):
+    if not text.startswith("---\n"):
+        return {}
+    block = text[4:text.find("\n---", 4)]
+    return dict(line.split(":", 1) for line in block.splitlines() if ":" in line)
+
+
+def checklist(text):
+    heading = re.search(rf"^##\s+(?:\d+\.\s+)?{re.escape(CHECKLIST)}\s*$", text, re.MULTILINE)
+    if not heading:
+        return None
+    rest = text[heading.end():]
+    following = re.search(r"^##\s", rest, re.MULTILINE)
+    return rest[:following.start()] if following else rest
+
+
+def problems(rules):
+    found = []
+    for story in sorted((ROOT / STORIES).glob("st-*.md")):
+        fields = {key.strip(): value.strip() for key, value in frontmatter(story.read_text(encoding="utf-8")).items()}
+        state, date = fields.get("state", ""), fields.get("date", "")
+        due = [rule for rule, since in rules.items()
+               if state in OPEN_STATES or (state == "implemented" and date >= since)]
+        for plan in filter(None, (path.strip() for path in fields.get("plan", "").split(","))):
+            plan_path = ROOT / plan
+            if not due or not plan_path.is_file():
+                continue
+            section = checklist(plan_path.read_text(encoding="utf-8"))
+            if section is None:
+                found.append(f"{plan}: missing section {CHECKLIST!r}")
+                continue
+            for rule in due:
+                line = re.search(rf"^\s*[-*]\s+{re.escape(rule)}:\s*(.*)$", section, re.MULTILINE)
+                if not line:
+                    found.append(f"{plan}: {CHECKLIST!r} does not answer {rule!r} (since {rules[rule]})")
+                    continue
+                verdict = line.group(1).lower()
+                if not verdict.startswith(VERDICTS):
+                    found.append(f"{plan}: {rule!r}: verdict {line.group(1)!r} is not one of {list(VERDICTS)}")
+                elif verdict.startswith("exception") and not DECISION.search(verdict):
+                    found.append(f"{plan}: {rule!r}: an exception names the plan decision (D-n) that justifies it")
+    return found
+
+
+def main():
+    rules = dated_rules()
+    found = problems(rules)
+    for problem in found:
+        print(problem)
+    if not found:
+        print(f"dated rules: {', '.join(sorted(rules)) or 'none'} OK")
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,27 @@
+---
+id: ST-29
+state: pending
+kind: technical
+---
+# ST-29 — A new shortcut is added at its key and at what it does
+
+[Docs](../index.md) · [Stories](index.md)
+
+Implements [decision 0004](../architecture/decisions/0004-solid.md), point 3:
+the open/closed and interface-segregation principles of the
+[solid](../architecture/standards/solid.md) standard, for the shortcuts.
+
+## Acceptance criteria
+
+1. The core's speech of places and categories receives what the player
+   asked for (previous, current, next), not the key's shortcut; a value it
+   doesn't handle can't reach it.
+2. Adding a shortcut edits its key binding and the composition point that
+   joins it to what it does, and no switch elsewhere.
+3. In the acceptance suite, a key a step doesn't know fails the scenario
+   instead of standing for another shortcut.
+4. Every shortcut's scenarios pass unchanged.
+
+## Out of scope
+
+- Changing any key or what any shortcut says.

@@ -37,3 +37,8 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-13](st-13-main-menu.md) — Hear the title screen and the main menu | functional | pending |
 | [ST-15](st-15-touch-yes-no.md) — Answer the touch-screen Yes/No | functional | pending |
 | [ST-14](st-14-full-screen-texts.md) — Hear the new game's full-screen texts | functional | pending |
+| [ST-28](st-28-honest-fake-speech.md) — The acceptance suite's speech behaves like the real one | technical | pending |
+| [ST-29](st-29-shortcuts-as-intents.md) — A new shortcut is added at its key and at what it does | technical | pending |
+| [ST-30](st-30-places-of-a-map.md) — Which places a map has is found apart from how they are said | technical | pending |
+| [ST-31](st-31-fake-memory-owner.md) — The acceptance suite's fake game has one owner per structure | technical | pending |
+| [ST-32](st-32-one-way-to-start-a-scenario.md) — A scenario starts the game and checks speech in one way | technical | pending |

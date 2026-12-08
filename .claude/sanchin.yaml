@@ -66,7 +66,11 @@ plans:
     in_progress: [Current state, Design, Steps]
     implemented: [Current state, Design, Steps, Implementation, Review]
   constitution:
-    globs: [docs/architecture/smells/*.md, docs/architecture/standards/*.md]
+    # Listed by name, not standards/*.md: a rule with a **Since:** date (decision 0004) is left
+    # out and checked by scripts/dated-rules, so the plans closed before it keep being checked.
+    globs: [docs/architecture/smells/*.md, docs/architecture/standards/atdd.md, docs/architecture/standards/core-puro.md,
+      docs/architecture/standards/adaptadores-finos.md, docs/architecture/standards/lenguaje-del-dominio.md,
+      docs/architecture/standards/fallos-esperados-sin-excepciones.md]
 
 gates:
   - {name: format, glob: '*.cs', run: 'dotnet format --verify-no-changes', level: pre-commit}
