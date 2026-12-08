@@ -330,8 +330,15 @@ Over `b5656c4...d2431c6`. Source, kind, where, and the action. Every fix was mad
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: the user asked for the launcher to be built before the first commit, to hear the places
+  first; and chose "No puedo leer la memoria del juego" over "Ahora no" for a structure of the overworld
+  that can't be read (finding 16).
+- Repeated questions: none.
+- Escaped: the review found scenarios that passed with the wrong rule: the walk that kept the house's rank,
+  no scenario for coming back to a map, none for steps along the way rather than across, and a superset where
+  exactly three stairs were meant. All were strengthened before closing.
+- Gates: `dotnet format --verify-no-changes` and `dotnet test` in WSL, the tool and the launcher built and
+  formatted on Windows, the end-to-end suite green (21), `scripts/sanchin check`; the user checked the places by ear.
+- Friction: the `sanchin:reviewer` skill wasn't loaded in the Windows session, so its briefs ran by hand as
+  sub-agents. Quoting commands through PowerShell into WSL cost several retries (a trailing `\r`, and `R`
+  being PowerShell's alias of `Invoke-History`).

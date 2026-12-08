@@ -1,6 +1,7 @@
 ---
 id: ST-19
-state: in progress
+state: implemented
+date: 2026-12-08
 scenarios: tests/features/places.feature
 plan: docs/plans/core/st-19-places.md, docs/plans/tool/st-19-places.md
 ---

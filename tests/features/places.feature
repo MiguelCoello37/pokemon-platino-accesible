@@ -1,4 +1,3 @@
-@pending
 Feature: Places
   The player goes through the places of the map they are on, and hears the name
   of each one and the steps to its door. The texts of the game here are
