@@ -1,6 +1,6 @@
 ---
 id: ST-36
-state: planned
+state: in progress
 scenarios: tests/features/map-items.feature
 plan: docs/plans/core/st-36-map-items.md
 ---
