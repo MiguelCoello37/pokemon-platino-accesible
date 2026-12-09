@@ -1,6 +1,6 @@
 ---
 id: ST-41
-state: pending
+state: ready
 scenarios: tests/features/party-gauge.feature
 ---
 # ST-41 — Hear how many Pokémon the trainer has, and how many are still standing
