@@ -1,6 +1,6 @@
 ---
 id: ST-32
-state: pending
+state: ready
 kind: technical
 ---
 # ST-32 — A scenario starts the game and checks speech in one way
