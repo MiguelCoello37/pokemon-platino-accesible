@@ -12,7 +12,7 @@ internal sealed class MapItemNumbers
 {
     private readonly Dictionary<int, Tile> _seen = new();
 
-    public void See(IEnumerable<MapObjectRecord> pokeBalls)
+    public void Remember(IEnumerable<MapObjectRecord> pokeBalls)
     {
         foreach (var each in pokeBalls)
         {

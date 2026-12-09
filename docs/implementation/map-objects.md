@@ -23,3 +23,15 @@ every offset below was seen in the real game.
 
 Not traced: whether the records of the map just left stay in the array after crossing to the next
 (`mapHeaderID` filters them anyway). The walk to Route 201 didn't get out of Twinleaf Town in the two traces.
+
+## A Poké Ball on the ground
+
+Seen on 2026-12-09 on a hidden BizHawk from the save state in slot 6, on Route 204 (map 345; delivery of ST-36).
+
+- An item on the ground is a record like any other: `status` `0xC021` (in use, shown), `graphicsID` 87, the same one
+  generated/object_events_gfx.txt gives the Poké Ball (line 88). Three stood on that map, each with its own `localID`
+  (7, 8 and 9).
+- Picked up with A, facing it: the game paused the objects (`status` bit 6 set) while the message ran, and by the end of it
+  the ball's record was free again (`status` 0). The other two kept their records, still in use.
+- The player was put next to the ball by writing the player's tile in the location and in its own record; walking there
+  was blocked by people and terrain.

@@ -8,7 +8,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 public sealed class MapItemSteps
 {
     // The looks of the Poké Ball on the ground: generated/object_events_gfx.txt, line 88 (plan core/st-36).
-    private const int PokeBall = 87;
+    internal const int PokeBall = 87;
 
     private readonly PlacesGame _places;
     private readonly PlacesSteps _placesSteps;

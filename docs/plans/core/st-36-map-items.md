@@ -121,13 +121,20 @@ must outlive its neighbours being picked up, so they need a memory of the visit,
 
 ## 9. Implementation
 
-- Step 1: section 1 matches `main` after ST-35 (`PointsOfMap`, `PeopleOfMap`, `Looks`, `Category`, `PointSpeech` as described). The Poké Ball looks is id 87: line 88 of generated/object_events_gfx.txt (pret/pokeplatinum, commit `79f40c4`), already among `Looks`'s things. **Not traced in the real game**: the live trace on Route 201 or 202 (looks id, record cleared on pick-up) was left for the by-ear check of AC 8, step 6.
+- Step 1: section 1 matches `main` after ST-35 (`PointsOfMap`, `PeopleOfMap`, `Looks`, `Category`, `PointSpeech` as described). The Poké Ball looks is id 87: line 88 of generated/object_events_gfx.txt (pret/pokeplatinum, commit `79f40c4`), already among `Looks`'s things. Traced in the real game on 2026-12-09, on a hidden BizHawk from the save state in slot 6, on Route 204: three map objects with looks 87 stood in use, and picking one up with A freed its record while the other two stayed (written in the map objects note of the implementation notes).
 - Step 2: the scenarios run green once the fake has Poké Balls: `MapItemSteps` (adds them, picks them up, "has pressed"), `PlacesGame.PickUpObject` (a frame, the object stops being used, a frame). `PeopleSteps`'s "the map has" step also takes Poké Balls, because two steps can't match one sentence. "A Poké Ball isn't a person" goes to "Personas" with Shift+J: the category step cycles through the others and would say "Personas, 1" twice.
 - Steps 3 and 4: `MapItemNumbers`, `MapItem`, `MapItemsOfMap`, `Looks.IsPokeBall`, `PointKind.MapItem`. The acceptance project sees only the public surface, so the numbering is unit-tested through the tool in `MapItemTests` (left to right then top to bottom, a later one takes its place, another map starts again, an unused or hidden one and a person aren't heard).
 - Step 5: `Category.MapItems` after `People`, three `MessageId`s, `PointsOfMap` adds the items, `PointSpeech` resets the numbers on a map change and reads the items every frame (D1). Whole suite green, `dotnet format` clean.
 - Step 6 pending: AC 8 by ear, and the close commit (remove `@pending`, state implemented).
 
 ## 10. Review
+
+Run on commit `f2538b6` by two reviewers, standards and spec. No hard violation of a documented standard. Findings and what was done:
+
+- Steps 1 ticked without the real-game trace: done afterwards (step 1 above).
+- Tests missing: an unreadable record, J and L after a selected Poké Ball is picked up, a Poké Ball that appears after the first press: added to `MapItemTests`.
+- Smells: `MapItemNumbers.See` renamed `Remember`; the 87 is one constant for the tests (`MapItemSteps.PokeBall`); a test name said "object" where the glossary says map item.
+- Left as it is: a Poké Ball that appears after the player entered, or the tool starting mid-map after a pick-up, can number differently from the numbers at entry (the tool only knows what it saw); a warp to the same map id doesn't renumber; the per-frame reading was not timed. AC 8, by ear, is still to do.
 
 ## 11. Retro
 
