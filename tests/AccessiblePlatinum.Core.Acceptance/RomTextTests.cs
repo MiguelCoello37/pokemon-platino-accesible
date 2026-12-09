@@ -1,3 +1,4 @@
+using System;
 using NUnit.Framework;
 
 namespace AccessiblePlatinum.Core.Acceptance;
@@ -17,6 +18,39 @@ public sealed class RomTextTests
             FakeRom.Bank(new[] { "Uno", "Pisotón", "Último" }),
         }));
         return rom;
+    }
+
+    [Test]
+    public void TextsAddedByTwoWritersAreBothRead()
+    {
+        var rom = new FakeRom();
+        rom.AddText(File, bank: 2, entry: 0, "Primero");
+        rom.AddText(File, bank: 5, entry: 1, "Segundo");
+
+        var first = RomText.Read(rom, File, bank: 2, entry: 0);
+        var second = RomText.Read(rom, File, bank: 5, entry: 1);
+
+        Assert.That(GameText.Speech(first!, 0, first!.Length), Is.EqualTo("Primero"));
+        Assert.That(GameText.Speech(second!, 0, second!.Length), Is.EqualTo("Segundo"));
+    }
+
+    [Test]
+    public void ATextAddedToAFileSetWholeThrows()
+    {
+        var rom = Rom();
+        Action add = () => rom.AddText(File, bank: 0, entry: 0, "Otro");
+
+        Assert.Throws<InvalidOperationException>(add);
+    }
+
+    [Test]
+    public void AFileSetWholeAfterTextsWereAddedThrows()
+    {
+        var rom = new FakeRom();
+        rom.AddText(File, bank: 0, entry: 0, "Uno");
+        Action set = () => rom.SetFile(File, new byte[] { 1 });
+
+        Assert.Throws<InvalidOperationException>(set);
     }
 
     [Test]

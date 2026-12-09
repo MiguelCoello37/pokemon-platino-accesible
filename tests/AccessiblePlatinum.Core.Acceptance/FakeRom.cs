@@ -17,6 +17,7 @@ public sealed class FakeRom : IRom
     private const ushort BankSeed = 0x6A3B;
 
     private readonly SortedDictionary<int, byte[]> _files = new();
+    private readonly SortedDictionary<int, SortedDictionary<int, SortedDictionary<int, string>>> _texts = new();
     private byte[]? _image;
 
     public bool Readable { get; set; } = true;
@@ -24,9 +25,37 @@ public sealed class FakeRom : IRom
     /// <summary>How many bytes of the cartridge can be read; the rest is cut off.</summary>
     public int? CutAt { get; set; }
 
+    /// <summary>A file written whole; it can't also be made of texts.</summary>
     public void SetFile(int file, byte[] bytes)
     {
+        if (_texts.ContainsKey(file))
+        {
+            throw new InvalidOperationException($"File {file} is made of texts: it can't be set whole too");
+        }
+
         _files[file] = bytes;
+        _image = null;
+    }
+
+    /// <summary>Adds one text to a file made of texts, beside the others': a bank with none reads as one other text, an entry with none as empty.</summary>
+    public void AddText(int file, int bank, int entry, string text)
+    {
+        if (_files.ContainsKey(file))
+        {
+            throw new InvalidOperationException($"File {file} was set whole: it can't take texts too");
+        }
+
+        if (!_texts.TryGetValue(file, out var banks))
+        {
+            _texts[file] = banks = new SortedDictionary<int, SortedDictionary<int, string>>();
+        }
+
+        if (!banks.TryGetValue(bank, out var entries))
+        {
+            banks[bank] = entries = new SortedDictionary<int, string>();
+        }
+
+        entries[entry] = text;
         _image = null;
     }
 
@@ -109,10 +138,16 @@ public sealed class FakeRom : IRom
 
     private byte[] Build()
     {
-        var count = _files.Count == 0 ? 0 : _files.Keys.Max() + 1;
+        var files = new SortedDictionary<int, byte[]>(_files);
+        foreach (var (file, banks) in _texts)
+        {
+            files[file] = TextArchive(banks);
+        }
+
+        var count = files.Count == 0 ? 0 : files.Keys.Max() + 1;
         var starts = new Dictionary<int, int>();
         var length = FileTableAddress + (8 * count);
-        foreach (var (file, contents) in _files)
+        foreach (var (file, contents) in files)
         {
             length = (length + 3) / 4 * 4;
             starts[file] = length;
@@ -122,7 +157,7 @@ public sealed class FakeRom : IRom
         var image = new byte[length];
         WriteUInt32(image, FileTableOffset, FileTableAddress);
         WriteUInt32(image, FileTableOffset + 4, 8 * count);
-        foreach (var (file, contents) in _files)
+        foreach (var (file, contents) in files)
         {
             contents.CopyTo(image, starts[file]);
             WriteUInt32(image, FileTableAddress + (8 * file), starts[file]);
@@ -130,6 +165,19 @@ public sealed class FakeRom : IRom
         }
 
         return image;
+    }
+
+    private static byte[] TextArchive(SortedDictionary<int, SortedDictionary<int, string>> banks)
+    {
+        var members = new byte[banks.Keys.Max() + 1][];
+        for (var bank = 0; bank < members.Length; bank++)
+        {
+            members[bank] = banks.TryGetValue(bank, out var entries)
+                ? Bank(Enumerable.Range(0, entries.Keys.Max() + 1).Select(entry => entries.GetValueOrDefault(entry)).ToList())
+                : Bank(new string?[] { "Otro texto" });
+        }
+
+        return Archive(members);
     }
 
     private static void WriteUInt32(byte[] bytes, int offset, int value) => Array.Copy(UInt32(value), 0, bytes, offset, 4);

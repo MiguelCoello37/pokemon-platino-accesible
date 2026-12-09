@@ -50,6 +50,10 @@ public sealed class BagGame : IMenuGame
     // Items are numbered as the game does: the TMs from 328, the HMs from 420, the berries from 149.
     private const int FirstTm = 328;
     private const int FirstHm = 420;
+    private const int TextsFile = 379;
+    private const int BagBank = 7;
+    private const int CloseBagEntry = 94;
+    private const int ItemDescriptionsBank = 391;
     private const int FirstBerry = 149;
     private const int FirstOtherItem = 16;
     private const int TmsAndHmsPocket = 3;
@@ -237,27 +241,12 @@ public sealed class BagGame : IMenuGame
 
     private void WriteDescriptions()
     {
-        // The Bag's bank is 7, with entry 94 for the entry that closes it; the items' is 391, by item.
-        var descriptions = new string?[FirstHm + 16];
+        // The Bag's own bank has the text of the entry that closes it; the items' bank has their descriptions, by item.
+        _rom.AddText(TextsFile, BagBank, CloseBagEntry, "Cierra la bolsa");
         foreach (var entry in _pockets.SelectMany(pocket => pocket))
         {
-            descriptions[entry.Item] = entry.Description;
+            _rom.AddText(TextsFile, ItemDescriptionsBank, entry.Item, entry.Description);
         }
-
-        var closeBag = new string?[95];
-        closeBag[94] = "Cierra la bolsa";
-        var banks = new byte[392][];
-        for (var bank = 0; bank < banks.Length; bank++)
-        {
-            banks[bank] = bank switch
-            {
-                391 => FakeRom.Bank(descriptions),
-                7 => FakeRom.Bank(closeBag),
-                _ => FakeRom.Bank(new string?[] { "Otro texto" }),
-            };
-        }
-
-        _rom.SetFile(379, FakeRom.Archive(banks));
     }
 
     private void Write(uint state, bool listShown, uint execState = 2)

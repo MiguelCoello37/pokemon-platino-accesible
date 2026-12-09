@@ -25,33 +25,35 @@ public static class FakeMoveWords
     public static void Write(FakeRom rom, IReadOnlyList<(int Move, string Name, string Type)> moves, IReadOnlyDictionary<int, string> battleTexts)
     {
         var types = moves.Select(move => move.Type).Distinct().ToList();
-        var names = new string?[moves.Select(move => move.Move).DefaultIfEmpty(0).Max() + 1];
-        var data = Enumerable.Range(0, names.Length).Select(_ => Enumerable.Repeat(FakeMemory.Filler, MoveDataLength).ToArray()).ToList();
-        foreach (var (move, name, type) in moves)
+        for (var type = 0; type < types.Count; type++)
         {
-            names[move] = name;
-            data[move][TypeOffset] = (byte)types.IndexOf(type);
+            rom.AddText(TextsFile, TypeNamesBank, type, types[type]);
         }
 
-        var battleBank = new string?[battleTexts.Keys.DefaultIfEmpty(0).Max() + 1];
+        foreach (var (move, name, _) in moves)
+        {
+            rom.AddText(TextsFile, MoveNamesBank, move, name);
+        }
+
         foreach (var text in battleTexts)
         {
-            battleBank[text.Key] = text.Value;
+            rom.AddText(TextsFile, BattleTextsBank, text.Key, text.Value);
         }
 
-        var banks = new byte[MoveNamesBank + 1][];
-        for (var bank = 0; bank < banks.Length; bank++)
+        if (moves.Count > 0)
         {
-            banks[bank] = bank switch
-            {
-                BattleTextsBank => FakeRom.Bank(battleBank),
-                TypeNamesBank => FakeRom.Bank(types),
-                MoveNamesBank => FakeRom.Bank(names),
-                _ => FakeRom.Bank(new string?[] { "Otro texto" }),
-            };
+            rom.SetFile(MoveDataFile, MoveData(moves, types));
+        }
+    }
+
+    private static byte[] MoveData(IReadOnlyList<(int Move, string Name, string Type)> moves, IReadOnlyList<string> types)
+    {
+        var data = Enumerable.Range(0, moves.Max(move => move.Move) + 1).Select(_ => Enumerable.Repeat(FakeMemory.Filler, MoveDataLength).ToArray()).ToList();
+        foreach (var (move, _, type) in moves)
+        {
+            data[move][TypeOffset] = (byte)types.ToList().IndexOf(type);
         }
 
-        rom.SetFile(TextsFile, FakeRom.Archive(banks));
-        rom.SetFile(MoveDataFile, FakeRom.Archive(data));
+        return FakeRom.Archive(data);
     }
 }
