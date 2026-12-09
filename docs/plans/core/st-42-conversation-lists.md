@@ -152,8 +152,10 @@ logic.
   scenarios stay green.
 - [x] Step 5 — `ConversationOptionList` and its place in `GameSpeech`; `ConversationListGame` and the new steps.
   The ten scenarios green.
-- [ ] Step 6 — End-to-end suite green (`dotnet test tests\AccessiblePlatinum.EndToEnd` on Windows); the user's ear
+- [x] Step 6 — End-to-end suite green (`dotnet test tests\AccessiblePlatinum.EndToEnd` on Windows); the user's ear
   check of criterion 7: the blackboard from slot 7, and the long list from the Veilstone save state.
+  Done 2026-12-10: 21 end-to-end tests green; by ear, the blackboard and the colosseum. The long list is left to
+  watch when the user reaches Veilstone (user's choice).
 
 ## 7. Open questions
 
@@ -232,8 +234,8 @@ decide the internal ones to the developer (2026-12-09).
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: the user chose to close with the ear check of the blackboard and the colosseum only, leaving the long list of Veilstone to watch when they reach it.
+- Repeated questions: none.
+- Escaped: none after the reviews.
+- Gates: `dotnet test`, `dotnet format --verify-no-changes`, `scripts/sanchin check`, the end-to-end suite (21 green).
+- Friction: the launcher was rebuilt from `main` while the story was in progress, which replaced the player's build from the worktree and silenced the lists until it was rebuilt from there; build the launcher from the worktree of the story being checked by ear.

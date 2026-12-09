@@ -1,6 +1,7 @@
 ---
 id: ST-42
-state: in progress
+state: implemented
+date: 2026-12-10
 scenarios: tests/features/conversation-lists.feature
 plan: docs/plans/core/st-42-conversation-lists.md
 ---

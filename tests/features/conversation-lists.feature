@@ -1,4 +1,3 @@
-@pending
 Feature: Conversation lists
   When a conversation in the overworld offers an option list other than Yes
   and No, the player hears the selected option: in an option list in columns with its row
