@@ -1,7 +1,6 @@
 ---
 id: ST-42
-state: ready
-holder: tech-lead
+state: planned
 scenarios: tests/features/conversation-lists.feature
 plan: docs/plans/core/st-42-conversation-lists.md
 ---
