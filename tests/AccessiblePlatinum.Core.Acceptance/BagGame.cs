@@ -19,7 +19,6 @@ public sealed class BagGame : IMenuGame
     public const string CloseEntry = "<the entry that closes the Bag>";
 
     private const uint FieldSystemPointerAddress = 0x021C09DC;
-    private const uint ScreenDataAddress = 0x021BF880;
 
     // Where this fake puts its structures, inside main RAM and away from the others'.
     private const uint FieldAddress = 0x02190000;
@@ -221,7 +220,7 @@ public sealed class BagGame : IMenuGame
     public void GoToAnotherScreen()
     {
         _frames.ReleaseButtons();
-        _memory.WriteUInt32(ScreenDataAddress, OtherScreenAddress);
+        RunningScreen.Show(_memory, OtherScreenAddress);
         _frames.Frame();
         _frames.Frame();
     }
@@ -275,7 +274,7 @@ public sealed class BagGame : IMenuGame
         _memory.WriteUInt32(manager + 0x14, state);
         _memory.WriteUInt32(manager + 0x18, ContextAddress);
         _memory.WriteUInt32(manager + 0x1C, ControllerAddress);
-        _memory.WriteUInt32(ScreenDataAddress, ControllerAddress);
+        RunningScreen.Show(_memory, ControllerAddress);
 
         _memory.Fill(ControllerAddress, ControllerLength);
         _memory.WriteUInt32(ControllerAddress + 0xC4, ContextAddress);

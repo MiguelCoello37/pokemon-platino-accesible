@@ -13,8 +13,6 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// </summary>
 public sealed class PlacesGame
 {
-    // gSystem (0x021BF87C) + 0x04: the data of the running screen.
-    private const uint ScreenDataAddress = 0x021BF880;
 
     // The start menu's fake keeps its overworld here too: one FieldSystem holds both.
     private const uint FieldSystemAddress = 0x02130000;
@@ -106,7 +104,7 @@ public sealed class PlacesGame
         Z = z;
         _memory.Fill(FieldSystemAddress, ScreenLength);
 
-        _memory.WriteUInt32(ScreenDataAddress, FieldSystemAddress);
+        RunningScreen.Show(_memory, FieldSystemAddress);
         _inOverworld = true;
         WriteEvents();
         _frames.Frame();
@@ -205,14 +203,14 @@ public sealed class PlacesGame
         }
 
         _memory.WriteUInt32(OtherStructureAddress + 0x08, 1);
-        _memory.WriteUInt32(ScreenDataAddress, OtherScreenAddress);
+        RunningScreen.Show(_memory, OtherScreenAddress);
         _frames.Frame();
         _frames.Frame();
     }
 
     public void ComeBack()
     {
-        _memory.WriteUInt32(ScreenDataAddress, FieldSystemAddress);
+        RunningScreen.Show(_memory, FieldSystemAddress);
         _inOverworld = true;
         _frames.Frame();
     }
@@ -220,7 +218,7 @@ public sealed class PlacesGame
     private void LeaveTheOverworld()
     {
         _inOverworld = false;
-        _memory.WriteUInt32(ScreenDataAddress, 0);
+        RunningScreen.None(_memory);
         for (var frame = 0; frame < FramesBetweenMaps; frame++)
         {
             _frames.Frame();

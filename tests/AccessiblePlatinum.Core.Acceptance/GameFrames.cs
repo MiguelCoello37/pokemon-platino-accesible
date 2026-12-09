@@ -17,8 +17,6 @@ public sealed class GameFrames
     private const uint PressedButtonsAddress = 0x021BF8C4;
     private const uint RepeatedButtonsAddress = 0x021BF8C8;
 
-    // gSystem + 0x04: the data of the running screen.
-    private const uint ScreenDataAddress = 0x021BF880;
 
     private readonly FakeMemory _memory;
     private readonly ToolSession _tool;
@@ -32,7 +30,7 @@ public sealed class GameFrames
         _tool = tool;
 
         // The running screen's data, until a fake's screen runs: none, as at the start of a new game.
-        _memory.WriteUInt32(ScreenDataAddress, 0);
+        RunningScreen.None(_memory);
     }
 
     /// <summary>Raised in each frame before the tool looks at it, for a fake to write what it shows.</summary>

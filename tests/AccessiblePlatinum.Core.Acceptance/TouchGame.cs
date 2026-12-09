@@ -8,8 +8,6 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// </summary>
 public sealed class TouchGame
 {
-    // gSystem (0x021BF87C) + 0x04: the data of the running screen.
-    private const uint ScreenDataAddress = 0x021BF880;
 
     // Where this fake puts Rowan's structure, inside main RAM and away from the text boxes' and the lists'.
     private const uint RowanScreenAddress = 0x02114000;
@@ -75,6 +73,6 @@ public sealed class TouchGame
 
         _memory.WriteUInt32(RowanScreenAddress + 0x00, RowanHeap);
         _memory.WriteUInt32(RowanScreenAddress + 0x0C, state);
-        _memory.WriteUInt32(ScreenDataAddress, RowanScreenAddress);
+        RunningScreen.Show(_memory, RowanScreenAddress);
     }
 }

@@ -13,7 +13,6 @@ public sealed class BattleSubscreenGame
     public const uint BattleAddress = 0x02150000;
     public const uint SubscreenAddress = 0x02160000;
 
-    private const uint ScreenDataAddress = 0x021BF880;
     private const uint BattleLength = 0x1A0;
     private const uint ContextAddress = 0x02158000;
     private const uint QuestionAddress = 0x02159000;
@@ -52,7 +51,7 @@ public sealed class BattleSubscreenGame
 
         _memory.WriteUInt32(BattleAddress + 0x2C, battleType);
         _memory.WriteUInt32(BattleAddress + 0x19C, SubscreenAddress);
-        _memory.WriteUInt32(ScreenDataAddress, BattleAddress);
+        RunningScreen.Show(_memory, BattleAddress);
         WriteTopScreen();
     }
 

@@ -13,8 +13,6 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// </summary>
 public sealed class OverworldYesNoGame : IMenuGame
 {
-    // gSystem (0x021BF87C) + 0x04: the data of the running screen.
-    private const uint ScreenDataAddress = 0x021BF880;
 
     // Where this fake puts its structures, inside main RAM and away from the other fakes'.
     private const uint OverworldAddress = 0x02150000;
@@ -79,7 +77,7 @@ public sealed class OverworldYesNoGame : IMenuGame
         WriteScriptManager();
         WriteMenu();
         WriteWindow(open: true);
-        _memory.WriteUInt32(ScreenDataAddress, OverworldAddress);
+        RunningScreen.Show(_memory, OverworldAddress);
         _frames.Frame();
         IsOnScreen = true;
     }

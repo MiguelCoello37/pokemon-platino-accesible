@@ -18,8 +18,6 @@ public sealed class StartMenuGame : IMenuGame
     /// <summary>Which option the trainer card is, in the start menu's own numbering.</summary>
     public const byte TrainerCard = 3;
 
-    // gSystem (0x021BF87C) + 0x04: the data of the running screen.
-    private const uint ScreenDataAddress = 0x021BF880;
 
     // Where this fake puts its structures, inside main RAM and away from the text boxes' and the lists'.
     private const uint OverworldAddress = 0x02130000;
@@ -89,7 +87,7 @@ public sealed class StartMenuGame : IMenuGame
         WriteMenu();
         WriteTask();
         WriteScreen(OverworldAddress, TaskAddress);
-        _memory.WriteUInt32(ScreenDataAddress, OverworldAddress);
+        RunningScreen.Show(_memory, OverworldAddress);
         Frame(StateOpening);
         Frame(StateChoosing);
         IsOnScreen = true;
@@ -136,11 +134,11 @@ public sealed class StartMenuGame : IMenuGame
         }
 
         _frames.ReleaseButtons();
-        _memory.WriteUInt32(ScreenDataAddress, 0);
+        RunningScreen.None(_memory);
         _frames.Frame();
 
         WriteScreen(OtherScreenAddress, TaskAddress);
-        _memory.WriteUInt32(ScreenDataAddress, OtherScreenAddress);
+        RunningScreen.Show(_memory, OtherScreenAddress);
         for (var frame = 0; frame < 3; frame++)
         {
             Frame(StateChoosing);
@@ -157,7 +155,7 @@ public sealed class StartMenuGame : IMenuGame
     public void ComeBack(int selected)
     {
         _selected = selected;
-        _memory.WriteUInt32(ScreenDataAddress, OverworldAddress);
+        RunningScreen.Show(_memory, OverworldAddress);
         Frame(StateBackFromScreen);
         for (var frame = 0; frame < FadingInFrames; frame++)
         {

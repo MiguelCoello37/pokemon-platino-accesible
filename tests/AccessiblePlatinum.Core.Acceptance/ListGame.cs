@@ -19,8 +19,6 @@ public sealed class ListGame : IMenuGame
     public const ushort ButtonUp = 0x40;
     public const ushort ButtonDown = 0x80;
 
-    // gSystem (0x021BF87C) + 0x04: the data of the running screen.
-    private const uint ScreenDataAddress = 0x021BF880;
 
     // Where this fake puts its structures, inside main RAM and away from the text boxes'.
     private const uint RowanScreenAddress = 0x02110000;
@@ -78,7 +76,7 @@ public sealed class ListGame : IMenuGame
         FakeOptions.Write(_memory, OptionsAddress, FirstOptionTextAddress, options);
         WriteList();
         WriteScreen(RowanScreenAddress, listOpen: true);
-        _memory.WriteUInt32(ScreenDataAddress, RowanScreenAddress);
+        RunningScreen.Show(_memory, RowanScreenAddress);
         _frames.Frame();
         IsOnScreen = true;
     }
@@ -143,7 +141,7 @@ public sealed class ListGame : IMenuGame
     {
         _frames.ReleaseButtons();
         WriteScreen(OtherScreenAddress, listOpen: true);
-        _memory.WriteUInt32(ScreenDataAddress, OtherScreenAddress);
+        RunningScreen.Show(_memory, OtherScreenAddress);
         for (var frame = 0; frame < 3; frame++)
         {
             _frames.Frame();

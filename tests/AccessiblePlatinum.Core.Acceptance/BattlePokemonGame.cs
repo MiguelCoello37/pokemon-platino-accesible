@@ -16,7 +16,6 @@ public sealed class BattlePokemonGame
     /// <summary>The bar's length in pixels, and so the maximum HP a box says when a scenario gives none.</summary>
     public const int BarPixels = 48;
 
-    private const uint ScreenDataAddress = 0x021BF880;
 
     // Away from the other fakes' structures.
     private const uint BattleAddress = 0x02170000;
@@ -240,7 +239,7 @@ public sealed class BattlePokemonGame
             }
         }
 
-        _memory.WriteUInt32(ScreenDataAddress, BattleAddress);
+        RunningScreen.Show(_memory, BattleAddress);
     }
 
     private void WriteBattler(int battler, Box box)
