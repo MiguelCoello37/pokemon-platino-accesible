@@ -16,15 +16,15 @@ Only the acceptance suite changes; `src/` doesn't.
   constructor and the array: registering is spread over a step class.
 - **`IMenuGame` covers moving only** (`IMenuGame.cs:7-18`): `IsOnScreen`,
   `Selected`, `IndexOf`, `Press(button, int)`. Appearing and closing are each
-  menu's own steps (`StartMenuSteps.cs:22-29,52-54`, `BagSteps.cs:154-156`).
+  menu's own steps (`StartMenuSteps.cs:22-29,52-54`, `BagSteps.cs`).
 - **The battle's menus don't implement it.** `ActionsMenuGame` and
   `MovesMenuGame` are plain classes; each has its own step class repeating the
-  four things for itself: appearing (`ActionsMenuSteps.cs:24-31`,
-  `MovesMenuSteps.cs:30-44`), moving and the press that makes the game show an
-  option (`ActionsMenuSteps.cs:34-37`, `MovesMenuSteps.cs:47-52`), staying put
-  (`ActionsMenuSteps.cs:40`, `MovesMenuSteps.cs:55`) and closing
-  (`ActionsMenuSteps.cs:43-45`, `MovesMenuSteps.cs:59-63`). A third copy of
-  moving lives in `BattleTextSteps.cs:53-54`.
+  four things for itself: appearing (`ActionsMenuSteps.cs`,
+  `MovesMenuSteps.cs`), moving and the press that makes the game show an
+  option (`ActionsMenuSteps.cs`, `MovesMenuSteps.cs`), staying put
+  (`ActionsMenuSteps.cs`, `MovesMenuSteps.cs`) and closing
+  (`ActionsMenuSteps.cs`, `MovesMenuSteps.cs`). A third copy of
+  moving lives in `BattleTextSteps.cs`.
 - **Their option types differ.** The actions menu names its options by place
   (`ActionsMenuGame.cs:36`, a `string`); the moves menu by number
   (`MovesMenuGame.cs:30`, `int?`), translated from the scenario's name by

@@ -38,7 +38,8 @@ stories:
   # ST-17's plan cites lines of StartMenu.cs that ST-18 moved to OverworldTask.cs and Menus.cs (user, 2026-12-08).
   # ST-29's plan cites a line of ListSteps.cs that ST-31 moved to Pad.cs (user, 2026-12-09).
   # ST-28's plan cites lines of AnnouncementSteps.cs, ActionsMenuSteps.cs and TextBoxSteps.cs that ST-32 moved to SpeechSteps.cs (user, 2026-12-09).
-  legacy: [docs/stories/st-02-walking-skeleton.md, docs/stories/st-08-repeat-speech.md, docs/stories/st-09-list-options.md, docs/stories/st-20-battle-moves.md, docs/stories/st-24-opposing-pokemon.md, docs/stories/st-17-start-menu.md, docs/stories/st-29-shortcuts-as-intents.md, docs/stories/st-28-honest-fake-speech.md]
+  legacy: [docs/stories/st-02-walking-skeleton.md, docs/stories/st-08-repeat-speech.md, docs/stories/st-09-list-options.md, docs/stories/st-20-battle-moves.md, docs/stories/st-24-opposing-pokemon.md, docs/stories/st-17-start-menu.md, docs/stories/st-29-shortcuts-as-intents.md, docs/stories/st-28-honest-fake-speech.md, docs/stories/st-31-fake-memory-owner.md]
+  # ST-31's plan cites a line of ListSteps.cs that ST-34 moved to MenuSteps.cs (user, 2026-12-09).
   increment: 2 days   # a story fits this, from ready to merged
 
 scenarios:

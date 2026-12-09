@@ -47,7 +47,7 @@ has no moves, also rewrites the moves' data file, 420, with none.
 directions), `StartMenuGame.cs:16` (X), `BagGame.cs:16` (Select) and again
 in `TextBoxGame.cs:41-42` (A, B); `BagGame.cs:184` and
 `BattlePressesTests.cs:82` write A as a bare `1`. `ListSteps.Button`
-(`ListSteps.cs:93`) maps a key's name to them and is used by the steps of
+(`ListSteps.cs`) maps a key's name to them and is used by the steps of
 four other features.
 
 **Tests that reach a fake's address.** `BagTests.cs:44-73` tamper with
