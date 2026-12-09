@@ -224,11 +224,11 @@ Both are too weak, or too strict, for "T repeats the question and then the selec
 option". ST-07's and ST-08's scenarios keep passing with them:
 
 - "the repetition of X interrupts what was being spoken"
-  (`tests/AccessiblePlatinum.Core.Acceptance/TextBoxSteps.cs:162`) asks for X to be the
+  (`tests/AccessiblePlatinum.Core.Acceptance/TextBoxSteps.cs`) asks for X to be the
   last thing said, and now the option follows. It becomes: X was said at least
   twice, and the last time interrupted.
 - "the player hears X after Y"
-  (`tests/AccessiblePlatinum.Core.Acceptance/TextBoxSteps.cs:170`) looks after the
+  (`tests/AccessiblePlatinum.Core.Acceptance/TextBoxSteps.cs`) looks after the
   *first* Y and ignores interrupting, so saying the option before the question, or
   cutting it, would pass. It becomes: X was said after the last Y, without
   interrupting.

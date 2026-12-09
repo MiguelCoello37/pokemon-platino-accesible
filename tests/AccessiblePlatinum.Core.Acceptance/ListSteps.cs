@@ -31,7 +31,6 @@ public sealed class ListSteps
     {
         var options = new[] { first, second };
         _list.Appear(options, Array.IndexOf(options, selected));
-        _tool.WindowText = _tool.Game!.WindowText;
     }
 
     [Given("the game has finished writing the page {string}")]

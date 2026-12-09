@@ -153,7 +153,7 @@ option" (D3), already in the story's delta. `MessagesTests` covers the new messa
 ### Two existing steps get stricter
 
 In `tests/AccessiblePlatinum.Core.Acceptance/TextBoxSteps.cs:34` ("the player is still
-hearing X") and `tests/AccessiblePlatinum.Core.Acceptance/TextBoxSteps.cs:147` ("nothing
+hearing X") and `tests/AccessiblePlatinum.Core.Acceptance/TextBoxSteps.cs` ("nothing
 interrupted X"): also no silence since X. Otherwise a core that silenced in every frame
 would pass.
 

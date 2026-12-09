@@ -10,10 +10,10 @@
 - `ISpeech` (`src/AccessiblePlatinum.Core/ISpeech.cs:6-13`): `IsSpeaking` is true while something is being said;
   `Speak` returns false when the text couldn't be spoken, so nothing is being said.
 - `FakeSpeech.Speak` (`tests/AccessiblePlatinum.Core.Acceptance/FakeSpeech.cs:19-23`) adds the text to `Said`
-  before looking at `CanSpeak`: a failed text counts as heard, and `the player hears` (`AnnouncementSteps.cs:46-50`)
+  before looking at `CanSpeak`: a failed text counts as heard, and `the player hears` (`AnnouncementSteps.cs`)
   would pass with it.
 - `FakeSpeech.IsSpeaking` (`FakeSpeech.cs:17`) has a public setter, and saying a text doesn't change it. Steps and
-  tests set it by hand: `TextBoxSteps.cs:29` and `:44`, `ActionsMenuSteps.cs:82`, `ActionsMenuTests.cs:152` and
+  tests set it by hand: `TextBoxSteps.cs`, `ActionsMenuSteps.cs`, `ActionsMenuTests.cs:152` and
   `:157`. Only `Silence` clears it (`FakeSpeech.cs:28`).
 - The only reader of `IsSpeaking` in the core is `ActionsMenuSpeech` (`src/AccessiblePlatinum.Core/ActionsMenuSpeech.cs:52`),
   which waits for speech to end before saying "Pelea". Its scenarios are the ones that lean on the setter.
@@ -32,7 +32,7 @@ All in `FakeSpeech`, plus the steps that set `IsSpeaking`:
 - Steps and tests stop setting `IsSpeaking`:
   - `the player is still hearing …` (`TextBoxSteps.cs:25-45`) asserts the fake is speaking instead of setting it:
     "still hearing" is a fact about what was said, which the scenario must have caused (D2).
-  - `EndSpeech` in `ActionsMenuSteps.cs:80-84` and `ActionsMenuTests.cs:155-159` calls `FakeSpeech.EndSpeech()`.
+  - `EndSpeech` in `ActionsMenuSteps.cs` and `ActionsMenuTests.cs:155-159` calls `FakeSpeech.EndSpeech()`.
   - `HearThePage` (`ActionsMenuTests.cs:149-153`) drops the setter; if the page isn't said by then, the test frames
     until it is, through the core.
 
@@ -82,7 +82,7 @@ None.
 ## 8. Decisions
 
 - **D1** — Speech ending by itself and speech being stopped stay apart: `EndSpeech` doesn't add to `Silences`,
-  so the steps that check a text wasn't stopped (`TextBoxSteps.cs:161`, `:168`) keep meaning the same.
+  so the steps that check a text wasn't stopped (`TextBoxSteps.cs`) keep meaning the same.
 - **D2** — A "still hearing" Given checks instead of making it true: a step that made it true would be the same
   shortcut the story removes.
 

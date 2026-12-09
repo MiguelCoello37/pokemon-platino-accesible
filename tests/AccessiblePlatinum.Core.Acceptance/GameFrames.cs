@@ -73,6 +73,6 @@ public sealed class GameFrames
         _memory.WriteUInt32(PressedButtonsAddress, _pressed);
         _memory.WriteUInt32(RepeatedButtonsAddress, _repeated);
         Writing?.Invoke();
-        _tool.Game!.AfterFrame();
+        _tool.Game?.AfterFrame();
     }
 }

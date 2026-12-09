@@ -14,14 +14,13 @@ public sealed class BattlePressesTests
     [SetUp]
     public void StartTheTool()
     {
-        var memory = new FakeMemory();
-        memory.WriteRomHeader("CPUS", 0);
-        _speech = new FakeSpeech();
-        var tool = new ToolSession();
+        var tool = ToolSession.WithNewFakes();
+        var memory = tool.Memory;
+        _speech = tool.Speech;
         _frames = new GameFrames(memory, tool);
         _textBox = new TextBoxGame(memory, _frames);
         _subscreen = new BattleSubscreenGame(memory, _textBox, _frames);
-        tool.Game = GameSession.Start(memory, new FakeRom(), _speech, new FakeTouchScreen(), "C", "es");
+        tool.Start();
         _speech.EndSpeech();
         _subscreen.StartAnimating();
     }

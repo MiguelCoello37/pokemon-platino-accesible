@@ -14,55 +14,55 @@ cited below are today's, before ST-31.
 **Speech checks are spread over seven step classes.** Each injects
 `FakeSpeech` and asserts on `Said`, `IsSpeaking` or `SilencedAfter`:
 
-- `AnnouncementSteps.cs:52-71` — hears, doesn't hear, heard N messages,
+- `AnnouncementSteps.cs` — hears, doesn't hear, heard N messages,
   every message interrupted.
-- `ActionsMenuSteps.cs:54-84` — nothing is being spoken, X is no longer
+- `ActionsMenuSteps.cs` — nothing is being spoken, X is no longer
   being spoken, X is waiting to be heard, hears X once Y ends. Ending speech
-  passes a frame through the actions menu's fake (`ActionsMenuSteps.cs:80-84`,
-  `ActionsMenuGame.cs:104`), though the frame is the game's, not the menu's.
-- `TextBoxSteps.cs:22-43, 132-219` — still hearing, heard only the tool's
+  passes a frame through the actions menu's fake (`ActionsMenuSteps.cs`,
+  `ActionsMenuGame.cs`), though the frame is the game's, not the menu's.
+- `TextBoxSteps.cs` — still hearing, heard only the tool's
   own message, heard X N times, nothing interrupted, stops being spoken
   (before), interrupts, repetition interrupts, hears after, last thing,
   heard N pages.
-- `BagSteps.cs:108-113, 136-138` — still hearing the pocket, the pocket
+- `BagSteps.cs` — still hearing the pocket, the pocket
   stops being spoken.
-- `MovesMenuSteps.cs:72-75` — hasn't heard.
-- `LaunchSteps.cs:54-57` — the launcher says nothing.
-- `PlacesSteps.cs:247-280` — a place named X N steps up, a place whose name
+- `MovesMenuSteps.cs` — hasn't heard.
+- `LaunchSteps.cs` — the launcher says nothing.
+- `PlacesSteps.cs` — a place named X N steps up, a place whose name
   is or starts with X. These read the place sentence's format and the steps'
   own record of places gone through (`_wentThrough`).
 
-"Doesn't hear" (`AnnouncementSteps.cs:59`) and "hasn't heard"
-(`MovesMenuSteps.cs:73`) are the same check, except the first also fails
+"Doesn't hear" (`AnnouncementSteps.cs`) and "hasn't heard"
+(`MovesMenuSteps.cs`) are the same check, except the first also fails
 when nothing was said.
 
 **Pressing a shortcut and reading the window is repeated.** Four step
 classes call `_tool.Game!.Press(shortcut, held)` and then copy
 `_tool.Game.WindowText` into `ToolSession.WindowText`
-(`BattlePokemonSteps.cs:141-145`, `PlacesSteps.cs:350-352`,
-`TextBoxSteps.cs:119-123`, `TouchSteps.cs:97-100`); `ListSteps.cs:34`
-copies it after a list appears, and `AnnouncementSteps.cs:48` after the
+(`BattlePokemonSteps.cs`, `PlacesSteps.cs`,
+`TextBoxSteps.cs`, `TouchSteps.cs`); `ListSteps.cs`
+copies it after a list appears, and `AnnouncementSteps.cs` after the
 start. The copy is a snapshot: a speech failure on a later frame changes
-`GameSession.WindowText` (`GameSession.cs:89-95`) but not what the
+`GameSession.WindowText` (`GameSession.cs`) but not what the
 scenario reads, while the real tool shows it after every frame and press
-(`AccessiblePlatinumTool.cs:84-104`).
+(`AccessiblePlatinumTool.cs`).
 
-**The session is wired in nine places.** `AnnouncementSteps.cs:44-50`
+**The session is wired in nine places.** `AnnouncementSteps.cs`
 starts it for the scenarios, with the touch key `"C"` as its own constant
-(`AnnouncementSteps.cs:11`). Eight NUnit fixtures repeat the same lines by
+(`AnnouncementSteps.cs`). Eight NUnit fixtures repeat the same lines by
 hand — a `FakeMemory` with the header `"CPUS"`, a `FakeSpeech`, a
 `FakeRom`, a `ToolSession`, `GameSession.Start(…, new FakeTouchScreen(),
-"C", "es")`: `ActionsMenuTests.cs:19-35`, `BagTests.cs:22-30`,
-`BattlePokemonTests.cs:14-21`, `BattlePressesTests.cs:16-24`,
-`BattleQuestionTests.cs:19-28`, `CategoriesTests.cs:14-24`,
-`HiddenPathsTests.cs:18-24`, `MovesMenuTests.cs:18-28`. A new argument of
+"C", "es")`: `ActionsMenuTests.cs`, `BagTests.cs`,
+`BattlePokemonTests.cs`, `BattlePressesTests.cs`,
+`BattleQuestionTests.cs`, `CategoriesTests.cs`,
+`HiddenPathsTests.cs`, `MovesMenuTests.cs`. A new argument of
 `GameSession.Start` edits all nine. `BattlePokemonTests` and
 `CategoriesTests` keep the `GameSession` itself and press through it.
 
 **A frame before the start throws.** `GameFrames.Frame` calls
-`_tool.Game!.AfterFrame()` (`GameFrames.cs:78`), so a fixture must start
+`_tool.Game!.AfterFrame()` (`GameFrames.cs`), so a fixture must start
 the session before any fake passes a frame — which is why
-`CategoriesTests.cs:21-23` assigns `tool.Game` after building the places.
+`CategoriesTests.cs` assigns `tool.Game` after building the places.
 
 ## 2. Design
 
@@ -137,7 +137,7 @@ constructor would leave it to choose between two.
   checking a window the real tool never shows, and the fix is the scenario's
   expectation, raised with the user, not a snapshot back.
 - **Ending speech without the menu's frame.** `ActionsMenuGame.Frame` is
-  `_frames.Frame()` (`ActionsMenuGame.cs:104`), so `SpeechSteps` passing the
+  `_frames.Frame()` (`ActionsMenuGame.cs`), so `SpeechSteps` passing the
   frame itself is the same frame; checked by the actions menu's scenarios.
 - **Ambiguous bindings.** Moving a step while another class still has the
   same text makes Reqnroll fail every scenario that uses it; each move
@@ -160,18 +160,18 @@ constructor would leave it to choose between two.
 
 ## 6. Steps
 
-- [ ] Step 1 — `GameFrames.Frame` calls `AfterFrame` only with a session,
+- [x] Step 1 — `GameFrames.Frame` calls `AfterFrame` only with a session,
   with its test in `GameFramesTests`.
-- [ ] Step 2 — `ToolSession` takes the fakes, with `Start`, `Press`, the
+- [x] Step 2 — `ToolSession` takes the fakes, with `Start`, `Press`, the
   live `WindowText` and the touch key; `AnnouncementSteps` starts through
   it, and the five step classes press through it.
-- [ ] Step 3 — `ToolSession.WithNewFakes`; the eight NUnit fixtures use it
+- [x] Step 3 — `ToolSession.WithNewFakes`; the eight NUnit fixtures use it
   and their fakes come from its properties.
-- [ ] Step 4 — `SpeechSteps` with the steps of `AnnouncementSteps` and
+- [x] Step 4 — `SpeechSteps` with the steps of `AnnouncementSteps` and
   `MovesMenuSteps` (D3), then `ActionsMenuSteps`'s (ending speech by a
   frame of the game's).
-- [ ] Step 5 — the steps of `TextBoxSteps`, `BagSteps` and `LaunchSteps`.
-- [ ] Step 6 — the `grep`s of section 5 come out clean.
+- [x] Step 5 — the steps of `TextBoxSteps`, `BagSteps` and `LaunchSteps`.
+- [x] Step 6 — the `grep`s of section 5 come out clean.
 
 ## 7. Open questions
 
@@ -194,6 +194,29 @@ constructor would leave it to choose between two.
   the fakes write; only the tool's `AfterFrame` waits for the session.
 
 ## 9. Implementation
+
+Steps 1 to 5 went in one pass, green at the end (1,091 tests), not after
+each step: the builder, the fixtures and the speech steps share
+`ToolSession`, and a half-moved suite doesn't compile. Deviations:
+
+- **Two speech steps stay out of `SpeechSteps`.** "The launcher says
+  nothing" also checks the launcher's window, which only `LaunchSteps`
+  holds; it keeps its `FakeSpeech`. "The player is still hearing the page"
+  also starts the page in `TextBoxSteps`; it reads `_tool.Speech`, so the
+  class no longer injects `FakeSpeech`. `PlacesSteps` keeps its own, as D2.
+- **`SpeechSteps` reads the fakes from `ToolSession`** (`tool.Speech`), not
+  from its own `FakeSpeech` parameter; it is the same instance Reqnroll
+  injects everywhere.
+- **`AnnouncementSteps` shrank to the language, the start and the window**:
+  it no longer takes the fakes, only `ToolSession`.
+- **`Game` is read-only from outside** (`private set`): only `Start` sets it.
+- **Citations the change moved.** This plan, and the plans of ST-09, ST-17, ST-20 and ST-28, cited
+  lines of `AnnouncementSteps.cs`, `ActionsMenuSteps.cs`, `MovesMenuSteps.cs` or `TextBoxSteps.cs` that
+  no longer exist; they cite the file only, as ST-31 did. ST-28 was added to the adapter's `legacy`
+  stories to allow it (user, 2026-12-09).
+- `GameFramesTests` asserts the frame before the start through
+  `Assert.That((Action)…, Throws.Nothing)`; the lambda overloads of NUnit are
+  ambiguous for a `void` method group here.
 
 ## 10. Review
 

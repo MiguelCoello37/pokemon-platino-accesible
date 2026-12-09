@@ -8,13 +8,11 @@ namespace AccessiblePlatinum.Core.Acceptance;
 public sealed class BagSteps
 {
     private readonly BagGame _bag;
-    private readonly FakeSpeech _speech;
     private readonly ToolSession _tool;
 
-    public BagSteps(BagGame bag, FakeSpeech speech, ToolSession tool)
+    public BagSteps(BagGame bag, ToolSession tool)
     {
         _bag = bag;
-        _speech = speech;
         _tool = tool;
     }
 
@@ -105,13 +103,6 @@ public sealed class BagSteps
         _bag.Appear(_bag.Pocket, _bag.IndexOf(option));
     }
 
-    [Given("the player is still hearing the pocket {string}")]
-    public void GivenThePlayerIsStillHearingThePocket(string pocket)
-    {
-        Assert.That(_speech.Said.Last().Text, Does.StartWith(pocket), "the last thing said");
-        Assert.That(_speech.IsSpeaking, Is.True, $"the pocket \"{pocket}\" has ended");
-    }
-
     [When(@"^the player presses (right|left)$")]
     public void WhenThePlayerChangesPocket(string key) => _bag.PressToChangePocket(Pad.Button(key));
 
@@ -132,10 +123,6 @@ public sealed class BagSteps
         _bag.PressToChangePocket(Pad.Right);
         _bag.ShowPocket(BagGame.PocketNumber(pocket));
     }
-
-    [Then("the pocket {string} stops being spoken")]
-    public void ThenThePocketStopsBeingSpoken(string pocket) =>
-        Assert.That(_speech.SilencedAfter(_speech.Said.Count - 1), Is.True, $"the pocket \"{pocket}\" wasn't stopped");
 
     [When(@"^the player presses (\w+) and the (TM|HM) (\d+) is selected$")]
     public void WhenThePlayerSelectsATmOrHm(string key, string kind, int number) =>

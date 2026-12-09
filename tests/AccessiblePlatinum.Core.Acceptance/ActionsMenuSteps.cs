@@ -8,13 +8,8 @@ namespace AccessiblePlatinum.Core.Acceptance;
 public sealed class ActionsMenuSteps
 {
     private readonly ActionsMenuGame _actionsMenu;
-    private readonly FakeSpeech _speech;
 
-    public ActionsMenuSteps(ActionsMenuGame actionsMenu, FakeSpeech speech)
-    {
-        _actionsMenu = actionsMenu;
-        _speech = speech;
-    }
+    public ActionsMenuSteps(ActionsMenuGame actionsMenu) => _actionsMenu = actionsMenu;
 
     [Given("the actions menu has these options:")]
     public void GivenTheActionsMenuHasTheseOptions(DataTable options)
@@ -50,36 +45,4 @@ public sealed class ActionsMenuSteps
     [Given("the player chooses the option and the actions menu closes")]
     [When("the player chooses the option and the actions menu closes")]
     public void WhenThePlayerChooses() => _actionsMenu.Choose();
-
-    [Given("nothing is being spoken")]
-    public void GivenNothingIsBeingSpoken() => EndSpeech();
-
-    [Given("{string} is no longer being spoken")]
-    [When("{string} is no longer being spoken")]
-    public void WhenItIsNoLongerBeingSpoken(string text)
-    {
-        Assert.That(_speech.Said.Select(said => said.Text), Does.Contain(text));
-        EndSpeech();
-    }
-
-    [Given("{string} is waiting to be heard")]
-    public void GivenItIsWaitingToBeHeard(string text)
-    {
-        Assert.That(_speech.IsSpeaking, Is.True, "nothing to wait for");
-        Assert.That(_speech.Said.Select(said => said.Text), Does.Not.Contain(text));
-    }
-
-    [Then("the player hears {string} once {string} ends")]
-    public void ThenThePlayerHearsOnceItEnds(string later, string earlier)
-    {
-        Assert.That(_speech.Said.Last().Text, Is.EqualTo(earlier), "the last thing said before it ends");
-        EndSpeech();
-        Assert.That(_speech.Said.Last(), Is.EqualTo((later, false)), "the last thing said, and whether it interrupted");
-    }
-
-    private void EndSpeech()
-    {
-        _speech.EndSpeech();
-        _actionsMenu.Frame();
-    }
 }

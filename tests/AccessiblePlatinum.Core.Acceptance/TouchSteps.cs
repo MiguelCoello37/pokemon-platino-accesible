@@ -95,7 +95,6 @@ public sealed class TouchSteps
 
     private void PressC(bool held)
     {
-        _tool.Game!.Press(Shortcut.TouchScreen, held);
-        _tool.WindowText = _tool.Game.WindowText;
+        _tool.Press(Shortcut.TouchScreen, held);
     }
 }

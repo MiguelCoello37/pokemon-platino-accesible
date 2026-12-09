@@ -348,7 +348,6 @@ public sealed class PlacesSteps
             "Shift+L" => Shortcut.NextCategory,
             _ => throw new ArgumentException($"The test has no key \"{key}\""),
         };
-        _tool.Game!.Press(shortcut, held);
-        _tool.WindowText = _tool.Game.WindowText;
+        _tool.Press(shortcut, held);
     }
 }

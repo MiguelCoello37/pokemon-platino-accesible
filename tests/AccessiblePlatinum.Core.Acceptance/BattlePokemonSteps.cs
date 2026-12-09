@@ -139,7 +139,6 @@ public sealed class BattlePokemonSteps
 
     private void Press(Shortcut shortcut, bool held)
     {
-        _tool.Game!.Press(shortcut, held);
-        _tool.WindowText = _tool.Game.WindowText;
+        _tool.Press(shortcut, held);
     }
 }

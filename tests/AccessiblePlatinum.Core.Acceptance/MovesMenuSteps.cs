@@ -8,13 +8,8 @@ namespace AccessiblePlatinum.Core.Acceptance;
 public sealed class MovesMenuSteps
 {
     private readonly MovesMenuGame _movesMenu;
-    private readonly FakeSpeech _speech;
 
-    public MovesMenuSteps(MovesMenuGame movesMenu, FakeSpeech speech)
-    {
-        _movesMenu = movesMenu;
-        _speech = speech;
-    }
+    public MovesMenuSteps(MovesMenuGame movesMenu) => _movesMenu = movesMenu;
 
     [Given("the player's Pokémon has these moves:")]
     public void GivenThePokemonHasTheseMoves(DataTable moves)
@@ -68,9 +63,4 @@ public sealed class MovesMenuSteps
 
     [When("the player presses {word} and the moves menu closes")]
     public void WhenThePlayerLeavesTheMovesMenu(string button) => _movesMenu.Close(Pad.Button(button));
-
-    [Given("the player hasn't heard {string}")]
-    [Then("the player hasn't heard {string}")]
-    public void ThenThePlayerHasntHeard(string text) =>
-        Assert.That(_speech.Said.Select(said => said.Text), Does.Not.Contain(text));
 }

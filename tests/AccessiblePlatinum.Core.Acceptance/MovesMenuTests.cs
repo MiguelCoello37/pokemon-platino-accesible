@@ -16,16 +16,15 @@ public sealed class MovesMenuTests
     [SetUp]
     public void StartTheTool()
     {
-        var memory = new FakeMemory();
-        memory.WriteRomHeader("CPUS", 0);
-        _rom = new FakeRom();
-        _speech = new FakeSpeech();
-        var tool = new ToolSession();
+        var tool = ToolSession.WithNewFakes();
+        var memory = tool.Memory;
+        _rom = tool.Rom;
+        _speech = tool.Speech;
         var frames = new GameFrames(memory, tool);
         _subscreen = new BattleSubscreenGame(memory, new TextBoxGame(memory, frames), frames);
         _menu = new MovesMenuGame(memory, _rom, _subscreen, frames);
         _menu.SetSlot(0, "Soplido", "Viento", 35, 35);
-        tool.Game = GameSession.Start(memory, _rom, _speech, new FakeTouchScreen(), "C", "es");
+        tool.Start();
     }
 
     [Test]

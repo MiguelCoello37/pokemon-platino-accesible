@@ -17,15 +17,13 @@ public sealed class BattleQuestionTests
     [SetUp]
     public void StartTheTool()
     {
-        var memory = new FakeMemory();
-        memory.WriteRomHeader("CPUS", 0);
-        var rom = new FakeRom();
-        _speech = new FakeSpeech();
-        _tool = new ToolSession();
+        _tool = ToolSession.WithNewFakes();
+        var memory = _tool.Memory;
+        _speech = _tool.Speech;
         _frames = new GameFrames(memory, _tool);
         _textBox = new TextBoxGame(memory, _frames);
         _subscreen = new BattleSubscreenGame(memory, _textBox, _frames);
-        _tool.Game = GameSession.Start(memory, rom, _speech, new FakeTouchScreen(), "C", "es");
+        _tool.Start();
         _speech.EndSpeech();
         _subscreen.StartAnimating();
         _subscreen.EndPrinter();
@@ -59,7 +57,7 @@ public sealed class BattleQuestionTests
         _subscreen.Write(menu: 255, cursor: null);
         _frames.Frame();
         OpenMenu(3);
-        _tool.Game!.Press(Shortcut.RepeatPage, held: false);
+        _tool.Press(Shortcut.RepeatPage, held: false);
 
         Assert.That(Heard(), Is.EqualTo(2), "once, and once for T");
         Assert.That(_speech.Said.Last(), Is.EqualTo((Question, true)));
@@ -95,7 +93,7 @@ public sealed class BattleQuestionTests
         _subscreen.EndPrinter();
         OpenMenu(0);
         OpenMenu(3);
-        _tool.Game!.Press(Shortcut.RepeatPage, held: false);
+        _tool.Press(Shortcut.RepeatPage, held: false);
 
         Assert.That(Heard(), Is.EqualTo(2), "once, and once for T");
     }
@@ -117,7 +115,7 @@ public sealed class BattleQuestionTests
         _textBox.StartPage(TextBoxGame.Page("Hoy hace sol"), written: 1);
         _subscreen.EndPrinter();
         OpenMenu(3);
-        _tool.Game!.Press(Shortcut.RepeatPage, held: false);
+        _tool.Press(Shortcut.RepeatPage, held: false);
 
         Assert.That(Heard(), Is.Zero);
         Assert.That(_speech.Said.Last().Text, Is.EqualTo("Hoy hace sol"));

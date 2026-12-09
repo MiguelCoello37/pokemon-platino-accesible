@@ -11,7 +11,7 @@
 - `ISpeech.Silence()` exists since ST-17.
 - The core reads only the ARM9 bus, through `IMemory`. `GameSession.Start` receives it
   (`src/AccessiblePlatinum.Core/GameSession.cs:29`), and only the tool and one acceptance step call it
-  (`tests/AccessiblePlatinum.Core.Acceptance/AnnouncementSteps.cs:38`).
+  (`tests/AccessiblePlatinum.Core.Acceptance/AnnouncementSteps.cs`).
 - `GameText.Speech` already turns the game's characters into text; the ROM's are the same ones.
 
 ### How the game keeps the moves menu

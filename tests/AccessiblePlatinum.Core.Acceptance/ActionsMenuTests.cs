@@ -18,18 +18,17 @@ public sealed class ActionsMenuTests
     [SetUp]
     public void StartTheTool()
     {
-        var memory = new FakeMemory();
-        memory.WriteRomHeader("CPUS", 0);
-        _rom = new FakeRom();
-        _speech = new FakeSpeech();
-        _tool = new ToolSession();
+        _tool = ToolSession.WithNewFakes();
+        var memory = _tool.Memory;
+        _rom = _tool.Rom;
+        _speech = _tool.Speech;
         var frames = new GameFrames(memory, _tool);
         _textBox = new TextBoxGame(memory, frames);
         _subscreen = new BattleSubscreenGame(memory, _textBox, frames);
         _menu = new ActionsMenuGame(_rom, _subscreen, frames);
         _menu.SetWord("top", "Pelea");
         _menu.SetWord("bottom left", "Mochila");
-        _tool.Game = GameSession.Start(memory, _rom, _speech, new FakeTouchScreen(), "C", "es");
+        _tool.Start();
         _speech.EndSpeech();
     }
 
@@ -155,7 +154,7 @@ public sealed class ActionsMenuTests
         _menu.Frame();
     }
 
-    private void PressT() => _tool.Game!.Press(Shortcut.RepeatPage, held: false);
+    private void PressT() => _tool.Press(Shortcut.RepeatPage, held: false);
 
     private int Heard(string text) => _speech.Said.Count(said => said.Text == text);
 }

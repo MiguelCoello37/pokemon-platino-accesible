@@ -9,18 +9,16 @@ public sealed class CategoriesTests
     private FakeMemory _memory = null!;
     private FakeSpeech _speech = null!;
     private PlacesGame _places = null!;
-    private GameSession _game = null!;
+    private ToolSession _tool = null!;
 
     [SetUp]
     public void StartTheTool()
     {
-        _memory = new FakeMemory();
-        _memory.WriteRomHeader("CPUS", 0);
-        _speech = new FakeSpeech();
-        var tool = new ToolSession();
-        _places = new PlacesGame(_memory, new GameFrames(_memory, tool), new FieldSystem(_memory));
-        _game = GameSession.Start(_memory, new FakeRom(), _speech, new FakeTouchScreen(), "C", "es");
-        tool.Game = _game;
+        _tool = ToolSession.WithNewFakes();
+        _memory = _tool.Memory;
+        _speech = _tool.Speech;
+        _places = new PlacesGame(_memory, new GameFrames(_memory, _tool), new FieldSystem(_memory));
+        _tool.Start();
     }
 
     // Plan core/st-26, D1: the player hears no new category, so none is set. The house is the second
@@ -58,7 +56,7 @@ public sealed class CategoriesTests
 
     private string Press(Shortcut shortcut)
     {
-        _game.Press(shortcut, held: false);
+        _tool.Press(shortcut, held: false);
         return _speech.Said.Last().Text;
     }
 }

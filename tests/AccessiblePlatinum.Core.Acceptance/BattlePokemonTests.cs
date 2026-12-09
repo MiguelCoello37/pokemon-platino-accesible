@@ -6,18 +6,15 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// <summary>What the game may hold that the scenarios don't show: a fainted Pokémon still on screen, a box that isn't one, a half percentage.</summary>
 public sealed class BattlePokemonTests
 {
-    private FakeSpeech _speech = null!;
+    private ToolSession _tool = null!;
     private BattlePokemonGame _battle = null!;
-    private GameSession _game = null!;
 
     [SetUp]
     public void StartTheTool()
     {
-        var memory = new FakeMemory();
-        memory.WriteRomHeader("CPUS", 0);
-        _speech = new FakeSpeech();
-        _battle = new BattlePokemonGame(memory);
-        _game = GameSession.Start(memory, new FakeRom(), _speech, new FakeTouchScreen(), "C", "es");
+        _tool = ToolSession.WithNewFakes();
+        _battle = new BattlePokemonGame(_tool.Memory);
+        _tool.Start();
     }
 
     // Until its box starts to slide out (plan core/st-24, D1).
@@ -62,9 +59,9 @@ public sealed class BattlePokemonTests
     {
         _battle.Start(BattlePokemonGame.Kind.Wild, new[] { new BattlePokemonGame.Shown("Pico", 3, "female", 24, "none") });
 
-        _game.Press(Shortcut.PlayerPokemon, held: false);
+        _tool.Press(Shortcut.PlayerPokemon, held: false);
 
-        Assert.That(_speech.Said.Last().Text, Is.EqualTo("Hojas, nivel 9, hembra, 30 de 30 PS"));
+        Assert.That(_tool.Speech.Said.Last().Text, Is.EqualTo("Hojas, nivel 9, hembra, 30 de 30 PS"));
     }
 
     // Without a partner the game doesn't tell the player's own apart, so the screen's order is said, not the battlers' (plan core/st-23, D1).
@@ -79,9 +76,9 @@ public sealed class BattlePokemonTests
             new BattlePokemonGame.Shown("Bolita", 14, "female", 40, "none", 40),
         });
 
-        _game.Press(Shortcut.PlayerPokemon, held: false);
+        _tool.Press(Shortcut.PlayerPokemon, held: false);
 
-        Assert.That(_speech.Said.Last().Text, Is.EqualTo("Bolita, nivel 14, hembra, 40 de 40 PS. Hojas, nivel 15, macho, 17 de 43 PS"));
+        Assert.That(_tool.Speech.Said.Last().Text, Is.EqualTo("Bolita, nivel 14, hembra, 40 de 40 PS. Hojas, nivel 15, macho, 17 de 43 PS"));
     }
 
     private void Start(int pixels) =>
@@ -89,7 +86,7 @@ public sealed class BattlePokemonTests
 
     private string PressH()
     {
-        _game.Press(Shortcut.OpposingPokemon, held: false);
-        return _speech.Said.Last().Text;
+        _tool.Press(Shortcut.OpposingPokemon, held: false);
+        return _tool.Speech.Said.Last().Text;
     }
 }

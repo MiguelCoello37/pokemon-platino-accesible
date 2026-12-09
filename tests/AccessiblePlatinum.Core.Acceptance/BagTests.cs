@@ -18,16 +18,15 @@ public sealed class BagTests
     [SetUp]
     public void StartTheTool()
     {
-        _memory = new FakeMemory();
-        _memory.WriteRomHeader("CPUS", 0);
-        _rom = new FakeRom();
-        _speech = new FakeSpeech();
-        _tool = new ToolSession();
+        _tool = ToolSession.WithNewFakes();
+        _memory = _tool.Memory;
+        _rom = _tool.Rom;
+        _speech = _tool.Speech;
         var frames = new GameFrames(_memory, _tool);
         _textBoxes = new TextBoxGame(_memory, frames);
         _bag = new BagGame(_memory, _rom, frames);
         _bag.AddItem(1, "Tila", 3, "Calma los nervios");
-        _tool.Game = GameSession.Start(_memory, _rom, _speech, new FakeTouchScreen(), "C", "es");
+        _tool.Start();
     }
 
     [Test]
@@ -83,7 +82,7 @@ public sealed class BagTests
         _bag.PressA();
         _textBoxes.StartPage(TextBoxGame.Page("No tendría ningún efecto"), written: 1);
 
-        _tool.Game!.Press(Shortcut.RepeatPage, held: false);
+        _tool.Press(Shortcut.RepeatPage, held: false);
 
         Assert.That(Heard("No tendría ningún efecto"), Is.EqualTo(2));
     }
@@ -94,7 +93,7 @@ public sealed class BagTests
         _bag.Appear(1, selected: null);
         _rom.Readable = false;
 
-        _tool.Game!.Press(Shortcut.RepeatPage, held: false);
+        _tool.Press(Shortcut.RepeatPage, held: false);
 
         Assert.That(_speech.Said.Last().Text, Is.EqualTo(Messages.Text(MessageId.MemoryUnreadable, "es")));
     }
