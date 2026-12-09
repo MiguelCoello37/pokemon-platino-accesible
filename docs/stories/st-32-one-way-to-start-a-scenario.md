@@ -1,6 +1,7 @@
 ---
 id: ST-32
 state: ready
+holder: tech-lead
 kind: technical
 ---
 # ST-32 — A scenario starts the game and checks speech in one way
