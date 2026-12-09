@@ -3,10 +3,13 @@ id: ST-30
 state: ready
 holder: tech-lead
 kind: technical
+plan: docs/plans/core/st-30-places-of-a-map.md
 ---
 # ST-30 — Which places a map has is found apart from how they are said
 
 [Docs](../index.md) · [Stories](index.md)
+
+**Plan:** [core](../plans/core/st-30-places-of-a-map.md)
 
 Implements [decision 0004](../architecture/decisions/0004-solid.md), point 3:
 the single-responsibility and open/closed principles of the

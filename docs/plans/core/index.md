@@ -29,3 +29,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-27-bag-items](st-27-bag-items.md) | [ST-27](../../stories/st-27-bag-items.md) |
 | [st-28-honest-fake-speech](st-28-honest-fake-speech.md) | [ST-28](../../stories/st-28-honest-fake-speech.md) |
 | [st-29-shortcuts-as-intents](st-29-shortcuts-as-intents.md) | [ST-29](../../stories/st-29-shortcuts-as-intents.md) |
+| [st-30-places-of-a-map](st-30-places-of-a-map.md) | [ST-30](../../stories/st-30-places-of-a-map.md) |
