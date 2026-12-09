@@ -1,6 +1,7 @@
 ---
 id: ST-33
 state: ready
+holder: tech-lead
 kind: technical
 ---
 # ST-33 — The acceptance suite's battle is written by one fake
