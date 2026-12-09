@@ -1,6 +1,6 @@
 ---
 id: ST-36
-state: pending
+state: ready
 scenarios: tests/features/map-items.feature
 ---
 # ST-36 — Find the Poké Balls on the ground of the map with J and L
