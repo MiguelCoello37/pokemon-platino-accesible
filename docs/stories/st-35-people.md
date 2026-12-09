@@ -1,6 +1,7 @@
 ---
 id: ST-35
 state: ready
+holder: tech-lead
 scenarios: tests/features/people.feature, tests/features/categories.feature
 ---
 # ST-35 — Find the people of the map with J and L
