@@ -15,7 +15,7 @@
 - `PlaceSpeech` switches on `Shortcut` a second time (`PlaceSpeech.cs:62-67`, `:91-93`). Any shortcut reaches it:
   T or H would be taken as K, or as Shift+J. A new shortcut that goes through a list would edit this switch too.
 - In the suite, `PlacesSteps.Press` (`tests/AccessiblePlatinum.Core.Acceptance/PlacesSteps.cs:339-351`) turns
-  any key it doesn't know into Shift+L (`:348`). `ListSteps.Button` (`ListSteps.cs:93-102`) already fails instead.
+  any key it doesn't know into Shift+L (`:348`). `ListSteps.Button` (now `Pad.Button`, `Pad.cs`) already fails instead.
 
 ## 2. Design
 

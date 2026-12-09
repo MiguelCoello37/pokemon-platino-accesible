@@ -205,7 +205,7 @@ None.
 | R4 | standards-core | judgement | `RomArchive.cs:42,49,74`, `RomText.cs:32`, `BattleSubscreen.cs:57` | Loose layout numbers beside named ones. | Fixed: named. |
 | R5 | standards-core | judgement | `MovesMenuGame.cs:29-37,184-217` | The fake battle also builds the cartridge's words: two layers. | Fixed: `FakeMoveWords` writes them; the battle only passes its moves. |
 | R6 | standards-core | judgement | `FakeRom.cs:71`, `MovesMenuGame.cs:29,37` | Comments that say what, not why. | Fixed: two removed with the split, the move numbers' says why they don't start at 0. |
-| R7 | standards-core | judgement | `ListSteps.cs:108-109` | Left and right come from the moves menu's fake; the pad belongs to no menu. | Fixed: in `ListGame`. |
+| R7 | standards-core | judgement | `ListSteps.cs` | Left and right come from the moves menu's fake; the pad belongs to no menu. | Fixed: in `ListGame`. |
 | R8 | spec | judgement | `battle.feature:40` | Criterion 1, the menu heard again after going back, has no scenario. | Justified: the user chose not to; going back takes the same path as choosing, the cursor cleared. |
 | R9 | spec | judgement | `MovesMenuSpeech.cs:42-47` | Words that decode to nothing are said as "the memory can't be read". | Justified: the user keeps one message for every word that can't be said. |
 

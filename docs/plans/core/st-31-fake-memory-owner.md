@@ -25,8 +25,7 @@ structures:
 The filler byte `0xA5` is a constant in nine files (`BagGame.cs:42`,
 `ListGame.cs:34`, `PlacesGame.cs:43` …), and filling a block with it is
 written three times (`BagGame.cs:335`, `BattlePokemonGame.cs:287`,
-`OverworldYesNoGame.cs:179`) and inline twice more (`ListGame.cs:172`,
-`ListGame.cs:186`). `FakeOptions.Write` (`FakeOptions.cs:19`) takes the
+`OverworldYesNoGame.cs:179`) and inline twice more in `ListGame.cs`. `FakeOptions.Write` (`FakeOptions.cs:19`) takes the
 place of its texts from the caller and spaces them `0x1000` apart.
 
 **The screen pointer.** gSystem + 0x04, `0x021BF880`, is a constant in nine
@@ -34,7 +33,7 @@ files and written in sixteen places: `GameFrames.cs:35`, `BagGame.cs:225`
 and `:279`, `BattlePokemonGame.cs:247`, `BattleSubscreenGame.cs:59`,
 `ListGame.cs:82` and `:147`, `OverworldYesNoGame.cs:83`, `PlacesGame.cs:113`,
 `:215`, `:222` and `:230`, `StartMenuGame.cs:93`, `:140`, `:144` and `:161`,
-`TouchGame.cs:82`.
+`TouchGame.cs`.
 
 **ROM texts.** `FakeRom.SetFile` (`FakeRom.cs:27`) replaces a whole file.
 Two fakes build the texts file, 379, whole: the Bag
@@ -160,19 +159,19 @@ two battle fakes and would move them twice.
 
 ## 6. Steps
 
-- [ ] Step 1 — `FakeMemory.Allocate` and `Fill`, with `FakeMemoryTests`; the
+- [x] Step 1 — `FakeMemory.Allocate` and `Fill`, with `FakeMemoryTests`; the
   nine filler constants and the three `Fill` helpers go to them.
-- [ ] Step 2 — `RunningScreen`; the sixteen writes of the screen pointer use it.
-- [ ] Step 3 — `Pad`; `ListSteps.Button` moves to it, and every fake, step
+- [x] Step 2 — `RunningScreen`; the sixteen writes of the screen pointer use it.
+- [x] Step 3 — `Pad`; `ListSteps.Button` moves to it, and every fake, step
   and test uses its bits.
-- [ ] Step 4 — `FakeRom.AddText`, with its tests; the Bag and
+- [x] Step 4 — `FakeRom.AddText`, with its tests; the Bag and
   `FakeMoveWords` add their texts, and file 420 is written only with moves.
-- [ ] Step 5 — the text box, the touch and the lists, with `FakeOptions`,
+- [x] Step 5 — the text box, the touch and the lists, with `FakeOptions`,
   allocate their structures.
-- [ ] Step 6 — the start menu and the overworld Yes/No.
-- [ ] Step 7 — the Bag (its tests reach the addresses through its
+- [x] Step 6 — the start menu and the overworld Yes/No.
+- [x] Step 7 — the Bag (its tests reach the addresses through its
   properties) and the places, except the save data.
-- [ ] Step 8 — no address constant left outside the battle fakes, the save
+- [x] Step 8 — no address constant left outside the battle fakes, the save
   data and the game's own (screen pointer, buttons, text printer slots,
   field system pointer): `grep "const uint .*Address"` in the suite.
 
@@ -193,6 +192,16 @@ two battle fakes and would move them twice.
   `Buttons`, to keep the suite's numbers independent of the core's.
 
 ## 9. Implementation
+
+All eight steps, one commit each; the suite went from 1082 to 1089 tests (4 `FakeMemoryTests`, 3 in `RomTextTests`), every scenario unchanged.
+
+Deviations:
+
+- **`FieldSystem`, a ninth owner not in the plan.** The start menu's overworld and the places' field system were one structure (`0x02130000`, "one FieldSystem holds both"), and two scenarios (the places heard with the start menu open) relied on it. Moving both to the allocator split them and the scenarios failed, so the structure has one owner, `FieldSystem`, which the Reqnroll context hands to both fakes. The plan counted that address as one of the four accidental collisions; it was a deliberate share.
+- **`TextBoxGame` keeps its two text blocks' 4096 zero bytes** by allocating `0x2000` per text and starting the text at `+0x1000`; its first text no longer sits in the save data, and the second no longer sits at `0x02300000`, where the allocator starts.
+- **`FakeMoveWords` writes the moves' data file only with moves**, as planned, and its types and names are texts of file 379, so the actions menu's fake no longer leaves empty banks for names it doesn't have.
+- **Line citations moved.** `scripts/sanchin check` failed on four `file:line` citations that the change moved: two in this plan's Current state, one in ST-20's plan (review table) and one in ST-29's (`ListSteps.Button`, now `Pad.Button`); each lost its line number or points to the new place.
+- **Tests first, for steps 1 and 4**: the new tests were written before the code, but not run red (they didn't compile without it), since the owners are test code.
 
 ## 10. Review
 
