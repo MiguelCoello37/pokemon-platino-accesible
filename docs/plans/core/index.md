@@ -31,3 +31,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-29-shortcuts-as-intents](st-29-shortcuts-as-intents.md) | [ST-29](../../stories/st-29-shortcuts-as-intents.md) |
 | [st-30-places-of-a-map](st-30-places-of-a-map.md) | [ST-30](../../stories/st-30-places-of-a-map.md) |
 | [st-31-fake-memory-owner](st-31-fake-memory-owner.md) | [ST-31](../../stories/st-31-fake-memory-owner.md) |
+| [st-32-one-way-to-start-a-scenario](st-32-one-way-to-start-a-scenario.md) | [ST-32](../../stories/st-32-one-way-to-start-a-scenario.md) |
