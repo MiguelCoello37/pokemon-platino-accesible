@@ -1,6 +1,7 @@
 ---
 id: ST-30
 state: ready
+holder: tech-lead
 kind: technical
 ---
 # ST-30 — Which places a map has is found apart from how they are said
