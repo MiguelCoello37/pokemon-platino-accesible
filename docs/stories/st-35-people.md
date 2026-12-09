@@ -1,7 +1,6 @@
 ---
 id: ST-35
-state: ready
-holder: tech-lead
+state: planned
 scenarios: tests/features/people.feature, tests/features/categories.feature
 plan: docs/plans/core/st-35-people.md
 ---
