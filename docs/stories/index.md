@@ -34,6 +34,10 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-18](st-18-overworld-yes-no.md) — Hear the Yes/No of saving and of conversations | functional | implemented |
 | [ST-35](st-35-people.md) — Find the people of the map with J and L | functional | planned |
 | [ST-36](st-36-map-items.md) — Find the Poké Balls on the ground of the map with J and L | functional | ready |
+| [ST-37](st-37-obstacles.md) — Find the trees to cut and the rocks of the map with J and L | functional | pending |
+| [ST-38](st-38-signs.md) — Find the signs and mailboxes of the map with J and L | functional | pending |
+| [ST-39](st-39-berry-patches.md) — Find the berry patches of the map with J and L, and hear how they are | functional | pending |
+| [ST-40](st-40-furnishings.md) — Find the PC, the TV and the furniture of the map with J and L | functional | pending |
 | [ST-11](st-11-boy-or-girl.md) — Hear whether the boy or the girl is selected | functional | pending |
 | [ST-12](st-12-write-a-name.md) — Write a name on the game's keyboard | functional | pending |
 | [ST-13](st-13-main-menu.md) — Hear the title screen and the main menu | functional | pending |

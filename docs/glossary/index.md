@@ -39,6 +39,10 @@ create its file and add its row here.
 | [pocket](pocket.md) | One of the eight parts of the Bag, each with its own items and a last entry that closes the Bag. | category, section, tab |
 | [category](category.md) | The part of the map's list that J, K and L go through: everything, only the connections, only the places or only the people. | filter, group, type |
 | [map item](map-item.md) | A Poké Ball the game shows on the ground of the map, with an item inside; heard as "Poké Ball". | object, item ball, hidden item |
+| [obstacle](obstacle.md) | A tree to cut or a rock to break or push the game shows on the map. | barrier, block, HM obstacle |
+| [sign](sign.md) | A board the game shows on the map, with a text read with A; heard as "Cartel". | board, notice, poster |
+| [berry patch](berry-patch.md) | A patch of soft soil on the map where berries are planted and picked; heard by its state. | berry tree, berry plant, soil |
+| [furnishing](furnishing.md) | A PC, TV, radio, bookshelf, trash can, fridge, sink, poster or wall map on the map, examined with A. | furniture, appliance, interactable |
 | [person](person.md) | Anyone the game shows on the map, and any Pokémon walking on it out of a battle; heard by their looks or, when known, by their name. | NPC, character, event object, trainer |
 | [hidden path](hidden-path.md) | A connection the game keeps out of the outdoors until late; heard once opened. | secret path, locked connection |
 | [step](step.md) | Moving one tile left, right, up or down, never diagonally; a place is heard with the steps to its nearest door. | tile, square, distance |
