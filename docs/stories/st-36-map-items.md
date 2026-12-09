@@ -3,10 +3,13 @@ id: ST-36
 state: ready
 holder: tech-lead
 scenarios: tests/features/map-items.feature
+plan: docs/plans/core/st-36-map-items.md
 ---
 # ST-36 — Find the Poké Balls on the ground of the map with J and L
 
 [Docs](../index.md) · [Stories](index.md)
+
+**Plan:** [core](../plans/core/st-36-map-items.md)
 
 As a player, I want J and L to go through the Poké Balls lying on the ground of
 the map, so that I find the items to pick up without walking every corner to
