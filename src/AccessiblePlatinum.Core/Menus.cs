@@ -9,9 +9,10 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal static class Menus
 {
-    // Menu: the options (a pointer), the window (a pointer), how many options (a byte), the selected one (a byte).
+    // Menu: the options (a pointer), the window (a pointer), the columns (a byte), how many options a column holds (a byte), the selected one (a byte).
     private const int ChoicesOffset = 0x00;
     private const int WindowOffset = 0x04;
+    private const int ColumnsOffset = 0x09;
     private const int CountOffset = 0x0A;
     private const int CursorPosOffset = 0x15;
     private const int Length = 0x16;
@@ -29,6 +30,7 @@ internal static class Menus
             LittleEndian.UInt32(bytes, ChoicesOffset),
             LittleEndian.UInt32(bytes, WindowOffset),
             bytes[CountOffset],
-            bytes[CursorPosOffset]);
+            bytes[CursorPosOffset],
+            bytes[ColumnsOffset]);
     }
 }

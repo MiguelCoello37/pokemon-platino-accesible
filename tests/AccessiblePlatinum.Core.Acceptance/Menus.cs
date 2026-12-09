@@ -11,13 +11,13 @@ namespace AccessiblePlatinum.Core.Acceptance;
 public sealed class Menus
 {
     /// <summary>The names of the table, as the parameter type of the steps matches them.</summary>
-    public const string Pattern = "(start menu|overworld's Yes/No|Bag|list|actions menu|moves menu)";
+    public const string Pattern = "(start menu|overworld's Yes/No|Bag|list|actions menu|moves menu|conversation's option list)";
 
     private const string List = "list";
 
     private readonly IReadOnlyDictionary<string, IMenuGame> _table;
 
-    public Menus(StartMenuGame startMenu, OverworldYesNoGame yesNo, BagGame bag, ListGame list, ActionsMenuGame actionsMenu, MovesMenuGame movesMenu)
+    public Menus(StartMenuGame startMenu, OverworldYesNoGame yesNo, BagGame bag, ListGame list, ActionsMenuGame actionsMenu, MovesMenuGame movesMenu, ConversationListGame conversationList)
     {
         _table = new Dictionary<string, IMenuGame>
         {
@@ -27,6 +27,7 @@ public sealed class Menus
             [List] = list,
             ["actions menu"] = actionsMenu,
             ["moves menu"] = movesMenu,
+            ["conversation's option list"] = conversationList,
         };
     }
 

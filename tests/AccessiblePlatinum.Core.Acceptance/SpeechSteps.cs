@@ -139,6 +139,14 @@ public sealed class SpeechSteps
         Assert.That(_speech.Said[second].Interrupt, Is.True, $"\"{later}\" didn't interrupt");
     }
 
+    [Then("{string} interrupts what was being spoken")]
+    public void ThenInterruptsWhatWasBeingSpoken(string text)
+    {
+        var last = _speech.Said.FindLastIndex(s => s.Text == text);
+        Assert.That(last, Is.GreaterThanOrEqualTo(0), $"\"{text}\" wasn't heard");
+        Assert.That(_speech.Said[last].Interrupt, Is.True, $"\"{text}\" didn't interrupt");
+    }
+
     [Then("the repetition of {string} interrupts what was being spoken")]
     public void ThenTheRepetitionInterrupts(string text)
     {

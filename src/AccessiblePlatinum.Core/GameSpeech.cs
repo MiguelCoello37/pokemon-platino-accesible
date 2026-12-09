@@ -16,6 +16,7 @@ internal sealed class GameSpeech
     private readonly BattlePresses _battlePresses;
     private readonly ListSpeech _lists;
     private readonly ListSpeech _yesNo;
+    private readonly ListSpeech _conversationList;
     private readonly PokeBallWait _pokeBall;
     private readonly PointSpeech _places;
     private readonly BattlePokemonSpeech _opposing;
@@ -38,6 +39,7 @@ internal sealed class GameSpeech
         _battlePresses = new BattlePresses(memory, addresses);
         _lists = new ListSpeech(() => RowanLists.Find(memory, addresses), speech, language);
         _yesNo = new ListSpeech(() => OverworldYesNo.Find(memory, addresses), speech, language);
+        _conversationList = new ListSpeech(() => ConversationOptionList.Find(memory, addresses), speech, language);
         _pokeBall = new PokeBallWait(memory, addresses, speech, touchScreen, touchKey, language);
     }
 
@@ -64,11 +66,13 @@ internal sealed class GameSpeech
         spoken &= _question.AfterFrame();
         spoken &= _actionsMenu.AfterFrame();
         spoken &= _bag.AfterFrame(pressed);
-        // Only the Yes/No stops when it closes: the next page interrupts Rowan's lists (plan core/st-18, D2).
+        // Only the Yes/No and the conversation's option list stop when they close: the next page interrupts Rowan's lists (plan core/st-18, D2).
         _yesNo.StopIfClosed();
+        _conversationList.StopIfClosed();
         spoken &= _textBoxes.AfterFrame(pressed, meaning);
         spoken &= _lists.AfterFrame(pressed);
         spoken &= _yesNo.AfterFrame(pressed);
+        spoken &= _conversationList.AfterFrame(pressed);
         _places.AfterFrame();
         return _pokeBall.AfterFrame() && spoken;
     }
@@ -96,6 +100,7 @@ internal sealed class GameSpeech
         var spoken = _textBoxes.RepeatPage();
         spoken &= _lists.Repeat();
         spoken &= _yesNo.Repeat();
+        spoken &= _conversationList.Repeat();
         return _pokeBall.Repeat() && spoken;
     }
 

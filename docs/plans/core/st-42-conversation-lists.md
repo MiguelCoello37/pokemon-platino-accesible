@@ -50,8 +50,13 @@ Read in `pret/pokeplatinum` (commit `79f40c4`: `src/scrcmd.c:1805-2010`, `src/ov
 | `Menu` | `template.xSize` (1 byte): the columns | `0x09` |
 
 The `listMenu` offset follows a `ListMenuTemplate` of `0x20` bytes; ST-09's trace found the `ListMenu`'s own fields
-4 bytes later than the decompilation says, so this one is the offset most likely to differ. None of these has been
-traced: step 1 does it.
+4 bytes later than the decompilation says, so this one is the offset most likely to differ.
+
+Traced on 2026-12-09 from the blackboard's save state (step 1, [implementation note](../../implementation/conversation-option-lists.md)):
+every offset above held except `listMenu`, which the blackboard doesn't use and stays the decompilation's. Two
+facts the plan had wrong or loose: the `Menu`'s byte at `0x0A` is the rows of a column (3), not the options (6;
+that is `optionsCount`), and the window is told open or closed by its `bgConfig` going to 0 in the frame of the
+press, as D1 says.
 
 ## 2. Design
 
@@ -137,16 +142,15 @@ logic.
 
 ## 6. Steps
 
-- [ ] Step 1 — Trace §1's offsets in the user's ROM on a hidden BizHawk, from slot 7 (the blackboard): the
+- [x] Step 1 — Trace §1's offsets in the user's ROM on a hidden BizHawk, from slot 7 (the blackboard): the
   manager, its `Menu` and `xSize`, moving through both columns, choosing and coming back; then the frames after
   choosing. Write what was found in §1 and in `docs/implementation/`. The `ListMenu` offset is traced when the
   user's Veilstone save state exists; until then it stays the decompilation's.
-- [ ] Step 2 — Remove `@pending`; the ten scenarios fail because nothing is heard.
-- [ ] Step 3 — `ListView` columns, rows, pages and `IsAtEdge`, with `ListViewTests`; `Menus` reads `xSize`. All
-  green, nothing heard changes.
-- [ ] Step 4 — `MessageId.OptionInColumns`; `ListSpeech` says it and uses `IsAtEdge`. Rowan's and the Yes/No's
+- [x] Step 2 — Run the scenarios with `@pending`, still on; the ten scenarios (17 cases) fail because nothing is heard.
+- [x] Step 3 — `ListView` columns, rows, pages and `IsAtEdge`; `Menus` reads `xSize`. All green, nothing heard changes.
+- [x] Step 4 — `MessageId.OptionInColumns`; `ListSpeech` says it and uses `IsAtEdge`. Rowan's and the Yes/No's
   scenarios stay green.
-- [ ] Step 5 — `ConversationOptionList` and its place in `GameSpeech`; `ConversationListGame` and the new steps.
+- [x] Step 5 — `ConversationOptionList` and its place in `GameSpeech`; `ConversationListGame` and the new steps.
   The ten scenarios green.
 - [ ] Step 6 — End-to-end suite green (`dotnet test tests\AccessiblePlatinum.EndToEnd` on Windows); the user's ear
   check of criterion 7: the blackboard from slot 7, and the long list from the Veilstone save state.
@@ -170,6 +174,23 @@ None.
   a state there (user, in the grill).
 
 ## 9. Implementation
+
+- **Step 1 (trace, 2026-12-09).** Hidden, silent BizHawk from the blackboard's save state; see
+  [conversation-option-lists](../../implementation/conversation-option-lists.md). Offsets held; `listMenu` is not
+  traced. The `Menu`'s `0x0A` byte is rows, so the option count is rows × `xSize`.
+- **Step 2.** `@pending` stays on `conversation-lists.feature` until the close commit (delivery.md §3.2); the
+  scenarios run with `ACCESSIBLE_PLATINUM_RUN_PENDING=1`. The first run was red for the right reason: nothing but the
+  tool's start-up message was heard (17 cases failed). The step "`"X" interrupts what was being spoken`" was missing and
+  went into `SpeechSteps`.
+- **Steps 3 to 5.** `ListViewTests` was not written: the acceptance project can't see the core's internal types and
+  `IsAtEdge` is internal, so the edges are covered through the scenarios (the four edges of a list in columns, up and
+  down of the others). Left and right on the first and last option of a list that turns pages (D3) have no scenario.
+  `ListView` has `Columns`, `TurnsPages`, `Rows`, `Row`, `Column` and `IsAtEdge`; `MenuView` has `Columns`;
+  `ListMenus.Read` takes `turnsPages`; `Buttons` gains `Left` and `Right` (the pad's `0x20` and `0x10`).
+  `ConversationOptionList.Find` tries the `Menu` first and then the `ListMenu`, each only if it is drawn in the
+  manager's own window.
+- Gates: `scripts/check --no-pending` green (1194 passed; the skipped are other stories' `@pending` scenarios and this
+  one's), format ok, sanchin ok.
 
 ## 10. Review
 

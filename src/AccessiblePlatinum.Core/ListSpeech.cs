@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace AccessiblePlatinum.Core;
 
@@ -60,17 +61,21 @@ internal sealed class ListSpeech
         }
 
         // A press where the game doesn't move: the same option again.
-        var pastTheEnd = ((pressed & Buttons.Up) != 0 && _list.SelectedIsFirst)
-            || ((pressed & Buttons.Down) != 0 && _list.SelectedIsLast);
-        return !pastTheEnd || Say(_list, interrupt: true);
+        return !PressedPastAnEdge(_list, pressed) || Say(_list, interrupt: true);
     }
 
     /// <summary>Says the selected option again, after whatever was repeated before it. False when it couldn't be spoken; with no list, says nothing.</summary>
     public bool Repeat() => _list is null || Say(_list, interrupt: false);
 
+    private static bool PressedPastAnEdge(ListView list, Buttons pressed) =>
+        new[] { Buttons.Up, Buttons.Down, Buttons.Left, Buttons.Right }.Any(direction => (pressed & direction) != 0 && list.IsAtEdge(direction));
+
     private bool Say(ListView list, bool interrupt)
     {
         var option = GameText.Speech(list.SelectedCharacters, 0, list.SelectedCharacters.Length);
-        return _speech.Speak(Messages.Text(MessageId.ListOption, _language, option, list.Selected + 1, list.Count), interrupt);
+        var sentence = list.Columns > 1
+            ? Messages.Text(MessageId.OptionInColumns, _language, option, list.Row, list.Column)
+            : Messages.Text(MessageId.ListOption, _language, option, list.Selected + 1, list.Count);
+        return _speech.Speak(sentence, interrupt);
     }
 }
