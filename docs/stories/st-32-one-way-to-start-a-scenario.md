@@ -1,6 +1,6 @@
 ---
 id: ST-32
-state: planned
+state: in progress
 kind: technical
 plan: docs/plans/core/st-32-one-way-to-start-a-scenario.md
 ---
