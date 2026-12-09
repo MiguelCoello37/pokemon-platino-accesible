@@ -90,15 +90,17 @@ public sealed class PlacesSteps
     };
 
     private readonly PlacesGame _places;
+    private readonly SaveData _save;
     private readonly FakeSpeech _speech;
     private readonly ToolSession _tool;
     private string _map = string.Empty;
     private ((string Name, int Number) Map, IReadOnlyList<GameDoor> Doors) _firstMap;
     private List<string> _wentThrough = new();
 
-    public PlacesSteps(PlacesGame places, FakeSpeech speech, ToolSession tool)
+    public PlacesSteps(PlacesGame places, SaveData save, FakeSpeech speech, ToolSession tool)
     {
         _places = places;
+        _save = save;
         _speech = speech;
         _tool = tool;
     }
@@ -187,10 +189,10 @@ public sealed class PlacesSteps
     public void WhenTheGameComesBack() => _places.ComeBack();
 
     [Given("the player named their rival {string}")]
-    public void GivenTheRivalsName(string name) => _places.SetRivalName(name);
+    public void GivenTheRivalsName(string name) => _save.SetRivalName(name);
 
     [Given(@"^the player is a (boy|girl)$")]
-    public void GivenThePlayersGender(string gender) => _places.SetPlayerGender(gender == "girl");
+    public void GivenThePlayersGender(string gender) => _save.SetPlayerGender(gender == "girl");
 
     [Given(@"^the player is (?:in|on) (.+), 1 step below the (?:door|entrance) of (.+)$")]
     public void GivenThePlayerIsBelow(string area, string building)

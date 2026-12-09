@@ -10,7 +10,6 @@ public sealed class ActionsMenuGame
 {
     // A menu later in the battle than the first one's: that one has only the top option.
     private const byte ActionsMenu = 3;
-    private const uint SafariZone = 1 << 5;
     private const int FramesBeforeTheSelection = 4;
 
     private static readonly Dictionary<string, int> Texts = new() { ["top"] = 924, ["bottom left"] = 925, ["bottom right"] = 926, ["bottom"] = 927 };
@@ -19,16 +18,17 @@ public sealed class ActionsMenuGame
 
     private readonly FakeRom _rom;
     private readonly BattleSubscreenGame _subscreen;
+    private readonly BattleSystem _battle;
     private readonly GameFrames _frames;
     private readonly Dictionary<int, string> _words = new();
-    private uint _battleType;
     private bool _goBackButton;
     private string _place = "top";
 
-    public ActionsMenuGame(FakeRom rom, BattleSubscreenGame subscreen, GameFrames frames)
+    public ActionsMenuGame(FakeRom rom, BattleSubscreenGame subscreen, BattleSystem battle, GameFrames frames)
     {
         _rom = rom;
         _subscreen = subscreen;
+        _battle = battle;
         _frames = frames;
     }
 
@@ -47,7 +47,7 @@ public sealed class ActionsMenuGame
         }
         else
         {
-            _battleType = SafariZone;
+            _battle.Type |= BattleSystem.Safari;
             _words[SafariTexts[place]] = word;
         }
     }
@@ -70,7 +70,7 @@ public sealed class ActionsMenuGame
     public void Open(bool showsByItself, bool keepPage)
     {
         FakeMoveWords.Write(_rom, [], _words);
-        _subscreen.Start(_battleType, keepPage);
+        _subscreen.Start(keepPage);
         Selected = null;
         _subscreen.Write(ActionsMenu, cursor: null, showsByItself, _goBackButton);
         for (var frame = 0; frame < FramesBeforeTheSelection; frame++)

@@ -17,7 +17,7 @@ public sealed class CategoriesTests
         _tool = ToolSession.WithNewFakes();
         _memory = _tool.Memory;
         _speech = _tool.Speech;
-        _places = new PlacesGame(_memory, new GameFrames(_memory, _tool), new FieldSystem(_memory));
+        _places = new PlacesGame(_memory, new GameFrames(_memory, _tool), new FieldSystem(_memory), new SaveData(_memory));
         _tool.Start();
     }
 

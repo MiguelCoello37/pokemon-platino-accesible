@@ -16,22 +16,6 @@ public sealed class BattlePokemonGame
     /// <summary>The bar's length in pixels, and so the maximum HP a box says when a scenario gives none.</summary>
     public const int BarPixels = 48;
 
-
-    // Away from the other fakes' structures.
-    private const uint BattleAddress = 0x02170000;
-    private const uint BattlersAddress = 0x02171000;
-    private const uint BattlerLength = 0x100;
-    private const uint ContextAddress = 0x02180000;
-    private const uint SubscreenAddress = 0x02178000;
-    private const uint BattleLength = 0x1A0;
-    private const uint ContextLength = 0x2D40 + (4 * 0xC0);
-
-    // BattleSystem.battleType: against a trainer, a double battle, each battler with its own party (a partner), the Safari Zone.
-    private const uint TrainerBattle = 0x01;
-    private const uint DoubleBattle = 0x02;
-    private const uint PartnerBattle = 0x08;
-    private const uint SafariBattle = 0x20;
-
     // The box's types: the player's side alone, the left and right of a double battle, the Safari Zone's; and the opposing side's.
     private const byte PlayerSolo = 0;
     private const byte PlayerLeft = 2;
@@ -50,16 +34,17 @@ public sealed class BattlePokemonGame
     private const int Fraction = 256;
 
     private readonly FakeMemory _memory;
+    private readonly BattleSystem _battle;
     private readonly List<Box> _boxes = new();
-    private uint _battleType;
     private bool _double;
     private bool _partner;
     private string? _own;
     private string? _left;
 
-    public BattlePokemonGame(FakeMemory memory)
+    public BattlePokemonGame(FakeMemory memory, BattleSystem battle)
     {
         _memory = memory;
+        _battle = battle;
     }
 
     public enum Kind
@@ -76,7 +61,7 @@ public sealed class BattlePokemonGame
     public void Start(Kind kind, IReadOnlyList<Shown> opposing)
     {
         var isDouble = opposing.Count == 2;
-        _battleType = (kind == Kind.Trainer ? TrainerBattle : 0) | (isDouble ? DoubleBattle : 0) | (kind == Kind.Safari ? SafariBattle : 0);
+        _battle.Type = (kind == Kind.Trainer ? BattleSystem.Trainer : 0) | (isDouble ? BattleSystem.Double : 0) | (kind == Kind.Safari ? BattleSystem.Safari : 0);
         _boxes.Clear();
 
         // The battlers' order is the game's, not the screen's: in a double battle the right one comes first.
@@ -116,7 +101,7 @@ public sealed class BattlePokemonGame
         _boxes.Clear();
         if (_double)
         {
-            _battleType = TrainerBattle | DoubleBattle | (_partner ? PartnerBattle : 0);
+            _battle.Type = BattleSystem.Trainer | BattleSystem.Double | (_partner ? BattleSystem.Partner : 0);
             var own = side.First(pokemon => pokemon.Name == (_own ?? side[0].Name));
             var other = side.First(pokemon => pokemon != own);
             var left = _left ?? own.Name;
@@ -127,7 +112,7 @@ public sealed class BattlePokemonGame
         }
         else
         {
-            _battleType = TrainerBattle;
+            _battle.Type = BattleSystem.Trainer;
             _boxes.Add(PlayerBox(side[0], PlayerSolo));
             _boxes.Add(new Box(new Shown("Brasa", 5, "male", BarPixels, "none"), OpposingSolo));
         }
@@ -205,50 +190,45 @@ public sealed class BattlePokemonGame
     /// <summary>The Bag or the screen to change Pokémon: the battle's touch screen is let go, and no longer points back.</summary>
     public void OpenAScreen()
     {
-        _memory.Fill(SubscreenAddress, 0x10);
+        _memory.Fill(_battle.SubscreenAddress, 0x10);
     }
 
     /// <summary>For the unit tests: the battler points into the last bytes of main RAM, too near its end for a box, until the next change.</summary>
     public void PointBattlerToTheEndOfMainRam(string name) =>
-        _memory.WriteUInt32(BattleAddress + 0x34 + (4 * (uint)_boxes.IndexOf(Named(name))), 0x023FFFF0);
+        _memory.WriteUInt32(_battle.Address + 0x34 + (4 * (uint)_boxes.IndexOf(Named(name))), 0x023FFFF0);
 
     /// <summary>For the unit tests: the box points elsewhere, as the battle writes it, until the next change.</summary>
-    public void PointBoxElsewhere(string name) => _memory.WriteUInt32(BoxAddress(_boxes.IndexOf(Named(name))) + 0x0C, BattleAddress + 4);
+    public void PointBoxElsewhere(string name) => _memory.WriteUInt32(BoxAddress(_boxes.IndexOf(Named(name))) + 0x0C, _battle.Address + 4);
 
     // The player's box has the caught mark set, as on the user's ROM, and its HP drawn are 0 at rest, with a stale hit.
     private static Box PlayerBox(Shown shown, byte type) => new(shown, type) { Caught = true, HpDrawn = 0 };
 
     private Box Named(string name) => _boxes.First(box => box.Name == name);
 
-    private static uint BoxAddress(int battler) => BattlersAddress + ((uint)battler * BattlerLength) + 0x28;
+    private uint BoxAddress(int battler) => _battle.BattlerAddress(battler) + 0x28;
 
     private void Write()
     {
-        _memory.Fill(BattleAddress, BattleLength);
-        _memory.Fill(ContextAddress, ContextLength);
-        _memory.WriteUInt32(BattleAddress + 0x2C, _battleType);
-        _memory.WriteUInt32(BattleAddress + 0x30, ContextAddress);
-        _memory.WriteUInt32(BattleAddress + 0x19C, SubscreenAddress);
-        _memory.WriteUInt32(SubscreenAddress, BattleAddress);
-        for (var battler = 0; battler < 4; battler++)
+        _memory.Fill(_battle.ContextAddress + BattleSystem.BattleMonsOffset, BattleSystem.Battlers * BattleSystem.BattleMonLength);
+        for (var battler = 0; battler < BattleSystem.Battlers; battler++)
         {
-            _memory.WriteUInt32(BattleAddress + 0x34 + (4 * (uint)battler), battler < _boxes.Count ? BattlersAddress + ((uint)battler * BattlerLength) : 0);
+            _memory.WriteUInt32(_battle.Address + 0x34 + (4 * (uint)battler), battler < _boxes.Count ? _battle.BattlerAddress(battler) : 0);
             if (battler < _boxes.Count)
             {
                 WriteBattler(battler, _boxes[battler]);
             }
         }
 
-        RunningScreen.Show(_memory, BattleAddress);
+        _battle.Show();
     }
 
     private void WriteBattler(int battler, Box box)
     {
-        _memory.Fill(BattlersAddress + ((uint)battler * BattlerLength), BattlerLength);
+        _memory.Fill(_battle.BattlerAddress(battler), BattleSystem.BattlerLength);
         var address = BoxAddress(battler);
         // The box's state: 1 while the bar moves, 2 at rest.
         _memory.Write(address, (byte)(box.Moving ? 1 : 2));
-        _memory.WriteUInt32(address + 0x0C, BattleAddress);
+        _memory.WriteUInt32(address + 0x0C, _battle.Address);
         _memory.Write(address + 0x25, box.Type);
         _memory.WriteUInt32(address + 0x28, (uint)box.Hp);
         _memory.WriteUInt32(address + 0x2C, (uint)box.MaximumHp);
@@ -269,7 +249,7 @@ public sealed class BattlePokemonGame
         _memory.Write(address + 0x4F, box.Bits);
 
         // BattleMon: the name, up to 11 characters ended by 0xFFFF; and the HP, which the game doesn't show (0x4C).
-        var mon = ContextAddress + 0x2D40 + ((uint)battler * 0xC0);
+        var mon = _battle.ContextAddress + BattleSystem.BattleMonsOffset + ((uint)battler * BattleSystem.BattleMonLength);
         var characters = TextBoxGame.Page(box.Name).ToList();
         for (var i = 0; i <= characters.Count; i++)
         {
@@ -277,11 +257,6 @@ public sealed class BattlePokemonGame
         }
 
         _memory.WriteUInt32(mon + 0x4C, (uint)box.MonHp);
-    }
-
-    private void Fill(uint address, uint length)
-    {
-        _memory.Fill(address, length);
     }
 
     /// <summary>What a box shows: on the opposing side the HP are the bar's pixels, out of 48.</summary>

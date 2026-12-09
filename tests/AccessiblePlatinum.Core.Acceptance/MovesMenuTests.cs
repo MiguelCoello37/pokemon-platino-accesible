@@ -21,8 +21,9 @@ public sealed class MovesMenuTests
         _rom = tool.Rom;
         _speech = tool.Speech;
         var frames = new GameFrames(memory, tool);
-        _subscreen = new BattleSubscreenGame(memory, new TextBoxGame(memory, frames), frames);
-        _menu = new MovesMenuGame(memory, _rom, _subscreen, frames);
+        var battle = new BattleSystem(memory);
+        _subscreen = new BattleSubscreenGame(memory, new TextBoxGame(memory, frames), frames, battle);
+        _menu = new MovesMenuGame(memory, _rom, _subscreen, battle, frames);
         _menu.SetSlot(0, "Soplido", "Viento", 35, 35);
         tool.Start();
     }

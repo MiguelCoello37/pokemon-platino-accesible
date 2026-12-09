@@ -19,7 +19,7 @@ public sealed class HiddenPathsTests
         _tool = ToolSession.WithNewFakes();
         var memory = _tool.Memory;
         _speech = _tool.Speech;
-        _places = new PlacesGame(memory, new GameFrames(memory, _tool), new FieldSystem(memory));
+        _places = new PlacesGame(memory, new GameFrames(memory, _tool), new FieldSystem(memory), new SaveData(memory));
         _tool.Start();
         var route214 = GameDoors.Maps["ROUTE_214"];
         _places.Show(route214.Number, route214.Doors, 730, 737);

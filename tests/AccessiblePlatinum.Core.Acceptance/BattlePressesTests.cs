@@ -19,7 +19,7 @@ public sealed class BattlePressesTests
         _speech = tool.Speech;
         _frames = new GameFrames(memory, tool);
         _textBox = new TextBoxGame(memory, _frames);
-        _subscreen = new BattleSubscreenGame(memory, _textBox, _frames);
+        _subscreen = new BattleSubscreenGame(memory, _textBox, _frames, new BattleSystem(memory));
         tool.Start();
         _speech.EndSpeech();
         _subscreen.StartAnimating();

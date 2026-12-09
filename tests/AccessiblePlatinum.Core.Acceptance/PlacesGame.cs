@@ -13,8 +13,6 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// </summary>
 public sealed class PlacesGame
 {
-    private const uint SaveDataAddress = 0x02200000;
-
     // MapMatrix: the land of each cell of the outdoors (2 bytes each), by rows of 30 (plan core/st-25, section 1).
     private const uint LandOffset = 0xA92;
     private const int CellsPerRow = 30;
@@ -28,19 +26,6 @@ public sealed class PlacesGame
 
     // Rowan's structure is read from the running screen's data too: as long as his, so that read doesn't fail.
     private const uint ScreenLength = 0x48;
-    private const ushort FillerWord = FakeMemory.Filler * 0x0101;
-    private const uint FillerDoubleWord = FakeMemory.Filler * 0x01010101u;
-
-    // SaveData: the body at 0x14, and the table of its pages; where the body keeps the pages of the
-    // player (1) and of the rest (10), the rival's name in the latter, the player's gender in the former.
-    private const uint BodyOffset = 0x14;
-    private const uint PlayerPageInfoOffset = 0x20034;
-    private const uint MiscPageInfoOffset = 0x200C4;
-    private const uint PlayerPageLocation = 0x1000;
-    private const uint MiscPageLocation = 0x8000;
-    private const uint RivalNameOffset = 0x724;
-    private const uint GenderOffset = 0x1C;
-    private const int RivalNameLength = 8;
 
     // MapHeaderData: four counts, four pointers, then the events as the game reads them, each kind
     // its count and its entries. Sizes of a bg, object, warp and coord event.
@@ -73,6 +58,7 @@ public sealed class PlacesGame
     private readonly uint _otherStructureAddress;
     private readonly uint _mapMatrixAddress;
     private readonly FieldSystem _field;
+    private readonly SaveData _save;
     private readonly GameFrames _frames;
     private IReadOnlyList<GameDoor> _doors = Array.Empty<GameDoor>();
     private (int X, int Z)? _person;
@@ -81,7 +67,7 @@ public sealed class PlacesGame
     private int _map;
     private bool _inOverworld;
 
-    public PlacesGame(FakeMemory memory, GameFrames frames, FieldSystem field)
+    public PlacesGame(FakeMemory memory, GameFrames frames, FieldSystem field, SaveData save)
     {
         _memory = memory;
         _mapHeaderDataAddress = memory.Allocate(MapHeaderDataLength);
@@ -91,19 +77,15 @@ public sealed class PlacesGame
         _mapMatrixAddress = memory.Allocate(MapMatrixLength);
         _mapMatrix = _mapMatrixAddress;
         _field = field;
+        _save = save;
         _frames = frames;
         _frames.Writing += Write;
-        WriteSave("Barry", isGirl: false);
         WriteGrid();
     }
 
     public int X { get; private set; }
 
     public int Z { get; private set; }
-
-    public void SetRivalName(string name) => WriteRivalName(name);
-
-    public void SetPlayerGender(bool isGirl) => _memory.Write(SaveDataAddress + BodyOffset + PlayerPageLocation + GenderOffset, (byte)(isGirl ? 1 : 0));
 
     /// <summary>The player stands on `map` at (x, z): the overworld runs it, and a frame passes.</summary>
     public void Show(int map, IReadOnlyList<GameDoor> doors, int x, int z)
@@ -204,7 +186,7 @@ public sealed class PlacesGame
         _memory.Fill(_otherScreenAddress, ScreenLength);
 
         // A save pointer the overworld would take, so only the events tell this screen apart (D3).
-        _memory.WriteUInt32(_otherScreenAddress + 0x0C, SaveDataAddress);
+        _memory.WriteUInt32(_otherScreenAddress + 0x0C, _save.Address);
         _memory.WriteUInt32(_otherScreenAddress + 0x14, _otherStructureAddress);
         _memory.WriteUInt32(_otherScreenAddress + 0x1C, _locationAddress);
         for (uint offset = 0; offset < EventsOffset + 0x10; offset++)
@@ -245,7 +227,7 @@ public sealed class PlacesGame
             return;
         }
 
-        _memory.WriteUInt32(_field.Address + 0x0C, SaveDataAddress);
+        _memory.WriteUInt32(_field.Address + 0x0C, _save.Address);
         _memory.WriteUInt32(_field.Address + 0x14, _mapHeaderDataAddress);
         _memory.WriteUInt32(_field.Address + 0x1C, _locationAddress);
         _memory.WriteUInt32(_field.Address + 0x2C, _mapMatrix);
@@ -309,34 +291,5 @@ public sealed class PlacesGame
 
         _memory.WriteUInt16(_mapMatrixAddress + LandOffset + (2 * ((22 * CellsPerRow) + 23)), 176);
         _memory.WriteUInt16(_mapMatrixAddress + LandOffset + (2 * ((15 * CellsPerRow) + 28)), 115);
-    }
-
-    // The page table: each page its id, size and where the body keeps it (4 bytes each), then a checksum and its block.
-    private void WriteSave(string rival, bool isGirl)
-    {
-        WritePageInfo(PlayerPageInfoOffset, 1, PlayerPageLocation);
-        WritePageInfo(MiscPageInfoOffset, 10, MiscPageLocation);
-        WriteRivalName(rival);
-        SetPlayerGender(isGirl);
-    }
-
-    private void WritePageInfo(uint offset, uint page, uint location)
-    {
-        _memory.WriteUInt32(SaveDataAddress + offset, page);
-        _memory.WriteUInt32(SaveDataAddress + offset + 4, 0x1000);
-        _memory.WriteUInt32(SaveDataAddress + offset + 8, location);
-        _memory.WriteUInt32(SaveDataAddress + offset + 12, FillerDoubleWord);
-    }
-
-    // Up to 8 characters, ended by 0xFFFF; the rest of the room isn't zero.
-    private void WriteRivalName(string name)
-    {
-        var address = SaveDataAddress + BodyOffset + MiscPageLocation + RivalNameOffset;
-        var characters = TextBoxGame.Page(name).ToList();
-        for (var i = 0; i <= RivalNameLength; i++)
-        {
-            var code = i < characters.Count ? characters[i] : i == characters.Count ? (ushort)0xFFFF : FillerWord;
-            _memory.WriteUInt16(address + (2 * (uint)i), code);
-        }
     }
 }

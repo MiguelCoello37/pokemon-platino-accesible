@@ -22,7 +22,7 @@ public sealed class BattleQuestionTests
         _speech = _tool.Speech;
         _frames = new GameFrames(memory, _tool);
         _textBox = new TextBoxGame(memory, _frames);
-        _subscreen = new BattleSubscreenGame(memory, _textBox, _frames);
+        _subscreen = new BattleSubscreenGame(memory, _textBox, _frames, new BattleSystem(memory));
         _tool.Start();
         _speech.EndSpeech();
         _subscreen.StartAnimating();

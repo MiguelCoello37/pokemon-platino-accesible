@@ -24,8 +24,9 @@ public sealed class ActionsMenuTests
         _speech = _tool.Speech;
         var frames = new GameFrames(memory, _tool);
         _textBox = new TextBoxGame(memory, frames);
-        _subscreen = new BattleSubscreenGame(memory, _textBox, frames);
-        _menu = new ActionsMenuGame(_rom, _subscreen, frames);
+        var battle = new BattleSystem(memory);
+        _subscreen = new BattleSubscreenGame(memory, _textBox, frames, battle);
+        _menu = new ActionsMenuGame(_rom, _subscreen, battle, frames);
         _menu.SetWord("top", "Pelea");
         _menu.SetWord("bottom left", "Mochila");
         _tool.Start();

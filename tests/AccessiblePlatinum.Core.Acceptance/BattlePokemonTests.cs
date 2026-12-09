@@ -13,7 +13,7 @@ public sealed class BattlePokemonTests
     public void StartTheTool()
     {
         _tool = ToolSession.WithNewFakes();
-        _battle = new BattlePokemonGame(_tool.Memory);
+        _battle = new BattlePokemonGame(_tool.Memory, new BattleSystem(_tool.Memory));
         _tool.Start();
     }
 

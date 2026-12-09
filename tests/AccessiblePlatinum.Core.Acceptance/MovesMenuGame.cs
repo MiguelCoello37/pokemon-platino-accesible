@@ -21,6 +21,7 @@ public sealed class MovesMenuGame
     private readonly FakeMemory _memory;
     private readonly FakeRom _rom;
     private readonly BattleSubscreenGame _subscreen;
+    private readonly BattleSystem _battle;
     private readonly GameFrames _frames;
     private readonly (string? Name, string? Type, int PpLeft, int PpMaximum)[] _slots = new (string?, string?, int, int)[4];
     private string _goBack = "Volver";
@@ -28,11 +29,12 @@ public sealed class MovesMenuGame
     /// <summary>The option the game shows selected; null when none.</summary>
     public int? Selected { get; private set; }
 
-    public MovesMenuGame(FakeMemory memory, FakeRom rom, BattleSubscreenGame subscreen, GameFrames frames)
+    public MovesMenuGame(FakeMemory memory, FakeRom rom, BattleSubscreenGame subscreen, BattleSystem battle, GameFrames frames)
     {
         _memory = memory;
         _rom = rom;
         _subscreen = subscreen;
+        _battle = battle;
         _frames = frames;
     }
 
@@ -59,7 +61,7 @@ public sealed class MovesMenuGame
     public void Appear(int? option, bool keepPage)
     {
         WriteWords();
-        _subscreen.Start(battleType: 0, keepPage);
+        _subscreen.Start(keepPage);
         WriteSubscreen(ActionsMenu, cursor: null);
         _frames.Frame();
         WriteSubscreen(MovesMenu, cursor: null);
@@ -103,9 +105,9 @@ public sealed class MovesMenuGame
         for (var slot = 0; slot < _slots.Length; slot++)
         {
             var move = _slots[slot].Name is null ? 0 : FirstMove + slot;
-            _memory.WriteUInt16(BattleSubscreenGame.SubscreenAddress + 0x1C + (2 * (uint)slot), (ushort)move);
-            _memory.Write(BattleSubscreenGame.SubscreenAddress + 0x24 + (uint)slot, (byte)_slots[slot].PpLeft);
-            _memory.Write(BattleSubscreenGame.SubscreenAddress + 0x28 + (uint)slot, (byte)_slots[slot].PpMaximum);
+            _memory.WriteUInt16(_battle.SubscreenAddress + 0x1C + (2 * (uint)slot), (ushort)move);
+            _memory.Write(_battle.SubscreenAddress + 0x24 + (uint)slot, (byte)_slots[slot].PpLeft);
+            _memory.Write(_battle.SubscreenAddress + 0x28 + (uint)slot, (byte)_slots[slot].PpMaximum);
         }
     }
 

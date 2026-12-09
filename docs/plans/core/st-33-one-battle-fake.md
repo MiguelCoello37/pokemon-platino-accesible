@@ -158,18 +158,18 @@ what a screen may need; its first reader adds it, in one place (D3).
 
 ## 6. Steps
 
-- [ ] Step 1 — `BattleSystem` (addresses, type, `Show`), with `BattleSystemTests`
+- [x] Step 1 — `BattleSystem` (addresses, type, `Show`), with `BattleSystemTests`
   for the Pokémon-then-menu order failing first.
-- [ ] Step 2 — `BattleSubscreenGame`, `ActionsMenuGame` and `MovesMenuGame`
+- [x] Step 2 — `BattleSubscreenGame`, `ActionsMenuGame` and `MovesMenuGame`
   write into the owner's blocks; `Start` loses its type; their fixtures
   (`ActionsMenuTests`, `MovesMenuTests`, `BattlePressesTests`,
   `BattleQuestionTests`) take the owner.
-- [ ] Step 3 — `BattlePokemonGame` writes its ranges into the owner's blocks;
+- [x] Step 3 — `BattlePokemonGame` writes its ranges into the owner's blocks;
   its fixture takes it; the Pokémon-then-menu and menu-then-Pokémon tests go
   green; the type's constants are the owner's.
-- [ ] Step 4 — `SaveData`; `PlacesGame` and `PlacesSteps` use it
+- [x] Step 4 — `SaveData`; `PlacesGame` and `PlacesSteps` use it
   (`CategoriesTests`, `HiddenPathsTests` build it).
-- [ ] Step 5 — no hand-picked battle or save address left:
+- [x] Step 5 — no hand-picked battle or save address left:
   `grep "const uint .*Address"` finds only the game's own.
 
 ## 7. Open questions
@@ -189,6 +189,24 @@ what a screen may need; its first reader adds it, in one place (D3).
   opening.
 
 ## 9. Implementation
+
+- Built as planned: `BattleSystem` (owner of the battle, its context, subscreen and four battlers; the type's
+  bits are its constants) and `SaveData` (page table, rival's name, player's gender; defaults "Barry", a boy).
+  The fakes of the Pokémon, the touch screen and the two menus write only their own ranges into the owner's
+  blocks; `PlacesGame` and `PlacesSteps` go through `SaveData`.
+- Deviations, all small: (a) the Pokémon fake writes the four battler pointers (`+0x34`), since only it knows
+  how many battlers there are; the owner writes the type, the context and subscreen pointers, the back-pointer
+  and the running screen. (b) `BattleSystem.Show()` is split from `LinkSubscreen()`, because the subscreen fake
+  fills its whole block on every `Write` and must tie it back without putting the running screen again.
+  (c) `ActionsMenuGame` and `MovesMenuGame` take the owner in their constructors (the Safari bit; the moves'
+  address). (d) The subscreen fake allocates its own question block (`0x400`), the last hand-picked
+  battle address.
+- The type defaults to 0 in the owner: a filler type would read as trainer and Safari at once.
+- No scenario turned red: the risk of a half battle read as filler did not happen. Suite time stays at 5 s with
+  `SaveData` allocating the whole `0x20100` bytes.
+- The first red of `BattleSystemTests` was a compile failure (the owner didn't exist), not a behavioural one.
+- Step 5: `grep "const uint .*Address"` finds only the game's own (`BagGame`, `GameFrames`, `RunningScreen`,
+  `TextBoxGame`).
 
 ## 10. Review
 
