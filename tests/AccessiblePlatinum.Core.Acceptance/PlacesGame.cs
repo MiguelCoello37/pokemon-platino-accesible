@@ -40,7 +40,6 @@ public sealed class PlacesGame
 
     // Rowan's structure is read from the running screen's data too: as long as his, so that read doesn't fail.
     private const uint ScreenLength = 0x48;
-    private const byte Filler = 0xA5;
 
     // SaveData: the body at 0x14, and the table of its pages; where the body keeps the pages of the
     // player (1) and of the rest (10), the rival's name in the latter, the player's gender in the former.
@@ -105,10 +104,7 @@ public sealed class PlacesGame
         _doors = doors;
         X = x;
         Z = z;
-        for (uint offset = 0; offset < ScreenLength; offset++)
-        {
-            _memory.Write(FieldSystemAddress + offset, Filler);
-        }
+        _memory.Fill(FieldSystemAddress, ScreenLength);
 
         _memory.WriteUInt32(ScreenDataAddress, FieldSystemAddress);
         _inOverworld = true;
@@ -197,10 +193,7 @@ public sealed class PlacesGame
     public void GoToAnotherScreen()
     {
         LeaveTheOverworld();
-        for (uint offset = 0; offset < ScreenLength; offset++)
-        {
-            _memory.Write(OtherScreenAddress + offset, Filler);
-        }
+        _memory.Fill(OtherScreenAddress, ScreenLength);
 
         // A save pointer the overworld would take, so only the events tell this screen apart (D3).
         _memory.WriteUInt32(OtherScreenAddress + 0x0C, SaveDataAddress);
@@ -270,7 +263,7 @@ public sealed class PlacesGame
             {
                 for (uint b = 0; b < sizes[kind]; b++)
                 {
-                    _memory.Write(MapHeaderDataAddress + offset + b, Filler);
+                    _memory.Write(MapHeaderDataAddress + offset + b, FakeMemory.Filler);
                 }
 
                 if (kind == 1 && i == 0 && _person is { } person)

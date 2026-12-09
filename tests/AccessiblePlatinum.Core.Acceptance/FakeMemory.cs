@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -12,7 +13,16 @@ public sealed class FakeMemory : IMemory
     private const uint RevisionOffset = 0x1E;
     private const int HeaderLength = 0x20;
 
+    /// <summary>What a block reads as until a fake writes it, so a structure never looks zeroed by accident.</summary>
+    public const byte Filler = 0xA5;
+
+    // The region the fakes' blocks come from: main RAM that no hand-picked address of the suite uses.
+    private const uint RegionStart = 0x02300000;
+    private const uint RegionEnd = 0x023F0000;
+    private const uint BlockAlignment = 0x100;
+
     private readonly Dictionary<uint, byte> _bytes = new();
+    private uint _nextBlock = RegionStart;
 
     public bool Readable { get; set; } = true;
 
@@ -30,6 +40,30 @@ public sealed class FakeMemory : IMemory
     {
         WriteUInt16(address, (ushort)(value & 0xFFFF));
         WriteUInt16(address + 2, (ushort)(value >> 16));
+    }
+
+    /// <summary>The start of a block nobody else holds, every byte the filler. Running out is a bug of the suite.</summary>
+    public uint Allocate(uint length)
+    {
+        var start = _nextBlock;
+        var rounded = (length + BlockAlignment - 1) / BlockAlignment * BlockAlignment;
+        if (rounded > RegionEnd - start)
+        {
+            throw new InvalidOperationException("The fake memory's region is exhausted: does a fake allocate on every frame?");
+        }
+
+        _nextBlock = start + rounded;
+        Fill(start, length);
+        return start;
+    }
+
+    /// <summary>Puts the filler back over a block, for the fakes that rewrite a structure each frame.</summary>
+    public void Fill(uint address, uint length)
+    {
+        for (uint offset = 0; offset < length; offset++)
+        {
+            Write(address + offset, Filler);
+        }
     }
 
     /// <summary>Takes a byte out, so reading it fails while the rest stays readable.</summary>

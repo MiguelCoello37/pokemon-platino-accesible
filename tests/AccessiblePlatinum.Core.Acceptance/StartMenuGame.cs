@@ -35,7 +35,6 @@ public sealed class StartMenuGame : IMenuGame
     private const uint TaskLength = 0x1C;
     private const uint StartMenuLength = 0x38;
     private const uint MenuLength = 0x18;
-    private const byte Filler = 0xA5;
 
     // StartMenu's states, as the trace of the player's game saw them (plan core/st-17, section 1).
     private const ushort StateOpening = 0;
@@ -193,10 +192,7 @@ public sealed class StartMenuGame : IMenuGame
     // The overworld's FieldSystem: its running task (a pointer) at 0x10. The rest isn't zero.
     private void WriteScreen(uint address, uint task)
     {
-        for (uint offset = 0; offset < ScreenLength; offset++)
-        {
-            _memory.Write(address + offset, Filler);
-        }
+        _memory.Fill(address, ScreenLength);
 
         _memory.WriteUInt32(address + 0x10, task);
     }
@@ -204,10 +200,7 @@ public sealed class StartMenuGame : IMenuGame
     // FieldTask: its data (a pointer) at 0x0C, and the FieldSystem it runs in (a pointer) at 0x18.
     private void WriteTask()
     {
-        for (uint offset = 0; offset < TaskLength; offset++)
-        {
-            _memory.Write(TaskAddress + offset, Filler);
-        }
+        _memory.Fill(TaskAddress, TaskLength);
 
         _memory.WriteUInt32(TaskAddress + 0x0C, StartMenuAddress);
         _memory.WriteUInt32(TaskAddress + 0x18, OverworldAddress);
@@ -218,10 +211,7 @@ public sealed class StartMenuGame : IMenuGame
     // each one is (a byte each) from 0x30. The rest isn't zero.
     private void WriteStartMenu()
     {
-        for (uint offset = 0; offset < StartMenuLength; offset++)
-        {
-            _memory.Write(StartMenuAddress + offset, Filler);
-        }
+        _memory.Fill(StartMenuAddress, StartMenuLength);
 
         _memory.WriteUInt32(StartMenuAddress + 0x20, MenuAddress);
         _memory.WriteUInt32(StartMenuAddress + 0x24, OptionsAddress);
@@ -236,10 +226,7 @@ public sealed class StartMenuGame : IMenuGame
     // Menu: the options (a pointer) at 0x00, the window (a pointer) at 0x04, how many options (a byte) at 0x0A.
     private void WriteMenu()
     {
-        for (uint offset = 0; offset < MenuLength; offset++)
-        {
-            _memory.Write(MenuAddress + offset, Filler);
-        }
+        _memory.Fill(MenuAddress, MenuLength);
 
         _memory.WriteUInt32(MenuAddress + 0x00, OptionsAddress);
         _memory.WriteUInt32(MenuAddress + 0x04, StartMenuAddress);

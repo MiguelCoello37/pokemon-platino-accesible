@@ -26,7 +26,6 @@ public sealed class BattlePokemonGame
     private const uint SubscreenAddress = 0x02178000;
     private const uint BattleLength = 0x1A0;
     private const uint ContextLength = 0x2D40 + (4 * 0xC0);
-    private const byte Filler = 0xA5;
 
     // BattleSystem.battleType: against a trainer, a double battle, each battler with its own party (a partner), the Safari Zone.
     private const uint TrainerBattle = 0x01;
@@ -207,10 +206,7 @@ public sealed class BattlePokemonGame
     /// <summary>The Bag or the screen to change Pokémon: the battle's touch screen is let go, and no longer points back.</summary>
     public void OpenAScreen()
     {
-        for (uint offset = 0; offset < 0x10; offset++)
-        {
-            _memory.Write(SubscreenAddress + offset, Filler);
-        }
+        _memory.Fill(SubscreenAddress, 0x10);
     }
 
     /// <summary>For the unit tests: the battler points into the last bytes of main RAM, too near its end for a box, until the next change.</summary>
@@ -229,8 +225,8 @@ public sealed class BattlePokemonGame
 
     private void Write()
     {
-        Fill(BattleAddress, BattleLength);
-        Fill(ContextAddress, ContextLength);
+        _memory.Fill(BattleAddress, BattleLength);
+        _memory.Fill(ContextAddress, ContextLength);
         _memory.WriteUInt32(BattleAddress + 0x2C, _battleType);
         _memory.WriteUInt32(BattleAddress + 0x30, ContextAddress);
         _memory.WriteUInt32(BattleAddress + 0x19C, SubscreenAddress);
@@ -249,7 +245,7 @@ public sealed class BattlePokemonGame
 
     private void WriteBattler(int battler, Box box)
     {
-        Fill(BattlersAddress + ((uint)battler * BattlerLength), BattlerLength);
+        _memory.Fill(BattlersAddress + ((uint)battler * BattlerLength), BattlerLength);
         var address = BoxAddress(battler);
         // The box's state: 1 while the bar moves, 2 at rest.
         _memory.Write(address, (byte)(box.Moving ? 1 : 2));
@@ -286,10 +282,7 @@ public sealed class BattlePokemonGame
 
     private void Fill(uint address, uint length)
     {
-        for (uint offset = 0; offset < length; offset++)
-        {
-            _memory.Write(address + offset, Filler);
-        }
+        _memory.Fill(address, length);
     }
 
     /// <summary>What a box shows: on the opposing side the HP are the bar's pixels, out of 48.</summary>

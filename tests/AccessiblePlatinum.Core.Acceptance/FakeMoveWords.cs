@@ -20,14 +20,13 @@ public static class FakeMoveWords
     private const int MoveNamesBank = 647;
     private const int MoveDataLength = 16;
     private const int TypeOffset = 4;
-    private const byte Filler = 0xA5;
 
     /// <summary>Puts in the cartridge these moves, by number, with their names and types, and these of the battle's texts, by entry.</summary>
     public static void Write(FakeRom rom, IReadOnlyList<(int Move, string Name, string Type)> moves, IReadOnlyDictionary<int, string> battleTexts)
     {
         var types = moves.Select(move => move.Type).Distinct().ToList();
         var names = new string?[moves.Select(move => move.Move).DefaultIfEmpty(0).Max() + 1];
-        var data = Enumerable.Range(0, names.Length).Select(_ => Enumerable.Repeat(Filler, MoveDataLength).ToArray()).ToList();
+        var data = Enumerable.Range(0, names.Length).Select(_ => Enumerable.Repeat(FakeMemory.Filler, MoveDataLength).ToArray()).ToList();
         foreach (var (move, name, type) in moves)
         {
             names[move] = name;

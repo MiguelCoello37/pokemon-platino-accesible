@@ -32,7 +32,6 @@ public sealed class OverworldYesNoGame : IMenuGame
     private const uint ScriptManagerLength = 0x40;
     private const uint MenuLength = 0x18;
     private const uint WindowLength = 0x10;
-    private const byte Filler = 0xA5;
 
     private const uint ScriptManagerMagic = 0x3643F;
 
@@ -130,7 +129,7 @@ public sealed class OverworldYesNoGame : IMenuGame
     // FieldSystem: bgConfig (a pointer) at 0x08, the running task (a pointer) at 0x10. The rest isn't zero.
     private void WriteScreen(uint task)
     {
-        Fill(OverworldAddress, ScreenLength);
+        _memory.Fill(OverworldAddress, ScreenLength);
         _memory.WriteUInt32(OverworldAddress + 0x08, BgConfigAddress);
         _memory.WriteUInt32(OverworldAddress + 0x10, task);
     }
@@ -138,7 +137,7 @@ public sealed class OverworldYesNoGame : IMenuGame
     // FieldTask: its data (a pointer) at 0x0C, here the ScriptManager, and the FieldSystem it runs in (a pointer) at 0x18.
     private void WriteTask()
     {
-        Fill(TaskAddress, TaskLength);
+        _memory.Fill(TaskAddress, TaskLength);
         _memory.WriteUInt32(TaskAddress + 0x0C, ScriptManagerAddress);
         _memory.WriteUInt32(TaskAddress + 0x18, OverworldAddress);
     }
@@ -146,7 +145,7 @@ public sealed class OverworldYesNoGame : IMenuGame
     // ScriptManager: magic (4 bytes) at 0x00, ctrlUI (a pointer to the Menu) at 0x24.
     private void WriteScriptManager()
     {
-        Fill(ScriptManagerAddress, ScriptManagerLength);
+        _memory.Fill(ScriptManagerAddress, ScriptManagerLength);
         _memory.WriteUInt32(ScriptManagerAddress + 0x00, ScriptManagerMagic);
         _memory.WriteUInt32(ScriptManagerAddress + 0x24, MenuAddress);
     }
@@ -154,7 +153,7 @@ public sealed class OverworldYesNoGame : IMenuGame
     // Menu: the options (a pointer) at 0x00, the window (a pointer) at 0x04, how many (a byte) at 0x0A, cursorPos (a byte) at 0x15.
     private void WriteMenu()
     {
-        Fill(MenuAddress, MenuLength);
+        _memory.Fill(MenuAddress, MenuLength);
         _memory.WriteUInt32(MenuAddress + 0x00, OptionsAddress);
         _memory.WriteUInt32(MenuAddress + 0x04, WindowAddress);
         _memory.Write(MenuAddress + 0x0A, (byte)_options.Count);
@@ -172,15 +171,12 @@ public sealed class OverworldYesNoGame : IMenuGame
     // Window: bgConfig (a pointer) at 0x00, the FieldSystem's while open, 0 once emptied.
     private void WriteWindow(bool open)
     {
-        Fill(WindowAddress, WindowLength);
+        _memory.Fill(WindowAddress, WindowLength);
         _memory.WriteUInt32(WindowAddress + 0x00, open ? BgConfigAddress : 0);
     }
 
     private void Fill(uint address, uint length)
     {
-        for (uint offset = 0; offset < length; offset++)
-        {
-            _memory.Write(address + offset, Filler);
-        }
+        _memory.Fill(address, length);
     }
 }

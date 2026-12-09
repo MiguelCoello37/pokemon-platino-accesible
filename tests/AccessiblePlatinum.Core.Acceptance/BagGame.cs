@@ -39,7 +39,6 @@ public sealed class BagGame : IMenuGame
     private const uint ContextLength = 0x70;
     private const uint BagLength = 0x780;
     private const uint ListLength = 0x30;
-    private const byte Filler = 0xA5;
 
     // The Bag's states, as traced (plan core/st-27, section 1).
     private const uint ListAppearing = 0;
@@ -265,11 +264,11 @@ public sealed class BagGame : IMenuGame
 
     private void Write(uint state, bool listShown, uint execState = 2)
     {
-        Fill(ManagerAddress, Filler, ManagerLength);
+        _memory.Fill(ManagerAddress, ManagerLength);
         _memory.WriteUInt32(FieldSystemPointerAddress, FieldAddress);
-        Fill(FieldAddress, Filler, 8);
+        _memory.Fill(FieldAddress, 8);
         _memory.WriteUInt32(FieldAddress + 0x00, ProcessManagerAddress);
-        Fill(ProcessManagerAddress, Filler, 8);
+        _memory.Fill(ProcessManagerAddress, 8);
         _memory.WriteUInt32(ProcessManagerAddress + 0x04, ManagerAddress);
         var manager = ManagerAddress;
         _memory.WriteUInt32(manager + 0x10, execState);
@@ -278,14 +277,14 @@ public sealed class BagGame : IMenuGame
         _memory.WriteUInt32(manager + 0x1C, ControllerAddress);
         _memory.WriteUInt32(ScreenDataAddress, ControllerAddress);
 
-        Fill(ControllerAddress, Filler, ControllerLength);
+        _memory.Fill(ControllerAddress, ControllerLength);
         _memory.WriteUInt32(ControllerAddress + 0xC4, ContextAddress);
         _memory.WriteUInt32(ControllerAddress + 0xC8, BagAddress);
         _memory.WriteUInt32(ControllerAddress + 0x15C, listShown ? ListAddress : 0);
         _memory.WriteUInt32(ControllerAddress + 0x160, EntriesAddress);
 
         WriteContext();
-        Fill(BagAddress, Filler, BagLength);
+        _memory.Fill(BagAddress, BagLength);
         _memory.WriteUInt32(BagAddress + 0x770, (uint)_registered);
         WriteList();
         Tamper?.Invoke(_memory);
@@ -293,7 +292,7 @@ public sealed class BagGame : IMenuGame
 
     private void WriteContext()
     {
-        Fill(ContextAddress, Filler, ContextLength);
+        _memory.Fill(ContextAddress, ContextLength);
         for (var pocket = 0; pocket < PocketNames.Length; pocket++)
         {
             var slot = ContextAddress + 0x04 + (12 * (uint)pocket);
@@ -324,20 +323,12 @@ public sealed class BagGame : IMenuGame
         texts.Add(string.Empty);
         FakeOptions.Write(_memory, EntriesAddress, FirstEntryTextAddress, texts);
 
-        Fill(ListAddress, Filler, ListLength);
+        _memory.Fill(ListAddress, ListLength);
         _memory.WriteUInt32(ListAddress + 0x00, EntriesAddress);
         _memory.WriteUInt32(ListAddress + 0x0C, ControllerAddress + 0x04);
         _memory.WriteUInt16(ListAddress + 0x10, (ushort)texts.Count);
         _memory.WriteUInt16(ListAddress + 0x2C, 0);
         _memory.WriteUInt16(ListAddress + 0x2E, (ushort)_selected);
-    }
-
-    private void Fill(uint address, byte value, uint length)
-    {
-        for (uint offset = 0; offset < length; offset++)
-        {
-            _memory.Write(address + offset, value);
-        }
     }
 
     private sealed record Entry(string Name, int Item, int Quantity, string Description);

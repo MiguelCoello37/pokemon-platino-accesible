@@ -31,7 +31,6 @@ public sealed class ListGame : IMenuGame
 
     private const uint ScreenLength = 0x48;
     private const uint ListLength = 0x30;
-    private const byte Filler = 0xA5;
 
     // While held, the game repeats a button 16 frames after it went down, then every 8 (plan core/st-09, section 1).
     private const int FirstRepeat = 16;
@@ -167,10 +166,7 @@ public sealed class ListGame : IMenuGame
     // the list (a pointer) at 0x40 and the options (a pointer) at 0x44. The rest isn't zero.
     private void WriteScreen(uint address, bool listOpen)
     {
-        for (uint offset = 0; offset < ScreenLength; offset++)
-        {
-            _memory.Write(address + offset, Filler);
-        }
+        _memory.Fill(address, ScreenLength);
 
         _memory.WriteUInt32(address + 0x2C, listOpen ? 1u : 0u);
         _memory.WriteUInt32(address + 0x40, ListAddress);
@@ -181,10 +177,7 @@ public sealed class ListGame : IMenuGame
     // at 0x10, listPos and cursorPos (2 bytes each) at 0x2C and 0x2E. The rest isn't zero.
     private void WriteList()
     {
-        for (uint offset = 0; offset < ListLength; offset++)
-        {
-            _memory.Write(ListAddress + offset, Filler);
-        }
+        _memory.Fill(ListAddress, ListLength);
 
         _memory.WriteUInt32(ListAddress + 0x00, OptionsAddress);
         _memory.WriteUInt32(ListAddress + 0x0C, RowanScreenAddress + 0x30);

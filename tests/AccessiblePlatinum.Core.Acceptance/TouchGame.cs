@@ -14,7 +14,6 @@ public sealed class TouchGame
     // Where this fake puts Rowan's structure, inside main RAM and away from the text boxes' and the lists'.
     private const uint RowanScreenAddress = 0x02114000;
     private const uint ScreenLength = 0x48;
-    private const byte Filler = 0xA5;
 
     // RowanIntro: heapID (4 bytes) at 0x00, 82 for his screen; state (4 bytes) at 0x0C.
     // In the Spanish Platinum the state is 48 while it waits for the touch; 47, 49 and 50 around it.
@@ -72,10 +71,7 @@ public sealed class TouchGame
     private void WriteScreen(uint state)
     {
         _state = state;
-        for (uint offset = 0; offset < ScreenLength; offset++)
-        {
-            _memory.Write(RowanScreenAddress + offset, Filler);
-        }
+        _memory.Fill(RowanScreenAddress, ScreenLength);
 
         _memory.WriteUInt32(RowanScreenAddress + 0x00, RowanHeap);
         _memory.WriteUInt32(RowanScreenAddress + 0x0C, state);

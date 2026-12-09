@@ -20,7 +20,6 @@ public sealed class BattleSubscreenGame
     private const ushort Integrity1 = 0xD2EC;
     private const ushort Integrity2 = 0xB6F8;
     private const uint SubscreenLength = 0x6E4;
-    private const byte Filler = 0xA5;
 
     private readonly FakeMemory _memory;
     private readonly TextBoxGame _game;
@@ -49,10 +48,7 @@ public sealed class BattleSubscreenGame
         }
 
         _frames.ReleaseButtons();
-        for (uint offset = 0; offset < BattleLength; offset++)
-        {
-            _memory.Write(BattleAddress + offset, Filler);
-        }
+        _memory.Fill(BattleAddress, BattleLength);
 
         _memory.WriteUInt32(BattleAddress + 0x2C, battleType);
         _memory.WriteUInt32(BattleAddress + 0x19C, SubscreenAddress);
@@ -136,10 +132,7 @@ public sealed class BattleSubscreenGame
     /// <summary>The subscreen with this menu; with no cursor, nothing is selected, and `showsByItself` says whether the game will show it without a button.</summary>
     public void Write(byte menu, (int Row, int Column)? cursor, bool showsByItself = true, bool goBackButton = false)
     {
-        for (uint offset = 0; offset < SubscreenLength; offset++)
-        {
-            _memory.Write(SubscreenAddress + offset, Filler);
-        }
+        _memory.Fill(SubscreenAddress, SubscreenLength);
 
         _memory.WriteUInt32(SubscreenAddress, BattleAddress);
         WriteMenuNumber(menu);
