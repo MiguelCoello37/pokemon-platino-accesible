@@ -10,7 +10,7 @@ a story through the product owner.
 | Reviewed names for the places of the rest of Sinnoh, beyond Jubilife City. | [ST-19](../stories/st-19-places.md) |
 | The connections between the areas of the Great Marsh, which the game gives one same name. | [ST-25](../stories/st-25-connections.md) |
 | Guiding the player along the path to the selected place, around obstacles. | [ST-19](../stories/st-19-places.md) |
-| Going through the people of the whole map, with their own category, "Personas". They are heard by their looks ("Chica", "Científico", "Montañero 1"), and the known ones by their name: the rival, the mother, Professor Rowan. | [ST-26](../stories/st-26-categories.md) |
+| Reviewed looks for the people of the rest of Sinnoh, beyond Jubilife City, where they are "Persona" for now. | [ST-35](../stories/st-35-people.md) |
 | Going through the visible objects of the whole map, with their own category, "Objetos": the Poké Balls on the ground. Hidden items stay out. | [ST-26](../stories/st-26-categories.md) |
 | Going through signs and mailboxes, obstacles (trees to cut, rocks to break or push) and things to examine (the PC, the TV, bookshelves, berry plants). | [ST-26](../stories/st-26-categories.md) |
 | The details of the game that saving shows: place, name, badges, Pokédex and time. | [ST-18](../stories/st-18-overworld-yes-no.md) |
