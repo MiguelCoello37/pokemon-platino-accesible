@@ -6,7 +6,7 @@
 
 ## 1. Current state
 
-- `PlaceSpeech.Press` (`src/AccessiblePlatinum.Core/PlaceSpeech.cs:39`) reads the overworld, joins doors and connections in one
+- `PlaceSpeech.Press` (`src/AccessiblePlatinum.Core/PlaceSpeech.cs`) reads the overworld, joins doors and connections in one
   list (`:57`), orders it by distance (`:60`), and selects and says one. With an empty list it says `NoPlaces` (`:66`).
   `Follow` (`:87`) leaves nothing selected on another map.
 - Each `Place` carries its kind, door or connection, in its key (`src/AccessiblePlatinum.Core/Place.cs:7`). Its number is given

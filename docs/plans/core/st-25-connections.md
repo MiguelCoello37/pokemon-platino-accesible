@@ -6,7 +6,7 @@
 
 ## 1. Current state
 
-- `PlaceSpeech.Press` (`src/AccessiblePlatinum.Core/PlaceSpeech.cs:38`) takes the places from `MapPlaces.Of`, orders
+- `PlaceSpeech.Press` (`src/AccessiblePlatinum.Core/PlaceSpeech.cs`) takes the places from `MapPlaces.Of`, orders
   them by their nearest door and remembers the selected one by its first door (`_selected`, an `int`).
 - `Place` holds only doors (`src/AccessiblePlatinum.Core/Place.cs:23`), and `PlaceSentence` counts the steps to a
   `Door` and numbers with `PlaceNumbered` (`src/AccessiblePlatinum.Core/PlaceSentence.cs:23`).
@@ -293,10 +293,10 @@ every proposed action: R1, R2, R5, R8, R10, R14 and R16 fixed; the others justif
 | R4 | standards-core | judgement | `OutdoorMaps`, `ConnectionNames`, `Connections`, `PlaceNames` | a new outdoor map touches four tables | justify: the outdoors are fixed by the game; each table has one reason to change |
 | R5 | standards-core | judgement | `ConnectionsSteps.cs:17` | the reason given for the steps' own map numbers no longer holds | fix: record the real reason, a wrong core table can't pass |
 | R6 | generic-standards, spec | judgement | `connections.feature:110`, `ConnectionsSteps.cs:141` | the person in the way can't fail today: nothing reads people for places | justify: it guards against a future filter by reachability |
-| R7 | generic-standards | judgement | `PlaceSpeech.cs:53` | on Routes 214 and 224, land that can't be read silences the doors too | justify: §2 says so; it is what ST-19 does with doors that can't be read |
+| R7 | generic-standards | judgement | `PlaceSpeech.cs` | on Routes 214 and 224, land that can't be read silences the doors too | justify: §2 says so; it is what ST-19 does with doors that can't be read |
 | R8 | generic-standards | judgement | `Access.cs`, `Place.cs:40` | an access with its first tile after its last would have no tiles, and `NearestTile` would throw | fix: a table test that every access runs forward |
 | R9 | generic-standards | judgement | `MapConnections.cs:24` | `!.Value` would throw for a destination with no name | justify: `EveryMapAConnectionLeadsToHasAName` covers it |
-| R10 | generic-standards | judgement | `PlaceSentence.cs:8`, `PlaceSpeech.cs:7` | the comments speak only of doors and ST-19 | fix |
+| R10 | generic-standards | judgement | `PlaceSentence.cs:8`, `PlaceSpeech.cs` | the comments speak only of doors and ST-19 | fix |
 | R11 | standards-core | judgement | `IsExternalInit.cs` | a polyfill only for three records | justify: records give value equality for free; the polyfill is internal |
 | R12 | spec | hard | `connections.feature` | the scenarios are still `@pending` | none: the tag comes off in the close commit |
 | R13 | spec | judgement | `connections.feature:103` | the water scenario checks the table, not logic | justify: the table is the behaviour; it fails if a sea access is missing |

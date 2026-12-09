@@ -11,8 +11,8 @@
   from each `Shortcut` to what it does. Two of its arms pass the shortcut on whole:
   `_speech.Place(shortcut)` and `_speech.Category(shortcut)` (`GameSession.cs:70-71`).
 - `GameSpeech.Place` and `GameSpeech.Category` (`src/AccessiblePlatinum.Core/GameSpeech.cs:87`, `:90`) pass it to
-  `PlaceSpeech.Press` and `PlaceSpeech.PressCategory` (`src/AccessiblePlatinum.Core/PlaceSpeech.cs:42`, `:84`).
-- `PlaceSpeech` switches on `Shortcut` a second time (`PlaceSpeech.cs:62-67`, `:91-93`). Any shortcut reaches it:
+  `PlaceSpeech.Press` and `PlaceSpeech.PressCategory` (`src/AccessiblePlatinum.Core/PlaceSpeech.cs`, `:84`).
+- `PlaceSpeech` switches on `Shortcut` a second time (`PlaceSpeech.cs`, `:91-93`). Any shortcut reaches it:
   T or H would be taken as K, or as Shift+J. A new shortcut that goes through a list would edit this switch too.
 - In the suite, `PlacesSteps.Press` (`tests/AccessiblePlatinum.Core.Acceptance/PlacesSteps.cs:339-351`) turns
   any key it doesn't know into Shift+L (`:348`). `ListSteps.Button` (now `Pad.Button`, `Pad.cs`) already fails instead.
@@ -53,7 +53,7 @@ logic of their own.
 
 ## 4. Risks
 
-- `PlaceSpeech.Press` treats the first press after a map change specially (`current < 0`, `PlaceSpeech.cs:62`);
+- `PlaceSpeech.Press` treats the first press after a map change specially (`current < 0`, `PlaceSpeech.cs`);
   its arms must keep the same values for `Current`. `places.feature`'s scenarios on a new map cover it.
 
 ## 5. Tests

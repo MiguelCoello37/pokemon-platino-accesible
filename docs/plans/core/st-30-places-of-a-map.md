@@ -7,14 +7,14 @@
 
 ## 1. Current state
 
-- `PlaceSpeech.TryReadMap` (`src/AccessiblePlatinum.Core/PlaceSpeech.cs:103-129`) reads the overworld, then the
+- `PlaceSpeech.TryReadMap` (`src/AccessiblePlatinum.Core/PlaceSpeech.cs`) reads the overworld, then the
   map's doors (`OverworldView.ReadDoors`, `:120`) and which hidden paths are still hidden
   (`HiddenPaths.StillHiddenFrom`, `:120`), and joins doors and connections into one list
   (`MapPlaces.Of(...).Concat(MapConnections.Of(...))`, `:127`). A new kind of place would edit this line and the
   read before it.
 - `PlaceSpeech.Press` (`:42-76`) filters by category, orders by steps, kind and position (`:49-55`), and keeps the
   selected `PlaceKey`. `PressCategory` (`:83-98`) counts the category's places. Neither names a kind.
-- `PlaceSentence.Name` (`src/AccessiblePlatinum.Core/PlaceSentence.cs:40`) chooses the numbered wording with
+- `PlaceSentence.Name` (`src/AccessiblePlatinum.Core/PlaceSentence.cs`) chooses the numbered wording with
   `place.Key.Kind == PlaceKind.Connection ? AccessNumbered : PlaceNumbered`: an `if` on a kind inside what is
   said, which a kind that is numbered differently would edit.
 - `MapPlaces` (renamed `DoorPlaces` by this story) makes places from doors; `MapConnections`
@@ -75,10 +75,10 @@ behaviour of its own.
 ## 4. Risks
 
 - Memory unreadable **after** the overworld was read (the doors' table, or a hidden path's land) is said today at
-  `PlaceSpeech.cs:120-124`. `HiddenPathsTests.LandThatCantBeReadIsSaidAndTheSelectionStays` covers the land; no
+  `PlaceSpeech.cs`. `HiddenPathsTests.LandThatCantBeReadIsSaidAndTheSelectionStays` covers the land; no
   test covers the doors. Step 1 adds one, before moving the code, so it is green before and after.
 - `Follow` must still run before the places are read, so a new map clears the selection even when its doors
-  can't be read (`PlaceSpeech.cs:119`).
+  can't be read (`PlaceSpeech.cs`).
 
 ## 5. Tests
 
@@ -127,7 +127,7 @@ No hard findings. Source `generic-*` found nothing beyond what these two reports
 | 1 | standards-core | judgement | `PlacesOfMap.cs:19-21`, `Place.cs` `PlaceKind`, `Category.cs` | A new kind still adds a line, an enum entry and a row. | justify: they are the table the solid standard asks for (§2, D3); `PlacesOfMap` is the one composition point of kinds |
 | 2 | standards-core | judgement | `PlacesOfMap.cs:11` | Takes the whole `OverworldView`. | justify: `HiddenPaths.StillHiddenFrom` already takes it; a narrower type would add one with no other user |
 | 3 | standards-core | judgement | `Place.cs` `Numbered` | A place carries which wording says its number. | justify: D2; looking it up from the kind would put back the `if` on a kind the story removes |
-| 4 | standards-core | judgement | `PlaceSpeech.cs:53` | Orders by `Key.Kind`, the enum's order; the story says speech doesn't name kinds. | justify: it orders by the enum's value without naming a kind (§2, last bullet); a new kind sorts after the others |
+| 4 | standards-core | judgement | `PlaceSpeech.cs` | Orders by `Key.Kind`, the enum's order; the story says speech doesn't name kinds. | justify: it orders by the enum's value without naming a kind (§2, last bullet); a new kind sorts after the others |
 | 5 | standards-core | judgement | `DoorPlaces.cs:36`, `MapConnections.cs:22-23` | Two ways of numbering repeated names. | justify: already so before this story, out of its scope |
 | 6 | standards-core | judgement | `PlacesGame.cs` `DoorKind` | Constant with no source for its index. | fix: the comment names the order of the events the fake writes |
 | 7 | spec | judgement | story criterion 2 | The story names "the kinds, the category and the module"; the plan also lists `MessageId.cs`, `Messages.cs` and a new `MapPeople.cs`. | justify: the category's name and the maker of the places are part of "the category that holds it" and "a kind"; the speech isn't edited, as the criterion ends |
