@@ -1,6 +1,6 @@
 ---
 id: ST-37
-state: pending
+state: ready
 scenarios: tests/features/obstacles.feature
 ---
 # ST-37 — Find the trees to cut and the rocks of the map with J and L
