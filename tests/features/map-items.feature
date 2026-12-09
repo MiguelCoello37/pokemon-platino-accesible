@@ -1,4 +1,3 @@
-@pending
 Feature: Map items
   J, K and L go through the Poké Balls lying on the ground of the map, in their
   own category, "Objetos", and among everything else in "Todos".

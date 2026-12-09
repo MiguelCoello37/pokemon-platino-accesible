@@ -104,7 +104,7 @@ must outlive its neighbours being picked up, so they need a memory of the visit,
 - [x] 3 — `MapItemNumbers`, unit tests first.
 - [x] 4 — `Looks.IsPokeBall`, `MapItemsOfMap`, `MapItem`, `PointKind.MapItem`, unit tests first.
 - [x] 5 — `Category.MapItems`, the `MessageId`s, `PointsOfMap`, and `PointSpeech` feeding the numbers. Scenarios green.
-- [ ] 6 — End-to-end suite green; AC 8 checked by ear on Route 201 or 202.
+- [x] 6 — End-to-end suite green; AC 8 checked by ear on Route 201 or 202.
 
 ## 7. Open questions
 
@@ -125,7 +125,7 @@ must outlive its neighbours being picked up, so they need a memory of the visit,
 - Step 2: the scenarios run green once the fake has Poké Balls: `MapItemSteps` (adds them, picks them up, "has pressed"), `PlacesGame.PickUpObject` (a frame, the object stops being used, a frame). `PeopleSteps`'s "the map has" step also takes Poké Balls, because two steps can't match one sentence. "A Poké Ball isn't a person" goes to "Personas" with Shift+J: the category step cycles through the others and would say "Personas, 1" twice.
 - Steps 3 and 4: `MapItemNumbers`, `MapItem`, `MapItemsOfMap`, `Looks.IsPokeBall`, `PointKind.MapItem`. The acceptance project sees only the public surface, so the numbering is unit-tested through the tool in `MapItemTests` (left to right then top to bottom, a later one takes its place, another map starts again, an unused or hidden one and a person aren't heard).
 - Step 5: `Category.MapItems` after `People`, three `MessageId`s, `PointsOfMap` adds the items, `PointSpeech` resets the numbers on a map change and reads the items every frame (D1). Whole suite green, `dotnet format` clean.
-- Step 6 pending: AC 8 by ear, and the close commit (remove `@pending`, state implemented).
+- Step 6: whole suite green; AC 8 checked by ear by the user on Route 204 (2026-12-09), from the launcher built after the review fixes: it went well.
 
 ## 10. Review
 
@@ -150,8 +150,8 @@ Run on commit `f2538b6` by two reviewers, standards and spec. No hard violation 
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: the user chose to trace the real game in slot 6 (Route 204) instead of only listening, and to let the developer decide the internal review findings.
+- Repeated questions: none.
+- Escaped: step 1 was ticked without its real-game trace and the plan's unit tests (`MapItemsOfMapTests`, `MapItemNumbersTests`) were written as acceptance-level `MapItemTests`, because the acceptance project sees only the public surface; the reviewers caught both.
+- Gates: `dotnet test`, `dotnet format --verify-no-changes`, `scripts/sanchin check`.
+- Friction: the hidden desktop launcher took many tries until the old `run.ps1` (C# with a `StringBuilder` command line) was found in an earlier scratchpad; walking to a ball was blocked, so the player was placed by writing memory.

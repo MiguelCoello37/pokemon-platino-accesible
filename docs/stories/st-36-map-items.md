@@ -1,6 +1,7 @@
 ---
 id: ST-36
-state: in progress
+state: implemented
+date: 2026-12-09
 scenarios: tests/features/map-items.feature
 plan: docs/plans/core/st-36-map-items.md
 ---
