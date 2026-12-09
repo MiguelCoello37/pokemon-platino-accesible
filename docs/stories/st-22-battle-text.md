@@ -1,6 +1,6 @@
 ---
 id: ST-22
-state: planned
+state: in progress
 scenarios: tests/features/battle.feature
 plan: docs/plans/core/st-22-battle-text.md
 ---
