@@ -1,6 +1,6 @@
 ---
 id: ST-34
-state: planned
+state: in progress
 kind: technical
 plan: docs/plans/core/st-34-menus-by-registering.md
 ---
