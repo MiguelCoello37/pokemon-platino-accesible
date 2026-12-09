@@ -39,7 +39,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-39](st-39-berry-patches.md) — Find the berry patches of the map with J and L, and hear how they are | functional | ready |
 | [ST-40](st-40-furnishings.md) — Find the PC, the TV and the furniture of the map with J and L | functional | ready |
 | [ST-41](st-41-party-gauge.md) — Hear how many Pokémon the trainer has, and how many are still standing | functional | ready |
-| [ST-42](st-42-conversation-lists.md) — Hear the option lists of conversations, in columns or longer than the screen | functional | planned |
+| [ST-42](st-42-conversation-lists.md) — Hear the option lists of conversations, in columns or longer than the screen | functional | in progress |
 | [ST-11](st-11-boy-or-girl.md) — Hear whether the boy or the girl is selected | functional | pending |
 | [ST-12](st-12-write-a-name.md) — Write a name on the game's keyboard | functional | pending |
 | [ST-13](st-13-main-menu.md) — Hear the title screen and the main menu | functional | pending |
