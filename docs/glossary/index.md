@@ -27,6 +27,7 @@ create its file and add its row here.
 | [player's side](players-side.md) | The Pokémon fighting for the player in a battle: the player's own, and in some double battles a partner's; their HP are shown in numbers. | ally, team, our side |
 | [battle box](battle-box.md) | The box next to each Pokémon in battle on the top screen: name, level, gender, HP, status condition, caught mark. | healthbox, HUD, panel |
 | [status condition](status-condition.md) | Asleep, poisoned, burned, frozen or paralyzed, as a battle box shows it. | status effect, ailment |
+| [party gauge](party-gauge.md) | The row of six Poké Balls shown for a side in a battle against a trainer: empty, standing, with a status condition or fainted. | party balls, ball counter, party indicator |
 | [trainer card](trainer-card.md) | The card with the player's data, a start menu option the game shows only as the player's name; heard as "Lucas, ficha de entrenador". | player card, ID card, profile |
 | [screen](screen.md) | What the game is running at a moment, with its own way of showing things and taking keys: Rowan's speech, the keyboard for the name. Not a page. | scene, mode, state |
 | [navigation aid](navigation-aid.md) | Speech that helps move around the overworld without sight, pointing only at what is on screen and at the places, connections, people and visible objects of the current map. | cheat, hint |
