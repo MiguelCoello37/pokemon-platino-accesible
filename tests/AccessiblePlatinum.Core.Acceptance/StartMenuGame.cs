@@ -17,14 +17,6 @@ public sealed class StartMenuGame : IMenuGame
     /// <summary>Which option the trainer card is, in the start menu's own numbering.</summary>
     public const byte TrainerCard = 3;
 
-    // Where this fake puts its structures, inside main RAM and away from the text boxes' and the lists'.
-    private const uint OverworldAddress = 0x02130000;
-    private const uint TaskAddress = 0x02131000;
-    private const uint StartMenuAddress = 0x02132000;
-    private const uint MenuAddress = 0x02133000;
-    private const uint OptionsAddress = 0x02134000;
-    private const uint OtherScreenAddress = 0x02135000;
-    private const uint FirstOptionTextAddress = 0x02140000;
 
     // Rowan's structure is read from the running screen's data too: as long as his, so that read doesn't fail.
     private const uint ScreenLength = 0x48;
@@ -44,15 +36,27 @@ public sealed class StartMenuGame : IMenuGame
     private const int FadingInFrames = 12;
 
     private readonly FakeMemory _memory;
+    private readonly FieldSystem _field;
+    private readonly uint _taskAddress;
+    private readonly uint _startMenuAddress;
+    private readonly uint _menuAddress;
+    private readonly uint _optionsAddress;
+    private readonly uint _otherScreenAddress;
     private readonly TextBoxGame _game;
     private readonly GameFrames _frames;
     private IReadOnlyList<(string Text, byte Option)> _options = Array.Empty<(string, byte)>();
     private int _selected;
     private ushort _state;
 
-    public StartMenuGame(FakeMemory memory, TextBoxGame game, GameFrames frames)
+    public StartMenuGame(FakeMemory memory, TextBoxGame game, GameFrames frames, FieldSystem field)
     {
         _memory = memory;
+        _field = field;
+        _taskAddress = memory.Allocate(TaskLength);
+        _startMenuAddress = memory.Allocate(StartMenuLength);
+        _menuAddress = memory.Allocate(MenuLength);
+        _optionsAddress = memory.Allocate(0x1000);
+        _otherScreenAddress = memory.Allocate(ScreenLength);
         _game = game;
         _frames = frames;
     }
@@ -81,11 +85,11 @@ public sealed class StartMenuGame : IMenuGame
         _frames.ReleaseButtons();
         _options = options;
         _selected = selected;
-        FakeOptions.Write(_memory, OptionsAddress, FirstOptionTextAddress, options.Select(option => option.Text).ToList());
+        FakeOptions.Write(_memory, _optionsAddress, options.Select(option => option.Text).ToList());
         WriteMenu();
         WriteTask();
-        WriteScreen(OverworldAddress, TaskAddress);
-        RunningScreen.Show(_memory, OverworldAddress);
+        WriteScreen(_field.Address, _taskAddress);
+        RunningScreen.Show(_memory, _field.Address);
         Frame(StateOpening);
         Frame(StateChoosing);
         IsOnScreen = true;
@@ -107,7 +111,7 @@ public sealed class StartMenuGame : IMenuGame
         _frames.SetButtons(button, button, button);
         Frame(StateClosing);
 
-        WriteScreen(OverworldAddress, task: 0);
+        WriteScreen(_field.Address, task: 0);
         _frames.SetButtons(0, button, 0);
         _frames.Frame();
         _frames.Frame();
@@ -135,8 +139,8 @@ public sealed class StartMenuGame : IMenuGame
         RunningScreen.None(_memory);
         _frames.Frame();
 
-        WriteScreen(OtherScreenAddress, TaskAddress);
-        RunningScreen.Show(_memory, OtherScreenAddress);
+        WriteScreen(_otherScreenAddress, _taskAddress);
+        RunningScreen.Show(_memory, _otherScreenAddress);
         for (var frame = 0; frame < 3; frame++)
         {
             Frame(StateChoosing);
@@ -153,7 +157,7 @@ public sealed class StartMenuGame : IMenuGame
     public void ComeBack(int selected)
     {
         _selected = selected;
-        RunningScreen.Show(_memory, OverworldAddress);
+        RunningScreen.Show(_memory, _field.Address);
         Frame(StateBackFromScreen);
         for (var frame = 0; frame < FadingInFrames; frame++)
         {
@@ -196,10 +200,10 @@ public sealed class StartMenuGame : IMenuGame
     // FieldTask: its data (a pointer) at 0x0C, and the FieldSystem it runs in (a pointer) at 0x18.
     private void WriteTask()
     {
-        _memory.Fill(TaskAddress, TaskLength);
+        _memory.Fill(_taskAddress, TaskLength);
 
-        _memory.WriteUInt32(TaskAddress + 0x0C, StartMenuAddress);
-        _memory.WriteUInt32(TaskAddress + 0x18, OverworldAddress);
+        _memory.WriteUInt32(_taskAddress + 0x0C, _startMenuAddress);
+        _memory.WriteUInt32(_taskAddress + 0x18, _field.Address);
     }
 
     // StartMenu: its window first, inside it; the menu (a pointer) at 0x20, the options (a pointer)
@@ -207,25 +211,25 @@ public sealed class StartMenuGame : IMenuGame
     // each one is (a byte each) from 0x30. The rest isn't zero.
     private void WriteStartMenu()
     {
-        _memory.Fill(StartMenuAddress, StartMenuLength);
+        _memory.Fill(_startMenuAddress, StartMenuLength);
 
-        _memory.WriteUInt32(StartMenuAddress + 0x20, MenuAddress);
-        _memory.WriteUInt32(StartMenuAddress + 0x24, OptionsAddress);
-        _memory.WriteUInt16(StartMenuAddress + 0x28, (ushort)_selected);
-        _memory.WriteUInt16(StartMenuAddress + 0x2A, _state);
+        _memory.WriteUInt32(_startMenuAddress + 0x20, _menuAddress);
+        _memory.WriteUInt32(_startMenuAddress + 0x24, _optionsAddress);
+        _memory.WriteUInt16(_startMenuAddress + 0x28, (ushort)_selected);
+        _memory.WriteUInt16(_startMenuAddress + 0x2A, _state);
         for (var i = 0; i < _options.Count; i++)
         {
-            _memory.Write(StartMenuAddress + 0x30 + (uint)i, _options[i].Option);
+            _memory.Write(_startMenuAddress + 0x30 + (uint)i, _options[i].Option);
         }
     }
 
     // Menu: the options (a pointer) at 0x00, the window (a pointer) at 0x04, how many options (a byte) at 0x0A.
     private void WriteMenu()
     {
-        _memory.Fill(MenuAddress, MenuLength);
+        _memory.Fill(_menuAddress, MenuLength);
 
-        _memory.WriteUInt32(MenuAddress + 0x00, OptionsAddress);
-        _memory.WriteUInt32(MenuAddress + 0x04, StartMenuAddress);
-        _memory.Write(MenuAddress + 0x0A, (byte)_options.Count);
+        _memory.WriteUInt32(_menuAddress + 0x00, _optionsAddress);
+        _memory.WriteUInt32(_menuAddress + 0x04, _startMenuAddress);
+        _memory.Write(_menuAddress + 0x0A, (byte)_options.Count);
     }
 }

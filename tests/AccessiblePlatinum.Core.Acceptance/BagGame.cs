@@ -19,7 +19,6 @@ public sealed class BagGame : IMenuGame
 
     private const uint FieldSystemPointerAddress = 0x021C09DC;
 
-    // Where this fake puts its structures, inside main RAM and away from the others'.
     private const uint FieldAddress = 0x02190000;
     private const uint ProcessManagerAddress = 0x02191000;
     public const uint ManagerAddress = 0x02192000;
@@ -30,7 +29,6 @@ public sealed class BagGame : IMenuGame
     public const uint ListAddress = 0x02197000;
     private const uint EntriesAddress = 0x02198000;
     private const uint OtherScreenAddress = 0x02199000;
-    private const uint FirstEntryTextAddress = 0x02210000;
 
     private const uint ManagerLength = 0x20;
     private const uint ControllerLength = 0x170;
@@ -308,7 +306,7 @@ public sealed class BagGame : IMenuGame
         texts.AddRange(_pockets[_pocket].Select(entry => entry.Name));
         texts.Add(closeText);
         texts.Add(string.Empty);
-        FakeOptions.Write(_memory, EntriesAddress, FirstEntryTextAddress, texts);
+        FakeOptions.Write(_memory, EntriesAddress, texts);
 
         _memory.Fill(ListAddress, ListLength);
         _memory.WriteUInt32(ListAddress + 0x00, EntriesAddress);

@@ -14,15 +14,6 @@ namespace AccessiblePlatinum.Core.Acceptance;
 public sealed class OverworldYesNoGame : IMenuGame
 {
 
-    // Where this fake puts its structures, inside main RAM and away from the other fakes'.
-    private const uint OverworldAddress = 0x02150000;
-    private const uint TaskAddress = 0x02151000;
-    private const uint ScriptManagerAddress = 0x02152000;
-    private const uint MenuAddress = 0x02153000;
-    private const uint WindowAddress = 0x02154000;
-    private const uint OptionsAddress = 0x02155000;
-    private const uint BgConfigAddress = 0x02156000;
-    private const uint FirstOptionTextAddress = 0x02160000;
 
     // Rowan's structure and the start menu are read from the same data: as long as theirs, so those reads don't fail.
     private const uint ScreenLength = 0x48;
@@ -34,6 +25,13 @@ public sealed class OverworldYesNoGame : IMenuGame
     private const uint ScriptManagerMagic = 0x3643F;
 
     private readonly FakeMemory _memory;
+    private readonly uint _overworldAddress;
+    private readonly uint _taskAddress;
+    private readonly uint _scriptManagerAddress;
+    private readonly uint _menuAddress;
+    private readonly uint _windowAddress;
+    private readonly uint _optionsAddress;
+    private readonly uint _bgConfigAddress;
     private readonly TextBoxGame _game;
     private readonly GameFrames _frames;
     private IReadOnlyList<string> _options = Array.Empty<string>();
@@ -43,6 +41,13 @@ public sealed class OverworldYesNoGame : IMenuGame
     public OverworldYesNoGame(FakeMemory memory, TextBoxGame game, GameFrames frames)
     {
         _memory = memory;
+        _overworldAddress = memory.Allocate(ScreenLength);
+        _taskAddress = memory.Allocate(TaskLength);
+        _scriptManagerAddress = memory.Allocate(ScriptManagerLength);
+        _menuAddress = memory.Allocate(MenuLength);
+        _windowAddress = memory.Allocate(WindowLength);
+        _optionsAddress = memory.Allocate(0x1000);
+        _bgConfigAddress = memory.Allocate(0x1000);
         _game = game;
         _frames = frames;
     }
@@ -71,13 +76,13 @@ public sealed class OverworldYesNoGame : IMenuGame
 
         _options = options;
         _selected = selected;
-        FakeOptions.Write(_memory, OptionsAddress, FirstOptionTextAddress, options);
-        WriteScreen(TaskAddress);
+        FakeOptions.Write(_memory, _optionsAddress, options);
+        WriteScreen(_taskAddress);
         WriteTask();
         WriteScriptManager();
         WriteMenu();
         WriteWindow(open: true);
-        RunningScreen.Show(_memory, OverworldAddress);
+        RunningScreen.Show(_memory, _overworldAddress);
         _frames.Frame();
         IsOnScreen = true;
     }
@@ -127,50 +132,50 @@ public sealed class OverworldYesNoGame : IMenuGame
     // FieldSystem: bgConfig (a pointer) at 0x08, the running task (a pointer) at 0x10. The rest isn't zero.
     private void WriteScreen(uint task)
     {
-        _memory.Fill(OverworldAddress, ScreenLength);
-        _memory.WriteUInt32(OverworldAddress + 0x08, BgConfigAddress);
-        _memory.WriteUInt32(OverworldAddress + 0x10, task);
+        _memory.Fill(_overworldAddress, ScreenLength);
+        _memory.WriteUInt32(_overworldAddress + 0x08, _bgConfigAddress);
+        _memory.WriteUInt32(_overworldAddress + 0x10, task);
     }
 
     // FieldTask: its data (a pointer) at 0x0C, here the ScriptManager, and the FieldSystem it runs in (a pointer) at 0x18.
     private void WriteTask()
     {
-        _memory.Fill(TaskAddress, TaskLength);
-        _memory.WriteUInt32(TaskAddress + 0x0C, ScriptManagerAddress);
-        _memory.WriteUInt32(TaskAddress + 0x18, OverworldAddress);
+        _memory.Fill(_taskAddress, TaskLength);
+        _memory.WriteUInt32(_taskAddress + 0x0C, _scriptManagerAddress);
+        _memory.WriteUInt32(_taskAddress + 0x18, _overworldAddress);
     }
 
     // ScriptManager: magic (4 bytes) at 0x00, ctrlUI (a pointer to the Menu) at 0x24.
     private void WriteScriptManager()
     {
-        _memory.Fill(ScriptManagerAddress, ScriptManagerLength);
-        _memory.WriteUInt32(ScriptManagerAddress + 0x00, ScriptManagerMagic);
-        _memory.WriteUInt32(ScriptManagerAddress + 0x24, MenuAddress);
+        _memory.Fill(_scriptManagerAddress, ScriptManagerLength);
+        _memory.WriteUInt32(_scriptManagerAddress + 0x00, ScriptManagerMagic);
+        _memory.WriteUInt32(_scriptManagerAddress + 0x24, _menuAddress);
     }
 
     // Menu: the options (a pointer) at 0x00, the window (a pointer) at 0x04, how many (a byte) at 0x0A, cursorPos (a byte) at 0x15.
     private void WriteMenu()
     {
-        _memory.Fill(MenuAddress, MenuLength);
-        _memory.WriteUInt32(MenuAddress + 0x00, OptionsAddress);
-        _memory.WriteUInt32(MenuAddress + 0x04, WindowAddress);
-        _memory.Write(MenuAddress + 0x0A, (byte)_options.Count);
-        _memory.Write(MenuAddress + 0x15, (byte)_selected);
+        _memory.Fill(_menuAddress, MenuLength);
+        _memory.WriteUInt32(_menuAddress + 0x00, _optionsAddress);
+        _memory.WriteUInt32(_menuAddress + 0x04, _windowAddress);
+        _memory.Write(_menuAddress + 0x0A, (byte)_options.Count);
+        _memory.Write(_menuAddress + 0x15, (byte)_selected);
     }
 
     // Before the next question, the freed Menu is reused while saving: its pointers become numbers outside main RAM.
     private void WriteReusedMenu()
     {
         WriteMenu();
-        _memory.WriteUInt32(MenuAddress + 0x00, 0x0000_1234);
-        _memory.WriteUInt32(MenuAddress + 0x04, 0x0000_5678);
+        _memory.WriteUInt32(_menuAddress + 0x00, 0x0000_1234);
+        _memory.WriteUInt32(_menuAddress + 0x04, 0x0000_5678);
     }
 
     // Window: bgConfig (a pointer) at 0x00, the FieldSystem's while open, 0 once emptied.
     private void WriteWindow(bool open)
     {
-        _memory.Fill(WindowAddress, WindowLength);
-        _memory.WriteUInt32(WindowAddress + 0x00, open ? BgConfigAddress : 0);
+        _memory.Fill(_windowAddress, WindowLength);
+        _memory.WriteUInt32(_windowAddress + 0x00, open ? _bgConfigAddress : 0);
     }
 
     private void Fill(uint address, uint length)

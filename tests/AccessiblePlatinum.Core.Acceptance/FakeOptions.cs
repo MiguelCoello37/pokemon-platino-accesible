@@ -10,21 +10,21 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// </summary>
 public static class FakeOptions
 {
-    private const uint TextSpacing = 0x1000;
     private const ushort Integrity1 = 0xD2EC;
     private const ushort Integrity2 = 0xB6F8;
     private const ushort Terminator = 0xFFFF;
+    private const uint TextHeaderLength = 8;
 
-    /// <summary>Writes the options at `address`, and their texts from `firstText` on, one every 0x1000 bytes.</summary>
-    public static void Write(FakeMemory memory, uint address, uint firstText, IReadOnlyList<string> options)
+    /// <summary>Writes the options at `address`, and their texts, each in a block of its own.</summary>
+    public static void Write(FakeMemory memory, uint address, IReadOnlyList<string> options)
     {
         for (var i = 0; i < options.Count; i++)
         {
-            var text = firstText + (TextSpacing * (uint)i);
+            var characters = TextBoxGame.Page(options[i]);
+            var text = memory.Allocate(TextHeaderLength + (2 * ((uint)characters.Count + 1)));
             memory.WriteUInt32(address + (8 * (uint)i), text);
             memory.WriteUInt32(address + (8 * (uint)i) + 4, (uint)(i + 1));
 
-            var characters = TextBoxGame.Page(options[i]);
             memory.WriteUInt16(text + 0, 64);
             memory.WriteUInt16(text + 2, (ushort)characters.Count);
             memory.WriteUInt16(text + 4, Integrity1);

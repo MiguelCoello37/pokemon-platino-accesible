@@ -20,7 +20,7 @@ public sealed class HiddenPathsTests
         memory.WriteRomHeader("CPUS", 0);
         _speech = new FakeSpeech();
         _tool = new ToolSession();
-        _places = new PlacesGame(memory, new GameFrames(memory, _tool));
+        _places = new PlacesGame(memory, new GameFrames(memory, _tool), new FieldSystem(memory));
         _tool.Game = GameSession.Start(memory, new FakeRom(), _speech, new FakeTouchScreen(), "C", "es");
         var route214 = GameDoors.Maps["ROUTE_214"];
         _places.Show(route214.Number, route214.Doors, 730, 737);

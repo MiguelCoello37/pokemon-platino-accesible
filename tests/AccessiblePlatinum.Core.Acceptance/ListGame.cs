@@ -13,12 +13,6 @@ namespace AccessiblePlatinum.Core.Acceptance;
 public sealed class ListGame : IMenuGame
 {
 
-    // Where this fake puts its structures, inside main RAM and away from the text boxes'.
-    private const uint RowanScreenAddress = 0x02110000;
-    private const uint OtherScreenAddress = 0x02111000;
-    private const uint ListAddress = 0x02112000;
-    private const uint OptionsAddress = 0x02113000;
-    private const uint FirstOptionTextAddress = 0x02120000;
 
     private const uint ScreenLength = 0x48;
     private const uint ListLength = 0x30;
@@ -29,6 +23,10 @@ public sealed class ListGame : IMenuGame
     private const int HeldFrames = 40;
 
     private readonly FakeMemory _memory;
+    private readonly uint _rowanScreenAddress;
+    private readonly uint _otherScreenAddress;
+    private readonly uint _listAddress;
+    private readonly uint _optionsAddress;
     private readonly TextBoxGame _game;
     private readonly GameFrames _frames;
     private IReadOnlyList<string> _options = new List<string>();
@@ -37,6 +35,10 @@ public sealed class ListGame : IMenuGame
     public ListGame(FakeMemory memory, TextBoxGame game, GameFrames frames)
     {
         _memory = memory;
+        _rowanScreenAddress = memory.Allocate(ScreenLength);
+        _otherScreenAddress = memory.Allocate(ScreenLength);
+        _listAddress = memory.Allocate(ListLength);
+        _optionsAddress = memory.Allocate(0x1000);
         _game = game;
         _frames = frames;
     }
@@ -66,10 +68,10 @@ public sealed class ListGame : IMenuGame
 
         _options = options;
         _selected = selected;
-        FakeOptions.Write(_memory, OptionsAddress, FirstOptionTextAddress, options);
+        FakeOptions.Write(_memory, _optionsAddress, options);
         WriteList();
-        WriteScreen(RowanScreenAddress, listOpen: true);
-        RunningScreen.Show(_memory, RowanScreenAddress);
+        WriteScreen(_rowanScreenAddress, listOpen: true);
+        RunningScreen.Show(_memory, _rowanScreenAddress);
         _frames.Frame();
         IsOnScreen = true;
     }
@@ -120,7 +122,7 @@ public sealed class ListGame : IMenuGame
     public void Choose(ushort button)
     {
         _frames.ReleaseButtons();
-        WriteScreen(RowanScreenAddress, listOpen: false);
+        WriteScreen(_rowanScreenAddress, listOpen: false);
         _frames.SetButtons(button, button, button);
         _frames.Frame();
         IsOnScreen = false;
@@ -133,8 +135,8 @@ public sealed class ListGame : IMenuGame
     public void GoToAScreenWithNoList()
     {
         _frames.ReleaseButtons();
-        WriteScreen(OtherScreenAddress, listOpen: true);
-        RunningScreen.Show(_memory, OtherScreenAddress);
+        WriteScreen(_otherScreenAddress, listOpen: true);
+        RunningScreen.Show(_memory, _otherScreenAddress);
         for (var frame = 0; frame < 3; frame++)
         {
             _frames.Frame();
@@ -160,20 +162,20 @@ public sealed class ListGame : IMenuGame
         _memory.Fill(address, ScreenLength);
 
         _memory.WriteUInt32(address + 0x2C, listOpen ? 1u : 0u);
-        _memory.WriteUInt32(address + 0x40, ListAddress);
-        _memory.WriteUInt32(address + 0x44, OptionsAddress);
+        _memory.WriteUInt32(address + 0x40, _listAddress);
+        _memory.WriteUInt32(address + 0x44, _optionsAddress);
     }
 
     // ListMenu: the options (a pointer) at 0x00, the window (a pointer) at 0x0C, the count (2 bytes)
     // at 0x10, listPos and cursorPos (2 bytes each) at 0x2C and 0x2E. The rest isn't zero.
     private void WriteList()
     {
-        _memory.Fill(ListAddress, ListLength);
+        _memory.Fill(_listAddress, ListLength);
 
-        _memory.WriteUInt32(ListAddress + 0x00, OptionsAddress);
-        _memory.WriteUInt32(ListAddress + 0x0C, RowanScreenAddress + 0x30);
-        _memory.WriteUInt16(ListAddress + 0x10, (ushort)_options.Count);
-        _memory.WriteUInt16(ListAddress + 0x2C, 0);
-        _memory.WriteUInt16(ListAddress + 0x2E, (ushort)_selected);
+        _memory.WriteUInt32(_listAddress + 0x00, _optionsAddress);
+        _memory.WriteUInt32(_listAddress + 0x0C, _rowanScreenAddress + 0x30);
+        _memory.WriteUInt16(_listAddress + 0x10, (ushort)_options.Count);
+        _memory.WriteUInt16(_listAddress + 0x2C, 0);
+        _memory.WriteUInt16(_listAddress + 0x2E, (ushort)_selected);
     }
 }

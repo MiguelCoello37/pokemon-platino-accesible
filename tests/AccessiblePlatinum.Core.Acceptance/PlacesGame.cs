@@ -14,16 +14,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 public sealed class PlacesGame
 {
 
-    // The start menu's fake keeps its overworld here too: one FieldSystem holds both.
-    private const uint FieldSystemAddress = 0x02130000;
-
-    // Where this fake puts its structures, inside main RAM and away from the other fakes'.
     private const uint SaveDataAddress = 0x02200000;
-    private const uint MapHeaderDataAddress = 0x021A0000;
-    private const uint LocationAddress = 0x021A1000;
-    private const uint OtherScreenAddress = 0x021A2000;
-    private const uint OtherStructureAddress = 0x021A3000;
-    private const uint MapMatrixAddress = 0x021A4000;
 
     // MapMatrix: the land of each cell of the outdoors (2 bytes each), by rows of 30 (plan core/st-25, section 1).
     private const uint LandOffset = 0xA92;
@@ -70,17 +61,30 @@ public sealed class PlacesGame
     private const int FramesBetweenMaps = 3;
 
     private readonly FakeMemory _memory;
+    private readonly uint _mapHeaderDataAddress;
+    private readonly uint _locationAddress;
+    private readonly uint _otherScreenAddress;
+    private readonly uint _otherStructureAddress;
+    private readonly uint _mapMatrixAddress;
+    private readonly FieldSystem _field;
     private readonly GameFrames _frames;
     private IReadOnlyList<GameDoor> _doors = Array.Empty<GameDoor>();
     private (int X, int Z)? _person;
-    private uint _mapMatrix = MapMatrixAddress;
+    private uint _mapMatrix;
     private bool _doorsReadable = true;
     private int _map;
     private bool _inOverworld;
 
-    public PlacesGame(FakeMemory memory, GameFrames frames)
+    public PlacesGame(FakeMemory memory, GameFrames frames, FieldSystem field)
     {
         _memory = memory;
+        _mapHeaderDataAddress = memory.Allocate(0x1000);
+        _locationAddress = memory.Allocate(0x1000);
+        _otherScreenAddress = memory.Allocate(ScreenLength);
+        _otherStructureAddress = memory.Allocate(0x1000);
+        _mapMatrixAddress = memory.Allocate(0x2000);
+        _mapMatrix = _mapMatrixAddress;
+        _field = field;
         _frames = frames;
         _frames.Writing += Write;
         WriteSave("Barry", isGirl: false);
@@ -102,9 +106,9 @@ public sealed class PlacesGame
         _doors = doors;
         X = x;
         Z = z;
-        _memory.Fill(FieldSystemAddress, ScreenLength);
+        _memory.Fill(_field.Address, ScreenLength);
 
-        RunningScreen.Show(_memory, FieldSystemAddress);
+        RunningScreen.Show(_memory, _field.Address);
         _inOverworld = true;
         WriteEvents();
         _frames.Frame();
@@ -150,14 +154,14 @@ public sealed class PlacesGame
     /// <summary>A cell of the outdoors gets another land, as the game does when it loads the overworld, and a frame passes.</summary>
     public void SetLand(int cellX, int cellZ, int land)
     {
-        _memory.WriteUInt16(MapMatrixAddress + LandOffset + (2 * (uint)((cellZ * CellsPerRow) + cellX)), (ushort)land);
+        _memory.WriteUInt16(_mapMatrixAddress + LandOffset + (2 * (uint)((cellZ * CellsPerRow) + cellX)), (ushort)land);
         _frames.Frame();
     }
 
     /// <summary>The map matrix's pointer leaves main RAM, or comes back, and a frame passes.</summary>
     public void SetMapMatrixReadable(bool readable)
     {
-        _mapMatrix = readable ? MapMatrixAddress : 0;
+        _mapMatrix = readable ? _mapMatrixAddress : 0;
         _frames.Frame();
     }
 
@@ -191,26 +195,26 @@ public sealed class PlacesGame
     public void GoToAnotherScreen()
     {
         LeaveTheOverworld();
-        _memory.Fill(OtherScreenAddress, ScreenLength);
+        _memory.Fill(_otherScreenAddress, ScreenLength);
 
         // A save pointer the overworld would take, so only the events tell this screen apart (D3).
-        _memory.WriteUInt32(OtherScreenAddress + 0x0C, SaveDataAddress);
-        _memory.WriteUInt32(OtherScreenAddress + 0x14, OtherStructureAddress);
-        _memory.WriteUInt32(OtherScreenAddress + 0x1C, LocationAddress);
+        _memory.WriteUInt32(_otherScreenAddress + 0x0C, SaveDataAddress);
+        _memory.WriteUInt32(_otherScreenAddress + 0x14, _otherStructureAddress);
+        _memory.WriteUInt32(_otherScreenAddress + 0x1C, _locationAddress);
         for (uint offset = 0; offset < EventsOffset + 0x10; offset++)
         {
-            _memory.Write(OtherStructureAddress + offset, 0);
+            _memory.Write(_otherStructureAddress + offset, 0);
         }
 
-        _memory.WriteUInt32(OtherStructureAddress + 0x08, 1);
-        RunningScreen.Show(_memory, OtherScreenAddress);
+        _memory.WriteUInt32(_otherStructureAddress + 0x08, 1);
+        RunningScreen.Show(_memory, _otherScreenAddress);
         _frames.Frame();
         _frames.Frame();
     }
 
     public void ComeBack()
     {
-        RunningScreen.Show(_memory, FieldSystemAddress);
+        RunningScreen.Show(_memory, _field.Address);
         _inOverworld = true;
         _frames.Frame();
     }
@@ -235,15 +239,15 @@ public sealed class PlacesGame
             return;
         }
 
-        _memory.WriteUInt32(FieldSystemAddress + 0x0C, SaveDataAddress);
-        _memory.WriteUInt32(FieldSystemAddress + 0x14, MapHeaderDataAddress);
-        _memory.WriteUInt32(FieldSystemAddress + 0x1C, LocationAddress);
-        _memory.WriteUInt32(FieldSystemAddress + 0x2C, _mapMatrix);
-        _memory.WriteUInt32(LocationAddress + 0x00, (uint)_map);
-        _memory.WriteUInt32(LocationAddress + 0x04, 0xFFFFFFFF);
-        _memory.WriteUInt32(LocationAddress + 0x08, (uint)X);
-        _memory.WriteUInt32(LocationAddress + 0x0C, (uint)Z);
-        _memory.WriteUInt32(LocationAddress + 0x10, 0);
+        _memory.WriteUInt32(_field.Address + 0x0C, SaveDataAddress);
+        _memory.WriteUInt32(_field.Address + 0x14, _mapHeaderDataAddress);
+        _memory.WriteUInt32(_field.Address + 0x1C, _locationAddress);
+        _memory.WriteUInt32(_field.Address + 0x2C, _mapMatrix);
+        _memory.WriteUInt32(_locationAddress + 0x00, (uint)_map);
+        _memory.WriteUInt32(_locationAddress + 0x04, 0xFFFFFFFF);
+        _memory.WriteUInt32(_locationAddress + 0x08, (uint)X);
+        _memory.WriteUInt32(_locationAddress + 0x0C, (uint)Z);
+        _memory.WriteUInt32(_locationAddress + 0x10, 0);
     }
 
     private void WriteEvents()
@@ -253,35 +257,35 @@ public sealed class PlacesGame
         var offset = EventsOffset;
         for (var kind = 0; kind < counts.Length; kind++)
         {
-            _memory.WriteUInt32(MapHeaderDataAddress + (4 * (uint)kind), (uint)counts[kind]);
-            _memory.WriteUInt32(MapHeaderDataAddress + offset, (uint)counts[kind]);
+            _memory.WriteUInt32(_mapHeaderDataAddress + (4 * (uint)kind), (uint)counts[kind]);
+            _memory.WriteUInt32(_mapHeaderDataAddress + offset, (uint)counts[kind]);
             offset += 4;
-            _memory.WriteUInt32(MapHeaderDataAddress + 0x10 + (4 * (uint)kind), counts[kind] == 0 ? 0 : MapHeaderDataAddress + offset);
+            _memory.WriteUInt32(_mapHeaderDataAddress + 0x10 + (4 * (uint)kind), counts[kind] == 0 ? 0 : _mapHeaderDataAddress + offset);
             for (var i = 0; i < counts[kind]; i++)
             {
                 for (uint b = 0; b < sizes[kind]; b++)
                 {
-                    _memory.Write(MapHeaderDataAddress + offset + b, FakeMemory.Filler);
+                    _memory.Write(_mapHeaderDataAddress + offset + b, FakeMemory.Filler);
                 }
 
                 if (kind == 1 && i == 0 && _person is { } person)
                 {
-                    _memory.WriteUInt16(MapHeaderDataAddress + offset + ObjectXOffset, (ushort)person.X);
-                    _memory.WriteUInt16(MapHeaderDataAddress + offset + ObjectZOffset, (ushort)person.Z);
+                    _memory.WriteUInt16(_mapHeaderDataAddress + offset + ObjectXOffset, (ushort)person.X);
+                    _memory.WriteUInt16(_mapHeaderDataAddress + offset + ObjectZOffset, (ushort)person.Z);
                 }
 
                 if (kind == 2)
                 {
                     // WarpEvent: x, z, the map it leads to and the door there (2 bytes each).
-                    _memory.WriteUInt16(MapHeaderDataAddress + offset + 0, (ushort)_doors[i].X);
-                    _memory.WriteUInt16(MapHeaderDataAddress + offset + 2, (ushort)_doors[i].Z);
-                    _memory.WriteUInt16(MapHeaderDataAddress + offset + 4, (ushort)_doors[i].Destination);
-                    _memory.WriteUInt16(MapHeaderDataAddress + offset + 6, 0);
+                    _memory.WriteUInt16(_mapHeaderDataAddress + offset + 0, (ushort)_doors[i].X);
+                    _memory.WriteUInt16(_mapHeaderDataAddress + offset + 2, (ushort)_doors[i].Z);
+                    _memory.WriteUInt16(_mapHeaderDataAddress + offset + 4, (ushort)_doors[i].Destination);
+                    _memory.WriteUInt16(_mapHeaderDataAddress + offset + 6, 0);
                 }
 
                 if (kind == DoorKind && !_doorsReadable && i == counts[kind] - 1)
                 {
-                    _memory.Forget(MapHeaderDataAddress + offset + sizes[kind] - 1);
+                    _memory.Forget(_mapHeaderDataAddress + offset + sizes[kind] - 1);
                 }
 
                 offset += sizes[kind];
@@ -294,11 +298,11 @@ public sealed class PlacesGame
     {
         for (uint cell = 0; cell < CellsPerRow * CellsPerRow; cell++)
         {
-            _memory.WriteUInt16(MapMatrixAddress + LandOffset + (2 * cell), OtherLand);
+            _memory.WriteUInt16(_mapMatrixAddress + LandOffset + (2 * cell), OtherLand);
         }
 
-        _memory.WriteUInt16(MapMatrixAddress + LandOffset + (2 * ((22 * CellsPerRow) + 23)), 176);
-        _memory.WriteUInt16(MapMatrixAddress + LandOffset + (2 * ((15 * CellsPerRow) + 28)), 115);
+        _memory.WriteUInt16(_mapMatrixAddress + LandOffset + (2 * ((22 * CellsPerRow) + 23)), 176);
+        _memory.WriteUInt16(_mapMatrixAddress + LandOffset + (2 * ((15 * CellsPerRow) + 28)), 115);
     }
 
     // The page table: each page its id, size and where the body keeps it (4 bytes each), then a checksum and its block.

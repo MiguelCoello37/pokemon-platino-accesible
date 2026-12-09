@@ -18,7 +18,7 @@ public sealed class CategoriesTests
         _memory.WriteRomHeader("CPUS", 0);
         _speech = new FakeSpeech();
         var tool = new ToolSession();
-        _places = new PlacesGame(_memory, new GameFrames(_memory, tool));
+        _places = new PlacesGame(_memory, new GameFrames(_memory, tool), new FieldSystem(_memory));
         _game = GameSession.Start(_memory, new FakeRom(), _speech, new FakeTouchScreen(), "C", "es");
         tool.Game = _game;
     }

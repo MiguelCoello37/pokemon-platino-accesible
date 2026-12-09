@@ -79,8 +79,8 @@ public sealed class BattleSubscreenGame
     // The text box is the first of the battle's windows, the level-up window the second, which isn't there.
     private void WriteTopScreen()
     {
-        _memory.WriteUInt32(BattleAddress + 0x08, TextBoxGame.WindowAddress);
-        _memory.WriteUInt32(TextBoxGame.WindowAddress + 0x10, 0);
+        _memory.WriteUInt32(BattleAddress + 0x08, _game.WindowAddress);
+        _memory.WriteUInt32(_game.WindowAddress + 0x10, 0);
         _memory.WriteUInt32(BattleAddress + 0x30, ContextAddress);
         _memory.WriteUInt32(ContextAddress + 0x150, _turn);
         _memory.WriteUInt32(BattleAddress + 0x244C, _seed);
@@ -103,7 +103,7 @@ public sealed class BattleSubscreenGame
     /// <summary>The level-up window is there: the game waits for ever, with no text printer.</summary>
     public void ShowLevelUpWindow()
     {
-        _memory.WriteUInt32(TextBoxGame.WindowAddress + 0x10, 1);
+        _memory.WriteUInt32(_game.WindowAddress + 0x10, 1);
         _frames.Frame();
     }
 

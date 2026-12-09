@@ -9,8 +9,6 @@ namespace AccessiblePlatinum.Core.Acceptance;
 public sealed class TouchGame
 {
 
-    // Where this fake puts Rowan's structure, inside main RAM and away from the text boxes' and the lists'.
-    private const uint RowanScreenAddress = 0x02114000;
     private const uint ScreenLength = 0x48;
 
     // RowanIntro: heapID (4 bytes) at 0x00, 82 for his screen; state (4 bytes) at 0x0C.
@@ -22,6 +20,7 @@ public sealed class TouchGame
     private const uint StateOpening = 50;
 
     private readonly FakeMemory _memory;
+    private readonly uint _rowanScreenAddress;
     private readonly TextBoxGame _game;
     private readonly GameFrames _frames;
     private uint _state;
@@ -29,6 +28,7 @@ public sealed class TouchGame
     public TouchGame(FakeMemory memory, TextBoxGame game, GameFrames frames)
     {
         _memory = memory;
+        _rowanScreenAddress = memory.Allocate(ScreenLength);
         _game = game;
         _frames = frames;
 
@@ -69,10 +69,10 @@ public sealed class TouchGame
     private void WriteScreen(uint state)
     {
         _state = state;
-        _memory.Fill(RowanScreenAddress, ScreenLength);
+        _memory.Fill(_rowanScreenAddress, ScreenLength);
 
-        _memory.WriteUInt32(RowanScreenAddress + 0x00, RowanHeap);
-        _memory.WriteUInt32(RowanScreenAddress + 0x0C, state);
-        RunningScreen.Show(_memory, RowanScreenAddress);
+        _memory.WriteUInt32(_rowanScreenAddress + 0x00, RowanHeap);
+        _memory.WriteUInt32(_rowanScreenAddress + 0x0C, state);
+        RunningScreen.Show(_memory, _rowanScreenAddress);
     }
 }

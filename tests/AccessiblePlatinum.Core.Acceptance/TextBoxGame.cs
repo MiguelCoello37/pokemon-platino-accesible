@@ -17,15 +17,9 @@ public sealed class TextBoxGame
     // The Spanish Platinum's address (plan core/st-07, section 1).
     private const uint SlotsAddress = 0x021C06E0;
 
-    // Where this fake puts its structures, inside main RAM.
-    private const uint TaskAddress = 0x02100000;
-    private const uint PrinterAddress = 0x02101000;
-    public const uint WindowAddress = 0x02102000;
-    private const uint BgConfigAddress = 0x02103000;
-    private const uint TilemapAddress = 0x02104000;
-    private const uint FirstTextAddress = 0x02200000;
-    private const uint SecondTextAddress = 0x02300000;
     private const int ZerosBeforeText = 4096;
+    private const uint StructureLength = 0x1000;
+    private const uint TextRoom = ZerosBeforeText + 0x1000;
 
     private const ushort Integrity1 = 0xD2EC;
     private const ushort Integrity2 = 0xB6F8;
@@ -53,21 +47,37 @@ public sealed class TextBoxGame
 
     private readonly FakeMemory _memory;
     private readonly GameFrames _frames;
+    private readonly uint _taskAddress;
+    private readonly uint _printerAddress;
+    private readonly uint _bgConfigAddress;
+    private readonly uint _tilemapAddress;
     private readonly List<ushort> _text = new();
     private bool _open;
     private bool _windowWiped;
     private bool _boxDrawn;
     private bool _everDrawn;
     private bool _tilemapFreed;
-    private uint _textAddress = SecondTextAddress;
+    private uint _textAddress;
+    private uint _otherTextAddress;
     private int _stopIndex;
     private int _pointer;
     private byte _state;
+
+    /// <summary>The game's window the text prints into, for the fakes of other screens that share it.</summary>
+    internal uint WindowAddress { get; }
 
     public TextBoxGame(FakeMemory memory, GameFrames frames)
     {
         _memory = memory;
         _frames = frames;
+
+        _taskAddress = memory.Allocate(StructureLength);
+        _printerAddress = memory.Allocate(StructureLength);
+        WindowAddress = memory.Allocate(StructureLength);
+        _bgConfigAddress = memory.Allocate(StructureLength);
+        _tilemapAddress = memory.Allocate(StructureLength);
+        _textAddress = memory.Allocate(TextRoom) + ZerosBeforeText;
+        _otherTextAddress = memory.Allocate(TextRoom) + ZerosBeforeText;
         _frames.Writing += Write;
     }
 
@@ -221,7 +231,7 @@ public sealed class TextBoxGame
         _windowWiped = false;
         DrawTextBox();
         _text.Clear();
-        _textAddress = _textAddress == FirstTextAddress ? SecondTextAddress : FirstTextAddress;
+        (_textAddress, _otherTextAddress) = (_otherTextAddress, _textAddress);
     }
 
     private void DrawTextBox()
@@ -237,7 +247,7 @@ public sealed class TextBoxGame
     {
         for (uint slot = 0; slot < 8; slot++)
         {
-            _memory.WriteUInt32(SlotsAddress + 4 * slot, slot == 0 && _open ? TaskAddress : 0);
+            _memory.WriteUInt32(SlotsAddress + 4 * slot, slot == 0 && _open ? _taskAddress : 0);
         }
 
         if (_everDrawn)
@@ -251,11 +261,11 @@ public sealed class TextBoxGame
             return;
         }
 
-        _memory.WriteUInt32(TaskAddress + 0x10, PrinterAddress);
-        _memory.WriteUInt32(PrinterAddress + 0x00, _textAddress + 8 + 2 * (uint)_pointer);
-        _memory.WriteUInt32(PrinterAddress + 0x04, WindowAddress);
-        _memory.Write(PrinterAddress + 0x28, _state);
-        _memory.Write(PrinterAddress + 0x2C, 0);
+        _memory.WriteUInt32(_taskAddress + 0x10, _printerAddress);
+        _memory.WriteUInt32(_printerAddress + 0x00, _textAddress + 8 + 2 * (uint)_pointer);
+        _memory.WriteUInt32(_printerAddress + 0x04, WindowAddress);
+        _memory.Write(_printerAddress + 0x28, _state);
+        _memory.Write(_printerAddress + 0x2C, 0);
 
         for (uint offset = 1; offset <= ZerosBeforeText; offset++)
         {
@@ -278,7 +288,7 @@ public sealed class TextBoxGame
     private void WriteWindow()
     {
         var fields = new byte[] { Layer, Left, Top, Width, Height, Palette };
-        _memory.WriteUInt32(WindowAddress + 0x00, _windowWiped ? 0 : BgConfigAddress);
+        _memory.WriteUInt32(WindowAddress + 0x00, _windowWiped ? 0 : _bgConfigAddress);
         for (uint i = 0; i < fields.Length; i++)
         {
             _memory.Write(WindowAddress + 0x04 + i, _windowWiped ? (byte)0 : fields[i]);
@@ -291,7 +301,7 @@ public sealed class TextBoxGame
     // A cell of the tilemap: tile + (palette << 12), 2 bytes, at 2 * (32 * top + left). A freed tilemap keeps its old bytes.
     private void WriteLayer()
     {
-        var layer = BgConfigAddress + 0x08 + 0x2Cu * Layer;
+        var layer = _bgConfigAddress + 0x08 + 0x2Cu * Layer;
         // The other fields aren't zero, so a wrong offset for the type doesn't read a plain layer by chance.
         for (uint offset = 0; offset < 0x2C; offset++)
         {
@@ -299,7 +309,7 @@ public sealed class TextBoxGame
         }
 
         _memory.Write(layer + 0x14, 0);
-        _memory.WriteUInt32(layer + 0x00, _tilemapFreed ? 0 : TilemapAddress);
+        _memory.WriteUInt32(layer + 0x00, _tilemapFreed ? 0 : _tilemapAddress);
         if (_tilemapFreed)
         {
             return;
@@ -310,7 +320,7 @@ public sealed class TextBoxGame
             for (uint column = 0; column < Width; column++)
             {
                 var cell = _boxDrawn ? (ushort)((BaseTile + row * Width + column) | (Palette << 12)) : (ushort)0;
-                _memory.WriteUInt16(TilemapAddress + 2 * (32 * (Top + row) + Left + column), cell);
+                _memory.WriteUInt16(_tilemapAddress + 2 * (32 * (Top + row) + Left + column), cell);
             }
         }
     }
