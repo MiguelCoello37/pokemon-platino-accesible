@@ -33,3 +33,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-31-fake-memory-owner](st-31-fake-memory-owner.md) | [ST-31](../../stories/st-31-fake-memory-owner.md) |
 | [st-32-one-way-to-start-a-scenario](st-32-one-way-to-start-a-scenario.md) | [ST-32](../../stories/st-32-one-way-to-start-a-scenario.md) |
 | [st-33-one-battle-fake](st-33-one-battle-fake.md) | [ST-33](../../stories/st-33-one-battle-fake.md) |
+| [st-34-menus-by-registering](st-34-menus-by-registering.md) | [ST-34](../../stories/st-34-menus-by-registering.md) |

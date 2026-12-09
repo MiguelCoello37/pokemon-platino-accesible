@@ -3,10 +3,13 @@ id: ST-34
 state: ready
 holder: tech-lead
 kind: technical
+plan: docs/plans/core/st-34-menus-by-registering.md
 ---
 # ST-34 — A new menu uses the suite's menu steps by being registered
 
 [Docs](../index.md) · [Stories](index.md)
+
+**Plan:** [core](../plans/core/st-34-menus-by-registering.md)
 
 Implements [decision 0004](../architecture/decisions/0004-solid.md), point 3:
 the open/closed principle of the
@@ -26,6 +29,8 @@ Depends on ST-32.
 
 - The speech steps, the tool's window and the way a scenario starts the
   game: [ST-32](st-32-one-way-to-start-a-scenario.md).
+- The moves menu's step that sets the PP left and appears in one sentence:
+  it stays, so two scenarios keep their text (user, 2026-12-09; plan D1).
 
 ## Retro
 
