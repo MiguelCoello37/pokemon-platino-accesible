@@ -45,6 +45,14 @@ public sealed class PlacesGame
     // Entering a door: frames with no overworld before the next map (plan core/st-19, section 1).
     private const int FramesBetweenMaps = 3;
 
+    // MapObjectManager: the room for objects at 0x04 and the array at 0x124; a MapObject is 0x128 bytes. Its fields (docs/implementation/map-objects.md).
+    private const uint ManagerLength = 0x130;
+    private const int ObjectRoom = 16;
+    private const uint ObjectLength = 0x128;
+    private const uint PlayerLocalId = 255;
+    private const uint StatusInUse = 0x1;
+    private const uint StatusHidden = 0x200;
+
     private const uint MapHeaderDataLength = 0x1000;
     private const uint LocationLength = 0x1000;
     private const uint OtherStructureLength = 0x1000;
@@ -56,6 +64,9 @@ public sealed class PlacesGame
     private readonly uint _otherScreenAddress;
     private readonly uint _otherStructureAddress;
     private readonly uint _mapMatrixAddress;
+    private readonly uint _managerAddress;
+    private readonly uint _objectsAddress;
+    private readonly List<FakeObject> _objects = new();
     private readonly FieldSystem _field;
     private readonly SaveData _save;
     private readonly GameFrames _frames;
@@ -63,6 +74,7 @@ public sealed class PlacesGame
     private (int X, int Z)? _person;
     private uint _mapMatrix;
     private bool _doorsReadable = true;
+    private bool _objectsReadable = true;
     private int _map;
     private bool _inOverworld;
 
@@ -74,6 +86,8 @@ public sealed class PlacesGame
         _otherScreenAddress = memory.Allocate(ScreenLength);
         _otherStructureAddress = memory.Allocate(OtherStructureLength);
         _mapMatrixAddress = memory.Allocate(MapMatrixLength);
+        _managerAddress = memory.Allocate(ManagerLength);
+        _objectsAddress = memory.Allocate(ObjectLength * ObjectRoom);
         _mapMatrix = _mapMatrixAddress;
         _field = field;
         _save = save;
@@ -81,6 +95,8 @@ public sealed class PlacesGame
         _frames.Writing += Write;
         WriteGrid();
     }
+
+    public bool InOverworld => _inOverworld;
 
     public int X { get; private set; }
 
@@ -93,6 +109,7 @@ public sealed class PlacesGame
         _doors = doors;
         X = x;
         Z = z;
+        _objects.Clear();
         _memory.Fill(_field.Address, ScreenLength);
 
         RunningScreen.Show(_memory, _field.Address);
@@ -130,6 +147,7 @@ public sealed class PlacesGame
     /// </summary>
     public void Cross(int map, IReadOnlyList<GameDoor> doors, int dx, int dz)
     {
+        _objects.Clear();
         _map = map;
         _doors = doors;
         X += dx;
@@ -230,11 +248,128 @@ public sealed class PlacesGame
         _memory.WriteUInt32(_field.Address + 0x14, _mapHeaderDataAddress);
         _memory.WriteUInt32(_field.Address + 0x1C, _locationAddress);
         _memory.WriteUInt32(_field.Address + 0x2C, _mapMatrix);
+        _memory.WriteUInt32(_field.Address + 0x38, _managerAddress);
+        WriteObjects();
         _memory.WriteUInt32(_locationAddress + 0x00, (uint)_map);
         _memory.WriteUInt32(_locationAddress + 0x04, 0xFFFFFFFF);
         _memory.WriteUInt32(_locationAddress + 0x08, (uint)X);
         _memory.WriteUInt32(_locationAddress + 0x0C, (uint)Z);
         _memory.WriteUInt32(_locationAddress + 0x10, 0);
+    }
+
+    /// <summary>A person or a thing of the map appears at a tile, looking the way (0 up, 1 down, 2 left, 3 right), and a frame passes; its id.</summary>
+    public int AddObject(int looks, int x, int z, int facing, bool shown = true)
+    {
+        var added = new FakeObject(_objects.Count + 1, looks, x, z, facing, shown);
+        _objects.Add(added);
+        _frames.Frame();
+        return added.LocalId;
+    }
+
+    /// <summary>An object walks, and a frame passes.</summary>
+    public void WalkObject(int id, int dx, int dz)
+    {
+        var each = _objects.Single(o => o.LocalId == id);
+        each.X += dx;
+        each.Z += dz;
+        _frames.Frame();
+    }
+
+    /// <summary>An object turns to look a way, and a frame passes.</summary>
+    public void TurnObject(int id, int facing)
+    {
+        _objects.Single(o => o.LocalId == id).Facing = facing;
+        _frames.Frame();
+    }
+
+    /// <summary>The last object's last byte can't be read, or can again, and a frame passes.</summary>
+    public void SetObjectsReadable(bool readable)
+    {
+        _objectsReadable = readable;
+        _frames.Frame();
+    }
+
+    /// <summary>The game stops using an object (its slot is free), and a frame passes.</summary>
+    public void RemoveObject(int id)
+    {
+        _objects.Single(o => o.LocalId == id).InUse = false;
+        _frames.Frame();
+    }
+
+    // The manager: the room for objects and the array; the player first, then the objects, then free slots (status 0).
+    private void WriteObjects()
+    {
+        _memory.WriteUInt32(_managerAddress + 0x04, ObjectRoom);
+        _memory.WriteUInt32(_managerAddress + 0x124, _objectsAddress);
+        WriteObject(0, StatusInUse, PlayerLocalId, 1, 0, 0, X, Z, X, Z);
+        for (var slot = 1; slot < ObjectRoom; slot++)
+        {
+            if (slot - 1 < _objects.Count)
+            {
+                var each = _objects[slot - 1];
+                var status = (each.InUse ? StatusInUse : 0) | (each.Shown ? 0 : StatusHidden);
+                WriteObject(slot, status, (uint)each.LocalId, (uint)_map, each.Looks, each.Facing, each.InitialX, each.InitialZ, each.X, each.Z);
+            }
+            else
+            {
+                _memory.WriteUInt32(_objectsAddress + (ObjectLength * (uint)slot), 0);
+            }
+        }
+
+        var last = _objectsAddress + (ObjectLength * (ObjectRoom - 1)) + 0x6F;
+        if (_objectsReadable)
+        {
+            _memory.Write(last, FakeMemory.Filler);
+        }
+        else
+        {
+            _memory.Forget(last);
+        }
+    }
+
+    private void WriteObject(int slot, uint status, uint localId, uint map, int looks, int facing, int initialX, int initialZ, int x, int z)
+    {
+        var address = _objectsAddress + (ObjectLength * (uint)slot);
+        _memory.WriteUInt32(address + 0x00, status);
+        _memory.WriteUInt32(address + 0x08, localId);
+        _memory.WriteUInt32(address + 0x0C, map);
+        _memory.WriteUInt32(address + 0x10, (uint)looks);
+        _memory.WriteUInt32(address + 0x28, (uint)facing);
+        _memory.WriteUInt32(address + 0x4C, (uint)initialX);
+        _memory.WriteUInt32(address + 0x54, (uint)initialZ);
+        _memory.WriteUInt32(address + 0x64, (uint)x);
+        _memory.WriteUInt32(address + 0x6C, (uint)z);
+    }
+
+    private sealed class FakeObject
+    {
+        public FakeObject(int localId, int looks, int x, int z, int facing, bool shown)
+        {
+            LocalId = localId;
+            Looks = looks;
+            InitialX = X = x;
+            InitialZ = Z = z;
+            Facing = facing;
+            Shown = shown;
+        }
+
+        public int LocalId { get; }
+
+        public int Looks { get; }
+
+        public int InitialX { get; }
+
+        public int InitialZ { get; }
+
+        public int X { get; set; }
+
+        public int Z { get; set; }
+
+        public int Facing { get; set; }
+
+        public bool Shown { get; }
+
+        public bool InUse { get; set; } = true;
     }
 
     private void WriteEvents()

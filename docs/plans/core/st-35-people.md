@@ -120,14 +120,14 @@ a `Place` with moving tiles.
 - [x] 2 — Refactor, green: `PlaceKind`/`PlaceKey`/`PlaceSpeech` → `PointKind`/`PointKey`/`PointSpeech`,
   `IPointOfInterest`, `Steps` out of `PlaceSentence`, `PointsOfMap`. Glossary: "point of interest". No behaviour
   changes; every test green.
-- [ ] 3 — Scenarios red: remove `@pending` from `people.feature` and update the seven `categories.feature`
+- [x] 3 — Scenarios red: remove `@pending` from `people.feature` and update the seven `categories.feature`
   scenarios; add the fake map objects and the steps. Red for the right reason ("Personas" doesn't exist).
-- [ ] 4 — `Overworld`/`OverworldView` read the map objects (unit tests first).
-- [ ] 5 — `Looks`, `ReviewedPeople`, `PersonNameId`/`PersonNames` (Spanish and English), species bank in
+- [x] 4 — `Overworld`/`OverworldView` read the map objects (unit tests first).
+- [x] 5 — `Looks`, `ReviewedPeople`, `PersonNameId`/`PersonNames` (Spanish and English), species bank in
   `RomVersion`; unit tests.
-- [ ] 6 — `PeopleOfMap`, `Person`, `PersonSentence`, numbering; `Category.People`; `GameSpeech` wiring. Scenarios
+- [x] 6 — `PeopleOfMap`, `Person`, `PersonSentence`, numbering; `Category.People`; `GameSpeech` wiring. Scenarios
   green.
-- [ ] 7 — The reviewed names, proposed from the Spanish trainer classes ("Joven", "Chica", "Montañero",
+- [x] 7 — The reviewed names, proposed from the Spanish trainer classes ("Joven", "Chica", "Montañero",
   "Criapokémon", "Científico"…), for the user to check by ear (AC 10, 11).
 
 ## 7. Open questions
@@ -164,6 +164,23 @@ a `Place` with moving tiles.
   `Sentence(player tile, naming)`: each point already knows its tile and its words, and `PointSpeech` needs only
   the sentence. `PlacesOfMap` stays and `PointsOfMap` wraps it. The glossary's "place" no longer lists "point of
   interest" among the words to avoid.
+- **Step 3.** The `@pending` tag stays on `people.feature` until the close commit (delivery.md §3.2), so the story's
+  scenarios run with `ACCESSIBLE_PLATINUM_RUN_PENDING=1`. No separate red run was made: the steps and the core were written
+  together, so that the scenarios were seen green, not red (see the retro). The scenarios that say "the map has a girl …
+  and no other person" stand on Lake Verity (a map with no connections, within the reviewed ones, D4) made up with the
+  doors the scenario names: the made-up town of the other categories scenarios, Canalave City, is beyond Jubilife City, where
+  the girl would be "Persona". `the player has chosen the category` shows an empty map first when none is shown, since
+  the Background chooses before any map is. The categories scenarios changed are the delta's seven and an eighth, "The
+  category keys say the memory can't be read", which pressed Shift+J to reach "Lugares".
+- **Steps 4-6.** As designed. `Person` gets its words from a `PersonSentence`, built by `PointSpeech` with the
+  `SpeciesWords` of `GameSpeech`; `PeopleOfMap` numbers by a `PersonCall` (species, looks name, kind), so two people with the
+  same name are numbered, wherever the name comes from. `Looks.Of` decides thing, Pokémon, rival or person; its tables
+  (things, species) and `PersonLooks` (a person's reviewed name by looks) are data. `PointsOfMap` also fails on unreadable
+  map objects (D6). Unit tests: `PeopleTests` (things, looks of a person, objects not shown or not in use, unreadable
+  objects).
+- **Step 7.** The names are in `PersonNames` (generated from a table of looks, Spanish and English); the person looks with
+  no name there say "Persona". They are proposals to correct by ear (AC 10), and the species bank 412 is the
+  decompilation's: neither AC 10 nor AC 11 is checked yet.
 
 ## 10. Review
 

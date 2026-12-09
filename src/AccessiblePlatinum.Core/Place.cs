@@ -3,11 +3,12 @@ using System.Linq;
 
 namespace AccessiblePlatinum.Core;
 
-/// <summary>Whether a place is entered through a door or by walking into the next map (ST-25).</summary>
+/// <summary>What a point of interest is: a place entered through a door (ST-19), a connection walked into (ST-25) or a person (ST-35).</summary>
 internal enum PointKind
 {
     Door,
     Connection,
+    Person,
 }
 
 /// <summary>

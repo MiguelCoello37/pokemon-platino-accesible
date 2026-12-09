@@ -28,7 +28,7 @@ internal sealed class GameSpeech
         _movesMenu = new MovesMenuSpeech(memory, addresses, new MoveWords(rom, version.Rom, words), speech, language);
         _actionsMenu = new ActionsMenuSpeech(memory, addresses, new ActionWords(words, version.Rom.BattleTexts), speech, language);
         _bag = new BagSpeech(memory, addresses, new ItemWords(words, version.Rom.ItemTexts), speech, language);
-        _places = new PointSpeech(memory, addresses, speech, language);
+        _places = new PointSpeech(memory, addresses, new SpeciesWords(words, version.Rom.SpeciesNamesBank), speech, language);
         _opposing = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Opposing);
         _player = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Player);
         _presses = new NewPresses(memory, addresses);

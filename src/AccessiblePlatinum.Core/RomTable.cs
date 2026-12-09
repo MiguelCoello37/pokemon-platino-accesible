@@ -7,13 +7,14 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 public sealed class RomTable
 {
-    public RomTable(int textsFile, int moveDataFile, int moveNamesBank, int typeNamesBank, BattleTexts battleTexts, ItemTexts itemTexts)
+    public RomTable(int textsFile, int moveDataFile, int moveNamesBank, int typeNamesBank, int speciesNamesBank, BattleTexts battleTexts, ItemTexts itemTexts)
     {
         ItemTexts = itemTexts;
         TextsFile = textsFile;
         MoveDataFile = moveDataFile;
         MoveNamesBank = moveNamesBank;
         TypeNamesBank = typeNamesBank;
+        SpeciesNamesBank = speciesNamesBank;
         BattleTexts = battleTexts;
     }
 
@@ -28,6 +29,9 @@ public sealed class RomTable
 
     /// <summary>The bank of the types' names, by type.</summary>
     public int TypeNamesBank { get; }
+
+    /// <summary>The bank of the species' names, by species number.</summary>
+    public int SpeciesNamesBank { get; }
 
     /// <summary>The battle menus' words.</summary>
     public BattleTexts BattleTexts { get; }

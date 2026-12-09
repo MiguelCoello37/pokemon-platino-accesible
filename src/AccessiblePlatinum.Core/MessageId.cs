@@ -53,10 +53,22 @@ public enum MessageId
     StepsDown,
     Here,
     NoPlaces,
+
+    NoPeople,
     NoConnections,
     AllCategory,
     ConnectionsCategory,
     PlacesCategory,
+
+    PeopleCategory,
+
+    LookingUp,
+
+    LookingDown,
+
+    LookingLeft,
+
+    LookingRight,
     NotNow,
 
     /// <summary>Arguments: a move's name and its type's name, as the game writes them; its PP left and maximum.</summary>

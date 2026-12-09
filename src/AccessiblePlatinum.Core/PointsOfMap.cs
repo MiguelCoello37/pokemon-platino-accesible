@@ -4,18 +4,19 @@ using System.Linq;
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
-/// Every point of interest of the view's map, in every category: the one module that knows which
-/// kinds there are, so a new kind adds a line here. Null when a part of the map's memory can't be read.
+/// Every point of interest of the view's map, in every category: the one module that knows which kinds there
+/// are, so a new kind adds a line here. Null when a part of the map's memory can't be read: a part missing would
+/// make the list wrong without saying so (plan core/st-35, D6).
 /// </summary>
 internal static class PointsOfMap
 {
-    public static IReadOnlyList<IPointOfInterest>? Read(OverworldView view)
+    public static IReadOnlyList<IPointOfInterest>? Read(OverworldView view, PersonSentence people)
     {
-        if (PlacesOfMap.Read(view) is not { } places)
+        if (PlacesOfMap.Read(view) is not { } places || PeopleOfMap.Read(view, people) is not { } persons)
         {
             return null;
         }
 
-        return places.Cast<IPointOfInterest>().ToList();
+        return places.Cast<IPointOfInterest>().Concat(persons).ToList();
     }
 }

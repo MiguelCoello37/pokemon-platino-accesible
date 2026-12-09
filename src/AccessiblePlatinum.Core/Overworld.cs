@@ -10,13 +10,14 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal static class Overworld
 {
-    // FieldSystem: the saved game, the map's events, the location and the map matrix (pointers; the
-    // last, plan core/st-25, section 1).
+    // FieldSystem: the saved game, the map's events, the location, the map matrix and the map objects manager (pointers; the
+    // last two, plan core/st-25, section 1, and core/st-35, section 1).
     private const uint SaveDataOffset = 0x0C;
     private const int MapHeaderDataOffset = 0x14 - (int)SaveDataOffset;
     private const int LocationOffset = 0x1C - (int)SaveDataOffset;
     private const int MapMatrixOffset = 0x2C - (int)SaveDataOffset;
-    private const int FieldSystemPointersLength = 0x30 - (int)SaveDataOffset;
+    private const int MapObjectManagerOffset = 0x38 - (int)SaveDataOffset;
+    private const int FieldSystemPointersLength = 0x3C - (int)SaveDataOffset;
 
     // Location: the map and the player's tile (4 bytes each).
     private const int MapOffset = 0x00;
@@ -67,7 +68,8 @@ internal static class Overworld
         var saveData = LittleEndian.UInt32(pointers, 0);
         var mapHeaderData = LittleEndian.UInt32(pointers, MapHeaderDataOffset);
         var location = LittleEndian.UInt32(pointers, LocationOffset);
-        if (!MainRam.Contains(saveData) || !MainRam.Contains(location) || !MainRam.Contains(mapHeaderData))
+        var mapObjects = LittleEndian.UInt32(pointers, MapObjectManagerOffset);
+        if (!MainRam.Contains(saveData) || !MainRam.Contains(location) || !MainRam.Contains(mapHeaderData) || !MainRam.Contains(mapObjects))
         {
             return true;
         }
@@ -87,6 +89,7 @@ internal static class Overworld
                 found.Address,
                 found.Count,
                 LittleEndian.UInt32(pointers, MapMatrixOffset),
+                mapObjects,
                 new SavedGame(memory, saveData));
         }
 

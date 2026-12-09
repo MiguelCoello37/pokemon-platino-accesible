@@ -50,7 +50,13 @@ public sealed class SaveData
         }
     }
 
-    public void SetPlayerGender(bool isGirl) => _memory.Write(Address + BodyOffset + PlayerPageLocation + GenderOffset, (byte)(isGirl ? 1 : 0));
+    public bool PlayerIsGirl { get; private set; }
+
+    public void SetPlayerGender(bool isGirl)
+    {
+        PlayerIsGirl = isGirl;
+        _memory.Write(Address + BodyOffset + PlayerPageLocation + GenderOffset, (byte)(isGirl ? 1 : 0));
+    }
 
     // The page table: each page its id, size and where the body keeps it (4 bytes each), then a checksum and its block.
     private void WritePageInfo(uint offset, uint page, uint location)

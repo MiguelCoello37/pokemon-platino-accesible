@@ -14,16 +14,18 @@ internal sealed class PointSpeech
     private readonly AddressTable _addresses;
     private readonly ISpeech _speech;
     private readonly string _language;
+    private readonly PersonSentence _people;
     private uint? _map;
     private PointKey? _selected;
     private Category _category = Category.All;
 
-    public PointSpeech(IMemory memory, AddressTable addresses, ISpeech speech, string language)
+    public PointSpeech(IMemory memory, AddressTable addresses, SpeciesWords species, ISpeech speech, string language)
     {
         _memory = memory;
         _addresses = addresses;
         _speech = speech;
         _language = language;
+        _people = new PersonSentence(species);
     }
 
     /// <summary>Looks at the game after a frame: another map, in the overworld, leaves no place selected. Says nothing.</summary>
@@ -115,7 +117,7 @@ internal sealed class PointSpeech
         }
 
         Follow(read);
-        if (PointsOfMap.Read(read) is not { } found)
+        if (PointsOfMap.Read(read, _people) is not { } found)
         {
             refusal = Messages.Text(MessageId.MemoryUnreadable, _language);
             return false;

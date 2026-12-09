@@ -16,7 +16,7 @@ public sealed class PlacesSteps
 
     // A building of a made-up map, and where its door is: "a Poké Mart 5 steps up", "a house 5 steps right and 5 steps up".
     private const string Building = @"a (?:Pokémon Center|Poké Mart|house) " + Where;
-    private const string Where = @"\d+ steps? (?:up|down|left|right)(?: and \d+ steps? (?:up|down))?";
+    internal const string Where = @"\d+ steps? (?:up|down|left|right)(?: and \d+ steps? (?:up|down))?";
 
     // The steps a place is said with, in the player's Spanish game.
     private const string StepsPattern = @"(?:, \d+ a la (?:izquierda|derecha))?(?:, \d+ (?:arriba|abajo))?|, aquí";
@@ -85,6 +85,8 @@ public sealed class PlacesSteps
     // their doors lead to buildings whose names the scenarios hear, such as "Casa".
     private static readonly Dictionary<string, (string Map, Dictionary<string, string> Buildings)> MadeUpTowns = new()
     {
+        // Lake Verity has no connections and is within the maps whose people have reviewed names (plan core/st-35, D4).
+        ["people"] = ("LAKE_VERITY", new() { ["a Pokémon Center"] = "JUBILIFE_CITY_POKECENTER_1F", ["a Poké Mart"] = "JUBILIFE_CITY_MART", ["a house"] = "JUBILIFE_CITY_SOUTH_HOUSE_1F" }),
         ["first"] = ("CANALAVE_CITY", new() { ["a Pokémon Center"] = "JUBILIFE_CITY_POKECENTER_1F", ["a Poké Mart"] = "JUBILIFE_CITY_MART", ["a house"] = "JUBILIFE_CITY_SOUTH_HOUSE_1F" }),
         ["second"] = ("VEILSTONE_CITY", new() { ["a Pokémon Center"] = "SANDGEM_TOWN_POKECENTER_1F", ["a Poké Mart"] = "SANDGEM_TOWN_MART", ["a house"] = "SANDGEM_TOWN_HOUSE" }),
     };
@@ -170,6 +172,15 @@ public sealed class PlacesSteps
         foreach (var key in keys.Split(", "))
         {
             Press(key, held: false);
+        }
+    }
+
+    [When(@"^the player walks (\d+) steps? right$")]
+    public void WhenThePlayerWalksRight(int steps)
+    {
+        for (var i = 0; i < steps; i++)
+        {
+            _places.Step(1, 0);
         }
     }
 
@@ -286,7 +297,7 @@ public sealed class PlacesSteps
     private static string NameOf(string heard) => Regex.Replace(heard, $"(?:{StepsPattern})$", string.Empty);
 
     // "5 steps left and 3 steps up": from the player to the door.
-    private static (int Dx, int Dz) Offset(string where)
+    internal static (int Dx, int Dz) Offset(string where)
     {
         if (where == "where the player stands")
         {
@@ -324,7 +335,7 @@ public sealed class PlacesSteps
         return ((name, GameDoors.Maps[name].Number), doors);
     }
 
-    private void ShowMadeUp(string town, IEnumerable<(string Building, int Dx, int Dz)> buildings)
+    internal void ShowMadeUp(string town, IEnumerable<(string Building, int Dx, int Dz)> buildings)
     {
         var (map, doors) = MadeUp(town, buildings);
         _map = map.Name;
@@ -332,13 +343,13 @@ public sealed class PlacesSteps
         _places.Show(map.Number, doors, MadeUpX, MadeUpZ);
     }
 
-    private void ShowReal(string map, int x, int z)
+    internal void ShowReal(string map, int x, int z)
     {
         _map = map;
         _places.Show(GameDoors.Maps[map].Number, GameDoors.Maps[map].Doors, x, z);
     }
 
-    private void Press(string key, bool held)
+    internal void Press(string key, bool held)
     {
         var shortcut = key switch
         {
