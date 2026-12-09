@@ -3,10 +3,13 @@ id: ST-33
 state: ready
 holder: tech-lead
 kind: technical
+plan: docs/plans/core/st-33-one-battle-fake.md
 ---
 # ST-33 — The acceptance suite's battle is written by one fake
 
 [Docs](../index.md) · [Stories](index.md)
+
+**Plan:** [core](../plans/core/st-33-one-battle-fake.md)
 
 Implements [decision 0004](../architecture/decisions/0004-solid.md), point 3:
 the single-responsibility principle of the
