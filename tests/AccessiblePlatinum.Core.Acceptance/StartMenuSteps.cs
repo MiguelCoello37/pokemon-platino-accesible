@@ -24,10 +24,6 @@ public sealed class StartMenuSteps
     public void WhenTheStartMenuAppears(string first, string second, string third, string fourth, string selected) =>
         Appear(new[] { first, second, third, fourth }, selected, keepPage: false);
 
-    [Given("the start menu appears with {string} selected and the page still on screen")]
-    public void GivenTheStartMenuAppearsOverThePage(string selected) =>
-        Appear(new[] { "Mapa", "Mochila", "Ajustes", "Volver" }, selected, keepPage: true);
-
     [Given("the player's name is {string}")]
     public void GivenThePlayersName(string name) => _playerName = name;
 
@@ -48,10 +44,6 @@ public sealed class StartMenuSteps
 
     [When("the player leaves that screen and the start menu appears again with {string} selected")]
     public void WhenThePlayerComesBack(string selected) => _startMenu.ComeBack(_startMenu.IndexOf(selected));
-
-    [Given("the player presses {word} and the start menu closes")]
-    [When("the player presses {word} and the start menu closes")]
-    public void WhenThePlayerClosesTheStartMenu(string key) => _startMenu.Close(Pad.Button(key));
 
     private void Appear(string[] texts, string selected, bool keepPage)
     {

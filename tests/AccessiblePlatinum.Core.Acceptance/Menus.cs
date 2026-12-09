@@ -1,0 +1,40 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace AccessiblePlatinum.Core.Acceptance;
+
+/// <summary>
+/// The menus the suite's menu steps act on, by the name the scenarios give them.
+/// Registering a menu is one entry in the table and its name in <see cref="Pattern"/>.
+/// </summary>
+public sealed class Menus
+{
+    /// <summary>The names of the table, as the parameter type of the steps matches them.</summary>
+    public const string Pattern = "(start menu|overworld's Yes/No|Bag|list|actions menu|moves menu)";
+
+    private const string List = "list";
+
+    private readonly IReadOnlyDictionary<string, IMenuGame> _table;
+
+    public Menus(StartMenuGame startMenu, OverworldYesNoGame yesNo, BagGame bag, ListGame list, ActionsMenuGame actionsMenu, MovesMenuGame movesMenu)
+    {
+        _table = new Dictionary<string, IMenuGame>
+        {
+            ["start menu"] = startMenu,
+            ["overworld's Yes/No"] = yesNo,
+            ["Bag"] = bag,
+            [List] = list,
+            ["actions menu"] = actionsMenu,
+            ["moves menu"] = movesMenu,
+        };
+    }
+
+    public IEnumerable<string> Names => _table.Keys;
+
+    public IMenuGame Named(string name) =>
+        _table.TryGetValue(name, out var menu) ? menu : throw new ArgumentException($"No menu is registered as \"{name}\"");
+
+    /// <summary>The menu on screen; the list when none is.</summary>
+    public IMenuGame OnScreen => _table.Values.FirstOrDefault(menu => menu.IsOnScreen) ?? _table[List];
+}

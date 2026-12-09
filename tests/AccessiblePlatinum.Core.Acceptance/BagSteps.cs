@@ -150,8 +150,4 @@ public sealed class BagSteps
 
     [When("the player presses B and the list comes back with {string} selected")]
     public void WhenTheListComesBack(string item) => _bag.ListComesBack();
-
-    [Given("the player presses B and the Bag closes")]
-    [When("the player presses B and the Bag closes")]
-    public void WhenTheBagCloses() => _bag.Close(Pad.B);
 }

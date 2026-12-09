@@ -6,7 +6,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// A battle's actions menu as the game opens, moves and closes it. Its words go in
 /// the cartridge. Plain numbers, as in every fake (plan core/st-21, section 1).
 /// </summary>
-public sealed class ActionsMenuGame
+public sealed class ActionsMenuGame : IMenuGame
 {
     // A menu later in the battle than the first one's: that one has only the top option.
     private const byte ActionsMenu = 3;
@@ -32,6 +32,9 @@ public sealed class ActionsMenuGame
         _frames = frames;
     }
 
+    /// <summary>Whether the menu is on screen, as far as the scenario has gone.</summary>
+    public bool IsOnScreen { get; private set; }
+
     /// <summary>The place the game shows selected; null when none.</summary>
     public string? Selected { get; private set; }
 
@@ -53,8 +56,14 @@ public sealed class ActionsMenuGame
     }
 
     /// <summary>The menu opens with nothing selected, and some frames later the game shows `place` by itself.</summary>
-    public void Appear(string place, bool keepPage)
+    public void Appear(string? place, bool keepPage)
     {
+        if (place is null)
+        {
+            AppearWithNothingSelected();
+            return;
+        }
+
         Open(showsByItself: true, keepPage);
         Select(place);
         _frames.Frame();
@@ -71,6 +80,7 @@ public sealed class ActionsMenuGame
     {
         FakeMoveWords.Write(_rom, [], _words);
         _subscreen.Start(keepPage);
+        IsOnScreen = true;
         Selected = null;
         _subscreen.Write(ActionsMenu, cursor: null, showsByItself, _goBackButton);
         for (var frame = 0; frame < FramesBeforeTheSelection; frame++)
@@ -88,6 +98,17 @@ public sealed class ActionsMenuGame
         _frames.Frame();
     }
 
+    /// <summary>Choosing with A, the only button that closes it.</summary>
+    public void Close(ushort button)
+    {
+        if (button != Pad.A)
+        {
+            throw new System.ArgumentException("The actions menu closes only by choosing, with A");
+        }
+
+        Choose();
+    }
+
     /// <summary>Choosing: the cursor is cleared in the frame of the press, and some frames later the menu goes.</summary>
     public void Choose()
     {
@@ -99,6 +120,7 @@ public sealed class ActionsMenuGame
         _frames.ReleaseButtons();
         _subscreen.Write(menu: 0, cursor: null);
         _frames.Frame();
+        IsOnScreen = false;
     }
 
     public void Frame() => _frames.Frame();

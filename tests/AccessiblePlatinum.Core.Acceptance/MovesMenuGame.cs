@@ -7,7 +7,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// A battle's moves menu as the game keeps it: the battle's touch screen also holds
 /// the moves and their PP. The moves' words go in the cartridge. Plain numbers, as in every fake (plan core/st-20, section 1).
 /// </summary>
-public sealed class MovesMenuGame
+public sealed class MovesMenuGame : IMenuGame
 {
     /// <summary>The option of the button to go back, after the four slots.</summary>
     public const int GoBack = 4;
@@ -38,6 +38,17 @@ public sealed class MovesMenuGame
         _frames = frames;
     }
 
+    private static readonly string[] Names = ["top left", "top right", "bottom left", "bottom right", "go back"];
+
+    /// <summary>Whether the menu is on screen, as far as the scenario has gone.</summary>
+    public bool IsOnScreen { get; private set; }
+
+    string? IMenuGame.Selected => Selected is { } option ? Names[option] : null;
+
+    void IMenuGame.Appear(string? selected, bool keepPage) => Appear(selected is null ? null : Option(selected), keepPage);
+
+    void IMenuGame.Press(ushort button, string selected) => Press(button, Option(selected));
+
     public static int Option(string name) => name switch
     {
         "top left" => 0,
@@ -62,6 +73,7 @@ public sealed class MovesMenuGame
     {
         WriteWords();
         _subscreen.Start(keepPage);
+        IsOnScreen = true;
         WriteSubscreen(ActionsMenu, cursor: null);
         _frames.Frame();
         WriteSubscreen(MovesMenu, cursor: null);
@@ -93,6 +105,7 @@ public sealed class MovesMenuGame
         _frames.SetButtons(0, button, 0);
         _frames.Frame();
         _frames.ReleaseButtons();
+        IsOnScreen = false;
     }
 
     public void Frame() => _frames.Frame();

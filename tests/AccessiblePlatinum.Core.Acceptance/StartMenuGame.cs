@@ -170,6 +170,21 @@ public sealed class StartMenuGame : IMenuGame
         IsOnScreen = true;
     }
 
+    /// <summary>The menu with the four options scenarios use, the selected one by name.</summary>
+    public void Appear(string? selected, bool keepPage)
+    {
+        var texts = new[] { "Mapa", "Mochila", "Ajustes", "Volver" };
+        var index = selected is null ? -1 : Array.IndexOf(texts, selected);
+        if (index < 0)
+        {
+            throw new ArgumentException($"The start menu can't appear with {(selected is null ? "nothing" : $"\"{selected}\"")} selected");
+        }
+
+        Appear(texts.Select((text, i) => (text, (byte)i)).ToList(), index, keepPage);
+    }
+
+    public void Press(ushort button, string selected) => Press(button, IndexOf(selected));
+
     public int IndexOf(string option)
     {
         for (var i = 0; i < _options.Count; i++)

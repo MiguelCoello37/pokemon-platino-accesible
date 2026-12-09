@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using NUnit.Framework;
 using Reqnroll;
 
@@ -11,18 +10,13 @@ public sealed class ListSteps
     private readonly TextBoxGame _game;
     private readonly ListGame _list;
     private readonly ToolSession _tool;
-    private readonly IMenuGame[] _menus;
 
-    public ListSteps(TextBoxGame game, ListGame list, ToolSession tool, StartMenuGame startMenu, OverworldYesNoGame yesNo, BagGame bag)
+    public ListSteps(TextBoxGame game, ListGame list, ToolSession tool)
     {
         _game = game;
         _list = list;
         _tool = tool;
-        _menus = new IMenuGame[] { startMenu, yesNo, bag, list };
     }
-
-    // The start menu, the lists and the overworld's Yes/No move the same way: these steps act on whichever is on screen.
-    private IMenuGame MenuOnScreen => _menus.FirstOrDefault(menu => menu.IsOnScreen) ?? _list;
 
     // The tool's window then shows what the session says after the list appears.
     [Given("a list appears with the options {string} and {string}, with {string} selected")]
@@ -40,14 +34,6 @@ public sealed class ListSteps
         _game.FinishWriting();
     }
 
-    [Given("the player presses {word} and {string} is selected")]
-    [When("the player presses {word} and {string} is selected")]
-    public void WhenThePlayerMovesTheSelection(string key, string selected) =>
-        MenuOnScreen.Press(Pad.Button(key), MenuOnScreen.IndexOf(selected));
-
-    [When("the player presses {word} and the selection doesn't move")]
-    public void WhenThePlayerPressesPastTheEnd(string key) =>
-        MenuOnScreen.Press(Pad.Button(key), MenuOnScreen.IndexOf(MenuOnScreen.Selected));
     [When("the player presses down, {string} is selected and the player keeps holding down")]
     public void WhenThePlayerHoldsDown(string selected)
     {

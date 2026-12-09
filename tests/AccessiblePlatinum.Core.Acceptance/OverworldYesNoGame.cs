@@ -125,6 +125,20 @@ public sealed class OverworldYesNoGame : IMenuGame
         }
     }
 
+    public void Appear(string? selected, bool keepPage)
+    {
+        if (keepPage || selected is null)
+        {
+            throw new ArgumentException("The Yes/No appears under the question, with an option selected");
+        }
+
+        Appear(_options, IndexOf(selected));
+    }
+
+    public void Press(ushort button, string selected) => Press(button, IndexOf(selected));
+
+    public void Close(ushort button) => Answer(button, page: null);
+
     public int IndexOf(string option)
     {
         var index = _options.ToList().IndexOf(option);

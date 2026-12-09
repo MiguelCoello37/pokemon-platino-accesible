@@ -50,9 +50,6 @@ public sealed class BattleTextSteps
         _textBox.StartPage(TextBoxGame.Page(page), written: 1);
     }
 
-    [When("the player moves down and the game selects {string} in the actions menu")]
-    public void WhenThePlayerMovesDown(string place) => _actionsMenu.Press(Pad.Down, place);
-
     [When("the player chooses the option and the game starts the page {string}")]
     public void WhenThePlayerChoosesAndTheGameStarts(string page)
     {

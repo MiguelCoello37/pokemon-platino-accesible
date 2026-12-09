@@ -152,18 +152,18 @@ except the PP one (D1).
 
 ## 6. Steps
 
-- [ ] Step 1 — `IMenuGame` with the four things; the four menus that implement
+- [x] Step 1 — `IMenuGame` with the four things; the four menus that implement
   it today follow (`Press` by name, `Appear`, `Close`); `ListSteps` unchanged in
   behaviour. Green.
-- [ ] Step 2 — `Menus` with the table, the `{menu}` parameter type and its NUnit
+- [x] Step 2 — `Menus` with the table, the `{menu}` parameter type and its NUnit
   test; `MenuSteps` takes the two moving and staying-put steps from `ListSteps`.
   Green.
-- [ ] Step 3 — `ActionsMenuGame` implements `IMenuGame` and registers; its
+- [x] Step 3 — `ActionsMenuGame` implements `IMenuGame` and registers; its
   appearing, moving, staying-put and closing steps go, and `BattleTextSteps`'
   moving step goes. Green.
-- [ ] Step 4 — `MovesMenuGame` implements it explicitly and registers; its
+- [x] Step 4 — `MovesMenuGame` implements it explicitly and registers; its
   steps go except the PP one, which calls `Appear`. Green.
-- [ ] Step 5 — the start menu's and the Bag's closing steps go to the generic
+- [x] Step 5 — the start menu's and the Bag's closing steps go to the generic
   one. Green, `git diff --stat tests/features` empty, `grep` of section 5.
 
 ## 7. Open questions
@@ -186,6 +186,21 @@ None.
   menu's own step (tech lead).
 
 ## 9. Implementation
+
+Followed as planned, with these deviations:
+
+- **The parameter type** works with `[StepArgumentTransformation(Menus.Pattern, Name = "menu")]`, no fallback needed.
+  Its pattern is one capturing group (`(a|b|…)`): Reqnroll passes the transformation the group's text, and with
+  no group the call fails with a parameter-count mismatch.
+- **The five steps landed together**, not one by one: the build was red until `ListSteps` lost the two moving steps
+  and the interface lost `IndexOf`, so the commit holds steps 1-5.
+- **Lists, the Yes/No and the Bag** implement `Appear(string?, bool)` re-appearing with the options they already
+  hold, and refuse (`ArgumentException`) a page kept on screen or nothing selected. The Yes/No's `Close` is its
+  answer with no more text; the list's is `Choose`.
+- **The start menu's** over-the-page appearing step went to the generic one (its fake defaults to the four options).
+  Its appearing step with the options named stays (it sets data).
+- **`ActionsMenuGame.Close`** accepts only A (choosing), the one thing that closes it.
+- `Menus.OnScreen` is the first registered menu on screen, in table order, then the list.
 
 ## 10. Review
 

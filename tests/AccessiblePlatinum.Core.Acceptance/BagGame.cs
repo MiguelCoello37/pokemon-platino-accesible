@@ -134,6 +134,18 @@ public sealed class BagGame : IMenuGame
     /// <summary>The pocket the Bag is on.</summary>
     public int Pocket => _pocket;
 
+    public void Appear(string? selected, bool keepPage)
+    {
+        if (keepPage || selected is null)
+        {
+            throw new ArgumentException("The Bag appears with an option selected, with no page");
+        }
+
+        Appear(_pocket, IndexOf(selected));
+    }
+
+    public void Press(ushort button, string selected) => Press(button, IndexOf(selected));
+
     public int IndexOf(string option) => IndexOf(_pocket, option);
 
     public int IndexOf(int pocket, string option) => option == CloseEntry
