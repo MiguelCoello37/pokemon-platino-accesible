@@ -32,7 +32,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-27](st-27-bag-items.md) — Hear the items of the Bag | functional | implemented |
 | [ST-22](st-22-battle-text.md) — Hear what happens in a battle | functional | implemented |
 | [ST-18](st-18-overworld-yes-no.md) — Hear the Yes/No of saving and of conversations | functional | implemented |
-| [ST-35](st-35-people.md) — Find the people of the map with J and L | functional | planned |
+| [ST-35](st-35-people.md) — Find the people of the map with J and L | functional | in progress |
 | [ST-36](st-36-map-items.md) — Find the Poké Balls on the ground of the map with J and L | functional | ready |
 | [ST-37](st-37-obstacles.md) — Find the trees to cut and the rocks of the map with J and L | functional | ready |
 | [ST-38](st-38-signs.md) — Find the signs and mailboxes of the map with J and L | functional | ready |

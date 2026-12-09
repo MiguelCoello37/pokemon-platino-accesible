@@ -1,6 +1,6 @@
 ---
 id: ST-35
-state: planned
+state: in progress
 scenarios: tests/features/people.feature, tests/features/categories.feature
 plan: docs/plans/core/st-35-people.md
 ---
