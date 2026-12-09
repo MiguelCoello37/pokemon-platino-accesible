@@ -7,20 +7,21 @@ tool and the launcher don't change (J, K, L and Shift+J, K, L already reach `Gam
 
 ## 1. Current state
 
-- `PlaceSpeech` (`src/AccessiblePlatinum.Core/PlaceSpeech.cs:11`) is the selection J, K and L move: it reads the
-  map's places (`PlaceSpeech.cs:120`), keeps those of the category (`PlaceSpeech.cs:49-55`), orders them by steps to
-  their nearest tile, then kind, then position, and remembers the selected one by its `PlaceKey`
-  (`PlaceSpeech.cs:61-75`). A key no longer found means nothing selected, so the nearest is said
-  (`PlaceSpeech.cs:62`). Shift+J, K, L count the category (`PlaceSpeech.cs:84-99`).
-- `PlaceKind` has `Door` and `Connection` (`Place.cs:7`); `PlaceKey` is kind and position (`Place.cs:17`).
-  `Place` has fixed tiles (`Place.cs:20`): it can't follow someone who walks, nor say which way they look.
-- `Category` lists `All`, `Connections`, `Places` by the kinds they hold (`Category.cs:11-15`).
-- `PlaceSentence` says name and steps, sideways first (`PlaceSentence.cs:22`, `PlaceSentence.cs:44`), and reads
-  the rival's name and the player's gender from `SavedGame` (`PlaceSentence.cs:28`).
+- `PointSpeech` (`src/AccessiblePlatinum.Core/PointSpeech.cs:11`, after step 2; it was `PlaceSpeech`) is the selection
+  J, K and L move: it reads the map's points (`PointSpeech.cs:118`), keeps those of the category (`PointSpeech.cs:48`),
+  orders them by steps to their nearest tile, then kind, then id, and remembers the selected one by its `PointKey`
+  (`PointSpeech.cs:59`). A key no longer found means nothing selected, so the nearest is said. Shift+J, K, L count the
+  category (`PointSpeech.cs:82`).
+- `PointKind` has `Door` and `Connection` (`Place.cs:7`); `PointKey` is kind and id (`Place.cs:17`). `Place` has
+  fixed tiles (`Place.cs:44`): it can't follow someone who walks, nor say which way they look. It implements
+  `IPointOfInterest` (`IPointOfInterest.cs:9`).
+- `Category` lists `All`, `Connections`, `Places` by the kinds they hold (`Category.cs:11-13`).
+- `PlaceSentence` says name and steps (`PlaceSentence.cs:19`), the steps from `Steps.To` (`Steps.cs:12`), and reads
+  the rival's name and the player's gender from `SavedGame` (`PlaceSentence.cs:24`).
 - `Overworld.TryRead` reads the `FieldSystem` pointers from `saveData` (0x0C) to `mapMatrix` (0x2C)
   (`Overworld.cs:15-19`); `OverworldView` gets the map, the player's tile, the doors, the map matrix and the saved
   game (`OverworldView.cs:28`). Nothing reads the map's objects.
-- `GameSpeech` builds `PlaceSpeech` without the ROM's words (`GameSpeech.cs:32`); `RomWords` reads a text of a bank
+- `GameSpeech` builds `PointSpeech` (was `PlaceSpeech`) without the ROM's words (`GameSpeech.cs:32`); `RomWords` reads a text of a bank
   (`RomWords.cs:16`), and each `RomVersion` names its banks (`RomVersions.cs:31-34`).
 
 Where the game keeps the people (pret/pokeplatinum, commit `79f40c4`; to be confirmed by the trace of step 1):
@@ -113,10 +114,10 @@ a `Place` with moving tiles.
 
 ## 6. Steps
 
-- [ ] 1 — Trace: in BizHawk, from save state slot 3 in Twinleaf Town, read `FieldSystem`+0x38 and the records
+- [x] 1 — Trace: in BizHawk, from save state slot 3 in Twinleaf Town, read `FieldSystem`+0x38 and the records
   (status, local id, map, looks, facing, tiles) of every object, and once more after walking to Route 201. Write
   the confirmed layout in this plan's Implementation section and in `docs/implementation/`.
-- [ ] 2 — Refactor, green: `PlaceKind`/`PlaceKey`/`PlaceSpeech` → `PointKind`/`PointKey`/`PointSpeech`,
+- [x] 2 — Refactor, green: `PlaceKind`/`PlaceKey`/`PlaceSpeech` → `PointKind`/`PointKey`/`PointSpeech`,
   `IPointOfInterest`, `Steps` out of `PlaceSentence`, `PointsOfMap`. Glossary: "point of interest". No behaviour
   changes; every test green.
 - [ ] 3 — Scenarios red: remove `@pending` from `people.feature` and update the seven `categories.feature`
@@ -154,6 +155,15 @@ a `Place` with moving tiles.
 - **D7** — Only the core plan: the keys already reach `GameSpeech`, and the tool has no new key.
 
 ## 9. Implementation
+
+- **Step 1 (trace, 2026-12-09).** The layout of section 1 holds in the Spanish ROM, field by field; it is in
+  [map-objects](../../implementation/map-objects.md). Not traced: the crossing to Route 201 (the walk stayed in
+  Twinleaf Town in two runs), so the `mapHeaderID` filter stays as designed. `localID` repeated once (a person and
+  a thing); people didn't share one, so the key stays `localID`.
+- **Step 2.** `PlaceKey.Position` is `PointKey.Id`. `IPointOfInterest` has `Say(view, language)` instead of
+  `Sentence(player tile, naming)`: each point already knows its tile and its words, and `PointSpeech` needs only
+  the sentence. `PlacesOfMap` stays and `PointsOfMap` wraps it. The glossary's "place" no longer lists "point of
+  interest" among the words to avoid.
 
 ## 10. Review
 

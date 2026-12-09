@@ -8,24 +8,22 @@ namespace AccessiblePlatinum.Core;
 /// J, K and L, and Shift+J, K and L, do with them (ST-19, ST-25, ST-26). Keeps the map it saw in the
 /// last frame of the overworld.
 /// </summary>
-internal sealed class PlaceSpeech
+internal sealed class PointSpeech
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
     private readonly ISpeech _speech;
     private readonly string _language;
-    private readonly PlaceSentence _sentence;
     private uint? _map;
-    private PlaceKey? _selected;
+    private PointKey? _selected;
     private Category _category = Category.All;
 
-    public PlaceSpeech(IMemory memory, AddressTable addresses, ISpeech speech, string language)
+    public PointSpeech(IMemory memory, AddressTable addresses, ISpeech speech, string language)
     {
         _memory = memory;
         _addresses = addresses;
         _speech = speech;
         _language = language;
-        _sentence = new PlaceSentence(language);
     }
 
     /// <summary>Looks at the game after a frame: another map, in the overworld, leaves no place selected. Says nothing.</summary>
@@ -51,7 +49,7 @@ internal sealed class PlaceSpeech
             .Select(place => (Place: place, Tile: place.NearestTile(view.Player)))
             .OrderBy(place => place.Tile.StepsFrom(view.Player))
             .ThenBy(place => place.Place.Key.Kind)
-            .ThenBy(place => place.Place.Key.Position)
+            .ThenBy(place => place.Place.Key.Id)
             .ToList();
         if (places.Count == 0)
         {
@@ -66,8 +64,8 @@ internal sealed class PlaceSpeech
             _ => current,
         };
 
-        var (selected, tile) = places[next];
-        if (_sentence.Of(selected, tile, view) is not { } sentence)
+        var selected = places[next].Place;
+        if (selected.Say(view, _language) is not { } sentence)
         {
             return Say(Messages.Text(MessageId.MemoryUnreadable, _language));
         }
@@ -99,10 +97,10 @@ internal sealed class PlaceSpeech
     }
 
     /// <summary>The overworld and every place of its map, in every category; or what to say instead.</summary>
-    private bool TryReadMap(out OverworldView view, out IReadOnlyList<Place> places, out string refusal)
+    private bool TryReadMap(out OverworldView view, out IReadOnlyList<IPointOfInterest> places, out string refusal)
     {
         view = null!;
-        places = System.Array.Empty<Place>();
+        places = System.Array.Empty<IPointOfInterest>();
         refusal = string.Empty;
         if (!Overworld.TryRead(_memory, _addresses, out var read))
         {
@@ -117,7 +115,7 @@ internal sealed class PlaceSpeech
         }
 
         Follow(read);
-        if (PlacesOfMap.Read(read) is not { } found)
+        if (PointsOfMap.Read(read) is not { } found)
         {
             refusal = Messages.Text(MessageId.MemoryUnreadable, _language);
             return false;

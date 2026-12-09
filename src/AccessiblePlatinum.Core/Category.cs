@@ -8,15 +8,15 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal sealed class Category
 {
-    public static readonly Category All = new(MessageId.AllCategory, MessageId.NoPlaces, PlaceKind.Door, PlaceKind.Connection);
-    public static readonly Category Connections = new(MessageId.ConnectionsCategory, MessageId.NoConnections, PlaceKind.Connection);
-    public static readonly Category Places = new(MessageId.PlacesCategory, MessageId.NoPlaces, PlaceKind.Door);
+    public static readonly Category All = new(MessageId.AllCategory, MessageId.NoPlaces, PointKind.Door, PointKind.Connection);
+    public static readonly Category Connections = new(MessageId.ConnectionsCategory, MessageId.NoConnections, PointKind.Connection);
+    public static readonly Category Places = new(MessageId.PlacesCategory, MessageId.NoPlaces, PointKind.Door);
 
     private static readonly Category[] InOrder = { All, Connections, Places };
 
-    private readonly PlaceKind[] _kinds;
+    private readonly PointKind[] _kinds;
 
-    private Category(MessageId name, MessageId empty, params PlaceKind[] kinds)
+    private Category(MessageId name, MessageId empty, params PointKind[] kinds)
     {
         Name = name;
         Empty = empty;
@@ -34,5 +34,5 @@ internal sealed class Category
 
     private int Position => System.Array.IndexOf(InOrder, this);
 
-    public bool Holds(Place place) => _kinds.Contains(place.Key.Kind);
+    public bool Holds(IPointOfInterest point) => _kinds.Contains(point.Key.Kind);
 }

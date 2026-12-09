@@ -35,7 +35,7 @@ internal static class DoorPlaces
             var name = names[i];
             var number = names.Count(n => n == name) > 1 ? names.Take(i + 1).Count(n => n == name) : (int?)null;
             var tiles = joined[i].Select(door => doors[door].Tile).ToList();
-            places.Add(new Place(name, number, tiles, new PlaceKey(PlaceKind.Door, joined[i][0]), MessageId.PlaceNumbered));
+            places.Add(new Place(name, number, tiles, new PointKey(PointKind.Door, joined[i][0]), MessageId.PlaceNumbered));
         }
 
         return places;
