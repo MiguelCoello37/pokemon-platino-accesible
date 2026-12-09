@@ -1,7 +1,6 @@
 ---
 id: ST-30
-state: pending
-holder: product-owner
+state: ready
 kind: technical
 ---
 # ST-30 — Which places a map has is found apart from how they are said
