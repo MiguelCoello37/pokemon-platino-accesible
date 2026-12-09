@@ -1,6 +1,6 @@
 ---
 id: ST-30
-state: planned
+state: in progress
 kind: technical
 plan: docs/plans/core/st-30-places-of-a-map.md
 ---
