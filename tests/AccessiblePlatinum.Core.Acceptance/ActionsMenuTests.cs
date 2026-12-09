@@ -82,7 +82,7 @@ public sealed class ActionsMenuTests
     {
         HearThePage();
         _menu.Open(showsByItself: true, keepPage: false);
-        _menu.Press(ListGame.ButtonA, "top");
+        _menu.Press(Pad.A, "top");
         Assert.That(Heard("Pelea"), Is.Zero);
 
         EndSpeech();

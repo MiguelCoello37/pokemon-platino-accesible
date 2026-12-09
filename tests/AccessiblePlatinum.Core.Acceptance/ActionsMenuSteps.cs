@@ -39,13 +39,13 @@ public sealed class ActionsMenuSteps
     public void GivenTheActionsMenuAppearsWithNothingSelected() => _actionsMenu.AppearWithNothingSelected();
 
     [When("the player presses a button and the game shows {string} selected in the actions menu")]
-    public void WhenAButtonMakesTheGameShowTheOption(string place) => _actionsMenu.Press(ListGame.ButtonDown, place);
+    public void WhenAButtonMakesTheGameShowTheOption(string place) => _actionsMenu.Press(Pad.Down, place);
 
     [When("the player presses {word} and {string} is selected in the actions menu")]
-    public void WhenThePlayerMovesTheSelection(string key, string place) => _actionsMenu.Press(ListSteps.Button(key), place);
+    public void WhenThePlayerMovesTheSelection(string key, string place) => _actionsMenu.Press(Pad.Button(key), place);
 
     [When("the player presses {word} and the selection doesn't move in the actions menu")]
-    public void WhenThePlayerPressesAtAnEdge(string key) => _actionsMenu.Press(ListSteps.Button(key), _actionsMenu.Selected!);
+    public void WhenThePlayerPressesAtAnEdge(string key) => _actionsMenu.Press(Pad.Button(key), _actionsMenu.Selected!);
 
     [Given("the player chooses the option and the actions menu closes")]
     [When("the player chooses the option and the actions menu closes")]

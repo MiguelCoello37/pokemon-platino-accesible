@@ -12,13 +12,6 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// </summary>
 public sealed class ListGame : IMenuGame
 {
-    public const ushort ButtonA = 0x01;
-    public const ushort ButtonB = 0x02;
-    public const ushort ButtonRight = 0x10;
-    public const ushort ButtonLeft = 0x20;
-    public const ushort ButtonUp = 0x40;
-    public const ushort ButtonDown = 0x80;
-
 
     // Where this fake puts its structures, inside main RAM and away from the text boxes'.
     private const uint RowanScreenAddress = 0x02110000;

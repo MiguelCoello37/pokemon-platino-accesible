@@ -53,21 +53,21 @@ public sealed class MovesMenuSteps
 
     [When("the player presses a button and the game shows {string} selected")]
     public void WhenAButtonMakesTheGameShowTheOption(string option) =>
-        _movesMenu.Press(ListGame.ButtonDown, MovesMenuGame.Option(option));
+        _movesMenu.Press(Pad.Down, MovesMenuGame.Option(option));
 
     [When("the player presses {word} and {string} is selected in the moves menu")]
     public void WhenThePlayerMovesTheSelection(string key, string option) =>
-        _movesMenu.Press(ListSteps.Button(key), MovesMenuGame.Option(option));
+        _movesMenu.Press(Pad.Button(key), MovesMenuGame.Option(option));
 
     [When("the player presses {word} and the selection doesn't move in the moves menu")]
     public void WhenThePlayerPressesAtAnEdge(string key) =>
-        _movesMenu.Press(ListSteps.Button(key), _movesMenu.Selected!.Value);
+        _movesMenu.Press(Pad.Button(key), _movesMenu.Selected!.Value);
 
     [Given("the player chooses the move and the moves menu closes")]
-    public void GivenThePlayerChoosesTheMove() => _movesMenu.Close(ListGame.ButtonA);
+    public void GivenThePlayerChoosesTheMove() => _movesMenu.Close(Pad.A);
 
     [When("the player presses {word} and the moves menu closes")]
-    public void WhenThePlayerLeavesTheMovesMenu(string button) => _movesMenu.Close(ListSteps.Button(button));
+    public void WhenThePlayerLeavesTheMovesMenu(string button) => _movesMenu.Close(Pad.Button(button));
 
     [Given("the player hasn't heard {string}")]
     [Then("the player hasn't heard {string}")]

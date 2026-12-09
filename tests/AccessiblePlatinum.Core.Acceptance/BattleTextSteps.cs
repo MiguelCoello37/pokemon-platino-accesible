@@ -37,7 +37,7 @@ public sealed class BattleTextSteps
     [When("the player goes back to the actions menu")]
     public void WhenThePlayerGoesBack()
     {
-        _movesMenu.Close(ListGame.ButtonB);
+        _movesMenu.Close(Pad.B);
         _actionsMenu.GoBack();
     }
 
@@ -51,7 +51,7 @@ public sealed class BattleTextSteps
     }
 
     [When("the player moves down and the game selects {string} in the actions menu")]
-    public void WhenThePlayerMovesDown(string place) => _actionsMenu.Press(ListGame.ButtonDown, place);
+    public void WhenThePlayerMovesDown(string place) => _actionsMenu.Press(Pad.Down, place);
 
     [When("the player chooses the option and the game starts the page {string}")]
     public void WhenThePlayerChoosesAndTheGameStarts(string page)

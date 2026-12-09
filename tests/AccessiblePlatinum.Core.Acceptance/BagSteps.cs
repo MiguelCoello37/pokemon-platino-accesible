@@ -113,13 +113,13 @@ public sealed class BagSteps
     }
 
     [When(@"^the player presses (right|left)$")]
-    public void WhenThePlayerChangesPocket(string key) => _bag.PressToChangePocket(ListSteps.Button(key));
+    public void WhenThePlayerChangesPocket(string key) => _bag.PressToChangePocket(Pad.Button(key));
 
     [When(@"^the player presses right twice quickly and the Bag shows the pocket ""([^""]*)""$")]
     public void WhenThePlayerPassesPockets(string pocket)
     {
-        _bag.PressToChangePocket(ListGame.ButtonRight);
-        _bag.PressToChangePocket(ListGame.ButtonRight);
+        _bag.PressToChangePocket(Pad.Right);
+        _bag.PressToChangePocket(Pad.Right);
         _bag.ShowPocket(BagGame.PocketNumber(pocket));
     }
 
@@ -129,7 +129,7 @@ public sealed class BagSteps
     [When("the player presses right and the Bag goes to the pocket {string}")]
     public void WhenThePlayerGoesToThePocket(string pocket)
     {
-        _bag.PressToChangePocket(ListGame.ButtonRight);
+        _bag.PressToChangePocket(Pad.Right);
         _bag.ShowPocket(BagGame.PocketNumber(pocket));
     }
 
@@ -139,15 +139,15 @@ public sealed class BagSteps
 
     [When(@"^the player presses (\w+) and the (TM|HM) (\d+) is selected$")]
     public void WhenThePlayerSelectsATmOrHm(string key, string kind, int number) =>
-        _bag.Press(ListSteps.Button(key), _bag.IndexOfItem(kind == "TM" ? BagGame.TmItem(number) : BagGame.HmItem(number)));
+        _bag.Press(Pad.Button(key), _bag.IndexOfItem(kind == "TM" ? BagGame.TmItem(number) : BagGame.HmItem(number)));
 
     [When(@"^the player presses (\w+) and the entry that closes the Bag is selected$")]
     public void WhenThePlayerSelectsTheClosingEntry(string key) =>
-        _bag.Press(ListSteps.Button(key), _bag.IndexOf(BagGame.CloseEntry));
+        _bag.Press(Pad.Button(key), _bag.IndexOf(BagGame.CloseEntry));
 
     [When("the player goes down to the entry that closes the Bag")]
     public void WhenThePlayerGoesDownToTheClosingEntry() =>
-        _bag.Press(ListGame.ButtonDown, _bag.IndexOf(BagGame.CloseEntry));
+        _bag.Press(Pad.Down, _bag.IndexOf(BagGame.CloseEntry));
 
     [Given("the player presses A and the menu of {string} opens")]
     [When("the player presses A and the menu of {string} opens")]
@@ -168,5 +168,5 @@ public sealed class BagSteps
 
     [Given("the player presses B and the Bag closes")]
     [When("the player presses B and the Bag closes")]
-    public void WhenTheBagCloses() => _bag.Close(ListGame.ButtonB);
+    public void WhenTheBagCloses() => _bag.Close(Pad.B);
 }

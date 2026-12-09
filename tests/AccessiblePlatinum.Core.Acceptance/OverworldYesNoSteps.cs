@@ -24,8 +24,8 @@ public sealed class OverworldYesNoSteps
     [Given("the player presses {word}, the overworld's Yes\\/No closes and the game starts the page {string}")]
     [When("the player presses {word}, the overworld's Yes\\/No closes and the game starts the page {string}")]
     public void WhenThePlayerAnswersAndAPageFollows(string key, string page) =>
-        _yesNo.Answer(ListSteps.Button(key), TextBoxGame.Page(page));
+        _yesNo.Answer(Pad.Button(key), TextBoxGame.Page(page));
 
     [When("the player presses {word} and the overworld's Yes\\/No closes with no more text")]
-    public void WhenThePlayerAnswers(string key) => _yesNo.Answer(ListSteps.Button(key), page: null);
+    public void WhenThePlayerAnswers(string key) => _yesNo.Answer(Pad.Button(key), page: null);
 }

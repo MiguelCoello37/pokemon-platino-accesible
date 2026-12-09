@@ -38,8 +38,6 @@ public sealed class TextBoxGame
 
     private const byte StateWriting = 0;
     private const byte StateWaiting = 1;
-    private const ushort ButtonA = 1;
-    private const ushort ButtonB = 2;
 
     // Rowan's text box in the user's ROM (plan core/st-08, section 1): left 2, top 19,
     // 27 cells wide, 4 high, palette 6, first tile 0x36D. Its layer is 0 there; 3
@@ -191,9 +189,9 @@ public sealed class TextBoxGame
         Changed();
     }
 
-    public void PressA() => _frames.Press(ButtonA);
+    public void PressA() => _frames.Press(Pad.A);
 
-    public void PressB() => _frames.Press(ButtonB);
+    public void PressB() => _frames.Press(Pad.B);
 
     /// <summary>Whether a text printer is writing, or waiting, in the text box.</summary>
     public bool IsWriting => _open;

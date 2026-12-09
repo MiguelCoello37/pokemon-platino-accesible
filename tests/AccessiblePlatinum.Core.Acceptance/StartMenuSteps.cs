@@ -51,7 +51,7 @@ public sealed class StartMenuSteps
 
     [Given("the player presses {word} and the start menu closes")]
     [When("the player presses {word} and the start menu closes")]
-    public void WhenThePlayerClosesTheStartMenu(string key) => _startMenu.Close(ListSteps.Button(key));
+    public void WhenThePlayerClosesTheStartMenu(string key) => _startMenu.Close(Pad.Button(key));
 
     private void Appear(string[] texts, string selected, bool keepPage)
     {

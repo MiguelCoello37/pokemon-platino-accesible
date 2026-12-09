@@ -13,7 +13,6 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// </summary>
 public sealed class BagGame : IMenuGame
 {
-    public const ushort ButtonSelect = 0x04;
 
     /// <summary>What <see cref="Selected"/> is when the entry that closes the Bag is.</summary>
     public const string CloseEntry = "<the entry that closes the Bag>";
@@ -179,7 +178,7 @@ public sealed class BagGame : IMenuGame
     {
         _frames.ReleaseButtons();
         Write(ItemMenu, listShown: false);
-        _frames.SetButtons(1, 1, 1);
+        _frames.SetButtons(Pad.A, Pad.A, Pad.A);
         _frames.Frame();
         _frames.ReleaseButtons();
     }
@@ -188,7 +187,7 @@ public sealed class BagGame : IMenuGame
     {
         _frames.ReleaseButtons();
         Write(MovingAnItem, listShown: false);
-        _frames.SetButtons(ButtonSelect, ButtonSelect, ButtonSelect);
+        _frames.SetButtons(Pad.Select, Pad.Select, Pad.Select);
         _frames.Frame();
         _frames.ReleaseButtons();
     }

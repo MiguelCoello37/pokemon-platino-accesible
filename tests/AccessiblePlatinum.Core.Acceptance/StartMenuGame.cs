@@ -13,11 +13,9 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// </summary>
 public sealed class StartMenuGame : IMenuGame
 {
-    public const ushort ButtonX = 0x400;
 
     /// <summary>Which option the trainer card is, in the start menu's own numbering.</summary>
     public const byte TrainerCard = 3;
-
 
     // Where this fake puts its structures, inside main RAM and away from the text boxes' and the lists'.
     private const uint OverworldAddress = 0x02130000;
@@ -125,9 +123,9 @@ public sealed class StartMenuGame : IMenuGame
     public void ChooseAndGoToAnotherScreen()
     {
         _frames.ReleaseButtons();
-        _frames.SetButtons(ListGame.ButtonA, ListGame.ButtonA, ListGame.ButtonA);
+        _frames.SetButtons(Pad.A, Pad.A, Pad.A);
         Frame(StateOptionChosen);
-        _frames.SetButtons(0, ListGame.ButtonA, 0);
+        _frames.SetButtons(0, Pad.A, 0);
         for (var frame = 1; frame < ChosenFrames; frame++)
         {
             Frame(StateOptionChosen);

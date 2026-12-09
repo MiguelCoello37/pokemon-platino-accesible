@@ -92,7 +92,7 @@ public sealed class ActionsMenuGame
     public void Choose()
     {
         _frames.ReleaseButtons();
-        _frames.SetButtons(ListGame.ButtonA, ListGame.ButtonA, ListGame.ButtonA);
+        _frames.SetButtons(Pad.A, Pad.A, Pad.A);
         Selected = null;
         _subscreen.Write(ActionsMenu, cursor: null, goBackButton: _goBackButton);
         _frames.Frame();

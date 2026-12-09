@@ -44,63 +44,51 @@ public sealed class ListSteps
     [Given("the player presses {word} and {string} is selected")]
     [When("the player presses {word} and {string} is selected")]
     public void WhenThePlayerMovesTheSelection(string key, string selected) =>
-        MenuOnScreen.Press(Button(key), MenuOnScreen.IndexOf(selected));
+        MenuOnScreen.Press(Pad.Button(key), MenuOnScreen.IndexOf(selected));
 
     [When("the player presses {word} and the selection doesn't move")]
     public void WhenThePlayerPressesPastTheEnd(string key) =>
-        MenuOnScreen.Press(Button(key), MenuOnScreen.IndexOf(MenuOnScreen.Selected));
+        MenuOnScreen.Press(Pad.Button(key), MenuOnScreen.IndexOf(MenuOnScreen.Selected));
     [When("the player presses down, {string} is selected and the player keeps holding down")]
     public void WhenThePlayerHoldsDown(string selected)
     {
-        _list.Press(ListGame.ButtonDown, _list.IndexOf(selected));
-        _list.KeepHolding(ListGame.ButtonDown);
+        _list.Press(Pad.Down, _list.IndexOf(selected));
+        _list.KeepHolding(Pad.Down);
     }
 
     [Given("the player is holding down")]
-    public void GivenThePlayerIsHoldingDown() => _list.HoldDown(ListGame.ButtonDown);
+    public void GivenThePlayerIsHoldingDown() => _list.HoldDown(Pad.Down);
 
     [When("the game moves the selection to {string} because down is still held")]
     public void WhenTheGameMovesTheSelectionWhileHeld(string selected) =>
-        _list.MoveWhileHeld(ListGame.ButtonDown, _list.IndexOf(selected));
+        _list.MoveWhileHeld(Pad.Down, _list.IndexOf(selected));
 
     [When("time passes and the player presses nothing")]
     public void WhenTimePasses() => _list.TimePasses();
 
     [Given("the player chooses {string} and the list closes")]
-    public void GivenThePlayerChooses(string option) => Choose(option, ListGame.ButtonA);
+    public void GivenThePlayerChooses(string option) => Choose(option, Pad.A);
 
     [When("the player chooses {string} and the game goes to a screen with no list")]
     public void WhenThePlayerChoosesAndTheGameGoesOn(string option)
     {
-        Choose(option, ListGame.ButtonA);
+        Choose(option, Pad.A);
         _list.GoToAScreenWithNoList();
     }
 
     [Given("the player chooses {string} and the game starts the page {string}")]
     public void GivenThePlayerChoosesAndTheGameStartsAPage(string option, string page)
     {
-        Choose(option, ListGame.ButtonA);
+        Choose(option, Pad.A);
         _game.StartPage(TextBoxGame.Page(page), written: 1);
     }
 
     [When("the player presses {word}, the list closes and the game starts the page {string}")]
     public void WhenThePlayerAnswers(string key, string page)
     {
-        _list.Choose(Button(key));
+        _list.Choose(Pad.Button(key));
         _game.StartPage(TextBoxGame.Page(page), written: 1);
     }
-
-    internal static ushort Button(string key) => key switch
-    {
-        "A" => ListGame.ButtonA,
-        "B" => ListGame.ButtonB,
-        "X" => StartMenuGame.ButtonX,
-        "up" => ListGame.ButtonUp,
-        "down" => ListGame.ButtonDown,
-        "left" => ListGame.ButtonLeft,
-        "right" => ListGame.ButtonRight,
-        _ => throw new ArgumentException($"The test has no button \"{key}\""),
-    };
 
     private void Choose(string option, ushort button)
     {

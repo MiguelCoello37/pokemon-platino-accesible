@@ -74,7 +74,7 @@ public sealed class TouchSteps
     [When("the player presses up and the game starts the page {string}")]
     public void WhenThePlayerPressesUp(string page)
     {
-        _frames.Press(ListGame.ButtonUp);
+        _frames.Press(Pad.Up);
         _game.StartPage(TextBoxGame.Page(page), written: 1);
     }
 

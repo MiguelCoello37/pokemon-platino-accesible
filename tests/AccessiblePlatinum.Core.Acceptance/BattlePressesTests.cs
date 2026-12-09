@@ -79,7 +79,7 @@ public sealed class BattlePressesTests
         _subscreen.EndPrinter();
         _subscreen.Write(menu: 13, cursor: (0, 0));
         _frames.Frame();
-        _frames.SetButtons(1, 1, 1);
+        _frames.SetButtons(Pad.A, Pad.A, Pad.A);
         _subscreen.Write(menu: 13, cursor: null);
         _frames.Frame();
         _textBox.StartPage(TextBoxGame.Page("Ahora vamos"), written: 1);
