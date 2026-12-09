@@ -3,10 +3,13 @@ id: ST-31
 state: ready
 holder: tech-lead
 kind: technical
+plan: docs/plans/core/st-31-fake-memory-owner.md
 ---
 # ST-31 — The acceptance suite's fake game has one owner per structure
 
 [Docs](../index.md) · [Stories](index.md)
+
+**Plan:** [core](../plans/core/st-31-fake-memory-owner.md)
 
 Implements [decision 0004](../architecture/decisions/0004-solid.md), point 3:
 the single-responsibility and open/closed principles of the
