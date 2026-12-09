@@ -1,6 +1,7 @@
 ---
 id: ST-42
 state: ready
+holder: tech-lead
 scenarios: tests/features/conversation-lists.feature
 ---
 # ST-42 — Hear the option lists of conversations, in columns or longer than the screen
