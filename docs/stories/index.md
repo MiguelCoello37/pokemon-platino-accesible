@@ -43,4 +43,4 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-31](st-31-fake-memory-owner.md) — The acceptance suite's fake game has one owner per structure | technical | implemented |
 | [ST-32](st-32-one-way-to-start-a-scenario.md) — A scenario starts the game and checks speech in one way | technical | implemented |
 | [ST-33](st-33-one-battle-fake.md) — The acceptance suite's battle is written by one fake | technical | implemented |
-| [ST-34](st-34-menus-by-registering.md) — A new menu uses the suite's menu steps by being registered | technical | in progress |
+| [ST-34](st-34-menus-by-registering.md) — A new menu uses the suite's menu steps by being registered | technical | implemented |

@@ -200,9 +200,30 @@ Followed as planned, with these deviations:
 - **The start menu's** over-the-page appearing step went to the generic one (its fake defaults to the four options).
   Its appearing step with the options named stays (it sets data).
 - **`ActionsMenuGame.Close`** accepts only A (choosing), the one thing that closes it.
+- **Outside `tests/`**: the line citations of this plan and of ST-31's (in `ListSteps.cs`) went, because the
+  validator checks citations against the files and this story moved those lines; ST-31 is in the adapter's
+  `stories.legacy` so its plan may be edited after it was implemented (user, 2026-12-09).
 - `Menus.OnScreen` is the first registered menu on screen, in table order, then the list.
 
 ## 10. Review
+
+Generic review not run separately; the two project briefs below were. Outcomes: findings 1, 3, 5, 6 and 11 fixed (user delegated the decision, 2026-12-09); 2, 4, 7-10, 12 and 13 justified as proposed.
+
+| # | Source | Kind | Where | Finding | Proposed action |
+|---|---|---|---|---|---|
+| 1 | standards-core | judgement | `Menus.cs`, `IMenuGame.cs`, `ActionsMenuGame.cs`, `MovesMenuGame.cs`, `StartMenuGame.cs` | New doc comments say what the code does, not why | fix: drop them or say why |
+| 2 | standards-core | judgement | `Menus.cs` | A new menu edits the pattern, the constructor and the table, not "one entry and its name" | justify in the plan: the constructor is the composition point and `MenusTests` guards the drift |
+| 3 | standards-core | judgement | `MovesMenuGame.cs` (`Names`, `Option`) | Two tables for the same names can drift | fix: derive `Option` from `Names` |
+| 4 | standards-core | judgement | `MenuSteps.cs` | "presses a button" always presses down | justify: the scenario wording stays (criterion 3) |
+| 5 | standards-core | judgement | `Appear` of the lists, the Yes/No, the Bag | The refusal guard is copied three times; the start menu ignores the page, the battle's menus accept it; the interface comment covers only refusing | fix: say it in `IMenuGame`'s comment; share the guard if it stays three |
+| 6 | standards-core | judgement | `MenuSteps.cs` (`Selected!`) | "doesn't move" on a menu with nothing selected throws a raw null error | fix: a scenario message |
+| 7 | standards-core | judgement | `Menus.cs` (`OnScreen`) | Falls back to the list when no menu is on screen | justify: the old `ListSteps` did the same |
+| 8 | standards-core | judgement | `ActionsMenuGame.cs`, `MovesMenuGame.cs` | `Choose` duplicates `Close(Pad.A)`; a second public surface (`Appear(int?)`, `Press(ushort, int)`) | justify: the flows in `BattleTextSteps` and the NUnit tests use it (D3, D4) |
+| 9 | standards-core | judgement | `MovesMenuGame.cs` | Three reasons to change; unnamed offsets 0x1C/0x24/0x28 | justify: pre-existing, not grown by this story; open an issue if wanted |
+| 10 | spec | judgement | plan section 5 | Criteria 1 and 2 are checked by `grep` only; nothing fails if a menu-specific step returns | justify: the plan accepts it |
+| 11 | spec | hard | `.claude/sanchin.yaml`, `st-31` plan | The ST-31 legacy entry and the removed line citations are not in Implementation | fix: record them in section 9. Fixed. |
+| 12 | spec | judgement | `StartMenuSteps.cs`, `BagSteps.cs`, `OverworldYesNoSteps.cs`, `ListSteps.cs` | Item-specific moving, appearing and closing steps remain; criterion 1 holds for the generic phrasings only | justify: criterion 2 names only the battle's menus; those steps set data |
+| 13 | spec | judgement | `StartMenuGame.cs` | `Appear` hardcodes the four options instead of "options set before" | justify: already in section 9 |
 
 ## 11. Retro
 
@@ -217,8 +238,8 @@ Followed as planned, with these deviations:
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: `scripts/sanchin check` failed on line citations the change moved in two plans; found at the first check, not by the reviews.
+- Gates: `dotnet format`, `dotnet test`, `scripts/sanchin check`.
+- Friction: Reqnroll's regex transformation passes the captured group, so the pattern needs one capturing group (a non-capturing or group-less pattern fails with a parameter-count mismatch); and the five plan steps could not land one by one, because the interface lost `IndexOf` and broke the build until the steps moved.

@@ -32,7 +32,6 @@ public sealed class ActionsMenuGame : IMenuGame
         _frames = frames;
     }
 
-    /// <summary>Whether the menu is on screen, as far as the scenario has gone.</summary>
     public bool IsOnScreen { get; private set; }
 
     /// <summary>The place the game shows selected; null when none.</summary>

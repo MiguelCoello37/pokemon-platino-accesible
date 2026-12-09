@@ -40,7 +40,6 @@ public sealed class MovesMenuGame : IMenuGame
 
     private static readonly string[] Names = ["top left", "top right", "bottom left", "bottom right", "go back"];
 
-    /// <summary>Whether the menu is on screen, as far as the scenario has gone.</summary>
     public bool IsOnScreen { get; private set; }
 
     string? IMenuGame.Selected => Selected is { } option ? Names[option] : null;
@@ -49,15 +48,8 @@ public sealed class MovesMenuGame : IMenuGame
 
     void IMenuGame.Press(ushort button, string selected) => Press(button, Option(selected));
 
-    public static int Option(string name) => name switch
-    {
-        "top left" => 0,
-        "top right" => 1,
-        "bottom left" => 2,
-        "bottom right" => 3,
-        "go back" => GoBack,
-        _ => throw new System.ArgumentException($"The moves menu has no option \"{name}\""),
-    };
+    public static int Option(string name) =>
+        System.Array.IndexOf(Names, name) is var option and >= 0 ? option : throw new System.ArgumentException($"The moves menu has no option \"{name}\"");
 
     public void SetSlot(int slot, string? name, string? type, int ppLeft, int ppMaximum) => _slots[slot] = (name, type, ppLeft, ppMaximum);
 

@@ -1,6 +1,7 @@
 ---
 id: ST-34
-state: in progress
+state: implemented
+date: 2026-12-09
 kind: technical
 plan: docs/plans/core/st-34-menus-by-registering.md
 ---

@@ -170,7 +170,7 @@ public sealed class StartMenuGame : IMenuGame
         IsOnScreen = true;
     }
 
-    /// <summary>The menu with the four options scenarios use, the selected one by name.</summary>
+    /// <summary>Scenarios that don't list the options mean the four every start menu of the suite has.</summary>
     public void Appear(string? selected, bool keepPage)
     {
         var texts = new[] { "Mapa", "Mochila", "Ajustes", "Volver" };

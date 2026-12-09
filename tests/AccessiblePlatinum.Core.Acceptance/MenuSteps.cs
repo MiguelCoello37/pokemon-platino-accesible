@@ -57,5 +57,6 @@ public sealed class MenuSteps
 
     private static void MoveSelection(IMenuGame menu, string key, string selected) => menu.Press(Pad.Button(key), selected);
 
-    private static void StayPut(IMenuGame menu, string key) => menu.Press(Pad.Button(key), menu.Selected!);
+    private static void StayPut(IMenuGame menu, string key) =>
+        menu.Press(Pad.Button(key), menu.Selected ?? throw new System.ArgumentException("A menu with nothing selected has no selection to keep"));
 }

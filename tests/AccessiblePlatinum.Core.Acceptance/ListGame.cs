@@ -50,15 +50,8 @@ public sealed class ListGame : IMenuGame
     /// <summary>The text of the selected option.</summary>
     public string Selected => _options[_selected];
 
-    public void Appear(string? selected, bool keepPage)
-    {
-        if (keepPage || selected is null)
-        {
-            throw new ArgumentException("A list appears over no page and with an option selected");
-        }
-
-        Appear(_options, IndexOf(selected));
-    }
+    public void Appear(string? selected, bool keepPage) =>
+        Appear(_options, IndexOf(MenuAppearance.RequireOption(selected, keepPage, "list")));
 
     public void Press(ushort button, string selected) => Press(button, IndexOf(selected));
 

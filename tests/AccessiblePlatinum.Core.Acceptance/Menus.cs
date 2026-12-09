@@ -35,6 +35,6 @@ public sealed class Menus
     public IMenuGame Named(string name) =>
         _table.TryGetValue(name, out var menu) ? menu : throw new ArgumentException($"No menu is registered as \"{name}\"");
 
-    /// <summary>The menu on screen; the list when none is.</summary>
+    /// <summary>No menu on screen means a step ran before its menu appeared: the list is what the steps always fell back to.</summary>
     public IMenuGame OnScreen => _table.Values.FirstOrDefault(menu => menu.IsOnScreen) ?? _table[List];
 }

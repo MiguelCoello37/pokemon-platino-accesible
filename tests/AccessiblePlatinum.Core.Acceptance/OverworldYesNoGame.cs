@@ -125,15 +125,8 @@ public sealed class OverworldYesNoGame : IMenuGame
         }
     }
 
-    public void Appear(string? selected, bool keepPage)
-    {
-        if (keepPage || selected is null)
-        {
-            throw new ArgumentException("The Yes/No appears under the question, with an option selected");
-        }
-
-        Appear(_options, IndexOf(selected));
-    }
+    public void Appear(string? selected, bool keepPage) =>
+        Appear(_options, IndexOf(MenuAppearance.RequireOption(selected, keepPage, "overworld's Yes/No")));
 
     public void Press(ushort button, string selected) => Press(button, IndexOf(selected));
 
