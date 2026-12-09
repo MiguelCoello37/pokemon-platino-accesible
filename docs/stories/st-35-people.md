@@ -3,10 +3,13 @@ id: ST-35
 state: ready
 holder: tech-lead
 scenarios: tests/features/people.feature, tests/features/categories.feature
+plan: docs/plans/core/st-35-people.md
 ---
 # ST-35 — Find the people of the map with J and L
 
 [Docs](../index.md) · [Stories](index.md)
+
+**Plan:** [core](../plans/core/st-35-people.md)
 
 As a player, I want J and L to go through the people of the map too, so that I
 find who to talk to, and which way they look, without walking blind to find out

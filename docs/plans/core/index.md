@@ -34,3 +34,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-32-one-way-to-start-a-scenario](st-32-one-way-to-start-a-scenario.md) | [ST-32](../../stories/st-32-one-way-to-start-a-scenario.md) |
 | [st-33-one-battle-fake](st-33-one-battle-fake.md) | [ST-33](../../stories/st-33-one-battle-fake.md) |
 | [st-34-menus-by-registering](st-34-menus-by-registering.md) | [ST-34](../../stories/st-34-menus-by-registering.md) |
+| [st-35-people](st-35-people.md) | [ST-35](../../stories/st-35-people.md) |
