@@ -38,6 +38,7 @@ create its file and add its row here.
 | [battle's question](battle-question.md) | The text with which the game asks, in each turn, what a Pokémon or the player should do. | prompt, command message |
 | [pocket](pocket.md) | One of the eight parts of the Bag, each with its own items and a last entry that closes the Bag. | category, section, tab |
 | [category](category.md) | The part of the map's list that J, K and L go through: everything, only the connections, only the places or only the people. | filter, group, type |
+| [map item](map-item.md) | A Poké Ball the game shows on the ground of the map, with an item inside; heard as "Poké Ball". | object, item ball, hidden item |
 | [person](person.md) | Anyone the game shows on the map, and any Pokémon walking on it out of a battle; heard by their looks or, when known, by their name. | NPC, character, event object, trainer |
 | [hidden path](hidden-path.md) | A connection the game keeps out of the outdoors until late; heard once opened. | secret path, locked connection |
 | [step](step.md) | Moving one tile left, right, up or down, never diagonally; a place is heard with the steps to its nearest door. | tile, square, distance |
