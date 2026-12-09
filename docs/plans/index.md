@@ -44,3 +44,4 @@ Per-component indexes: [core](core/index.md), [tool](tool/index.md),
 | [st-28-honest-fake-speech](core/st-28-honest-fake-speech.md) | core | [ST-28](../stories/st-28-honest-fake-speech.md) |
 | [st-29-shortcuts-as-intents](core/st-29-shortcuts-as-intents.md) | core | [ST-29](../stories/st-29-shortcuts-as-intents.md) |
 | [st-30-places-of-a-map](core/st-30-places-of-a-map.md) | core | [ST-30](../stories/st-30-places-of-a-map.md) |
+| [st-42-conversation-lists](core/st-42-conversation-lists.md) | core | [ST-42](../stories/st-42-conversation-lists.md) |

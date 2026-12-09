@@ -36,3 +36,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-34-menus-by-registering](st-34-menus-by-registering.md) | [ST-34](../../stories/st-34-menus-by-registering.md) |
 | [st-35-people](st-35-people.md) | [ST-35](../../stories/st-35-people.md) |
 | [st-36-map-items](st-36-map-items.md) | [ST-36](../../stories/st-36-map-items.md) |
+| [st-42-conversation-lists](st-42-conversation-lists.md) | [ST-42](../../stories/st-42-conversation-lists.md) |

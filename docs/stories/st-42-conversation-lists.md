@@ -3,10 +3,13 @@ id: ST-42
 state: ready
 holder: tech-lead
 scenarios: tests/features/conversation-lists.feature
+plan: docs/plans/core/st-42-conversation-lists.md
 ---
 # ST-42 — Hear the option lists of conversations, in columns or longer than the screen
 
 [Docs](../index.md) · [Stories](index.md)
+
+**Plan:** [core](../plans/core/st-42-conversation-lists.md)
 
 As a player, I want to hear the selected option when a conversation in the
 overworld offers me an option list other than Yes and No, so that I choose
