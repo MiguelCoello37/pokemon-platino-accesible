@@ -106,10 +106,7 @@ public sealed class TextBoxSteps
     [Given("the player presses T")]
     [When("the player presses T")]
     [When("the player presses T again while the repetition is being spoken")]
-    public void WhenThePlayerPressesT()
-    {
-        _tool.Press(Shortcut.RepeatPage, held: false);
-    }
+    public void WhenThePlayerPressesT() => _tool.Press(Shortcut.RepeatPage, held: false);
 
     [Given("the game starts the page {string} without the player pressing A")]
     [When("the game starts the page {string} without the player pressing A")]

@@ -1,6 +1,7 @@
 ---
 id: ST-32
-state: in progress
+state: implemented
+date: 2026-12-09
 kind: technical
 plan: docs/plans/core/st-32-one-way-to-start-a-scenario.md
 ---

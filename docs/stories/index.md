@@ -41,6 +41,6 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-29](st-29-shortcuts-as-intents.md) — A new shortcut is added at its key and at what it does | technical | implemented |
 | [ST-30](st-30-places-of-a-map.md) — Which places a map has is found apart from how they are said | technical | implemented |
 | [ST-31](st-31-fake-memory-owner.md) — The acceptance suite's fake game has one owner per structure | technical | in progress |
-| [ST-32](st-32-one-way-to-start-a-scenario.md) — A scenario starts the game and checks speech in one way | technical | in progress |
+| [ST-32](st-32-one-way-to-start-a-scenario.md) — A scenario starts the game and checks speech in one way | technical | implemented |
 | [ST-33](st-33-one-battle-fake.md) — The acceptance suite's battle is written by one fake | technical | ready |
 | [ST-34](st-34-menus-by-registering.md) — A new menu uses the suite's menu steps by being registered | technical | pending |

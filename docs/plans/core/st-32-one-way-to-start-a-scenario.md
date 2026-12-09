@@ -209,7 +209,11 @@ each step: the builder, the fixtures and the speech steps share
   injects everywhere.
 - **`AnnouncementSteps` shrank to the language, the start and the window**:
   it no longer takes the fakes, only `ToolSession`.
-- **`Game` is read-only from outside** (`private set`): only `Start` sets it.
+- **`ToolSession` exposes more than planned**: `Language` and `TouchScreen` as properties (steps read
+  and set them), and `Game` and `MessagesAtStart` with `private set`: only `Start` sets them. The copies
+  of the window text in `AnnouncementSteps` and `ListSteps` are gone, as D1 says.
+- **`LaunchSteps` keeps its `FakeSpeech`**, an exception to section 5's grep besides `PlacesSteps` and
+  the "can't speak" step.
 - **Citations the change moved.** This plan, and the plans of ST-09, ST-17, ST-20 and ST-28, cited
   lines of `AnnouncementSteps.cs`, `ActionsMenuSteps.cs`, `MovesMenuSteps.cs` or `TextBoxSteps.cs` that
   no longer exist; they cite the file only, as ST-31 did. ST-28 was added to the adapter's `legacy`
@@ -219,6 +223,19 @@ each step: the builder, the fixtures and the speech steps share
   ambiguous for a `void` method group here.
 
 ## 10. Review
+
+No hard findings. Both reviews ran as separate passes by sub-agents: `generic-*` over the diff, `standards-core` and `spec` by the `sanchin:reviewer` briefs. The user left the decisions to the developer (2026-12-09); none is about what the player hears.
+
+| # | source | kind | where | finding | action / outcome |
+|---|---|---|---|---|---|
+| 1 | generic-standards | hard | `ActionsMenuSteps.cs`, `MovesMenuSteps.cs`, `BagSteps.cs` | `using System.Linq;` and `using NUnit.Framework;` left with no use. | fix: both removed |
+| 2 | generic-standards | judgement | `TextBoxSteps.cs`, `WhenThePlayerPressesT` | A block body of one statement, unlike its neighbours. | fix: expression body |
+| 3 | generic-standards | judgement | `SpeechSteps.cs` | Holds `_speech` and `_tool`, two paths to the same fake. | justify: `_speech` keeps the 25 checks short; both come from the one `ToolSession` |
+| 4 | generic-spec | judgement | `ToolSession.WindowText` | The window is live, not a snapshot: a scenario could read later text. | justify: intended (D1); no scenario changed |
+| 5 | generic-spec | judgement | `GameFrames.Frame` | A scenario that forgets "the tool starts" no longer fails at the frame. | justify: D5; `GameFramesTests` covers it, and its steps fail on the empty window or speech |
+| 6 | spec | judgement | `LaunchSteps`, `PlacesSteps`, `TextBoxSteps` | Speech checks outside `SpeechSteps`; section 5's grep lists no exception for `LaunchSteps`. | justify: D2 for the places; the launcher's step also checks the launcher's window; "still hearing the page" starts the page first (the reviewer read it as only asserting). Section 9 records the launcher |
+| 7 | spec | judgement | plan section 9 | `ToolSession`'s other members, and the removed window copies, not recorded. | fix: recorded in section 9 |
+| 8 | standards-core | judgement | `GameFramesTests.cs`, `ToolSession.WithNewFakes` | A fixture on the suite's own plumbing; `WithNewFakes` used by the fixtures. | justify: D5 and the criterion 4 ask for it |
 
 ## 11. Retro
 
@@ -235,8 +252,8 @@ each step: the builder, the fixtures and the speech steps share
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: the user left the review decisions to the developer, and added ST-28 to `stories.legacy` so its plan's moved citations could be cleared.
+- Repeated questions: none.
+- Escaped: none from the reviews; `dotnet test` was green on the first run, and the unused `using`s showed only to the review.
+- Gates: `scripts/sanchin check` and `dotnet test`; the check failed on citations to lines of step classes that moved, in four closed plans.
+- Friction: the suite has no gate for unused `using`s; the citation check is the second story in a row to need a `legacy` entry to edit a closed plan.
