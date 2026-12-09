@@ -1,6 +1,7 @@
 ---
 id: ST-31
 state: ready
+holder: tech-lead
 kind: technical
 ---
 # ST-31 — The acceptance suite's fake game has one owner per structure
