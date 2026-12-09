@@ -1,6 +1,7 @@
 ---
 id: ST-34
 state: ready
+holder: tech-lead
 kind: technical
 ---
 # ST-34 — A new menu uses the suite's menu steps by being registered
