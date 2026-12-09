@@ -4,7 +4,7 @@ using System.Linq;
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
-/// The selected place of the map, among the doors and connections of the current category, and what
+/// The selected place of the map, among the places of the current category, and what
 /// J, K and L, and Shift+J, K and L, do with them (ST-19, ST-25, ST-26). Keeps the map it saw in the
 /// last frame of the overworld.
 /// </summary>
@@ -117,14 +117,14 @@ internal sealed class PlaceSpeech
         }
 
         Follow(read);
-        if (read.ReadDoors() is not { } doors || HiddenPaths.StillHiddenFrom(read) is not { } hidden)
+        if (PlacesOfMap.Read(read) is not { } found)
         {
             refusal = Messages.Text(MessageId.MemoryUnreadable, _language);
             return false;
         }
 
         view = read;
-        places = MapPlaces.Of(read.Map, doors).Concat(MapConnections.Of(read.Map, hidden)).ToList();
+        places = found;
         return true;
     }
 

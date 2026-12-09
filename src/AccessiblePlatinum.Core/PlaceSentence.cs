@@ -37,8 +37,7 @@ internal sealed class PlaceSentence
                 : null,
             _ => PlaceNames.Text(place.Name, _language),
         };
-        var numbered = place.Key.Kind == PlaceKind.Connection ? MessageId.AccessNumbered : MessageId.PlaceNumbered;
-        return name is not null && place.Number is { } number ? Messages.Text(numbered, _language, name, number) : name;
+        return name is not null && place.Number is { } number ? Messages.Text(place.Numbered, _language, name, number) : name;
     }
 
     // A direction with no steps isn't said, and none at all is "here".

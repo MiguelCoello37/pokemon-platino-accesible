@@ -66,6 +66,9 @@ public sealed class PlacesGame
     private const int ObjectEvents = 3;
     private const int CoordEvents = 1;
 
+    // The warp events, among the kinds the map's events hold.
+    private const int DoorKind = 2;
+
     // Entering a door: frames with no overworld before the next map (plan core/st-19, section 1).
     private const int FramesBetweenMaps = 3;
 
@@ -74,6 +77,7 @@ public sealed class PlacesGame
     private IReadOnlyList<GameDoor> _doors = Array.Empty<GameDoor>();
     private (int X, int Z)? _person;
     private uint _mapMatrix = MapMatrixAddress;
+    private bool _doorsReadable = true;
     private int _map;
     private bool _inOverworld;
 
@@ -160,6 +164,14 @@ public sealed class PlacesGame
     public void SetMapMatrixReadable(bool readable)
     {
         _mapMatrix = readable ? MapMatrixAddress : 0;
+        _frames.Frame();
+    }
+
+    /// <summary>The last door's last byte can't be read, or can again, and a frame passes.</summary>
+    public void SetDoorsReadable(bool readable)
+    {
+        _doorsReadable = readable;
+        WriteEvents();
         _frames.Frame();
     }
 
@@ -274,6 +286,11 @@ public sealed class PlacesGame
                     _memory.WriteUInt16(MapHeaderDataAddress + offset + 2, (ushort)_doors[i].Z);
                     _memory.WriteUInt16(MapHeaderDataAddress + offset + 4, (ushort)_doors[i].Destination);
                     _memory.WriteUInt16(MapHeaderDataAddress + offset + 6, 0);
+                }
+
+                if (kind == DoorKind && !_doorsReadable && i == counts[kind] - 1)
+                {
+                    _memory.Forget(MapHeaderDataAddress + offset + sizes[kind] - 1);
                 }
 
                 offset += sizes[kind];

@@ -21,12 +21,13 @@ internal sealed class Place
 {
     private readonly IReadOnlyList<Tile> _tiles;
 
-    public Place(PlaceNameId name, int? number, IReadOnlyList<Tile> tiles, PlaceKey key)
+    public Place(PlaceNameId name, int? number, IReadOnlyList<Tile> tiles, PlaceKey key, MessageId numbered)
     {
         Name = name;
         Number = number;
         _tiles = tiles;
         Key = key;
+        Numbered = numbered;
     }
 
     public PlaceNameId Name { get; }
@@ -35,6 +36,9 @@ internal sealed class Place
     public int? Number { get; }
 
     public PlaceKey Key { get; }
+
+    /// <summary>The wording of the place name with its number, set by the module that makes the place.</summary>
+    public MessageId Numbered { get; }
 
     /// <summary>The tile of the place the player reaches first from where they stand; the first of equals.</summary>
     public Tile NearestTile(Tile player) => _tiles.OrderBy(tile => tile.StepsFrom(player)).First();

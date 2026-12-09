@@ -9,7 +9,7 @@ namespace AccessiblePlatinum.Core;
 /// left out, the doors of one place joined (ST-19, criterion 9), and the repeated names
 /// numbered (criterion 8).
 /// </summary>
-internal static class MapPlaces
+internal static class DoorPlaces
 {
     public static IReadOnlyList<Place> Of(uint map, IReadOnlyList<Door> doors)
     {
@@ -35,7 +35,7 @@ internal static class MapPlaces
             var name = names[i];
             var number = names.Count(n => n == name) > 1 ? names.Take(i + 1).Count(n => n == name) : (int?)null;
             var tiles = joined[i].Select(door => doors[door].Tile).ToList();
-            places.Add(new Place(name, number, tiles, new PlaceKey(PlaceKind.Door, joined[i][0])));
+            places.Add(new Place(name, number, tiles, new PlaceKey(PlaceKind.Door, joined[i][0]), MessageId.PlaceNumbered));
         }
 
         return places;

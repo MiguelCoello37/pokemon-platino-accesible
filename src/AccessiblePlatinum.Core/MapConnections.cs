@@ -22,7 +22,7 @@ internal static class MapConnections
                 var same = accesses.Where(other => other.Access.Destination == each.Access.Destination).ToList();
                 var number = same.Count > 1 ? same.FindIndex(other => other.Position == each.Position) + 1 : (int?)null;
                 var name = ConnectionNames.Of(each.Access.Destination)!.Value;
-                return new Place(name, number, each.Access.Tiles, new PlaceKey(PlaceKind.Connection, each.Position));
+                return new Place(name, number, each.Access.Tiles, new PlaceKey(PlaceKind.Connection, each.Position), MessageId.AccessNumbered);
             })
             .ToList();
     }

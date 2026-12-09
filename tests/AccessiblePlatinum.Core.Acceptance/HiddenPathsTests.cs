@@ -43,5 +43,21 @@ public sealed class HiddenPathsTests
         Assert.That(_speech.Said.Last().Text, Is.EqualTo(selected));
     }
 
+    [Test]
+    public void DoorsThatCantBeReadAreSaidAndTheSelectionStays()
+    {
+        Press(Shortcut.NextPlace);
+        Press(Shortcut.NextPlace);
+        var selected = _speech.Said.Last().Text;
+
+        _places.SetDoorsReadable(false);
+        Press(Shortcut.NextPlace);
+        Assert.That(_speech.Said.Last().Text, Is.EqualTo(Messages.Text(MessageId.MemoryUnreadable, "es")));
+
+        _places.SetDoorsReadable(true);
+        Press(Shortcut.SelectedPlace);
+        Assert.That(_speech.Said.Last().Text, Is.EqualTo(selected));
+    }
+
     private void Press(Shortcut shortcut) => _tool.Game!.Press(shortcut, held: false);
 }

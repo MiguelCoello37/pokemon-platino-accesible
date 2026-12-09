@@ -90,10 +90,10 @@ behaviour of its own.
 
 ## 6. Steps
 
-- [ ] 1 — The doors-unreadable test, green on today's code. `dotnet test` green.
-- [ ] 2 — `Place` takes its numbered wording; `MapPlaces` renamed `DoorPlaces`; `PlaceSentence` uses
+- [x] 1 — The doors-unreadable test, green on today's code. `dotnet test` green.
+- [x] 2 — `Place` takes its numbered wording; `MapPlaces` renamed `DoorPlaces`; `PlaceSentence` uses
   `place.Numbered`. `dotnet test` green.
-- [ ] 3 — `PlacesOfMap.Read`, and `PlaceSpeech.TryReadMap` through it. `dotnet test` and `scripts/check` green.
+- [x] 3 — `PlacesOfMap.Read`, and `PlaceSpeech.TryReadMap` through it. `dotnet test` and `scripts/check` green.
 
 They fit in half a day.
 
@@ -111,6 +111,12 @@ None.
 - **D3** — No interface per kind of place: see §2, "Why not".
 
 ## 9. Implementation
+
+- Built as designed. The doors-unreadable test (`HiddenPathsTests.DoorsThatCantBeReadAreSaidAndTheSelectionStays`)
+  makes the last door's last byte unreadable (`PlacesGame.SetDoorsReadable`): pointing the doors to nowhere, as
+  the map matrix test does, made the overworld itself unreadable and said "Ahora no", not the memory message.
+- Files changed for a kind such as people, as listed in §2, still hold: `PlaceSpeech`, `PlaceSentence`,
+  `GameSpeech` and `GameSession` have no kind in them.
 
 ## 10. Review
 
