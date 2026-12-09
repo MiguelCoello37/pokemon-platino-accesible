@@ -21,7 +21,7 @@ internal static class ListMenus
     /// The list at `address`; null when a pointer is outside main RAM, there are no
     /// options, the selected one is past the last, or its text can't be read.
     /// </summary>
-    public static ListView? Read(IMemory memory, uint address, bool turnsPages = false)
+    public static ListView? Read(IMemory memory, uint address)
     {
         var bytes = new byte[Length];
         if (!MainRam.Contains(address) || !memory.TryReadBytes(address, bytes))
@@ -39,6 +39,6 @@ internal static class ListMenus
             return null;
         }
 
-        return new ListView(window, options, count, selected, characters, turnsPages: turnsPages);
+        return new ListView(window, options, count, selected, characters);
     }
 }

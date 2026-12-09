@@ -189,10 +189,30 @@ None.
   `ListMenus.Read` takes `turnsPages`; `Buttons` gains `Left` and `Right` (the pad's `0x20` and `0x10`).
   `ConversationOptionList.Find` tries the `Menu` first and then the `ListMenu`, each only if it is drawn in the
   manager's own window.
+- **Deviations.** `MenuView.Count` is the rows of a column (the option count is rows × `Columns`); `ListView.Pages`
+  of the design is `TurnsPages`, set by `ListView.TurningPages()`, and only for a `ListMenu` of more than 8 options.
 - Gates: `scripts/check --no-pending` green (1194 passed; the skipped are other stories' `@pending` scenarios and this
   one's), format ok, sanchin ok.
 
 ## 10. Review
+
+Two reviews over the diff from `main`, each by a sub-agent (spec and standards). No hard findings. The user chose to
+decide the internal ones to the developer (2026-12-09).
+
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| 1 | spec | judgement | `ConversationOptionList.ReadListMenu` | Every `ListMenu` turned pages, so left and right repeated the option in a list that fits the screen, where the game does nothing. | Fixed, user's choice: only a list of more than 8 options (the game's most shown) turns pages; `ListMenus.Read` no longer knows it, `ListView.TurningPages()` does. The number shown is not traced. |
+| 2 | standards | judgement | `ListView.Rows` | Division by zero with `Columns` 0 or `Count` below `Columns`. | Fixed: `Rows` is at least 1. |
+| 3 | standards | judgement | `ListMenus.Read(turnsPages)` | The memory reader knew a navigation rule. | Fixed with 1. |
+| 4 | spec | judgement | AC 4, D3 | No scenario for left on the first and right on the last option of a long list. | Recorded: scenarios are the product owner's; the behaviour is in `ListView.IsAtEdge`, unchecked by a test. |
+| 5 | spec | judgement | plan §9 | `MenuView.Count` now means rows per column; `ListView.Pages` became `TurnsPages`. | Recorded in §9. |
+| 6 | spec | judgement | story AC 3 | No scenario moves the selection while the question is still being spoken. | Accepted: same interrupting path. |
+| 7 | spec | judgement | `ConversationListGame` | `shown` only places `listPos`; the long-list scenarios rest on the untraced `listMenu` offset. | Kept; the ear check of AC 7 covers it. |
+| 8 | standards | judgement | `ListView.IsAtEdge`, `ListSpeech.Say` | `ListView` depends on `Buttons`; the edge rule and the message choice branch on `Columns`. | Left: a new layout would be the next story's to generalise. |
+| 9 | standards | judgement | `ConversationOptionList.Find` | The script manager preamble repeats `OverworldYesNo.Find`. | Left for a later cleanup. |
+| 10 | standards | judgement | `ConversationOptionList.ReadMenu` | Maps a `Menu` to a `ListView` itself. | Left. |
+| 11 | standards | judgement | `ConversationListGame/Steps` names; writers repeated from `OverworldYesNoGame` | The glossary says "option list", not "list"; 246 lines. | Left. |
+| 12 | standards | judgement | `Find` | A freed manager reused without being zeroed could show a stale `Menu` before a real `ListMenu`. | Not settled: needs a trace of a shop. Recorded as a risk to watch by ear. |
 
 ## 11. Retro
 

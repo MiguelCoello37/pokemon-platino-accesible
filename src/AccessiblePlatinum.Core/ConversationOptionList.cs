@@ -59,8 +59,14 @@ internal static class ConversationOptionList
             ?? ReadListMenu(memory, LittleEndian.UInt32(managerBytes, ListMenuOffset), window);
     }
 
+    // The game shows 8 options of a ListMenu at most (plan core/st-42, section 1): a shorter one has no page to turn.
+    // Not traced: the number the template says it shows is at an offset nobody has read yet.
+    private const int MostShown = 8;
+
     private static ListView? ReadListMenu(IMemory memory, uint address, uint window) =>
-        ListMenus.Read(memory, address, turnsPages: true) is { } list && list.WindowAddress == window ? list : null;
+        ListMenus.Read(memory, address) is { } list && list.WindowAddress == window
+            ? (list.Count > MostShown ? list.TurningPages() : list)
+            : null;
 
     private static ListView? ReadMenu(IMemory memory, uint address, uint window)
     {

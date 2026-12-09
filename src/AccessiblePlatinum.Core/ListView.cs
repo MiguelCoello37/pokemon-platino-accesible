@@ -1,3 +1,5 @@
+using System;
+
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
@@ -37,13 +39,16 @@ internal sealed class ListView
     /// <summary>Whether left and right turn a page of the list: then they press past its first and last option.</summary>
     public bool TurnsPages { get; }
 
-    public int Rows => Count / Columns;
+    public int Rows => Math.Max(1, Count / Math.Max(1, Columns));
 
     /// <summary>The selected option's row, from 1.</summary>
     public int Row => (Selected % Rows) + 1;
 
     /// <summary>The selected option's column, from 1.</summary>
     public int Column => (Selected / Rows) + 1;
+
+    /// <summary>The same list, whose left and right turn a page of it.</summary>
+    public ListView TurningPages() => new(WindowAddress, OptionsAddress, Count, Selected, SelectedCharacters, Columns, turnsPages: true);
 
     public bool SelectedIsFirst => Selected == 0;
 
