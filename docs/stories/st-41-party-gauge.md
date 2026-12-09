@@ -1,7 +1,6 @@
 ---
 id: ST-41
-state: ready
-holder: tech-lead
+state: planned
 scenarios: tests/features/party-gauge.feature
 plan: docs/plans/core/st-41-party-gauge.md
 ---
