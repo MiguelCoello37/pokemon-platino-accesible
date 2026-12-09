@@ -1,6 +1,6 @@
 ---
 id: ST-29
-state: pending
+state: ready
 kind: technical
 ---
 # ST-29 — A new shortcut is added at its key and at what it does
@@ -10,6 +10,10 @@ kind: technical
 Implements [decision 0004](../architecture/decisions/0004-solid.md), point 3:
 the open/closed and interface-segregation principles of the
 [solid](../architecture/standards/solid.md) standard, for the shortcuts.
+
+Today `PlaceSpeech` receives the whole `Shortcut` and switches on it, so a
+value it doesn't handle (T, H…) can reach it, and each new shortcut risks an
+edit in more places than its key and its composition point.
 
 ## Acceptance criteria
 
@@ -25,3 +29,13 @@ the open/closed and interface-segregation principles of the
 ## Out of scope
 
 - Changing any key or what any shortcut says.
+- Shortcuts that take no "previous, current, next" (T, C, H, Shift+H): they
+  stay as they are unless the plan finds they break criterion 2.
+
+## Retro
+
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: none.
+- Gates: `scripts/sanchin check`.
+- Friction: none.
