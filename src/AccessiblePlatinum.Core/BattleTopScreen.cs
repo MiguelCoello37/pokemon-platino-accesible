@@ -5,7 +5,8 @@ namespace AccessiblePlatinum.Core;
 /// text box's window and the level-up window, and the count of the turn (pret/pokeplatinum, commit
 /// 79f40c4: include/struct_defs/battle_system.h, include/battle/battle_context.h). The offsets are the
 /// ones a trace of the Spanish Platinum found (plan core/st-22, section 1); the seed's is 4 bytes
-/// further than the decompilation suggests.
+/// further than the decompilation suggests. The question, the seed and the turn are read when asked
+/// for: the windows alone are read every frame.
 /// </summary>
 internal sealed class BattleTopScreen
 {
@@ -24,18 +25,17 @@ internal sealed class BattleTopScreen
     private const uint LevelUpWindowOffset = WindowSize;
     private const int IntSize = 4;
 
-    private BattleTopScreen(ushort[]? question, uint textBoxWindow, bool hasTextBox, bool hasLevelUpWindow, uint seed, uint turn)
+    private readonly IMemory _memory;
+    private readonly uint _battle;
+
+    private BattleTopScreen(IMemory memory, uint battle, uint textBoxWindow, bool hasTextBox, bool hasLevelUpWindow)
     {
-        Question = question;
+        _memory = memory;
+        _battle = battle;
         TextBoxWindow = textBoxWindow;
         HasTextBox = hasTextBox;
         HasLevelUpWindow = hasLevelUpWindow;
-        Seed = seed;
-        Turn = turn;
     }
-
-    /// <summary>The characters of the battle's last text; null when they can't be read.</summary>
-    public ushort[]? Question { get; }
 
     public uint TextBoxWindow { get; }
 
@@ -43,34 +43,34 @@ internal sealed class BattleTopScreen
 
     public bool HasLevelUpWindow { get; }
 
-    public uint Seed { get; }
+    /// <summary>The characters of the battle's last text; null when they can't be read.</summary>
+    public ushort[]? Question =>
+        MainRam.TryReadPointer(_memory, _battle + MessageOffset, out var message) ? GameString.Read(_memory, message) : null;
 
-    public uint Turn { get; }
+    /// <summary>The seed set when the battle started; 0 when it can't be read.</summary>
+    public uint Seed => ReadInt(_battle + SeedOffset) ?? 0;
+
+    /// <summary>The turns so far; 0 when they can't be read.</summary>
+    public uint Turn =>
+        MainRam.TryReadPointer(_memory, _battle + ContextOffset, out var context) ? ReadInt(context + TotalTurnsOffset) ?? 0 : 0;
 
     /// <summary>
     /// The top screen of the battle the subscreen belongs to. Windows that can't be read count as a text
-    /// box that is there and no level-up window; a seed or a turn that can't be read, as 0.
+    /// box that is there and no level-up window.
     /// </summary>
     public static BattleTopScreen Find(IMemory memory, BattleSubscreen subscreen)
     {
-        var battle = subscreen.Battle;
-        var question = MainRam.TryReadPointer(memory, battle + MessageOffset, out var message) ? GameString.Read(memory, message) : null;
-        var windows = MainRam.TryReadPointer(memory, battle + WindowsOffset, out var address) ? address : 0;
-        var hasTextBox = windows == 0 || IsThere(memory, windows, orElse: true);
-        var hasLevelUp = windows != 0 && IsThere(memory, windows + LevelUpWindowOffset, orElse: false);
-        var turn = MainRam.TryReadPointer(memory, battle + ContextOffset, out var context) ? ReadInt(memory, context + TotalTurnsOffset) : 0;
-        return new BattleTopScreen(question, windows, hasTextBox, hasLevelUp, ReadInt(memory, battle + SeedOffset), turn);
+        var windows = MainRam.TryReadPointer(memory, subscreen.Battle + WindowsOffset, out var address) ? address : 0;
+        var hasTextBox = windows == 0 || ReadInt(memory, windows) is not 0;
+        var hasLevelUp = windows != 0 && ReadInt(memory, windows + LevelUpWindowOffset) is not (null or 0);
+        return new BattleTopScreen(memory, subscreen.Battle, windows, hasTextBox, hasLevelUp);
     }
 
-    private static bool IsThere(IMemory memory, uint window, bool orElse)
-    {
-        var bytes = new byte[IntSize];
-        return memory.TryReadBytes(window, bytes) ? LittleEndian.UInt32(bytes, 0) != 0 : orElse;
-    }
+    private uint? ReadInt(uint address) => ReadInt(_memory, address);
 
-    private static uint ReadInt(IMemory memory, uint address)
+    private static uint? ReadInt(IMemory memory, uint address)
     {
         var bytes = new byte[IntSize];
-        return memory.TryReadBytes(address, bytes) ? LittleEndian.UInt32(bytes, 0) : 0;
+        return memory.TryReadBytes(address, bytes) ? LittleEndian.UInt32(bytes, 0) : null;
     }
 }

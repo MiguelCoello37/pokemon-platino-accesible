@@ -44,8 +44,9 @@ internal sealed class GameSpeech
     /// <summary>
     /// Looks at the game after a frame and says what started: the start menu and
     /// the battle's menus before the text boxes, so stopping an option never cuts the
-    /// page that follows it, and the battle's question before its option; the text boxes before the lists, so a question goes before its
-    /// option; and the prompt last. False when something couldn't be spoken.
+    /// page that follows it, and the battle's question before its option; the text boxes before
+    /// the lists, so a question goes before its option;
+    /// and the prompt last. False when something couldn't be spoken.
     /// </summary>
     public bool AfterFrame()
     {

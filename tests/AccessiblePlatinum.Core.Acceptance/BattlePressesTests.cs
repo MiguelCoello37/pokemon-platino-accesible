@@ -86,4 +86,29 @@ public sealed class BattlePressesTests
 
         Assert.That(_speech.Said.Last(), Is.EqualTo(("Ahora vamos", true)));
     }
+
+    [Test]
+    public void WithoutTheBattlesTextBoxThePressIsJudgedAsOutsideBattles()
+    {
+        _textBox.StartPage(TextBoxGame.Page("Hoy hace sol"), written: 1);
+        _textBox.KeepPageOnScreenUnderAMenu();
+        _textBox.PressA();
+        _textBox.StartPage(TextBoxGame.Page("Ahora vamos"), written: 1);
+
+        Assert.That(_speech.Said.Last(), Is.EqualTo(("Ahora vamos", true)));
+    }
+
+    [Test]
+    public void OutsideTheBattleThePressIsJudgedAsOutsideBattles()
+    {
+        _textBox.StartPage(TextBoxGame.Page("Hoy hace sol"), written: 1);
+        _textBox.FinishWriting();
+        _subscreen.EndPrinter();
+        _subscreen.PointElsewhere();
+        _frames.Frame();
+        _textBox.PressA();
+        _textBox.StartPage(TextBoxGame.Page("Ahora vamos"), written: 1);
+
+        Assert.That(_speech.Said.Last(), Is.EqualTo(("Ahora vamos", true)));
+    }
 }

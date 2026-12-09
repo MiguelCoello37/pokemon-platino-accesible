@@ -1,6 +1,7 @@
 ---
 id: ST-22
-state: in progress
+state: implemented
+date: 2026-12-09
 scenarios: tests/features/battle.feature
 plan: docs/plans/core/st-22-battle-text.md
 ---

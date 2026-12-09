@@ -17,7 +17,6 @@ public sealed class BattleSubscreenGame
     private const uint BattleLength = 0x1A0;
     private const uint ContextAddress = 0x02158000;
     private const uint QuestionAddress = 0x02159000;
-    private const uint Seed = 0x5EED5EED;
     private const ushort Integrity1 = 0xD2EC;
     private const ushort Integrity2 = 0xB6F8;
     private const uint SubscreenLength = 0x6E4;
@@ -28,6 +27,7 @@ public sealed class BattleSubscreenGame
     private readonly GameFrames _frames;
     private IReadOnlyList<ushort> _question = [];
     private uint _turn;
+    private uint _seed = 0x5EED5EED;
 
     public BattleSubscreenGame(FakeMemory memory, TextBoxGame game, GameFrames frames)
     {
@@ -67,6 +67,13 @@ public sealed class BattleSubscreenGame
         WriteTopScreen();
     }
 
+    /// <summary>Another battle starts, with the same turn: the game gives it its own seed.</summary>
+    public void NewBattle()
+    {
+        _seed++;
+        WriteTopScreen();
+    }
+
     /// <summary>The turn goes up by one.</summary>
     public void NextTurn()
     {
@@ -81,7 +88,7 @@ public sealed class BattleSubscreenGame
         _memory.WriteUInt32(TextBoxGame.WindowAddress + 0x10, 0);
         _memory.WriteUInt32(BattleAddress + 0x30, ContextAddress);
         _memory.WriteUInt32(ContextAddress + 0x150, _turn);
-        _memory.WriteUInt32(BattleAddress + 0x244C, Seed);
+        _memory.WriteUInt32(BattleAddress + 0x244C, _seed);
         _memory.WriteUInt32(BattleAddress + 0x18, _question.Count == 0 ? 0 : QuestionAddress);
         if (_question.Count == 0)
         {

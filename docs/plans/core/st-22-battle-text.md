@@ -124,6 +124,7 @@ option finds it being spoken, or goes after it in the queue. `Repeat()` doesn't 
   traced.** They come from the decompilation. Criterion 6 leaves the double battle for when the player gets there.
 - **In the catching tutorial** the waiting texts ignore A, but a press then would still let the next text interrupt.
 - **Loading a save state** of the same battle and turn doesn't say the question again; T does.
+- **A question a printer wrote** (the catching tutorial) still marks that Pokémon's question as said for the turn.
 - **ST-26 and ST-27** also touch `GameSpeech`. Whoever merges second rebases.
 
 ## 5. Tests
@@ -186,6 +187,7 @@ None.
   middle of a turn, such as that the player can't run, doesn't make the question be said again (criterion 2).
 - **D3** — The question is read from the battle's string when the menu opens, not composed from the cartridge's text
   and the Pokémon's name: it is what is on screen, in every kind of battle.
+- **D4** — A battle question the tool can't read is no question: nothing is said, as with a text printer (the player, 2026-12-09).
 
 ## 9. Implementation
 
@@ -197,9 +199,32 @@ None.
 - A seed or a turn that can't be read counts as 0.
 - Deviation from the order of §6: the fakes and the steps were written with the core, so the seven scenarios were
   seen red afterwards, by setting the new modules aside: all seven failed, and none passed empty.
+- `BattleQuestionGame` was not created: the question's helpers are in `BattleSubscreenGame` (`WriteQuestion`,
+  `NextTurn`, `NewBattle`, `EndPrinter`), `ActionsMenuGame` (`GoBack`) and `TextBoxGame`.
+- `BattlePresses` answers `AsOutsideBattles` when neither A nor B went down: the meaning only matters then.
+- After review, the decision of what a press meant moved from `TextBoxSpeech` into `PageInterruption`.
 - The check by ear (step 5, criterion 6) is the player's and is not done.
 
 ## 10. Review
+
+Two reviews over `main...HEAD`: standards (core) and spec. The player decided each class of finding.
+
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| 1 | standards-core | judgement | `BattleQuestion.cs`, `BattleTopScreen.cs` | An unreadable question, window, seed or turn becomes silence or 0, with no message | Kept, by the player: nothing is heard, as with a text printer (D4) |
+| 2 | standards-core | judgement | `TextBoxSpeech.cs` | Three jobs: printer pages, what a press means, pages shown at once | Fixed: the decision and its flag moved to `PageInterruption` |
+| 3 | generic-standards | judgement | `BattlePresses.cs` | Read the question, seed and turn every frame to get two flags | Fixed: `BattleTopScreen` reads them when asked |
+| 4 | generic-standards | judgement | `BattleTopScreen.cs` | `IsThere` repeated `ReadInt` | Fixed: one nullable read |
+| 5 | generic-standards | judgement | `BattleQuestion.cs` | Repeated `!`, unnamed size 2, unclear menu constant | Fixed |
+| 6 | standards-core | judgement | `BattleTopScreen.cs` | Offsets are class constants, not in the ROM version's table | Kept: same as `BattleSubscreen`; the layout is the same in the versions found so far |
+| 7 | generic-standards | hard | `GameSpeech.cs` | Summary stretched into one over-long line | Fixed |
+| 8 | standards-core | judgement | plan section 9 | Scenarios written with the core, seen red afterwards | Kept: recorded in section 9; all seven failed without the new modules |
+| 9 | spec | hard | `BattleQuestionTests.cs` | No test for "a new battle, same turn, same text" | Fixed: `ANewBattleWithTheSameTurnAndTextIsHeardAgain` |
+| 10 | spec | hard | `BattlePressesTests.cs` | No test for no text box, or outside the battle | Fixed: two tests |
+| 11 | spec | judgement | scenarios "Moving around...", "Choosing an action..." | Might pass without the change | Kept: both failed without the new code in the red run |
+| 12 | spec | hard | glossary | "battle's question" not in the glossary | Not a defect: `docs/glossary/battle-question.md` came with the plan |
+| 13 | spec | judgement | plan sections 2, 5, 9 | `BattleQuestionGame` was never created | Recorded in section 9: its helpers live in `BattleSubscreenGame`, `ActionsMenuGame` and `TextBoxGame` |
+| 14 | spec | judgement | plan section 4 | A question a printer wrote still marks that Pokémon's question as said | Recorded in section 4 as a risk |
 
 ## 11. Retro
 
@@ -214,8 +239,8 @@ None.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none beyond the player's choices on the review findings.
+- Repeated questions: none.
+- Escaped: two tests the plan promised (a new battle; no text box or outside the battle) were missing until the spec review.
+- Gates: `dotnet format --verify-no-changes`, `dotnet test`, `scripts/sanchin check`.
+- Friction: a fake that left part of a string unwritten made it unreadable until found.

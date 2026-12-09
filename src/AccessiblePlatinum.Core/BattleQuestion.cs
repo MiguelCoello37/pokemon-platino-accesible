@@ -1,3 +1,5 @@
+using System;
+
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
@@ -10,13 +12,13 @@ internal sealed class BattleQuestion
     // The menus 1 to 10 are the actions menu; 2 and 4 are the second Pokémon's in a double battle.
     private const byte FirstMenuNumber = 1;
     private const byte LastMenuNumber = 10;
-    private const byte SecondPokemonMenu = 2;
-    private const byte SecondPokemonMenuInTheirSide = 4;
+    private static readonly byte[] MenusOfTheSecondPokemon = [2, 4];
+    private const int PokemonPerSide = 2;
 
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
     private readonly TextBoxSpeech _textBoxes;
-    private readonly bool[] _said = new bool[2];
+    private readonly bool[] _said = new bool[PokemonPerSide];
     private byte? _previousMenu;
     private bool _previousCursor;
     private bool _knowsTurn;
@@ -34,18 +36,18 @@ internal sealed class BattleQuestion
     public bool AfterFrame()
     {
         var subscreen = BattleSubscreen.Find(_memory, _addresses);
-        var menu = subscreen?.MenuNumber;
-        var cursor = subscreen?.ShowsCursor ?? false;
-        var opened = subscreen is { MenuNumber: >= FirstMenuNumber and <= LastMenuNumber }
-            && (menu != _previousMenu || (cursor && !_previousCursor));
-        _previousMenu = menu;
-        _previousCursor = cursor;
-        if (!opened)
+        var previousMenu = _previousMenu;
+        var previousCursor = _previousCursor;
+        _previousMenu = subscreen?.MenuNumber;
+        _previousCursor = subscreen?.ShowsCursor ?? false;
+        if (subscreen is not { MenuNumber: >= FirstMenuNumber and <= LastMenuNumber }
+            || (subscreen.MenuNumber == previousMenu && !(subscreen.ShowsCursor && !previousCursor)))
         {
             return true;
         }
 
-        var top = BattleTopScreen.Find(_memory, subscreen!);
+        // An unreadable question is no question, as with a text printer: nothing is said.
+        var top = BattleTopScreen.Find(_memory, subscreen);
         if (top.Question is not { } characters)
         {
             return true;
@@ -59,11 +61,11 @@ internal sealed class BattleQuestion
 
         if (!_knowsTurn || top.Seed != _seed || top.Turn != _turn)
         {
-            _said[0] = _said[1] = false;
+            Array.Clear(_said, 0, _said.Length);
             (_knowsTurn, _seed, _turn) = (true, top.Seed, top.Turn);
         }
 
-        var pokemon = subscreen!.MenuNumber is SecondPokemonMenu or SecondPokemonMenuInTheirSide ? 1 : 0;
+        var pokemon = Array.IndexOf(MenusOfTheSecondPokemon, subscreen.MenuNumber) >= 0 ? 1 : 0;
         var say = !_said[pokemon];
         _said[pokemon] = true;
         return _textBoxes.ShowAtOnce(text, top.TextBoxWindow, say);

@@ -16,7 +16,7 @@ internal sealed class TextBoxSpeech
 
     private bool _previousWriting;
     private bool _previousWaiting;
-    private bool _wentOn;
+    private readonly PageInterruption _interruption = new();
 
     public TextBoxSpeech(IMemory memory, AddressTable addresses, ISpeech speech)
     {
@@ -35,11 +35,7 @@ internal sealed class TextBoxSpeech
     /// </summary>
     public bool AfterFrame(Buttons pressed, PressMeaning meaning)
     {
-        // Outside a battle, a press that finds nothing being written goes on; one that finds a page being written hurries it.
-        if ((pressed & (Buttons.A | Buttons.B)) != 0 && WentOn(meaning))
-        {
-            _wentOn = true;
-        }
+        _interruption.AfterFrame(pressed, meaning, _previousWriting, _previousWaiting);
 
         var spoken = true;
         var writing = false;
@@ -70,13 +66,6 @@ internal sealed class TextBoxSpeech
         return spoken;
     }
 
-    private bool WentOn(PressMeaning meaning) => meaning switch
-    {
-        PressMeaning.GoesOn => true,
-        PressMeaning.GoesOnIfAPrinterWaited => _previousWaiting,
-        _ => !_previousWriting,
-    };
-
     /// <summary>
     /// A text the game wrote at once, with no text printer, such as the battle's question: it becomes the
     /// page on screen, so T says it, and no press that came before makes the next page interrupt. It is
@@ -86,12 +75,12 @@ internal sealed class TextBoxSpeech
     {
         var heardAlready = _pageOnScreen.WrittenByAPrinter(text);
         _pageOnScreen.ShownAtOnce(text, TextBoxPlace.Read(_memory, windowAddress));
-        _wentOn = false;
+        _interruption.Forget();
         return !say || heardAlready || _speech.Speak(text, interrupt: false);
     }
 
     /// <summary>The game went on by itself, with no press of A: the next page interrupts, as after one.</summary>
-    public void GoOn() => _wentOn = true;
+    public void GoOn() => _interruption.GoOn();
 
     /// <summary>Says the page on screen again, interrupting. False when it couldn't be spoken; with no page, says nothing.</summary>
     public bool RepeatPage() => _pageOnScreen.Text is not { } text || _speech.Speak(text, interrupt: true);
@@ -123,9 +112,7 @@ internal sealed class TextBoxSpeech
 
         _pageOnScreen.Started(slot, text, place);
 
-        var interrupt = _wentOn;
-        _wentOn = false;
-        return _speech.Speak(text, interrupt);
+        return _speech.Speak(text, _interruption.Take());
     }
 
     /// <summary>What a slot showed in the last frames: whether it held a text printer, and where its last writing frame was.</summary>

@@ -76,6 +76,17 @@ public sealed class BattleQuestionTests
     }
 
     [Test]
+    public void ANewBattleWithTheSameTurnAndTextIsHeardAgain()
+    {
+        OpenMenu(3);
+        _subscreen.NewBattle();
+        OpenMenu(0);
+        OpenMenu(3);
+
+        Assert.That(Heard(), Is.EqualTo(2));
+    }
+
+    [Test]
     public void AfterAPageInTheSameTurnTheQuestionIsNotSaidAndTSaysIt()
     {
         OpenMenu(3);
