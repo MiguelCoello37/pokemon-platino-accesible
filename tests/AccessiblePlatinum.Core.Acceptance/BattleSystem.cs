@@ -22,7 +22,8 @@ public sealed class BattleSystem
     public const uint BattlerLength = 0x100;
     public const int Battlers = 4;
 
-    private const uint Length = 0x1A0;
+    // Long enough for the seed at +0x244C, the last field a fake writes.
+    private const uint Length = 0x2450;
     private const uint ContextLength = BattleMonsOffset + (Battlers * BattleMonLength);
 
     private readonly FakeMemory _memory;
@@ -46,12 +47,15 @@ public sealed class BattleSystem
     /// <summary>The battle's type; none until whoever knows it says so.</summary>
     public uint Type { get; set; }
 
+    /// <summary>The menu shows the Safari Zone's words: the battle is one, whoever sets the rest of its type.</summary>
+    public bool SafariZoneWords { get; set; }
+
     public uint BattlerAddress(int battler) => _battlers + ((uint)battler * BattlerLength);
 
     /// <summary>The battle runs: the only way it comes on screen, and the same each time.</summary>
     public void Show()
     {
-        _memory.WriteUInt32(Address + 0x2C, Type);
+        _memory.WriteUInt32(Address + 0x2C, SafariZoneWords ? Type | Safari : Type);
         _memory.WriteUInt32(Address + 0x30, ContextAddress);
         _memory.WriteUInt32(Address + 0x19C, SubscreenAddress);
         LinkSubscreen();

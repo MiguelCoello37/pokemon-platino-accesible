@@ -7,8 +7,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// <summary>
 /// The overworld's map, as far as the tool can tell from its memory: the overworld's
 /// structure the system points to, the map and the player's tile, the map's events
-/// with its doors among the other kinds, and the saved game with the rival's name and
-/// the player's gender. Addresses, offsets and sizes are plain numbers here on
+/// with its doors among the other kinds; the saved game it points to is `SaveData`'s. Addresses, offsets and sizes are plain numbers here on
 /// purpose, as for the start menu (plan core/st-19, section 1).
 /// </summary>
 public sealed class PlacesGame

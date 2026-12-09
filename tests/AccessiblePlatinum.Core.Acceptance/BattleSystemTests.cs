@@ -11,6 +11,7 @@ public sealed class BattleSystemTests
     private BattleSystem _system = null!;
     private BattlePokemonGame _pokemon = null!;
     private ActionsMenuGame _menu = null!;
+    private MovesMenuGame _moves = null!;
 
     [SetUp]
     public void StartTheTool()
@@ -22,6 +23,7 @@ public sealed class BattleSystemTests
         _pokemon = new BattlePokemonGame(memory, _system);
         var subscreen = new BattleSubscreenGame(memory, new TextBoxGame(memory, frames), frames, _system);
         _menu = new ActionsMenuGame(_tool.Rom, subscreen, _system, frames);
+        _moves = new MovesMenuGame(memory, _tool.Rom, subscreen, _system, frames);
         _menu.SetWord("top", "Pelea");
         _tool.Start();
         _tool.Speech.EndSpeech();
@@ -44,6 +46,19 @@ public sealed class BattleSystemTests
         StartTrainerBattle();
 
         Assert.That(PressOpposingPokemon(), Is.EqualTo("Brasa, nivel 5, macho, 100 por ciento"));
+        Assert.That(ReadByte(_system.SubscreenAddress + 0x68B), Is.EqualTo(ActionsMenuNumber));
+        Assert.That(ReadUInt32(_system.SubscreenAddress), Is.EqualTo(_system.Address));
+    }
+
+    [Test]
+    public void TheMovesMenuOpensOnTheBattleThatHasItsPokemon()
+    {
+        StartTrainerBattle();
+        _moves.SetSlot(0, "Placaje", "normal", 35, 35);
+        _moves.Appear(option: 0, keepPage: false);
+
+        Assert.That(ReadByte(_system.SubscreenAddress + 0x68B), Is.EqualTo(MovesMenuNumber));
+        Assert.That(PressOpposingPokemon(), Is.EqualTo("Brasa, nivel 5, macho, 100 por ciento"));
     }
 
     [Test]
@@ -55,6 +70,18 @@ public sealed class BattleSystemTests
         Assert.That(ReadUInt32(_system.Address + 0x2C) & BattleSystem.Safari, Is.EqualTo(BattleSystem.Safari));
     }
 
+    [Test]
+    public void TheSafariZonesWordsSurviveAPokemonStart()
+    {
+        _menu.ShowInstead("top", "Bola");
+        StartTrainerBattle();
+
+        Assert.That(ReadUInt32(_system.Address + 0x2C) & BattleSystem.Safari, Is.EqualTo(BattleSystem.Safari));
+    }
+
+    private const byte ActionsMenuNumber = 3;
+    private const byte MovesMenuNumber = 11;
+
     private static BattlePokemonGame.Shown Brasa => new("Brasa", 5, "male", BattlePokemonGame.BarPixels, "none");
 
     private void StartTrainerBattle() => _pokemon.Start(BattlePokemonGame.Kind.Trainer, new[] { Brasa });
@@ -63,6 +90,13 @@ public sealed class BattleSystemTests
     {
         _tool.Press(Shortcut.OpposingPokemon, held: false);
         return _tool.Speech.Said.Last().Text;
+    }
+
+    private byte ReadByte(uint address)
+    {
+        var bytes = new byte[1];
+        Assert.That(_tool.Memory.TryReadBytes(address, bytes), Is.True);
+        return bytes[0];
     }
 
     private uint ReadUInt32(uint address)

@@ -205,10 +205,31 @@ what a screen may need; its first reader adds it, in one place (D3).
 - No scenario turned red: the risk of a half battle read as filler did not happen. Suite time stays at 5 s with
   `SaveData` allocating the whole `0x20100` bytes.
 - The first red of `BattleSystemTests` was a compile failure (the owner didn't exist), not a behavioural one.
+- After the review: the Safari Zone's words are the owner's flag (`SafariZoneWords`), ORed into the type in
+  `Show`, so they survive a Pokémon start (a fifth deviation from the plan's "type set by whoever knows it":
+  the Pokémon fake knows the kind, the menu the words; neither overwrites the other). The battle block is
+  `0x2450` long, so the seed's write at `+0x244C` is inside it. New tests: moves menu on a Pokémon battle,
+  menu-then-Pokémon keeps the menu's number and back-pointer, Safari words survive a Pokémon start, and
+  `SaveDataTests` (the saved game with no places fake).
 - Step 5: `grep "const uint .*Address"` finds only the game's own (`BagGame`, `GameFrames`, `RunningScreen`,
   `TextBoxGame`).
 
 ## 10. Review
+
+Two reviews over `main...st-33` (one commit), no hard finding. The user left the decisions to the developer (all internal to the suite): findings 1 to 5, 7 and the unnamed-offsets half of 10 fixed in a second commit (1097 tests green); 6, 8 and 9 justified below; `BattlerLength` stays public because `BattlePokemonGame` clears each battler with it.
+
+| # | Source | Kind | Where | Finding | Proposed action |
+|---|--------|------|-------|---------|-----------------|
+| 1 | standards-core, spec | judgement | `BattlePokemonGame.cs` (`Start`, `StartWithThePlayersSide`), `ActionsMenuGame.ShowInstead` | `Type` has two writers: the Pokémon fake assigns it, the menu ORs the Safari bit. Safari words set before a Pokémon start lose the bit; only the Pokémon-first order is tested. Not in Implementation. | Fix: the owner holds the Safari words apart (`SafariZoneWords`) and ORs them in `Show`; test added |
+| 2 | standards-core | judgement | `BattleSystem.cs` `Length = 0x1A0` | The subscreen fake writes the seed at `+0x244C`, past the block; it only lands in the context's block because `Allocate` rounds up. | Fix: `Length` covers the seed (`0x2450`) |
+| 3 | spec | judgement | `BattleSystemTests.cs` | The menu-then-Pokémon test would pass on the old code (it only checks H); the Safari test reads the field `Show` just rewrote. | Fix: assert the menu is still on that battle (its option is heard after the Pokémon start) |
+| 4 | spec | judgement | `BattleSystemTests.cs`, story criterion 1 | Only the actions menu is combined with Pokémon on one battle; the moves menu and the touch screen never are. | Fix: one test with the moves menu; or justify in the plan |
+| 5 | spec | judgement | plan section 5, story criterion 2 | No check builds `SaveData` alone (plan: "a fake that needs the save builds `SaveData` alone"). | Fix: a small test of `SaveData` alone (rival's name, gender read through the tool) |
+| 6 | spec | judgement | `BattlePokemonGame.OpenAScreen` | Fills 0x10 bytes of the subscreen, another part's range; not recorded. | Justified: it is the game letting the touch screen go (the Bag, the party screen), which the Pokémon fake already did before; the bytes are the back-pointer's and the first fields, not a field another part writes |
+| 7 | standards-core | judgement | `PlacesGame.cs` header | Comment still says the places' fake holds the saved game. | Fix the comment |
+| 8 | standards-core | judgement | `BattleSystemTests.cs` | NUnit, not Gherkin, asserting heard speech (atdd). | Justified: plan section 5 chose a fixture of the fakes; a scenario names what the player sees, not the order in which two fakes write one structure |
+| 9 | standards-core, spec | judgement | `BattleSystem.Show` | Every Pokémon write now ties a filler subscreen, which Pokémon-only scenarios didn't have; harmless (plan section 4) but unasserted. | Justified: the game's battle always has its subscreen; all 1097 tests pass on it |
+| 10 | standards-core | nit | `BattleSystem.cs` | `BattlerLength` public but internal; unnamed offsets `0x2C`, `0x30`, `0x19C` in `Show`. | Fix `BattlerLength`; offsets stay plain numbers by the suite's convention |
 
 ## 11. Retro
 
@@ -222,8 +243,8 @@ what a screen may need; its first reader adds it, in one place (D3).
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: the type had two writers (Pokémon assigns, menu ORs): found by the review, fixed with a flag.
+- Gates: `dotnet format --verify-no-changes`, `dotnet test` (1097), `scripts/sanchin check`.
+- Friction: the first red of `BattleSystemTests` could only be a compile failure, as the owner didn't exist; the review's weak-test findings (a check that passes on the old code) came from that.

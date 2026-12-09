@@ -47,7 +47,7 @@ public sealed class ActionsMenuGame
         }
         else
         {
-            _battle.Type |= BattleSystem.Safari;
+            _battle.SafariZoneWords = true;
             _words[SafariTexts[place]] = word;
         }
     }
