@@ -68,10 +68,10 @@ already shows speech failed.
 
 ## 6. Steps
 
-- [ ] 1 — `FakeSpeechTests`, red; then `FakeSpeech` as in §2 with `IsSpeaking`'s setter still public: green.
-- [ ] 2 — The setter goes private; the steps and tests of §1 use `EndSpeech` or assert instead. `dotnet test`
+- [x] 1 — `FakeSpeechTests`, red; then `FakeSpeech` as in §2 with `IsSpeaking`'s setter still public: green.
+- [x] 2 — The setter goes private; the steps and tests of §1 use `EndSpeech` or assert instead. `dotnet test`
   green; each scenario that changed is listed in §9 with why it passed before.
-- [ ] 3 — `scripts/check` green.
+- [x] 3 — `scripts/check` green.
 
 They fit in half a day.
 
@@ -88,7 +88,28 @@ None.
 
 ## 9. Implementation
 
+- Steps 1 and 2 went together: the setter went private in the same change, and the build showed every step that
+  set it.
+- ST-27, merged after this plan, added one more: `the player is still hearing the pocket …` (`BagSteps.cs:108`).
+  It now checks the pocket was the last thing said and is still being spoken (D2).
+- Criterion 3, scenarios that passed for the wrong reason: the 23 scenarios and tests of the actions menu that
+  failed with the honest fake, as `dotnet test` counted them (`battle.feature`'s actions-menu rule and
+  `ActionsMenuTests`). With the old fake, saying the tool is ready left `IsSpeaking` false, so the first option
+  never had to wait for it; with the honest fake it waited forever, as no step let that speech end. A real
+  engine ends it a second later. So the Given `the tool has started` (`AnnouncementSteps.cs`) and
+  `ActionsMenuTests`' set-up now let the ready message end: a tool that has started has finished saying so.
+  That Given is in the background of every feature, but no other scenario depends on the ready message still
+  being spoken. The When `the tool starts` doesn't end it, so the announcement scenarios still hear it. No
+  scenario's text changed.
+
 ## 10. Review
+
+One reviewer, spec and standards together.
+
+- Reviewer, important, this plan's §9: broken escaping. Rewritten, with the 23 counted by `dotnet test`.
+- Reviewer, nit, §9: the Given is shared by every feature. Said so.
+- No finding on the code: nothing can make the fake speak without a text, a failed text is never recorded,
+  and no other scenario needs the ready message still being spoken.
 
 ## 11. Retro
 
@@ -102,8 +123,8 @@ None.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: none.
+- Gates: `scripts/check`.
+- Friction: the plan missed the ready message, which the honest fake kept speaking; and a §9 written from PowerShell lost its backticks.

@@ -79,7 +79,7 @@ public sealed class ActionsMenuSteps
 
     private void EndSpeech()
     {
-        _speech.IsSpeaking = false;
+        _speech.EndSpeech();
         _actionsMenu.Frame();
     }
 }

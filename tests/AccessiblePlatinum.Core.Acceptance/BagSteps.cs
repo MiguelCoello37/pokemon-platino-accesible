@@ -106,7 +106,11 @@ public sealed class BagSteps
     }
 
     [Given("the player is still hearing the pocket {string}")]
-    public void GivenThePlayerIsStillHearingThePocket(string pocket) => _speech.IsSpeaking = true;
+    public void GivenThePlayerIsStillHearingThePocket(string pocket)
+    {
+        Assert.That(_speech.Said.Last().Text, Does.StartWith(pocket), "the last thing said");
+        Assert.That(_speech.IsSpeaking, Is.True, $"the pocket \"{pocket}\" has ended");
+    }
 
     [When(@"^the player presses (right|left)$")]
     public void WhenThePlayerChangesPocket(string key) => _bag.PressToChangePocket(ListSteps.Button(key));

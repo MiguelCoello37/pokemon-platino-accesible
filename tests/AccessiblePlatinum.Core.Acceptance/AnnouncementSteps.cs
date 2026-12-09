@@ -33,7 +33,14 @@ public sealed class AnnouncementSteps
     [Given("the speech can't speak")]
     public void GivenTheSpeechCantSpeak() => _speech.CanSpeak = false;
 
+    // Plan core/st-28, §9: a tool that has started has also finished saying it is ready.
     [Given("the tool has started")]
+    public void GivenTheToolHasStarted()
+    {
+        WhenTheToolStarts();
+        _speech.EndSpeech();
+    }
+
     [When("the tool starts")]
     public void WhenTheToolStarts()
     {

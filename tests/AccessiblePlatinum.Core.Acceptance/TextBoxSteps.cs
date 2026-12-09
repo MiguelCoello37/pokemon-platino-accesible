@@ -26,7 +26,7 @@ public sealed class TextBoxSteps
     public void GivenThePlayerIsStillHearingThePage(string page)
     {
         GivenThePageHasStarted(page);
-        _speech.IsSpeaking = true;
+        Assert.That(_speech.IsSpeaking, Is.True, $"the page \"{page}\" isn't being spoken");
     }
 
     [Given("the game waits for A after the page {string}")]
@@ -41,7 +41,7 @@ public sealed class TextBoxSteps
     {
         Assert.That(_speech.Said.Last().Text, Is.EqualTo(text), "the last thing said");
         Assert.That(_speech.SilencedAfter(_speech.Said.Count - 1), Is.False, $"\"{text}\" was stopped");
-        _speech.IsSpeaking = true;
+        Assert.That(_speech.IsSpeaking, Is.True, $"\"{text}\" has ended");
     }
 
     [Given("the game has written only {string} of the page {string}")]

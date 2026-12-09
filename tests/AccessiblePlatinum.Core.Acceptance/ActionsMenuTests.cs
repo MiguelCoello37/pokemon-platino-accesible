@@ -30,6 +30,7 @@ public sealed class ActionsMenuTests
         _menu.SetWord("top", "Pelea");
         _menu.SetWord("bottom left", "Mochila");
         _tool.Game = GameSession.Start(memory, _rom, _speech, new FakeTouchScreen(), "C", "es");
+        _speech.EndSpeech();
     }
 
     [Test]
@@ -146,15 +147,11 @@ public sealed class ActionsMenuTests
         return Heard("Pelea");
     }
 
-    private void HearThePage()
-    {
-        _textBox.StartPage(TextBoxGame.Page(Page), written: 1);
-        _speech.IsSpeaking = true;
-    }
+    private void HearThePage() => _textBox.StartPage(TextBoxGame.Page(Page), written: 1);
 
     private void EndSpeech()
     {
-        _speech.IsSpeaking = false;
+        _speech.EndSpeech();
         _menu.Frame();
     }
 
