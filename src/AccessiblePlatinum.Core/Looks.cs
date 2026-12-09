@@ -16,9 +16,13 @@ internal enum LooksKind
 internal readonly record struct Looks(LooksKind Kind, int Species, PersonNameId Name, bool KnownAnywhere)
 {
     private const int RivalLooks = 148;
+    private const int PlayerMLooks = 0;
+    private const int PlayerFLooks = 97;
+    private const int RowanLooks = 99;
+    private const int MomLooks = 140;
 
     // The people the player knows from the start of the game are named wherever they are (plan core/st-35, D2).
-    private static readonly HashSet<int> Known = new() { 0, 97, 99, 140 };
+    private static readonly HashSet<int> Known = new() { PlayerMLooks, PlayerFLooks, RowanLooks, MomLooks };
 
     // Pokémon walking on the map, by species number (pret/pokeplatinum, generated/object_events_gfx.txt).
     private static readonly Dictionary<int, int> SpeciesOfLooks = new()

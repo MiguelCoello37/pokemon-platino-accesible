@@ -35,6 +35,7 @@ internal sealed class PointSpeech
         if (Overworld.TryRead(_memory, _addresses, out var view) && view is not null)
         {
             Follow(view);
+            ForgetAPersonNoLongerShown(view);
         }
     }
 
@@ -126,6 +127,15 @@ internal sealed class PointSpeech
         view = read;
         places = found;
         return true;
+    }
+
+    // A person the game stops showing is forgotten at once, not at the next press, so that one who comes back isn't still the selected.
+    private void ForgetAPersonNoLongerShown(OverworldView view)
+    {
+        if (_selected is { Kind: PointKind.Person } key && PeopleOfMap.Read(view, _people) is { } people && people.All(person => person.Key != key))
+        {
+            _selected = null;
+        }
     }
 
     private void Follow(OverworldView view)

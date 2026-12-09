@@ -1,6 +1,7 @@
 ---
 id: ST-35
-state: in progress
+state: implemented
+date: 2026-12-09
 scenarios: tests/features/people.feature, tests/features/categories.feature
 plan: docs/plans/core/st-35-people.md
 ---
@@ -86,9 +87,11 @@ allows pointing at the people of the whole map, also out of the screen
 - + tests/features/people.feature: L goes further away, J comes back, and both go round
 - + tests/features/people.feature: A person who walks stays selected
 - + tests/features/people.feature: A selected person who leaves the map leaves none selected
+- + tests/features/people.feature: A selected person the game stops showing and shows again isn't the selected
 - + tests/features/people.feature: A person the game doesn't show isn't heard
 - + tests/features/people.feature: People out of the screen are heard
 - + tests/features/people.feature: People with the same looks are numbered and keep their number
+- + tests/features/people.feature: A numbered person who walks keeps their number
 - + tests/features/people.feature: The known characters are heard by their name
 - + tests/features/people.feature: Beyond Jubilife City a person is heard as a person
 - + tests/features/people.feature: A Pokémon is heard by its species
@@ -100,6 +103,7 @@ allows pointing at the people of the whole map, also out of the screen
 - ~ tests/features/categories.feature: Changing category starts again from the nearest
 - ~ tests/features/categories.feature: A category interrupts what is being spoken
 - ~ tests/features/categories.feature: The categories are heard with the start menu open, and T doesn't say them
+- ~ tests/features/categories.feature: The category keys say the memory can't be read
 
 Categories will keep being added, so no scenario counts on how many there are
 or on which is the last one: a scenario that needs a category chooses it, and

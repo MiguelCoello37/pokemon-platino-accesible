@@ -1,4 +1,3 @@
-@pending
 Feature: People
   J, K and L go through the people of the map, and the Pokémon walking on it, in
   their own category, "Personas", and among everything else in "Todos".
@@ -83,6 +82,22 @@ Feature: People
     When the girl leaves the map
     And the player presses K
     Then the last thing the player hears is "Científico, 5 arriba, mirando abajo"
+
+  # ST-35: AC 4
+  Scenario: A selected person the game stops showing and shows again isn't the selected
+    Given the map has a girl 2 steps up, a scientist 5 steps up and a hiker 9 steps up, all looking down
+    And the player presses the keys L, L one after another
+    When the scientist leaves the map
+    And the scientist comes back
+    And the player presses K
+    Then the last thing the player hears is "Chica, 2 arriba, mirando abajo"
+
+  # ST-35: AC 8
+  Scenario: A numbered person who walks keeps their number
+    Given the map has a girl 2 steps up and another girl 5 steps up, both looking down, and no other person
+    When the girl walks 6 steps up and turns to look left
+    And the player presses the keys L, L one after another
+    Then the last thing the player hears is "Chica 2, 8 arriba, mirando a la izquierda"
 
   # ST-35: AC 2
   Scenario: A person the game doesn't show isn't heard

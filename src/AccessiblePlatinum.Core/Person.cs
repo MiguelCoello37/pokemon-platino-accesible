@@ -26,5 +26,5 @@ internal sealed class Person : IPointOfInterest
 
     public Tile NearestTile(Tile player) => _tile;
 
-    public string? Say(OverworldView view, string language) => _sentence.Of(_call, _number, _tile, _facing, view, language);
+    public string? Say(OverworldView view, string language) => _sentence.Of(_call, _number, _tile, _facing, view.SavedGame, view.Player, language);
 }

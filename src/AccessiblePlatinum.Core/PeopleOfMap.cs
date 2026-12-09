@@ -36,7 +36,7 @@ internal static class PeopleOfMap
             .ToList();
     }
 
-    // Beyond Jubilife City a person is a person, but the known characters keep their name.
+    // Beyond Jubilife City a person is a person, but the people the player knows keep their name.
     private static PersonCall Call(Looks looks, uint map) => new(
         looks.Kind,
         looks.Species,

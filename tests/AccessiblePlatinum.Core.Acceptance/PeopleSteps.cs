@@ -77,6 +77,9 @@ public sealed class PeopleSteps
     [When(@"^the (girl|scientist|hiker) leaves the map$")]
     public void WhenAPersonLeavesTheMap(string who) => _places.RemoveObject(_byName[who].First());
 
+    [When(@"^the (girl|scientist|hiker) comes back$")]
+    public void WhenAPersonComesBack(string who) => _places.ReturnObject(_byName[who].First());
+
     // The category is reached with Shift+L from everything; with no overworld yet, an empty map stands in for the first press.
     [Given(@"^the player has chosen the category ""(.+)""$")]
     public void GivenThePlayerHasChosenTheCategory(string category)

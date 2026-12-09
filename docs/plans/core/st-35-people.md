@@ -182,7 +182,44 @@ a `Place` with moving tiles.
   no name there say "Persona". They are proposals to correct by ear (AC 10), and the species bank 412 is the
   decompilation's: neither AC 10 nor AC 11 is checked yet.
 
+- **Deviations found by the reviews.** `ReviewedPeople` reviews more maps than D4 lists, on purpose (the user kept them): the
+  Union Room (466), the basements of the Pokémon Centers of Jubilife City and Sandgem Town (474, 485), the second floor of
+  the southwest house of Jubilife City (517) and the upper floors of the Global Terminal (567, 568). The planned `LooksTests`,
+  `PeopleOfMapTests` and numbering units became `PeopleTests` (things, looks of a person, objects not shown or not in use,
+  unreadable objects); known characters, species, beyond Jubilife City and numbering are covered by the scenarios. The map
+  objects are read by `MapObjects`, which `OverworldView` calls. A person the game stops showing is forgotten at the next
+  frame (`PointSpeech`), not at the next press; a facing the game doesn't have isn't said.
+
 ## 10. Review
+
+Two reviews over the diff from `main`, each run by a sub-agent; findings not yet decided.
+
+| # | Source | Kind | Where | Finding | Proposed action |
+|---|---|---|---|---|---|
+| 1 | spec | hard | `PointSpeech.cs:57-66` | AC 4: the selected key stays when its person stops being shown; if they come back (same `localId`) J and L go on from them, not from the nearest. The scenario can't tell (one person left). | Clear `_selected` when its key isn't in the list; give the scenario a third person. |
+| 2 | standards | hard | `OverworldView.cs` (`ReadMapObjects`, 17 constants) | god-module: the view reads doors, land and now the map objects' layout. | Extract a `MapObjects` reader, as `PlacesOfMap` does. |
+| 3 | standards | hard | `PersonSentence.cs:17` | solid I: takes the whole `OverworldView` for `SavedGame` and `Player`. | Pass those two. |
+| 4 | standards | hard | `PeopleOfMap.cs:39` | A comment says "characters"; the glossary avoids that word. | "the people the player knows". |
+| 5 | spec | judgement | `ReviewedPeople.cs` | Goes beyond D4: the Union Room (466), the Pokémon Centers' basements (474, 485), the Jubilife house's 2nd floor (517), the Global Terminal's upper floors; people there get reviewed names, not "Persona". Not recorded in the plan. | Keep and record, or cut to D4's list. |
+| 6 | spec | judgement | `PersonSentence.cs` | A facing outside 0-3 is said as "mirando a la derecha". | Say the steps only. |
+| 7 | spec | judgement | `people.feature` | No scenario moves a numbered person; none runs T, a held key or the start menu with people. | Add a numbered person who walks; the ST-26 key scenarios cover the rest. |
+| 8 | spec | judgement | plan, section 9 | `LooksTests`, `PeopleOfMapTests` and numbering units became one `PeopleTests`; known characters, species, beyond Jubilife and numbering have no unit test (scenarios cover them). | Record in Implementation. |
+| 9 | spec | judgement | story delta / `categories.feature` | The delta lists seven changed scenarios, the diff changes eight; several reach "Lugares" with `Shift+L, Shift+L` instead of the choose step. | Add the eighth to the delta; prefer the choose step. |
+| 10 | standards | judgement | `PeopleTests.cs` | Builds the session by hand, not from the one place. | Share a helper. |
+| 11 | standards | judgement | `Looks.cs:18-21`, `PeopleOfMap.cs:12` | Unnamed game ids (148, 0/97/99/140, 255). | Name and cite them. |
+| 12 | standards | judgement | `Category.cs:11`, `PointsOfMap.cs:13` | `All` lists its kinds by hand; `PersonSentence` is threaded through `PointsOfMap`. | Derive `All`; move the composition to `GameSpeech`. |
+| 13 | standards | judgement | several | Names that still say "place" for points (`_places`, `places`, `PlaceNumbered` for people), a raw tuple repeated, `Person.Say` and `SpeciesWords` only forward, the facing switch twice, `PersonNames` public, some comments say what. | Tidy; or leave. |
+
+Outcomes: 1 fixed (`PointSpeech` forgets a selected person the game stops showing at the next frame; a scenario selects the
+second of three, makes them leave and come back, and hears the nearest) — the user chose "start again from the nearest". 2, 3
+and 4 fixed (`MapObjects` reads the objects, `OverworldView` only points to them; `PersonSentence` takes the saved game and the
+player's tile). 5 kept and recorded (the user chose to keep the extra maps). 6 fixed (a way the game doesn't have isn't said).
+7 fixed for the numbered person who walks (scenario added); the key scenarios of ST-26 stay as they are. 8 and 9 recorded
+(the story's delta lists the eighth changed scenario and the two new ones). 10, 12 and 13 left as they are: `PeopleTests`
+builds its session as `HiddenPathsTests` does; `Category.All` and the point kinds are listed by hand as the other categories
+are; the names that still say "place" are the ones of ST-19 to ST-30 and renaming them would touch their plans. 11 fixed for
+the ids of `Looks`; the player's local id stays named in `PeopleOfMap`. The user decided 1, 5 and 6; the rest was left to the
+developer ("decide tú").
 
 ## 11. Retro
 
@@ -196,8 +233,15 @@ a `Place` with moving tiles.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: the user chose, on the reviews, that a selected person who is no longer shown and comes back starts again
+  from the nearest, that the extra maps stay reviewed, and that an unknown way of looking isn't said.
+- Repeated questions: none.
+- Escaped: the selected person staying selected while not shown (found by the spec review); the made-up town of the other
+  categories scenarios (Canalave City) is beyond Jubilife City, so the people scenarios needed another host map (Lake
+  Verity). The scenarios were never seen red: the steps and the core were written together. AC 10 and 11 (names by ear, and the
+  species bank 412 in the real ROM) are not checked.
+- Gates: `dotnet format`, `dotnet test`, `scripts/sanchin check` (the five older plans that cite `PlaceSpeech.cs` still have to be listed as
+  legacy in the adapter by the user, who chose to do it).
+- Friction: Git Bash rewrites paths for `wsl.exe`, so every command ran from a script in the scratchpad through PowerShell;
+  the trace of Route 201 never left Twinleaf Town in two runs; a broad `Stop-Process` on EmuHawk was refused (it would have
+  closed the user's own BizHawk).

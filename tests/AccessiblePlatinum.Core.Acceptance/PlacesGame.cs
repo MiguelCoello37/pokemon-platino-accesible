@@ -282,6 +282,13 @@ public sealed class PlacesGame
         _frames.Frame();
     }
 
+    /// <summary>The game uses an object again, where it left it, and a frame passes.</summary>
+    public void ReturnObject(int id)
+    {
+        _objects.Single(o => o.LocalId == id).InUse = true;
+        _frames.Frame();
+    }
+
     /// <summary>The last object's last byte can't be read, or can again, and a frame passes.</summary>
     public void SetObjectsReadable(bool readable)
     {

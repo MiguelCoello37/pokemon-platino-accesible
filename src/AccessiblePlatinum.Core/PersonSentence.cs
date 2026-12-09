@@ -14,16 +14,17 @@ internal sealed class PersonSentence
     }
 
     /// <summary>The whole sentence; null when what the name needs, the rival's name or the species', can't be read.</summary>
-    public string? Of(PersonCall call, int? number, Tile tile, int facing, OverworldView view, string language)
+    public string? Of(PersonCall call, int? number, Tile tile, int facing, SavedGame savedGame, Tile player, string language)
     {
-        if (Name(call, view.SavedGame, language) is not { } name)
+        if (Name(call, savedGame, language) is not { } name)
         {
             return null;
         }
 
         var numbered = number is { } n ? Messages.Text(MessageId.PlaceNumbered, language, name, n) : name;
-        var steps = Steps.To(tile, view.Player, language);
-        return Messages.Text(MessageId.Joined, language, numbered, Messages.Text(MessageId.Joined, language, steps, Looking(facing, language)));
+        var steps = Steps.To(tile, player, language);
+        var way = Looking(facing, language);
+        return Messages.Text(MessageId.Joined, language, numbered, way is null ? steps : Messages.Text(MessageId.Joined, language, steps, way));
     }
 
     private string? Name(PersonCall call, SavedGame savedGame, string language) => call.Kind switch
@@ -33,14 +34,13 @@ internal sealed class PersonSentence
         _ => PersonNames.Text(call.Name, language),
     };
 
-    // 0 north, 1 south, 2 west, 3 east (include/constants/map_object.h).
-    private static string Looking(int facing, string language) => Messages.Text(
-        facing switch
-        {
-            0 => MessageId.LookingUp,
-            1 => MessageId.LookingDown,
-            2 => MessageId.LookingLeft,
-            _ => MessageId.LookingRight,
-        },
-        language);
+    // 0 north, 1 south, 2 west, 3 east (include/constants/map_object.h); a way the game doesn't have isn't said.
+    private static string? Looking(int facing, string language) => facing switch
+    {
+        0 => Messages.Text(MessageId.LookingUp, language),
+        1 => Messages.Text(MessageId.LookingDown, language),
+        2 => Messages.Text(MessageId.LookingLeft, language),
+        3 => Messages.Text(MessageId.LookingRight, language),
+        _ => null,
+    };
 }
