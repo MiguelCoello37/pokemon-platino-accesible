@@ -1,7 +1,6 @@
 ---
 id: ST-34
-state: ready
-holder: tech-lead
+state: planned
 kind: technical
 plan: docs/plans/core/st-34-menus-by-registering.md
 ---
