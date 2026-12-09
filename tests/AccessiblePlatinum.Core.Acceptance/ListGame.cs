@@ -13,7 +13,6 @@ namespace AccessiblePlatinum.Core.Acceptance;
 public sealed class ListGame : IMenuGame
 {
 
-
     private const uint ScreenLength = 0x48;
     private const uint ListLength = 0x30;
 

@@ -41,7 +41,7 @@ public sealed class BagTests
     [Test]
     public void NoBagWithAnotherMode()
     {
-        _bag.Tamper = memory => memory.Write(BagGame.ContextAddress + 0x65, 1);
+        _bag.Tamper = memory => memory.Write(_bag.ContextAddress + 0x65, 1);
         _bag.Appear(1, selected: null);
 
         Assert.That(Heard(Opening), Is.Zero);
@@ -51,7 +51,7 @@ public sealed class BagTests
     [TestCase(0x1Cu, TestName = "NoBagWhenTheDataPointsElsewhere")]
     public void NoBagWhenTheManagerPointsElsewhere(uint offset)
     {
-        _bag.Tamper = memory => memory.WriteUInt32(BagGame.ManagerAddress + offset, 0x02199F00);
+        _bag.Tamper = memory => memory.WriteUInt32(_bag.ManagerAddress + offset, 0x02199F00);
         _bag.Appear(1, selected: null);
 
         Assert.That(Heard(Opening), Is.Zero);
@@ -61,7 +61,7 @@ public sealed class BagTests
     public void NoBagWithThePocketsNumberOutOfRange()
     {
         // The Bag is on the pocket of index 1, whose number is at 8 of its 12 bytes, from 0x04.
-        _bag.Tamper = memory => memory.Write(BagGame.ContextAddress + 0x04 + 12 + 8, 8);
+        _bag.Tamper = memory => memory.Write(_bag.ContextAddress + 0x04 + 12 + 8, 8);
         _bag.Appear(1, selected: null);
 
         Assert.That(Heard(Opening), Is.Zero);
@@ -70,7 +70,7 @@ public sealed class BagTests
     [Test]
     public void NoListWhileItsOptionsArentTheControllers()
     {
-        _bag.Tamper = memory => memory.WriteUInt32(BagGame.ListAddress, 0x02199F00);
+        _bag.Tamper = memory => memory.WriteUInt32(_bag.ListAddress, 0x02199F00);
         _bag.Appear(1, selected: null);
 
         Assert.That(Heard(Opening), Is.Zero);

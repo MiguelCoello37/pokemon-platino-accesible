@@ -13,7 +13,6 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// </summary>
 public sealed class StartMenuGame : IMenuGame
 {
-
     /// <summary>Which option the trainer card is, in the start menu's own numbering.</summary>
     public const byte TrainerCard = 3;
 

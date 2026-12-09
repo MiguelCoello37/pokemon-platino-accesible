@@ -8,7 +8,6 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// </summary>
 public sealed class TouchGame
 {
-
     private const uint ScreenLength = 0x48;
 
     // RowanIntro: heapID (4 bytes) at 0x00, 82 for his screen; state (4 bytes) at 0x0C.

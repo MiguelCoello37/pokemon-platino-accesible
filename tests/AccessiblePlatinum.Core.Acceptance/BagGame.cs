@@ -13,22 +13,18 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// </summary>
 public sealed class BagGame : IMenuGame
 {
+    /// <summary>Where the game keeps its Bag manager, context and list, for the tests that tamper with them.</summary>
+    internal uint ManagerAddress => _managerAddress;
+
+    internal uint ContextAddress => _contextAddress;
+
+    internal uint ListAddress => _listAddress;
 
     /// <summary>What <see cref="Selected"/> is when the entry that closes the Bag is.</summary>
     public const string CloseEntry = "<the entry that closes the Bag>";
 
     private const uint FieldSystemPointerAddress = 0x021C09DC;
 
-    private const uint FieldAddress = 0x02190000;
-    private const uint ProcessManagerAddress = 0x02191000;
-    public const uint ManagerAddress = 0x02192000;
-    public const uint ControllerAddress = 0x02193000;
-    public const uint ContextAddress = 0x02194000;
-    private const uint BagAddress = 0x02195000;
-    private const uint ItemsAddress = 0x02196000;
-    public const uint ListAddress = 0x02197000;
-    private const uint EntriesAddress = 0x02198000;
-    private const uint OtherScreenAddress = 0x02199000;
 
     private const uint ManagerLength = 0x20;
     private const uint ControllerLength = 0x170;
@@ -64,6 +60,16 @@ public sealed class BagGame : IMenuGame
     };
 
     private readonly FakeMemory _memory;
+    private readonly uint _fieldAddress;
+    private readonly uint _processManagerAddress;
+    private readonly uint _managerAddress;
+    private readonly uint _controllerAddress;
+    private readonly uint _contextAddress;
+    private readonly uint _bagAddress;
+    private readonly uint _itemsAddress;
+    private readonly uint _listAddress;
+    private readonly uint _entriesAddress;
+    private readonly uint _otherScreenAddress;
     private readonly FakeRom _rom;
     private readonly GameFrames _frames;
     private readonly List<Entry>[] _pockets = Enumerable.Range(0, PocketNames.Length).Select(_ => new List<Entry>()).ToArray();
@@ -75,6 +81,16 @@ public sealed class BagGame : IMenuGame
     public BagGame(FakeMemory memory, FakeRom rom, GameFrames frames)
     {
         _memory = memory;
+        _fieldAddress = memory.Allocate(8);
+        _processManagerAddress = memory.Allocate(8);
+        _managerAddress = memory.Allocate(ManagerLength);
+        _controllerAddress = memory.Allocate(ControllerLength);
+        _contextAddress = memory.Allocate(ContextLength);
+        _bagAddress = memory.Allocate(BagLength);
+        _itemsAddress = memory.Allocate(0x1000);
+        _listAddress = memory.Allocate(ListLength);
+        _entriesAddress = memory.Allocate(0x1000);
+        _otherScreenAddress = memory.Allocate(0x1000);
         _rom = rom;
         _frames = frames;
     }
@@ -221,7 +237,7 @@ public sealed class BagGame : IMenuGame
     public void GoToAnotherScreen()
     {
         _frames.ReleaseButtons();
-        RunningScreen.Show(_memory, OtherScreenAddress);
+        RunningScreen.Show(_memory, _otherScreenAddress);
         _frames.Frame();
         _frames.Frame();
     }
@@ -249,39 +265,39 @@ public sealed class BagGame : IMenuGame
 
     private void Write(uint state, bool listShown, uint execState = 2)
     {
-        _memory.Fill(ManagerAddress, ManagerLength);
-        _memory.WriteUInt32(FieldSystemPointerAddress, FieldAddress);
-        _memory.Fill(FieldAddress, 8);
-        _memory.WriteUInt32(FieldAddress + 0x00, ProcessManagerAddress);
-        _memory.Fill(ProcessManagerAddress, 8);
-        _memory.WriteUInt32(ProcessManagerAddress + 0x04, ManagerAddress);
-        var manager = ManagerAddress;
+        _memory.Fill(_managerAddress, ManagerLength);
+        _memory.WriteUInt32(FieldSystemPointerAddress, _fieldAddress);
+        _memory.Fill(_fieldAddress, 8);
+        _memory.WriteUInt32(_fieldAddress + 0x00, _processManagerAddress);
+        _memory.Fill(_processManagerAddress, 8);
+        _memory.WriteUInt32(_processManagerAddress + 0x04, _managerAddress);
+        var manager = _managerAddress;
         _memory.WriteUInt32(manager + 0x10, execState);
         _memory.WriteUInt32(manager + 0x14, state);
-        _memory.WriteUInt32(manager + 0x18, ContextAddress);
-        _memory.WriteUInt32(manager + 0x1C, ControllerAddress);
-        RunningScreen.Show(_memory, ControllerAddress);
+        _memory.WriteUInt32(manager + 0x18, _contextAddress);
+        _memory.WriteUInt32(manager + 0x1C, _controllerAddress);
+        RunningScreen.Show(_memory, _controllerAddress);
 
-        _memory.Fill(ControllerAddress, ControllerLength);
-        _memory.WriteUInt32(ControllerAddress + 0xC4, ContextAddress);
-        _memory.WriteUInt32(ControllerAddress + 0xC8, BagAddress);
-        _memory.WriteUInt32(ControllerAddress + 0x15C, listShown ? ListAddress : 0);
-        _memory.WriteUInt32(ControllerAddress + 0x160, EntriesAddress);
+        _memory.Fill(_controllerAddress, ControllerLength);
+        _memory.WriteUInt32(_controllerAddress + 0xC4, _contextAddress);
+        _memory.WriteUInt32(_controllerAddress + 0xC8, _bagAddress);
+        _memory.WriteUInt32(_controllerAddress + 0x15C, listShown ? _listAddress : 0);
+        _memory.WriteUInt32(_controllerAddress + 0x160, _entriesAddress);
 
         WriteContext();
-        _memory.Fill(BagAddress, BagLength);
-        _memory.WriteUInt32(BagAddress + 0x770, (uint)_registered);
+        _memory.Fill(_bagAddress, BagLength);
+        _memory.WriteUInt32(_bagAddress + 0x770, (uint)_registered);
         WriteList();
         Tamper?.Invoke(_memory);
     }
 
     private void WriteContext()
     {
-        _memory.Fill(ContextAddress, ContextLength);
+        _memory.Fill(_contextAddress, ContextLength);
         for (var pocket = 0; pocket < PocketNames.Length; pocket++)
         {
-            var slot = ContextAddress + 0x04 + (12 * (uint)pocket);
-            var items = ItemsAddress + (0x100 * (uint)pocket);
+            var slot = _contextAddress + 0x04 + (12 * (uint)pocket);
+            var items = _itemsAddress + (0x100 * (uint)pocket);
             _memory.WriteUInt32(slot, items);
             _memory.Write(slot + 8, (byte)pocket);
             _memory.Write(slot + 9, (byte)(_pockets[pocket].Count + 3));
@@ -292,8 +308,8 @@ public sealed class BagGame : IMenuGame
             }
         }
 
-        _memory.Write(ContextAddress + 0x64, (byte)_pocket);
-        _memory.Write(ContextAddress + 0x65, 0);
+        _memory.Write(_contextAddress + 0x64, (byte)_pocket);
+        _memory.Write(_contextAddress + 0x65, 0);
     }
 
     // ListMenu: the options (a pointer) at 0x00, the window (a pointer, inside the controller) at 0x0C,
@@ -306,14 +322,14 @@ public sealed class BagGame : IMenuGame
         texts.AddRange(_pockets[_pocket].Select(entry => entry.Name));
         texts.Add(closeText);
         texts.Add(string.Empty);
-        FakeOptions.Write(_memory, EntriesAddress, texts);
+        FakeOptions.Write(_memory, _entriesAddress, texts);
 
-        _memory.Fill(ListAddress, ListLength);
-        _memory.WriteUInt32(ListAddress + 0x00, EntriesAddress);
-        _memory.WriteUInt32(ListAddress + 0x0C, ControllerAddress + 0x04);
-        _memory.WriteUInt16(ListAddress + 0x10, (ushort)texts.Count);
-        _memory.WriteUInt16(ListAddress + 0x2C, 0);
-        _memory.WriteUInt16(ListAddress + 0x2E, (ushort)_selected);
+        _memory.Fill(_listAddress, ListLength);
+        _memory.WriteUInt32(_listAddress + 0x00, _entriesAddress);
+        _memory.WriteUInt32(_listAddress + 0x0C, _controllerAddress + 0x04);
+        _memory.WriteUInt16(_listAddress + 0x10, (ushort)texts.Count);
+        _memory.WriteUInt16(_listAddress + 0x2C, 0);
+        _memory.WriteUInt16(_listAddress + 0x2E, (ushort)_selected);
     }
 
     private sealed record Entry(string Name, int Item, int Quantity, string Description);

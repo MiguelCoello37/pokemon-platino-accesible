@@ -13,7 +13,6 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// </summary>
 public sealed class PlacesGame
 {
-
     private const uint SaveDataAddress = 0x02200000;
 
     // MapMatrix: the land of each cell of the outdoors (2 bytes each), by rows of 30 (plan core/st-25, section 1).

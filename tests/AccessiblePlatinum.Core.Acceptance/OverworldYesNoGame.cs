@@ -14,7 +14,6 @@ namespace AccessiblePlatinum.Core.Acceptance;
 public sealed class OverworldYesNoGame : IMenuGame
 {
 
-
     // Rowan's structure and the start menu are read from the same data: as long as theirs, so those reads don't fail.
     private const uint ScreenLength = 0x48;
     private const uint TaskLength = 0x1C;
