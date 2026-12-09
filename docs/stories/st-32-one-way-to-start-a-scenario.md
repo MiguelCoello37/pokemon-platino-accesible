@@ -1,7 +1,6 @@
 ---
 id: ST-32
-state: ready
-holder: tech-lead
+state: planned
 kind: technical
 plan: docs/plans/core/st-32-one-way-to-start-a-scenario.md
 ---
