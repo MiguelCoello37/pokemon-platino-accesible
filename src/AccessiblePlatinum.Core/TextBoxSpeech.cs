@@ -2,7 +2,8 @@ namespace AccessiblePlatinum.Core;
 
 /// <summary>
 /// Says each page of a text box as the game starts it, once, and whether it
-/// interrupts what is being said; says the page on screen again when asked.
+/// interrupts what is being said, which in a battle depends on the press; takes a text the game
+/// wrote at once as the page on screen; says the page on screen again when asked.
 /// Keeps what it saw in the last frame.
 /// </summary>
 internal sealed class TextBoxSpeech
@@ -14,6 +15,7 @@ internal sealed class TextBoxSpeech
     private readonly PageOnScreen _pageOnScreen = new();
 
     private bool _previousWriting;
+    private bool _previousWaiting;
     private bool _wentOn;
 
     public TextBoxSpeech(IMemory memory, AddressTable addresses, ISpeech speech)
@@ -28,19 +30,20 @@ internal sealed class TextBoxSpeech
     }
 
     /// <summary>
-    /// Looks at the game after a frame, given the buttons that went down in it, and
-    /// says the pages that started. False when one couldn't be spoken.
+    /// Looks at the game after a frame, given the buttons that went down in it and what a press
+    /// means in a battle, and says the pages that started. False when one couldn't be spoken.
     /// </summary>
-    public bool AfterFrame(Buttons pressed)
+    public bool AfterFrame(Buttons pressed, PressMeaning meaning)
     {
-        // A press that finds nothing being written goes on; one that finds a page being written hurries it.
-        if ((pressed & (Buttons.A | Buttons.B)) != 0 && !_previousWriting)
+        // Outside a battle, a press that finds nothing being written goes on; one that finds a page being written hurries it.
+        if ((pressed & (Buttons.A | Buttons.B)) != 0 && WentOn(meaning))
         {
             _wentOn = true;
         }
 
         var spoken = true;
         var writing = false;
+        var waiting = false;
         for (var slot = 0; slot < _slots.Length; slot++)
         {
             var view = TextPrinters.Read(_memory, _addresses, slot);
@@ -54,6 +57,7 @@ internal sealed class TextBoxSpeech
 
             if (view.Waiting)
             {
+                waiting = true;
                 continue;
             }
 
@@ -62,7 +66,28 @@ internal sealed class TextBoxSpeech
         }
 
         _previousWriting = writing;
+        _previousWaiting = waiting;
         return spoken;
+    }
+
+    private bool WentOn(PressMeaning meaning) => meaning switch
+    {
+        PressMeaning.GoesOn => true,
+        PressMeaning.GoesOnIfAPrinterWaited => _previousWaiting,
+        _ => !_previousWriting,
+    };
+
+    /// <summary>
+    /// A text the game wrote at once, with no text printer, such as the battle's question: it becomes the
+    /// page on screen, so T says it, and no press that came before makes the next page interrupt. It is
+    /// said, without interrupting, when asked to; never when a text printer wrote it and it is still on screen.
+    /// </summary>
+    public bool ShowAtOnce(string text, uint windowAddress, bool say)
+    {
+        var heardAlready = _pageOnScreen.WrittenByAPrinter(text);
+        _pageOnScreen.ShownAtOnce(text, TextBoxPlace.Read(_memory, windowAddress));
+        _wentOn = false;
+        return !say || heardAlready || _speech.Speak(text, interrupt: false);
     }
 
     /// <summary>The game went on by itself, with no press of A: the next page interrupts, as after one.</summary>

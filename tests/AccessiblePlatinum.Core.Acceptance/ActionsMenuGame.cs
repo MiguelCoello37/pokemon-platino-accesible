@@ -23,6 +23,7 @@ public sealed class ActionsMenuGame
     private readonly Dictionary<int, string> _words = new();
     private uint _battleType;
     private bool _goBackButton;
+    private string _place = "top";
 
     public ActionsMenuGame(FakeRom rom, BattleSubscreenGame subscreen, GameFrames frames)
     {
@@ -58,6 +59,9 @@ public sealed class ActionsMenuGame
         Select(place);
         _frames.Frame();
     }
+
+    /// <summary>The menu comes back after another screen, with the option it had selected.</summary>
+    public void GoBack() => Appear(_place, keepPage: false);
 
     /// <summary>The menu opens after a touch, or in the first battle since the game started: nothing is selected until a button.</summary>
     public void AppearWithNothingSelected() => Open(showsByItself: false, keepPage: false);
@@ -102,6 +106,7 @@ public sealed class ActionsMenuGame
     private void Select(string place)
     {
         Selected = place;
+        _place = place;
         _subscreen.Write(ActionsMenu, Cursor(place), goBackButton: _goBackButton);
     }
 

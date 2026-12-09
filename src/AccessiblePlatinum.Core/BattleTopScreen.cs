@@ -1,0 +1,76 @@
+namespace AccessiblePlatinum.Core;
+
+/// <summary>
+/// What a battle's `BattleSystem` shows on the top screen: the string of the last battle text, the
+/// text box's window and the level-up window, and the count of the turn (pret/pokeplatinum, commit
+/// 79f40c4: include/struct_defs/battle_system.h, include/battle/battle_context.h). The offsets are the
+/// ones a trace of the Spanish Platinum found (plan core/st-22, section 1); the seed's is 4 bytes
+/// further than the decompilation suggests.
+/// </summary>
+internal sealed class BattleTopScreen
+{
+    // BattleSystem: its windows (a pointer to 3, of 0x10 bytes each), the string of the last text (a
+    // pointer), its BattleContext (a pointer), and the seed set when the battle starts, never changed.
+    private const uint WindowsOffset = 0x08;
+    private const uint MessageOffset = 0x18;
+    private const uint ContextOffset = 0x30;
+    private const uint SeedOffset = 0x244C;
+
+    // BattleContext: the turns so far.
+    private const uint TotalTurnsOffset = 0x150;
+
+    // Window: the first one is the text box, the second the level-up window; the BgConfig is 0 when it isn't there.
+    private const uint WindowSize = 0x10;
+    private const uint LevelUpWindowOffset = WindowSize;
+    private const int IntSize = 4;
+
+    private BattleTopScreen(ushort[]? question, uint textBoxWindow, bool hasTextBox, bool hasLevelUpWindow, uint seed, uint turn)
+    {
+        Question = question;
+        TextBoxWindow = textBoxWindow;
+        HasTextBox = hasTextBox;
+        HasLevelUpWindow = hasLevelUpWindow;
+        Seed = seed;
+        Turn = turn;
+    }
+
+    /// <summary>The characters of the battle's last text; null when they can't be read.</summary>
+    public ushort[]? Question { get; }
+
+    public uint TextBoxWindow { get; }
+
+    public bool HasTextBox { get; }
+
+    public bool HasLevelUpWindow { get; }
+
+    public uint Seed { get; }
+
+    public uint Turn { get; }
+
+    /// <summary>
+    /// The top screen of the battle the subscreen belongs to. Windows that can't be read count as a text
+    /// box that is there and no level-up window; a seed or a turn that can't be read, as 0.
+    /// </summary>
+    public static BattleTopScreen Find(IMemory memory, BattleSubscreen subscreen)
+    {
+        var battle = subscreen.Battle;
+        var question = MainRam.TryReadPointer(memory, battle + MessageOffset, out var message) ? GameString.Read(memory, message) : null;
+        var windows = MainRam.TryReadPointer(memory, battle + WindowsOffset, out var address) ? address : 0;
+        var hasTextBox = windows == 0 || IsThere(memory, windows, orElse: true);
+        var hasLevelUp = windows != 0 && IsThere(memory, windows + LevelUpWindowOffset, orElse: false);
+        var turn = MainRam.TryReadPointer(memory, battle + ContextOffset, out var context) ? ReadInt(memory, context + TotalTurnsOffset) : 0;
+        return new BattleTopScreen(question, windows, hasTextBox, hasLevelUp, ReadInt(memory, battle + SeedOffset), turn);
+    }
+
+    private static bool IsThere(IMemory memory, uint window, bool orElse)
+    {
+        var bytes = new byte[IntSize];
+        return memory.TryReadBytes(window, bytes) ? LittleEndian.UInt32(bytes, 0) != 0 : orElse;
+    }
+
+    private static uint ReadInt(IMemory memory, uint address)
+    {
+        var bytes = new byte[IntSize];
+        return memory.TryReadBytes(address, bytes) ? LittleEndian.UInt32(bytes, 0) : 0;
+    }
+}

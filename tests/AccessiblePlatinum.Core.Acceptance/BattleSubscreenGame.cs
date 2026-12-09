@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace AccessiblePlatinum.Core.Acceptance;
 
 /// <summary>
@@ -13,12 +15,19 @@ public sealed class BattleSubscreenGame
 
     private const uint ScreenDataAddress = 0x021BF880;
     private const uint BattleLength = 0x1A0;
+    private const uint ContextAddress = 0x02158000;
+    private const uint QuestionAddress = 0x02159000;
+    private const uint Seed = 0x5EED5EED;
+    private const ushort Integrity1 = 0xD2EC;
+    private const ushort Integrity2 = 0xB6F8;
     private const uint SubscreenLength = 0x6E4;
     private const byte Filler = 0xA5;
 
     private readonly FakeMemory _memory;
     private readonly TextBoxGame _game;
     private readonly GameFrames _frames;
+    private IReadOnlyList<ushort> _question = [];
+    private uint _turn;
 
     public BattleSubscreenGame(FakeMemory memory, TextBoxGame game, GameFrames frames)
     {
@@ -48,6 +57,73 @@ public sealed class BattleSubscreenGame
         _memory.WriteUInt32(BattleAddress + 0x2C, battleType);
         _memory.WriteUInt32(BattleAddress + 0x19C, SubscreenAddress);
         _memory.WriteUInt32(ScreenDataAddress, BattleAddress);
+        WriteTopScreen();
+    }
+
+    /// <summary>The game writes the battle's question into the battle's string, as the next turn's menu opens.</summary>
+    public void WriteQuestion(IReadOnlyList<ushort> characters)
+    {
+        _question = characters;
+        WriteTopScreen();
+    }
+
+    /// <summary>The turn goes up by one.</summary>
+    public void NextTurn()
+    {
+        _turn++;
+        WriteTopScreen();
+    }
+
+    // The text box is the first of the battle's windows, the level-up window the second, which isn't there.
+    private void WriteTopScreen()
+    {
+        _memory.WriteUInt32(BattleAddress + 0x08, TextBoxGame.WindowAddress);
+        _memory.WriteUInt32(TextBoxGame.WindowAddress + 0x10, 0);
+        _memory.WriteUInt32(BattleAddress + 0x30, ContextAddress);
+        _memory.WriteUInt32(ContextAddress + 0x150, _turn);
+        _memory.WriteUInt32(BattleAddress + 0x244C, Seed);
+        _memory.WriteUInt32(BattleAddress + 0x18, _question.Count == 0 ? 0 : QuestionAddress);
+        if (_question.Count == 0)
+        {
+            return;
+        }
+
+        _memory.WriteUInt16(QuestionAddress, 1024);
+        _memory.WriteUInt16(QuestionAddress + 2, (ushort)_question.Count);
+        _memory.WriteUInt16(QuestionAddress + 4, Integrity1);
+        _memory.WriteUInt16(QuestionAddress + 6, Integrity2);
+        for (var i = 0; i < _question.Count; i++)
+        {
+            _memory.WriteUInt16(QuestionAddress + 8 + (2 * (uint)i), _question[i]);
+        }
+    }
+
+    /// <summary>The level-up window is there: the game waits for ever, with no text printer.</summary>
+    public void ShowLevelUpWindow()
+    {
+        _memory.WriteUInt32(TextBoxGame.WindowAddress + 0x10, 1);
+        _frames.Frame();
+    }
+
+    /// <summary>The battle runs with its touch screen showing no menu, as in the animations.</summary>
+    public void StartAnimating()
+    {
+        Start(battleType: 0, keepPage: false);
+        Write(menu: 0, cursor: null);
+        _frames.Frame();
+    }
+
+    /// <summary>The text printer ends, if there is one, and the text box stays drawn.</summary>
+    public void EndPrinter()
+    {
+        if (_game.IsWriting)
+        {
+            _game.EndPrinterKeepingTheBox();
+        }
+        else
+        {
+            _game.OpenEmptyTextBox();
+        }
     }
 
     /// <summary>The subscreen with this menu; with no cursor, nothing is selected, and `showsByItself` says whether the game will show it without a button.</summary>

@@ -244,7 +244,6 @@ Feature: Battle
         | bottom right | Equipo  |
 
     # ST-22: AC 1
-    @pending
     Scenario: The battle's question is heard after the turn's text and before the action
       Given the player is still hearing the page "Hoy hace sol"
       When the game asks "¿Qué hará Bolita?" and the actions menu appears with "top" selected
@@ -253,7 +252,6 @@ Feature: Battle
       And the player hears "Pelea" once "¿Qué hará Bolita?" ends
 
     # ST-22: AC 3
-    @pending
     Scenario: T says the battle's question, not the text before it
       Given the player has heard the page "Hoy hace sol" start
       And the game asks "¿Qué hará Bolita?" and the actions menu appears with "top" selected
@@ -263,7 +261,6 @@ Feature: Battle
       And the player has heard "Hoy hace sol" 1 time
 
     # ST-22: AC 1
-    @pending
     Scenario: The battle's question is heard again in the next turn
       Given the game asks "¿Qué hará Bolita?" and the actions menu appears with "top" selected
       And the player has heard "¿Qué hará Bolita?" 1 time
@@ -272,7 +269,6 @@ Feature: Battle
       Then the player has heard "¿Qué hará Bolita?" 2 times
 
     # ST-22: AC 2, 3
-    @pending
     Scenario: Going back to the actions menu doesn't say the question again
       Given the game asks "¿Qué hará Bolita?" and the actions menu appears with "top" selected
       And the player chooses the option and the moves menu appears with "top left" selected
@@ -283,7 +279,6 @@ Feature: Battle
       Then the player has heard "¿Qué hará Bolita?" 2 times
 
     # ST-22: AC 4
-    @pending
     Scenario: Moving around the actions menu interrupts the question
       Given the game asks "¿Qué hará Bolita?" and the actions menu appears with "top" selected
       And the player is still hearing "¿Qué hará Bolita?"
@@ -291,7 +286,6 @@ Feature: Battle
       Then "Escape" interrupts "¿Qué hará Bolita?"
 
     # ST-22: AC 5
-    @pending
     Scenario: Choosing an action lets the next text interrupt the question
       Given the game asks "¿Qué hará Bolita?" and the actions menu appears with "bottom" selected
       And the player is still hearing "¿Qué hará Bolita?"
@@ -299,7 +293,6 @@ Feature: Battle
       Then "Hoy hace sol" interrupts "¿Qué hará Bolita?"
 
     # ST-22: AC 5
-    @pending
     Scenario: In a battle, only a press the game waits for lets the next text interrupt
       Given the battle has started
       And the player is still hearing the page "Hoy hace sol"

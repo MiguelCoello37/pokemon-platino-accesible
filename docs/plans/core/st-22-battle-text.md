@@ -165,10 +165,10 @@ By ear: criterion 6, with the player's Spanish Platinum:
 
 ## 6. Steps
 
-- [ ] 1 — The fakes and the steps; the seven scenarios red for the reasons of §5.
-- [ ] 2 — `BattleTopScreen`.
-- [ ] 3 — `BattleQuestion` and `TextBoxSpeech.ShowAtOnce`: the first five scenarios and `BattleQuestionTests` green.
-- [ ] 4 — `BattlePresses`: the last two scenarios and `BattlePressesTests` green; everything else still is.
+- [x] 1 — The fakes and the steps; the seven scenarios red for the reasons of §5.
+- [x] 2 — `BattleTopScreen`.
+- [x] 3 — `BattleQuestion` and `TextBoxSpeech.ShowAtOnce`: the first five scenarios and `BattleQuestionTests` green.
+- [x] 4 — `BattlePresses`: the last two scenarios and `BattlePressesTests` green; everything else still is.
 - [ ] 5 — The summaries of `GameSpeech` and `TextBoxSpeech`, and the check by ear.
 
 They fit the 2 days.
@@ -188,6 +188,16 @@ None.
   and the Pokémon's name: it is what is on screen, in every kind of battle.
 
 ## 9. Implementation
+
+- Built as §2 says. `BattlePresses` answers with a `PressMeaning` (as outside battles, goes on, goes on if a
+  printer waited); `TextBoxSpeech` decides with its own `_previousWaiting`.
+- `PageOnScreen` gets a slot of its own for a page shown at once (`NoSlot`): no slot's free frame forgets it, only
+  its text box going away does.
+- The question's second Pokémon is told by the menu numbers 2 and 4 only; the other numbers are the first's.
+- A seed or a turn that can't be read counts as 0.
+- Deviation from the order of §6: the fakes and the steps were written with the core, so the seven scenarios were
+  seen red afterwards, by setting the new modules aside: all seven failed, and none passed empty.
+- The check by ear (step 5, criterion 6) is the player's and is not done.
 
 ## 10. Review
 

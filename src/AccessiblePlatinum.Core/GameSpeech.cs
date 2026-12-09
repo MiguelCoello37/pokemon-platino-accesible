@@ -12,6 +12,8 @@ internal sealed class GameSpeech
     private readonly ActionsMenuSpeech _actionsMenu;
     private readonly BagSpeech _bag;
     private readonly TextBoxSpeech _textBoxes;
+    private readonly BattleQuestion _question;
+    private readonly BattlePresses _battlePresses;
     private readonly ListSpeech _lists;
     private readonly ListSpeech _yesNo;
     private readonly PokeBallWait _pokeBall;
@@ -32,6 +34,8 @@ internal sealed class GameSpeech
         _presses = new NewPresses(memory, addresses);
         _startMenu = new StartMenuSpeech(memory, addresses, speech, language);
         _textBoxes = new TextBoxSpeech(memory, addresses, speech);
+        _question = new BattleQuestion(memory, addresses, _textBoxes);
+        _battlePresses = new BattlePresses(memory, addresses);
         _lists = new ListSpeech(() => RowanLists.Find(memory, addresses), speech, language);
         _yesNo = new ListSpeech(() => OverworldYesNo.Find(memory, addresses), speech, language);
         _pokeBall = new PokeBallWait(memory, addresses, speech, touchScreen, touchKey, language);
@@ -40,7 +44,7 @@ internal sealed class GameSpeech
     /// <summary>
     /// Looks at the game after a frame and says what started: the start menu and
     /// the battle's menus before the text boxes, so stopping an option never cuts the
-    /// page that follows it; the text boxes before the lists, so a question goes before its
+    /// page that follows it, and the battle's question before its option; the text boxes before the lists, so a question goes before its
     /// option; and the prompt last. False when something couldn't be spoken.
     /// </summary>
     public bool AfterFrame()
@@ -52,13 +56,16 @@ internal sealed class GameSpeech
         }
 
         var pressed = _presses.AfterFrame();
+        var meaning = _battlePresses.AfterFrame(pressed);
         var spoken = _startMenu.AfterFrame();
         spoken &= _movesMenu.AfterFrame();
+        // Before the actions menu: the question goes before its option (plan core/st-22, section 2).
+        spoken &= _question.AfterFrame();
         spoken &= _actionsMenu.AfterFrame();
         spoken &= _bag.AfterFrame(pressed);
         // Only the Yes/No stops when it closes: the next page interrupts Rowan's lists (plan core/st-18, D2).
         _yesNo.StopIfClosed();
-        spoken &= _textBoxes.AfterFrame(pressed);
+        spoken &= _textBoxes.AfterFrame(pressed, meaning);
         spoken &= _lists.AfterFrame(pressed);
         spoken &= _yesNo.AfterFrame(pressed);
         _places.AfterFrame();

@@ -20,7 +20,7 @@ public sealed class TextBoxGame
     // Where this fake puts its structures, inside main RAM.
     private const uint TaskAddress = 0x02100000;
     private const uint PrinterAddress = 0x02101000;
-    private const uint WindowAddress = 0x02102000;
+    public const uint WindowAddress = 0x02102000;
     private const uint BgConfigAddress = 0x02103000;
     private const uint TilemapAddress = 0x02104000;
     private const uint FirstTextAddress = 0x02200000;
@@ -137,6 +137,13 @@ public sealed class TextBoxGame
     {
         _pointer = _stopIndex + 1;
         _state = StateWaiting;
+        Changed();
+    }
+
+    /// <summary>The text printer ends and the text box stays drawn, as in a battle between a text and the next one.</summary>
+    public void EndPrinterKeepingTheBox()
+    {
+        _open = false;
         Changed();
     }
 
