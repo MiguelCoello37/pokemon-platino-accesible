@@ -1,6 +1,6 @@
 ---
 id: ST-29
-state: planned
+state: in progress
 kind: technical
 plan: docs/plans/core/st-29-shortcuts-as-intents.md
 ---
