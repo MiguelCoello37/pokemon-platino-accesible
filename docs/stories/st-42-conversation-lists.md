@@ -31,7 +31,8 @@ those the screen doesn't show. The option is said as the game writes it, abbrevi
    question, without cutting it. It is heard once while nothing moves.
 2. When a conversation shows an option list in one column, the player hears the
    selected option with its position among all the options of the list ("Poción,
-   3 de 12"), also when the screen shows only some of them.
+   3 de 12"), also when the screen shows only some of them. The headings the game shows among
+   the options, which can't be selected, are not options: they aren't counted and the cursor skips them.
 3. When the selection moves up, down, left or right, the player hears the new
    option with its position, interrupting what was being spoken, the question
    included. In a long option list this is so also when the list scrolls.
@@ -59,6 +60,8 @@ those the screen doesn't show. The option is said as the game writes it, abbrevi
 - + tests/features/conversation-lists.feature: A long option list says the position among all its options
 - + tests/features/conversation-lists.feature: Moving in an option list in columns says the new option at once
 - + tests/features/conversation-lists.feature: Scrolling a long option list says the new option at once
+- + tests/features/conversation-lists.feature: The headings of an option list are not options
+- + tests/features/conversation-lists.feature: The selection skips the headings of an option list
 - + tests/features/conversation-lists.feature: Pressing towards an edge of a conversation's option list says the same option again
 - + tests/features/conversation-lists.feature: T repeats the question and then the option of a conversation's option list
 - + tests/features/conversation-lists.feature: T doesn't say an option once the conversation's option list has closed

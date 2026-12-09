@@ -27,6 +27,17 @@ Feature: Conversation lists
     When a conversation's option list appears in 1 column with 12 options, of which the screen shows 5, with "Lima", the 3rd, selected
     Then the last thing the player hears is "Lima, 3 de 12"
 
+  # ST-42: AC 2
+  Scenario: The headings of an option list are not options
+    When a conversation's option list appears in 1 column with the headings "Para dos" and "Para cuatro" among the options "Para dos", "Individual", "Doble", "Para cuatro" and "Multiple", with "Individual" selected
+    Then the last thing the player hears is "Individual, 1 de 3"
+
+  # ST-42: AC 3
+  Scenario: The selection skips the headings of an option list
+    Given a conversation's option list appears in 1 column with the headings "Para dos" and "Para cuatro" among the options "Para dos", "Individual", "Doble", "Para cuatro" and "Multiple", with "Doble" selected
+    When the player presses down and the selection moves to "Multiple"
+    Then the player hears "Multiple, 3 de 3"
+
   # ST-42: AC 3
   Scenario Outline: Moving in an option list in columns says the new option at once
     Given a conversation's option list appears in 2 columns with the options "Pan", "Queso", "Uvas" and "Nada", with "<from>" selected

@@ -37,7 +37,11 @@ public sealed class ConversationListGame : IMenuGame
     private readonly uint _bgConfigAddress;
     private readonly TextBoxGame _game;
     private readonly GameFrames _frames;
+    private const uint HeadingValue = 0xFFFFFFFD;
+    private const int MostShown = 8;
+
     private List<string> _options = new();
+    private IReadOnlyList<string> _headings = new List<string>();
     private int _columns = 1;
     private int _shown;
     private int _selected;
@@ -96,6 +100,18 @@ public sealed class ConversationListGame : IMenuGame
         Show();
     }
 
+    /// <summary>A long option list in one column whose `headings` are among its options but can't be selected, as the coliseum's.</summary>
+    public void AppearWithHeadings(IReadOnlyList<string> headings, IReadOnlyList<string> options, string selected)
+    {
+        _options = options.ToList();
+        _headings = headings;
+        _columns = 1;
+        _shown = MostShown;
+        _listPos = 0;
+        _selected = IndexOf(selected);
+        Show();
+    }
+
     public void Appear(string? selected, bool keepPage) =>
         throw new ArgumentException("A conversation's option list says how it is laid out when it appears");
 
@@ -105,7 +121,7 @@ public sealed class ConversationListGame : IMenuGame
     public void Scroll(ushort button, string selected, int position)
     {
         _options[position - 1] = selected;
-        FakeOptions.Write(_memory, _optionsAddress, _options);
+        WriteOptions();
         Press(button, position - 1);
     }
 
@@ -144,7 +160,7 @@ public sealed class ConversationListGame : IMenuGame
         }
 
         _frames.ReleaseButtons();
-        FakeOptions.Write(_memory, _optionsAddress, _options);
+        WriteOptions();
         WriteScreen(_taskAddress);
         WriteTask();
         WriteScriptManager();
@@ -167,6 +183,19 @@ public sealed class ConversationListGame : IMenuGame
         WriteManager(open: true);
         _frames.SetButtons(button, button, button);
         _frames.Frame();
+    }
+
+    // Each option's value is its position from 1, but a heading's is the game's number for one (pret/pokeplatinum: LIST_HEADER).
+    private void WriteOptions()
+    {
+        FakeOptions.Write(_memory, _optionsAddress, _options);
+        for (var i = 0; i < _options.Count; i++)
+        {
+            if (_headings.Contains(_options[i]))
+            {
+                _memory.WriteUInt32(_optionsAddress + (8 * (uint)i) + 4, HeadingValue);
+            }
+        }
     }
 
     private int IndexOf(string option)

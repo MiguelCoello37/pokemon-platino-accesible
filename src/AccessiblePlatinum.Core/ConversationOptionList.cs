@@ -63,10 +63,35 @@ internal static class ConversationOptionList
     // Not traced: the number the template says it shows is at an offset nobody has read yet.
     private const int MostShown = 8;
 
-    private static ListView? ReadListMenu(IMemory memory, uint address, uint window) =>
-        ListMenus.Read(memory, address) is { } list && list.WindowAddress == window
-            ? (list.Count > MostShown ? list.TurningPages() : list)
-            : null;
+    // The headings of a list (the coliseum's "COMBATES PARA DOS") are shown among the options but the cursor skips them:
+    // they aren't counted, and the position is among the options that can be selected (trace of slot 8, 2026-12-09).
+    private static ListView? ReadListMenu(IMemory memory, uint address, uint window)
+    {
+        if (ListMenus.Read(memory, address) is not { } list || list.WindowAddress != window)
+        {
+            return null;
+        }
+
+        var headings = 0;
+        var headingsBefore = 0;
+        for (var i = 0; i < list.Count; i++)
+        {
+            if (!StringLists.IsHeading(memory, list.OptionsAddress, i))
+            {
+                continue;
+            }
+
+            if (i == list.Selected)
+            {
+                return null;
+            }
+
+            headings++;
+            headingsBefore += i < list.Selected ? 1 : 0;
+        }
+
+        return new ListView(window, list.OptionsAddress, list.Count - headings, list.Selected - headingsBefore, list.SelectedCharacters, turnsPages: list.Count > MostShown);
+    }
 
     private static ListView? ReadMenu(IMemory memory, uint address, uint window)
     {

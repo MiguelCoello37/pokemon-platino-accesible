@@ -191,6 +191,11 @@ None.
   manager's own window.
 - **Deviations.** `MenuView.Count` is the rows of a column (the option count is rows × `Columns`); `ListView.Pages`
   of the design is `TurnsPages`, set by `ListView.TurningPages()`, and only for a `ListMenu` of more than 8 options.
+- **Ear check, slot 8 (2026-12-09).** The coliseum's list read "2 de 8" for its first option. Traced: its `ListMenu` has 8
+  entries, two of them headings ("COMBATES PARA DOS", "COMBATES PARA CUATRO", value `0xFFFFFFFD`) that the cursor skips,
+  so there are 6 options. Headings aren't counted nor positioned (`StringLists.IsHeading`, `ConversationOptionList`); two
+  scenarios and a line in AC 2 were added, with the fix written before the scenarios were seen red. `ListView.TurningPages` went:
+  `ConversationOptionList` builds the paged view itself. Not traced: whether headings are said when the cursor passes them.
 - Gates: `scripts/check --no-pending` green (1194 passed; the skipped are other stories' `@pending` scenarios and this
   one's), format ok, sanchin ok.
 

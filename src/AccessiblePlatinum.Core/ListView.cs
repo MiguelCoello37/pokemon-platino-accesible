@@ -47,9 +47,6 @@ internal sealed class ListView
     /// <summary>The selected option's column, from 1.</summary>
     public int Column => (Selected / Rows) + 1;
 
-    /// <summary>The same list, whose left and right turn a page of it.</summary>
-    public ListView TurningPages() => new(WindowAddress, OptionsAddress, Count, Selected, SelectedCharacters, Columns, turnsPages: true);
-
     public bool SelectedIsFirst => Selected == 0;
 
     public bool SelectedIsLast => Selected == Count - 1;
