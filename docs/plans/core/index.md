@@ -27,3 +27,5 @@ core, or the project's CI; one plan per story, named after it.
 | [st-25-connections](st-25-connections.md) | [ST-25](../../stories/st-25-connections.md) |
 | [st-26-categories](st-26-categories.md) | [ST-26](../../stories/st-26-categories.md) |
 | [st-27-bag-items](st-27-bag-items.md) | [ST-27](../../stories/st-27-bag-items.md) |
+| [st-28-honest-fake-speech](st-28-honest-fake-speech.md) | [ST-28](../../stories/st-28-honest-fake-speech.md) |
+| [st-29-shortcuts-as-intents](st-29-shortcuts-as-intents.md) | [ST-29](../../stories/st-29-shortcuts-as-intents.md) |

@@ -1,11 +1,14 @@
 ---
 id: ST-28
-state: ready
+state: planned
 kind: technical
+plan: docs/plans/core/st-28-honest-fake-speech.md
 ---
 # ST-28 — The acceptance suite's speech behaves like the real one
 
 [Docs](../index.md) · [Stories](index.md)
+
+**Plan:** [core](../plans/core/st-28-honest-fake-speech.md)
 
 Implements [decision 0004](../architecture/decisions/0004-solid.md), point 3:
 the substitution principle of the [solid](../architecture/standards/solid.md)

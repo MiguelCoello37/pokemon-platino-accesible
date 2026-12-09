@@ -1,11 +1,14 @@
 ---
 id: ST-29
-state: ready
+state: planned
 kind: technical
+plan: docs/plans/core/st-29-shortcuts-as-intents.md
 ---
 # ST-29 — A new shortcut is added at its key and at what it does
 
 [Docs](../index.md) · [Stories](index.md)
+
+**Plan:** [core](../plans/core/st-29-shortcuts-as-intents.md)
 
 Implements [decision 0004](../architecture/decisions/0004-solid.md), point 3:
 the open/closed and interface-segregation principles of the
