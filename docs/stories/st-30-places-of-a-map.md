@@ -1,7 +1,6 @@
 ---
 id: ST-30
-state: ready
-holder: tech-lead
+state: planned
 kind: technical
 plan: docs/plans/core/st-30-places-of-a-map.md
 ---
