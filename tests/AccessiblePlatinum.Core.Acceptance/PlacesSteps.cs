@@ -345,7 +345,8 @@ public sealed class PlacesSteps
             "L" => Shortcut.NextPlace,
             "Shift+J" => Shortcut.PreviousCategory,
             "Shift+K" => Shortcut.CurrentCategory,
-            _ => Shortcut.NextCategory,
+            "Shift+L" => Shortcut.NextCategory,
+            _ => throw new ArgumentException($"The test has no key \"{key}\""),
         };
         _tool.Game!.Press(shortcut, held);
         _tool.WindowText = _tool.Game.WindowText;

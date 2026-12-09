@@ -65,8 +65,8 @@ logic of their own.
 
 ## 6. Steps
 
-- [ ] 1 — `Direction`, and `PlaceSpeech`, `GameSpeech` and `GameSession` through it. `dotnet test` green.
-- [ ] 2 — `PlacesSteps.Press` fails on an unknown key. `dotnet test` and `scripts/check` green.
+- [x] 1 — `Direction`, and `PlaceSpeech`, `GameSpeech` and `GameSession` through it. `dotnet test` green.
+- [x] 2 — `PlacesSteps.Press` fails on an unknown key. `dotnet test` and `scripts/check` green.
 
 They fit in half a day.
 
@@ -81,7 +81,18 @@ None.
 
 ## 9. Implementation
 
+- As planned. The only references to `Shortcut` left in the core are its enum and `GameSession.Press`.
+- `PlacesSteps.Press`'s throw wasn't shown by hand: the step's regex lets only J, K and L through, so no
+  scenario can reach it, and the arm is the same one `ListSteps.Button` already has. The regex is
+  `(?:Shift\+)?[JKL]`, so it also lets Shift+J, Shift+K and Shift+L through, and all six have their arm.
+
 ## 10. Review
+
+One reviewer, spec and standards together.
+
+- Reviewer, doc, this plan's §9: written twice, the second time with broken escaping. Removed the broken copy.
+- Reviewer, nit, `PlacesSteps.cs:349`: is the regex covering the Shift keys? Yes; §9 now says so.
+- No finding on the code: `GameSession.Press` is the only switch on `Shortcut` in the core, and the comments hold.
 
 ## 11. Retro
 
@@ -95,8 +106,8 @@ None.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: none.
+- Gates: `scripts/check`.
+- Friction: none.

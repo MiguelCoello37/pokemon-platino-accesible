@@ -39,7 +39,7 @@ internal sealed class PlaceSpeech
     }
 
     /// <summary>The player pressed J, K or L: says the place it selects, interrupting. False when it couldn't be spoken.</summary>
-    public bool Press(Shortcut shortcut)
+    public bool Press(Direction direction)
     {
         if (!TryReadMap(out var view, out var all, out var refusal))
         {
@@ -59,10 +59,10 @@ internal sealed class PlaceSpeech
         }
 
         var current = places.FindIndex(place => place.Place.Key == _selected);
-        var next = current < 0 ? 0 : shortcut switch
+        var next = current < 0 ? 0 : direction switch
         {
-            Shortcut.NextPlace => (current + 1) % places.Count,
-            Shortcut.PreviousPlace => (current + places.Count - 1) % places.Count,
+            Direction.Next => (current + 1) % places.Count,
+            Direction.Previous => (current + places.Count - 1) % places.Count,
             _ => current,
         };
 
@@ -81,16 +81,16 @@ internal sealed class PlaceSpeech
     /// how many of the map's places it holds, interrupting. Only a map that was read changes it (plan core/st-26, D1).
     /// False when it couldn't be spoken.
     /// </summary>
-    public bool PressCategory(Shortcut shortcut)
+    public bool PressCategory(Direction direction)
     {
         if (!TryReadMap(out _, out var all, out var refusal))
         {
             return Say(refusal);
         }
 
-        if (shortcut != Shortcut.CurrentCategory)
+        if (direction != Direction.Current)
         {
-            _category = shortcut == Shortcut.NextCategory ? _category.Next : _category.Previous;
+            _category = direction == Direction.Next ? _category.Next : _category.Previous;
             _selected = null;
         }
 
