@@ -1,6 +1,6 @@
 ---
 id: ST-33
-state: pending
+state: ready
 kind: technical
 ---
 # ST-33 — The acceptance suite's battle is written by one fake
