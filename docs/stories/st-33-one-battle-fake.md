@@ -1,6 +1,6 @@
 ---
 id: ST-33
-state: planned
+state: in progress
 kind: technical
 plan: docs/plans/core/st-33-one-battle-fake.md
 ---
