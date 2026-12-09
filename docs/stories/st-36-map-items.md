@@ -1,6 +1,7 @@
 ---
 id: ST-36
 state: ready
+holder: tech-lead
 scenarios: tests/features/map-items.feature
 ---
 # ST-36 — Find the Poké Balls on the ground of the map with J and L
