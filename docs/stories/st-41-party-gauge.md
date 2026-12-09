@@ -3,10 +3,13 @@ id: ST-41
 state: ready
 holder: tech-lead
 scenarios: tests/features/party-gauge.feature
+plan: docs/plans/core/st-41-party-gauge.md
 ---
 # ST-41 — Hear how many Pokémon the trainer has, and how many are still standing
 
 [Docs](../index.md) · [Stories](index.md)
+
+**Plan:** [core](../plans/core/st-41-party-gauge.md)
 
 As a player, I want to hear the rows of Poké Balls the game shows in a battle
 against a trainer, so that I know how many Pokémon the trainer has left and how
