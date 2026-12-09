@@ -15,6 +15,7 @@ internal sealed class PointSpeech
     private readonly ISpeech _speech;
     private readonly string _language;
     private readonly PersonSentence _people;
+    private readonly MapItemNumbers _numbers = new();
     private uint? _map;
     private PointKey? _selected;
     private Category _category = Category.All;
@@ -36,6 +37,8 @@ internal sealed class PointSpeech
         {
             Follow(view);
             ForgetAPersonNoLongerShown(view);
+            // Seen every frame, so a Poké Ball picked up before the first press still counts for its neighbours' numbers.
+            MapItemsOfMap.Read(view, _numbers);
         }
     }
 
@@ -118,7 +121,7 @@ internal sealed class PointSpeech
         }
 
         Follow(read);
-        if (PointsOfMap.Read(read, _people) is not { } found)
+        if (PointsOfMap.Read(read, _people, _numbers) is not { } found)
         {
             refusal = Messages.Text(MessageId.MemoryUnreadable, _language);
             return false;
@@ -144,6 +147,7 @@ internal sealed class PointSpeech
         {
             _map = view.Map;
             _selected = null;
+            _numbers.Reset();
         }
     }
 

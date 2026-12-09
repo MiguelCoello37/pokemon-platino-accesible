@@ -94,8 +94,7 @@ Feature: Map items
   # ST-36: AC 6
   Scenario: A Poké Ball isn't a person
     Given the map has a girl 2 steps up, looking down, and a Poké Ball 1 step up
-    And the player has chosen the category "Personas"
-    When the player presses Shift+K
+    When the player presses Shift+J
     And the player presses L
     Then the player has heard "Personas, 1" 1 time
     And the last thing the player hears is "Chica, 2 arriba, mirando abajo"

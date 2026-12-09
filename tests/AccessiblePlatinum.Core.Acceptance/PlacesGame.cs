@@ -289,6 +289,13 @@ public sealed class PlacesGame
         _frames.Frame();
     }
 
+    /// <summary>The player walks up to an object and picks it up: a frame passes, the game stops using it, and another passes.</summary>
+    public void PickUpObject(int id)
+    {
+        _frames.Frame();
+        RemoveObject(id);
+    }
+
     /// <summary>The last object's last byte can't be read, or can again, and a frame passes.</summary>
     public void SetObjectsReadable(bool readable)
     {

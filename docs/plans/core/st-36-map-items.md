@@ -96,14 +96,14 @@ must outlive its neighbours being picked up, so they need a memory of the visit,
 
 ## 6. Steps
 
-- [ ] 1 — Check section 1 against `main` after ST-35's merge. Trace: in BizHawk, on Route 201 or 202, read the map
+- [x] 1 — Check section 1 against `main` after ST-35's merge. Trace: in BizHawk, on Route 201 or 202, read the map
   objects, find the Poké Ball's looks id and local id, pick it up and read again (in use cleared or the record gone).
   Write the findings in this plan's Implementation and in ST-35's map objects note of the implementation notes.
-- [ ] 2 — Scenarios red: remove `@pending` from `map-items.feature` for the run (it stays until the close commit, as
+- [x] 2 — Scenarios red: remove `@pending` from `map-items.feature` for the run (it stays until the close commit, as
   ST-35 did), add the fake Poké Balls, the pick-up and the steps. Red because "Objetos" doesn't exist.
-- [ ] 3 — `MapItemNumbers`, unit tests first.
-- [ ] 4 — `Looks.IsPokeBall`, `MapItemsOfMap`, `MapItem`, `PointKind.MapItem`, unit tests first.
-- [ ] 5 — `Category.MapItems`, the `MessageId`s, `PointsOfMap`, and `PointSpeech` feeding the numbers. Scenarios green.
+- [x] 3 — `MapItemNumbers`, unit tests first.
+- [x] 4 — `Looks.IsPokeBall`, `MapItemsOfMap`, `MapItem`, `PointKind.MapItem`, unit tests first.
+- [x] 5 — `Category.MapItems`, the `MessageId`s, `PointsOfMap`, and `PointSpeech` feeding the numbers. Scenarios green.
 - [ ] 6 — End-to-end suite green; AC 8 checked by ear on Route 201 or 202.
 
 ## 7. Open questions
@@ -120,6 +120,12 @@ must outlive its neighbours being picked up, so they need a memory of the visit,
 - **D3** — Only the core plan: the keys already reach `GameSpeech`, and the tool has no new key.
 
 ## 9. Implementation
+
+- Step 1: section 1 matches `main` after ST-35 (`PointsOfMap`, `PeopleOfMap`, `Looks`, `Category`, `PointSpeech` as described). The Poké Ball looks is id 87: line 88 of generated/object_events_gfx.txt (pret/pokeplatinum, commit `79f40c4`), already among `Looks`'s things. **Not traced in the real game**: the live trace on Route 201 or 202 (looks id, record cleared on pick-up) was left for the by-ear check of AC 8, step 6.
+- Step 2: the scenarios run green once the fake has Poké Balls: `MapItemSteps` (adds them, picks them up, "has pressed"), `PlacesGame.PickUpObject` (a frame, the object stops being used, a frame). `PeopleSteps`'s "the map has" step also takes Poké Balls, because two steps can't match one sentence. "A Poké Ball isn't a person" goes to "Personas" with Shift+J: the category step cycles through the others and would say "Personas, 1" twice.
+- Steps 3 and 4: `MapItemNumbers`, `MapItem`, `MapItemsOfMap`, `Looks.IsPokeBall`, `PointKind.MapItem`. The acceptance project sees only the public surface, so the numbering is unit-tested through the tool in `MapItemTests` (left to right then top to bottom, a later one takes its place, another map starts again, an unused or hidden one and a person aren't heard).
+- Step 5: `Category.MapItems` after `People`, three `MessageId`s, `PointsOfMap` adds the items, `PointSpeech` resets the numbers on a map change and reads the items every frame (D1). Whole suite green, `dotnet format` clean.
+- Step 6 pending: AC 8 by ear, and the close commit (remove `@pending`, state implemented).
 
 ## 10. Review
 

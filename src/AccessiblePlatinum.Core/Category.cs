@@ -8,12 +8,14 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal sealed class Category
 {
-    public static readonly Category All = new(MessageId.AllCategory, MessageId.NoPlaces, PointKind.Door, PointKind.Connection, PointKind.Person);
+    public static readonly Category All = new(MessageId.AllCategory, MessageId.NoPlaces, PointKind.Door, PointKind.Connection, PointKind.Person, PointKind.MapItem);
     public static readonly Category Connections = new(MessageId.ConnectionsCategory, MessageId.NoConnections, PointKind.Connection);
     public static readonly Category Places = new(MessageId.PlacesCategory, MessageId.NoPlaces, PointKind.Door);
     public static readonly Category People = new(MessageId.PeopleCategory, MessageId.NoPeople, PointKind.Person);
 
-    private static readonly Category[] InOrder = { All, Connections, Places, People };
+    public static readonly Category MapItems = new(MessageId.MapItemsCategory, MessageId.NoMapItems, PointKind.MapItem);
+
+    private static readonly Category[] InOrder = { All, Connections, Places, People, MapItems };
 
     private readonly PointKind[] _kinds;
 

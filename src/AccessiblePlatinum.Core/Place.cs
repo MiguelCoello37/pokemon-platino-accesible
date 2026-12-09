@@ -9,6 +9,7 @@ internal enum PointKind
     Door,
     Connection,
     Person,
+    MapItem,
 }
 
 /// <summary>

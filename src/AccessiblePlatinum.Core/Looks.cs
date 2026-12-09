@@ -19,6 +19,7 @@ internal readonly record struct Looks(LooksKind Kind, int Species, PersonNameId 
     private const int PlayerMLooks = 0;
     private const int PlayerFLooks = 97;
     private const int RowanLooks = 99;
+    private const int PokeBallLooks = 87;
     private const int MomLooks = 140;
 
     // The people the player knows from the start of the game are named wherever they are (plan core/st-35, D2).
@@ -88,6 +89,9 @@ internal readonly record struct Looks(LooksKind Kind, int Species, PersonNameId 
     {
         (101, 116), (176, 181), (186, 189), (196, 201), (210, 212), (252, 261), (263, 263), (268, 275),
     };
+
+    /// <summary>The Poké Ball lying on the ground: line 88 of generated/object_events_gfx.txt, id 87 (pret/pokeplatinum, commit 79f40c4; plan core/st-36).</summary>
+    public static bool IsPokeBall(int graphicsId) => graphicsId == PokeBallLooks;
 
     public static Looks Of(int graphicsId)
     {

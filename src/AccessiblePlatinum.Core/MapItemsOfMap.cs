@@ -1,0 +1,27 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace AccessiblePlatinum.Core;
+
+/// <summary>
+/// The Poké Balls on the ground of the view's map, from the map objects: those in use and shown, on this map, whose
+/// looks is the Poké Ball (plan core/st-36). A hidden item is a background event, not a map object, so it isn't here.
+/// Reading them lets the numbers see them, so a number outlives the Poké Balls picked up around it.
+/// </summary>
+internal static class MapItemsOfMap
+{
+    /// <summary>Null when the map objects can't be read.</summary>
+    public static IReadOnlyList<MapItem>? Read(OverworldView view, MapItemNumbers numbers)
+    {
+        if (view.ReadMapObjects() is not { } objects)
+        {
+            return null;
+        }
+
+        var shown = objects
+            .Where(each => each.InUse && !each.Hidden && each.Map == view.Map && Looks.IsPokeBall(each.Looks))
+            .ToList();
+        numbers.See(shown);
+        return shown.Select(each => new MapItem(each.LocalId, numbers.Of(each.LocalId), each.Tile)).ToList();
+    }
+}

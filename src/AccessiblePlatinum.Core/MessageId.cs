@@ -62,6 +62,12 @@ public enum MessageId
 
     PeopleCategory,
 
+    MapItemsCategory,
+
+    NoMapItems,
+
+    PokeBall,
+
     LookingUp,
 
     LookingDown,
