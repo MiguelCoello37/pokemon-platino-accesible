@@ -1,6 +1,6 @@
 ---
 id: ST-38
-state: pending
+state: ready
 scenarios: tests/features/signs.feature
 ---
 # ST-38 — Find the signs and mailboxes of the map with J and L
