@@ -1,7 +1,6 @@
 ---
 id: ST-34
-state: pending
-holder: po-st-34
+state: ready
 kind: technical
 ---
 # ST-34 — A new menu uses the suite's menu steps by being registered
