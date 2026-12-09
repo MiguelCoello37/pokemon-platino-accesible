@@ -78,7 +78,7 @@ allows pointing at the people of the whole map, also out of the screen
 ## Scenario delta
 
 - + tests/features/people.feature: A person is heard with the steps to them and the way they look
-- + tests/features/people.feature: People is the fourth category and the categories go round
+- + tests/features/people.feature: People come right after the places, and everything counts them
 - + tests/features/people.feature: Everything has the people among the places and the connections
 - + tests/features/people.feature: A map with no people
 - + tests/features/people.feature: L goes further away, J comes back, and both go round
@@ -92,6 +92,19 @@ allows pointing at the people of the whole map, also out of the screen
 - + tests/features/people.feature: A Pokémon is heard by its species
 - + tests/features/people.feature: Outside the overworld the people aren't heard
 - ~ tests/features/categories.feature: Shift+L and Shift+J go through the categories and go round
+- ~ tests/features/categories.feature: J, K and L stay in the category
+- ~ tests/features/categories.feature: Indoors, the places have the exit and the stairs
+- ~ tests/features/categories.feature: A map with connections and no places
+- ~ tests/features/categories.feature: Changing category starts again from the nearest
+- ~ tests/features/categories.feature: A category interrupts what is being spoken
+- ~ tests/features/categories.feature: The categories are heard with the start menu open, and T doesn't say them
+
+Categories will keep being added, so no scenario counts on how many there are
+or on which is the last one: a scenario that needs a category chooses it, and
+one about the order checks only its neighbours. The changed scenarios reach
+a category by choosing it, or by going forward from "Todos" to one before
+"Personas"; going round is checked by going one back and one forward from
+"Todos", both ways.
 
 ## Out of scope
 
@@ -109,5 +122,9 @@ allows pointing at the people of the whole map, also out of the screen
   empty category were the product owner's, accepted by the user in the summary.
   The order of the numbers, as ST-25's accesses, was set while writing the
   scenarios, after the summary.
+  Refined again while writing ST-36 (objects): the user doesn't want scenarios
+  that count on a fixed number of categories, because more will be added. The
+  people scenarios reached "Personas" with Shift+J, and seven of ST-26's reached
+  "Lugares" the same way, though only one was in the delta.
 - Gates: `scripts/sanchin check`.
 - Friction: none; the proposal left by ST-26 gave the names and the category.
