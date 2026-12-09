@@ -34,6 +34,8 @@ public sealed class StartMenuGame : IMenuGame
     private const int ChosenFrames = 14;
     private const int FadingInFrames = 12;
 
+    private const uint OptionsLength = 0x1000;
+
     private readonly FakeMemory _memory;
     private readonly FieldSystem _field;
     private readonly uint _taskAddress;
@@ -54,7 +56,7 @@ public sealed class StartMenuGame : IMenuGame
         _taskAddress = memory.Allocate(TaskLength);
         _startMenuAddress = memory.Allocate(StartMenuLength);
         _menuAddress = memory.Allocate(MenuLength);
-        _optionsAddress = memory.Allocate(0x1000);
+        _optionsAddress = memory.Allocate(OptionsLength);
         _otherScreenAddress = memory.Allocate(ScreenLength);
         _game = game;
         _frames = frames;

@@ -28,6 +28,8 @@ public sealed class PlacesGame
 
     // Rowan's structure is read from the running screen's data too: as long as his, so that read doesn't fail.
     private const uint ScreenLength = 0x48;
+    private const ushort FillerWord = FakeMemory.Filler * 0x0101;
+    private const uint FillerDoubleWord = FakeMemory.Filler * 0x01010101u;
 
     // SaveData: the body at 0x14, and the table of its pages; where the body keeps the pages of the
     // player (1) and of the rest (10), the rival's name in the latter, the player's gender in the former.
@@ -59,6 +61,11 @@ public sealed class PlacesGame
     // Entering a door: frames with no overworld before the next map (plan core/st-19, section 1).
     private const int FramesBetweenMaps = 3;
 
+    private const uint MapHeaderDataLength = 0x1000;
+    private const uint LocationLength = 0x1000;
+    private const uint OtherStructureLength = 0x1000;
+    private const uint MapMatrixLength = 0x2000;
+
     private readonly FakeMemory _memory;
     private readonly uint _mapHeaderDataAddress;
     private readonly uint _locationAddress;
@@ -77,11 +84,11 @@ public sealed class PlacesGame
     public PlacesGame(FakeMemory memory, GameFrames frames, FieldSystem field)
     {
         _memory = memory;
-        _mapHeaderDataAddress = memory.Allocate(0x1000);
-        _locationAddress = memory.Allocate(0x1000);
+        _mapHeaderDataAddress = memory.Allocate(MapHeaderDataLength);
+        _locationAddress = memory.Allocate(LocationLength);
         _otherScreenAddress = memory.Allocate(ScreenLength);
-        _otherStructureAddress = memory.Allocate(0x1000);
-        _mapMatrixAddress = memory.Allocate(0x2000);
+        _otherStructureAddress = memory.Allocate(OtherStructureLength);
+        _mapMatrixAddress = memory.Allocate(MapMatrixLength);
         _mapMatrix = _mapMatrixAddress;
         _field = field;
         _frames = frames;
@@ -318,7 +325,7 @@ public sealed class PlacesGame
         _memory.WriteUInt32(SaveDataAddress + offset, page);
         _memory.WriteUInt32(SaveDataAddress + offset + 4, 0x1000);
         _memory.WriteUInt32(SaveDataAddress + offset + 8, location);
-        _memory.WriteUInt32(SaveDataAddress + offset + 12, 0xA5A5A5A5);
+        _memory.WriteUInt32(SaveDataAddress + offset + 12, FillerDoubleWord);
     }
 
     // Up to 8 characters, ended by 0xFFFF; the rest of the room isn't zero.
@@ -328,7 +335,7 @@ public sealed class PlacesGame
         var characters = TextBoxGame.Page(name).ToList();
         for (var i = 0; i <= RivalNameLength; i++)
         {
-            var code = i < characters.Count ? characters[i] : i == characters.Count ? (ushort)0xFFFF : (ushort)0xA5A5;
+            var code = i < characters.Count ? characters[i] : i == characters.Count ? (ushort)0xFFFF : FillerWord;
             _memory.WriteUInt16(address + (2 * (uint)i), code);
         }
     }

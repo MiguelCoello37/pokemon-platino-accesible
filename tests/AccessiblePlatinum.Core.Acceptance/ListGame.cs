@@ -21,6 +21,8 @@ public sealed class ListGame : IMenuGame
     private const int NextRepeats = 8;
     private const int HeldFrames = 40;
 
+    private const uint OptionsLength = 0x1000;
+
     private readonly FakeMemory _memory;
     private readonly uint _rowanScreenAddress;
     private readonly uint _otherScreenAddress;
@@ -37,7 +39,7 @@ public sealed class ListGame : IMenuGame
         _rowanScreenAddress = memory.Allocate(ScreenLength);
         _otherScreenAddress = memory.Allocate(ScreenLength);
         _listAddress = memory.Allocate(ListLength);
-        _optionsAddress = memory.Allocate(0x1000);
+        _optionsAddress = memory.Allocate(OptionsLength);
         _game = game;
         _frames = frames;
     }

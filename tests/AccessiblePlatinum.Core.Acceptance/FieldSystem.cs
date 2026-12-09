@@ -1,8 +1,8 @@
 namespace AccessiblePlatinum.Core.Acceptance;
 
 /// <summary>
-/// The game's FieldSystem, one structure that the fakes of the overworld, the places and the start menu,
-/// both keep: whoever builds a fake of its own would otherwise put a second one in memory.
+/// The game's FieldSystem, one structure that the places and the start menu fakes both keep: each building its own would
+/// put a second one in memory. A fake of another screen takes it from here too.
 /// </summary>
 public sealed class FieldSystem
 {

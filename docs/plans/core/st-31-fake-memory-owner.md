@@ -108,6 +108,8 @@ numbers so a wrong one in the core doesn't hide behind a shared constant,
 as `GameFrames.cs:9-10` says, and the enum is `internal` with only the
 buttons the core reads.
 
+`FieldSystem` is the fifth owner: the one FieldSystem that the places' and the start menu's fakes keep, handed to both by the Reqnroll context (D6).
+
 *Why one owner each, not a table of addresses:* a table is edited by every
 new fake, which is the open/closed violation the story removes; an
 allocator isn't. *Why not touch the battle's addresses:* ST-33 merges the
@@ -123,7 +125,7 @@ two battle fakes and would move them twice.
   fake stands in for: memory, the running screen, the pad, the cartridge's texts; no domain term changes
 - fallos-esperados-sin-excepciones: ok — the allocator throws only on a bug of the suite (region exhausted,
   a file both whole and texts), never on a failure the core expects; `TryReadBytes` keeps returning false
-- god-module: ok — each owner holds one thing; the fakes lose the code they shared
+- god-module: ok — each owner holds one thing, `FieldSystem` too; the fakes lose the code they shared
 - solid: ok — a new fake allocates and adds texts without editing another fake or a table (open/closed); the
   fakes keep `IMemory` and `IRom`'s contracts (decision 0004, point 3)
 - magic-address: ok — the game addresses left (screen pointer, buttons) are written once, named and cited;
@@ -190,6 +192,7 @@ two battle fakes and would move them twice.
   either whole or texts.
 - **D5** — The pad's bits are the suite's own `Pad`, not the core's
   `Buttons`, to keep the suite's numbers independent of the core's.
+- **D6** — The FieldSystem the places and the start menu share has one owner, `FieldSystem` (found at step 7).
 
 ## 9. Implementation
 
@@ -205,6 +208,20 @@ Deviations:
 
 ## 10. Review
 
+No hard findings. Both reviews ran as separate passes: `generic-*` is `/mattpocock-skills:code-review`, `standards-*` and `spec` are `sanchin:reviewer`. The user left the decisions to the developer (2026-12-09); none is about what the player hears.
+
+| # | source | kind | where | finding | action / outcome |
+|---|---|---|---|---|---|
+| 1 | spec | judgement | `PlacesGame.cs` (page info, rival name) | The filler written as loose `0xA5A5A5A5` and `0xA5A5`, outside `FakeMemory.Filler`. | fix: both derive from `FakeMemory.Filler` (`FillerDoubleWord`, `FillerWord`) |
+| 2 | standards-core | judgement | `BagGame`, `ListGame`, `OverworldYesNoGame`, `PlacesGame`, `StartMenuGame` | `Allocate(0x1000)` as a bare size for different structures. | fix: each size is a named `…Length` constant |
+| 3 | spec | judgement | `MovesMenuGame` calling `FakeMoveWords.Write` | `AddText` only adds: names of a slot cleared between two openings stay in file 379. | justify: accepted limit; a stale name can only make a scenario pass on a text the menu never asks for, and the scenarios that matter read the slots they set |
+| 4 | spec | judgement | plan sections 2, 3 and 9 | `FieldSystem` isn't in the design or the checklist. | fix: named in section 2 and in the checklist |
+| 5 | generic-spec | judgement | `FakeMoveWords.Write` | With no moves or no battle texts, banks and file 420 aren't written. | justify: D4 and step 4 say so; absent banks read as the `"Otro texto"` bank, and no scenario reads them |
+| 6 | generic-standards | judgement | `FieldSystem.cs` doc | Said "overworld, places and start menu" but two fakes use it. | fix: the comment says the places and the start menu |
+| 7 | generic-standards | nit | `FakeMoveWords.cs` | `types.ToList().IndexOf` copied the list per move. | fix: a plain `IndexOf` over the list |
+| 8 | generic-standards | nit | `FakeMemory.Allocate` | Fills block by block through a dictionary. | justify: the suite runs in four seconds; a fake that refills per frame uses `Fill` over a block it holds |
+| 9 | generic-spec | judgement | `FakeMemory` region | Nothing stops a later hand-picked address inside the allocator's region. | justify: ST-33 moves the battle fakes to the allocator, which removes the last hand-picked addresses |
+
 ## 11. Retro
 
 ### Planning
@@ -219,8 +236,8 @@ Deviations:
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: the user left the review decisions to the developer; the adapter edit that clears a stale citation in a closed plan was done on the user's say ("DIY").
+- Repeated questions: none.
+- Escaped: none from the reviews; the start menu and places sharing the field system showed only when both moved to the allocator.
+- Gates: `scripts/sanchin check` and `dotnet test`; the check failed on four `file:line` citations the change moved, one in a plan already implemented.
+- Friction: editing a closed plan's citation needs the story in `stories.legacy`; `plans.legacy` doesn't silence the line check.

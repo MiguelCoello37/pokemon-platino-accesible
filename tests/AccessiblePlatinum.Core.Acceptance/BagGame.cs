@@ -59,6 +59,10 @@ public sealed class BagGame : IMenuGame
         "Objetos", "Botiquín", "Poké Balls", "MT y MO", "Bayas", "Cartas", "Objetos de batalla", "Objetos clave",
     };
 
+    private const uint ItemsLength = 0x1000;
+    private const uint EntriesLength = 0x1000;
+    private const uint OtherScreenLength = 0x1000;
+
     private readonly FakeMemory _memory;
     private readonly uint _fieldAddress;
     private readonly uint _processManagerAddress;
@@ -87,10 +91,10 @@ public sealed class BagGame : IMenuGame
         _controllerAddress = memory.Allocate(ControllerLength);
         _contextAddress = memory.Allocate(ContextLength);
         _bagAddress = memory.Allocate(BagLength);
-        _itemsAddress = memory.Allocate(0x1000);
+        _itemsAddress = memory.Allocate(ItemsLength);
         _listAddress = memory.Allocate(ListLength);
-        _entriesAddress = memory.Allocate(0x1000);
-        _otherScreenAddress = memory.Allocate(0x1000);
+        _entriesAddress = memory.Allocate(EntriesLength);
+        _otherScreenAddress = memory.Allocate(OtherScreenLength);
         _rom = rom;
         _frames = frames;
     }

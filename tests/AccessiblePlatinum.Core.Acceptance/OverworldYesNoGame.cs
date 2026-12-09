@@ -23,6 +23,9 @@ public sealed class OverworldYesNoGame : IMenuGame
 
     private const uint ScriptManagerMagic = 0x3643F;
 
+    private const uint OptionsLength = 0x1000;
+    private const uint BgConfigLength = 0x1000;
+
     private readonly FakeMemory _memory;
     private readonly uint _overworldAddress;
     private readonly uint _taskAddress;
@@ -45,8 +48,8 @@ public sealed class OverworldYesNoGame : IMenuGame
         _scriptManagerAddress = memory.Allocate(ScriptManagerLength);
         _menuAddress = memory.Allocate(MenuLength);
         _windowAddress = memory.Allocate(WindowLength);
-        _optionsAddress = memory.Allocate(0x1000);
-        _bgConfigAddress = memory.Allocate(0x1000);
+        _optionsAddress = memory.Allocate(OptionsLength);
+        _bgConfigAddress = memory.Allocate(BgConfigLength);
         _game = game;
         _frames = frames;
     }

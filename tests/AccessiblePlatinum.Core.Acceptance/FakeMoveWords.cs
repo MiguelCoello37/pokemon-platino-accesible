@@ -46,12 +46,25 @@ public static class FakeMoveWords
         }
     }
 
+    private static int IndexOf(IReadOnlyList<string> types, string type)
+    {
+        for (var i = 0; i < types.Count; i++)
+        {
+            if (types[i] == type)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
     private static byte[] MoveData(IReadOnlyList<(int Move, string Name, string Type)> moves, IReadOnlyList<string> types)
     {
         var data = Enumerable.Range(0, moves.Max(move => move.Move) + 1).Select(_ => Enumerable.Repeat(FakeMemory.Filler, MoveDataLength).ToArray()).ToList();
         foreach (var (move, _, type) in moves)
         {
-            data[move][TypeOffset] = (byte)types.ToList().IndexOf(type);
+            data[move][TypeOffset] = (byte)IndexOf(types, type);
         }
 
         return FakeRom.Archive(data);
