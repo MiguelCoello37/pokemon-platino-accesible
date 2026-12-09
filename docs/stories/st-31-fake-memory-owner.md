@@ -1,6 +1,7 @@
 ---
 id: ST-31
 state: pending
+holder: product-owner
 kind: technical
 ---
 # ST-31 — The acceptance suite's fake game has one owner per structure
