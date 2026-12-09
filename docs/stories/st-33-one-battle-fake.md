@@ -1,7 +1,6 @@
 ---
 id: ST-33
-state: ready
-holder: tech-lead
+state: planned
 kind: technical
 plan: docs/plans/core/st-33-one-battle-fake.md
 ---
