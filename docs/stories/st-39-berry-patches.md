@@ -1,6 +1,6 @@
 ---
 id: ST-39
-state: pending
+state: ready
 scenarios: tests/features/berry-patches.feature
 ---
 # ST-39 — Find the berry patches of the map with J and L, and hear how they are
