@@ -1,6 +1,7 @@
 ---
 id: ST-27
-state: planned
+state: implemented
+date: 2026-12-09
 scenarios: tests/features/bag.feature
 plan: docs/plans/core/st-27-bag-items.md
 ---

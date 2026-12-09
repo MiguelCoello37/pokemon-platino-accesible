@@ -82,4 +82,32 @@ public enum MessageId
 
     /// <summary>Arguments: two whole sentences, in order, such as one opposing Pokémon's and the next one's.</summary>
     Sentences,
+
+    /// <summary>Arguments: a pocket's name, how many different items it holds, more than one.</summary>
+    BagItemsCount,
+
+    /// <summary>Arguments: a pocket's name.</summary>
+    BagOneItem,
+
+    /// <summary>Arguments: a quantity above one.</summary>
+    BagUnits,
+    BagOneUnit,
+    BagClose,
+
+    /// <summary>Arguments: a TM's number, its move's name.</summary>
+    BagTm,
+
+    /// <summary>Arguments: an HM's number, its move's name.</summary>
+    BagHm,
+
+    /// <summary>The word the game uses for the key item on the Y button.</summary>
+    BagRegistered,
+    PocketItems,
+    PocketMedicine,
+    PocketPokeBalls,
+    PocketTmsAndHms,
+    PocketBerries,
+    PocketMail,
+    PocketBattleItems,
+    PocketKeyItems,
 }

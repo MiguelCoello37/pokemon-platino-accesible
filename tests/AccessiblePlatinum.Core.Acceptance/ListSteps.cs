@@ -13,12 +13,12 @@ public sealed class ListSteps
     private readonly ToolSession _tool;
     private readonly IMenuGame[] _menus;
 
-    public ListSteps(TextBoxGame game, ListGame list, ToolSession tool, StartMenuGame startMenu, OverworldYesNoGame yesNo)
+    public ListSteps(TextBoxGame game, ListGame list, ToolSession tool, StartMenuGame startMenu, OverworldYesNoGame yesNo, BagGame bag)
     {
         _game = game;
         _list = list;
         _tool = tool;
-        _menus = new IMenuGame[] { startMenu, yesNo, list };
+        _menus = new IMenuGame[] { startMenu, yesNo, bag, list };
     }
 
     // The start menu, the lists and the overworld's Yes/No move the same way: these steps act on whichever is on screen.

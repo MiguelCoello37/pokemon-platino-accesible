@@ -12,13 +12,14 @@ public static class RomVersions
         // the text printer slots are the only static pointer to the task whose printer points into a live text, and the pressed
         // buttons are at gSystem (0x021BF87C) + 0x48, found through its printTaskMgr. The screen's data is at gSystem + 0x04
         // (include/system.h), and on 2026-12-07 a trace of the user's game found Rowan's lists through it (plan core/st-09, section 1).
+        // sFieldSystem is at 0x021C09DC, found on 2026-12-08 by tracing the user's game with the Bag open (plan core/st-27, section 1).
         // Rowan's screen is heap 82 (include/constants/heap.h); it waits for the touch on the Poké Ball in state 48, one more than the decompilation's 47: a trace of the
         // user's game on 2026-12-07 found it in the seven waits and nowhere else (plan core/st-10, section 1).
         [("CPUS", 0)] = new RomVersion(
             MessageId.GamePlatinum,
             MessageId.LanguageSpanish,
             "es",
-            new AddressTable(textPrinterSlots: 0x021C06E0, pressedButtons: 0x021BF8C4, screenData: 0x021BF880, rowanHeap: 82, pokeBallWaitState: 48),
+            new AddressTable(textPrinterSlots: 0x021C06E0, pressedButtons: 0x021BF8C4, screenData: 0x021BF880, rowanHeap: 82, pokeBallWaitState: 48, fieldSystem: 0x021C09DC),
             // Its cartridge's numbers were found on 2026-12-08 by a script over the user's ROM (plan core/st-20, section 1):
             // msgdata/pl_msg.narc is file 379 and poketool/waza/pl_waza_tbl.narc file 420; the banks decode right as src/message.c says.
             // The actions menu's words were read the same day in the same way (plan core/st-21, section 1).
@@ -27,7 +28,10 @@ public static class RomVersions
                 moveDataFile: 420,
                 moveNamesBank: 647,
                 typeNamesBank: 624,
-                new BattleTexts(bank: 368, fight: 924, bag: 925, pokemon: 926, run: 927, actionsGoBack: 928, movesGoBack: 929, ball: 931, bait: 932, mud: 933))),
+                new BattleTexts(bank: 368, fight: 924, bag: 925, pokemon: 926, run: 927, actionsGoBack: 928, movesGoBack: 929, ball: 931, bait: 932, mud: 933),
+                // The Bag's texts were traced the same way on 2026-12-08: bank 391 holds the descriptions, by item;
+                // bank 7, entry 94, is what the Bag shows for the entry that closes it (plan core/st-27, section 1).
+                new ItemTexts(descriptionsBank: 391, bagBank: 7, closeBagEntry: 94))),
     };
 
     /// <summary>The supported version with this game code and revision; null when there is none.</summary>

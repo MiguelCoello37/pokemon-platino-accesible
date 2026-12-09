@@ -73,4 +73,25 @@ public sealed class MessagesTests
     [Test]
     public void ThePlayersHpInEnglish() =>
         Assert.That(Messages.Text(MessageId.HpOf, "en", 17, 23), Is.EqualTo("17 of 23 HP"));
+
+    // The scenarios hear the Bag in Spanish; these are its messages in English.
+    [TestCase(MessageId.BagItemsCount, "Medicine, 8 items")]
+    [TestCase(MessageId.BagOneItem, "Medicine, 1 item")]
+    public void ABagsPocketInEnglish(MessageId message, string heard) =>
+        Assert.That(Messages.Text(message, "en", "Medicine", 8), Is.EqualTo(heard));
+
+    [Test]
+    public void ATmBelowTenInEnglishKeepsTheZero() =>
+        Assert.That(Messages.Text(MessageId.BagTm, "en", 1, "Roar"), Is.EqualTo("TM01 Roar"));
+
+    [Test]
+    public void AnHmInEnglishHasNoZero() =>
+        Assert.That(Messages.Text(MessageId.BagHm, "en", 1, "Cut"), Is.EqualTo("HM1 Cut"));
+
+    [TestCase(MessageId.BagOneUnit, "1 unit")]
+    [TestCase(MessageId.BagClose, "Close Bag")]
+    [TestCase(MessageId.BagRegistered, "registered")]
+    [TestCase(MessageId.PocketTmsAndHms, "TMs and HMs")]
+    public void TheBagsWordsInEnglish(MessageId message, string heard) =>
+        Assert.That(Messages.Text(message, "en"), Is.EqualTo(heard));
 }

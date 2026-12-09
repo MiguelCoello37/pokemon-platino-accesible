@@ -32,7 +32,7 @@ of the Bag isn't there but in its `ApplicationManager`, which only the `FieldSys
 | `BagController` | `windows[0]`: the list's window, inside it | `0x04` |
 | | `bagCtx`, `bag` (pointers) | `0xC4`, `0xC8` |
 | | `itemList`, `itemListEntries` (pointers) | `0x15C`, `0x160` |
-| `BagContext` | 8 pockets, 12 bytes each: the items (a pointer), …, the pocket's number (1 byte, at 8), its list's entries (1 byte, at 9) | `0x04` |
+| `BagContext` | 8 pockets, 12 bytes each: the items (a pointer), …, the pocket's number (1 byte, at 8), its list's entries, items plus 3 (1 byte, at 9) | `0x04` |
 | | the current pocket's index, the mode (1 byte each; mode 0 is the Bag of the start menu) | `0x64`, `0x65` |
 | `BagItem` | the item, the quantity (2 bytes each) | `0x00`, `0x02` |
 | `Bag` | `registeredItem` (4 bytes): the key item on Y | `0x770` |
@@ -168,11 +168,11 @@ for X; Select is in its controller settings. From a saved game with items in sev
 
 ## 6. Steps
 
-- [ ] 1 — `BagGame` and `BagSteps`; ST-27's scenarios run and are red because nothing of the Bag is heard.
-- [ ] 2 — `AddressTable.FieldSystem`, `BagScreen`, `BagView`, `BagList` and `Pocket`, with their tests.
-- [ ] 3 — The messages, `BagSentence`, and `BagSpeech` in `GameSpeech.AfterFrame`: green but T's scenarios.
-- [ ] 4 — `ItemTexts`, `ItemWords` and T: every scenario green.
-- [ ] 5 — `stack.md`: the checks of §5. On Windows: the tool and the launcher built, the end-to-end suite green, and the
+- [x] 1 — `BagGame` and `BagSteps`; ST-27's scenarios run and are red because nothing of the Bag is heard.
+- [x] 2 — `AddressTable.FieldSystem`, `BagScreen`, `BagView`, `BagList` and `Pocket`, with their tests.
+- [x] 3 — The messages, `BagSentence`, and `BagSpeech` in `GameSpeech.AfterFrame`: green but T's scenarios.
+- [x] 4 — `ItemTexts`, `ItemWords` and T: every scenario green.
+- [x] 5 — `stack.md`: the checks of §5. On Windows: the tool and the launcher built, the end-to-end suite green, and the
   checks with the user.
 
 They fit the 2 days.
@@ -197,6 +197,15 @@ None.
 
 ## 9. Implementation
 
+- Steps 1 to 4 done on 2026-12-09: every scenario of `tests/features/bag.feature` runs green (the `@pending` tags are gone) and
+  `dotnet format` is clean. New in the core: `AddressTable.FieldSystem`, `ItemTexts` (in `RomTable`), `Pocket`, `BagScreen`,
+  `BagView`, `BagList`, `BagSentence`, `ItemWords`, `BagSpeech`; `GameSpeech` runs `BagSpeech` beside the actions menu and
+  T says only the description with the Bag's list on screen. New in the tests: `BagGame` (an `IMenuGame`, so the steps that
+  move a selection act on it), `BagSteps`, `BagTests` and the English messages in `MessagesTests`.
+- The pocket's byte at 9 is how many entries its list has, the three extra ones included, not how many items: the tool
+  heard nothing in the player's game until a trace on 2026-12-09 found 3 in an empty pocket and 4 with one item.
+- Step 5 done on 2026-12-09: the launcher built, the end-to-end suite green (its two tests that failed once did so for a sound device that BizHawk could not open) and criterion 12 checked by ear by the user, after the fix above.
+
 ## 10. Review
 
 ## 11. Retro
@@ -213,8 +222,8 @@ None.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: the first build said nothing in the real game: the byte at 9 of a pocket counts the list's entries, not the items, and the fake had the same wrong reading. Found by a hidden trace, fixed the same day.
+- Gates: `scripts/sanchin check`, `dotnet format`, `dotnet test`, `scripts\windows-checks.ps1`.
+- Friction: the end-to-end suite failed once for the sound device.

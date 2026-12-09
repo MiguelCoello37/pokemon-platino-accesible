@@ -10,6 +10,7 @@ internal sealed class GameSpeech
     private readonly StartMenuSpeech _startMenu;
     private readonly MovesMenuSpeech _movesMenu;
     private readonly ActionsMenuSpeech _actionsMenu;
+    private readonly BagSpeech _bag;
     private readonly TextBoxSpeech _textBoxes;
     private readonly ListSpeech _lists;
     private readonly ListSpeech _yesNo;
@@ -24,6 +25,7 @@ internal sealed class GameSpeech
         var words = new RomWords(rom, version.Rom.TextsFile);
         _movesMenu = new MovesMenuSpeech(memory, addresses, new MoveWords(rom, version.Rom, words), speech, language);
         _actionsMenu = new ActionsMenuSpeech(memory, addresses, new ActionWords(words, version.Rom.BattleTexts), speech, language);
+        _bag = new BagSpeech(memory, addresses, new ItemWords(words, version.Rom.ItemTexts), speech, language);
         _places = new PlaceSpeech(memory, addresses, speech, language);
         _opposing = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Opposing);
         _player = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Player);
@@ -53,6 +55,7 @@ internal sealed class GameSpeech
         var spoken = _startMenu.AfterFrame();
         spoken &= _movesMenu.AfterFrame();
         spoken &= _actionsMenu.AfterFrame();
+        spoken &= _bag.AfterFrame(pressed);
         // Only the Yes/No stops when it closes: the next page interrupts Rowan's lists (plan core/st-18, D2).
         _yesNo.StopIfClosed();
         spoken &= _textBoxes.AfterFrame(pressed);
@@ -65,11 +68,18 @@ internal sealed class GameSpeech
     /// <summary>
     /// Says again what is on screen: with the start menu, its option alone,
     /// interrupting, even over a page left under it (plan core/st-17, D3); otherwise
-    /// the page, interrupting, then the selected option and the prompt. False when
+    /// the page, interrupting, then the selected option and the prompt; with the Bag's list, the description of
+    /// its selected entry, interrupting (ST-27). False when
     /// something couldn't be spoken; with nothing, says nothing.
     /// </summary>
     public bool Repeat()
     {
+        // With the Bag's list on screen, only the description of its selected entry (plan core/st-27, section 2).
+        if (_bag.OnScreen)
+        {
+            return _bag.Repeat();
+        }
+
         if (_startMenu.OnScreen)
         {
             return _startMenu.Repeat();

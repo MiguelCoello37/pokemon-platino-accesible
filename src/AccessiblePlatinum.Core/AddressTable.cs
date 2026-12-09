@@ -7,13 +7,14 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 public sealed class AddressTable
 {
-    public AddressTable(uint textPrinterSlots, uint pressedButtons, uint screenData, uint rowanHeap, uint pokeBallWaitState)
+    public AddressTable(uint textPrinterSlots, uint pressedButtons, uint screenData, uint rowanHeap, uint pokeBallWaitState, uint fieldSystem)
     {
         TextPrinterSlots = textPrinterSlots;
         PressedButtons = pressedButtons;
         ScreenData = screenData;
         RowanHeap = rowanHeap;
         PokeBallWaitState = pokeBallWaitState;
+        FieldSystem = fieldSystem;
     }
 
     /// <summary>
@@ -44,4 +45,10 @@ public sealed class AddressTable
     /// Its number belongs to the ROM version: the states before it differ between them.
     /// </summary>
     public uint PokeBallWaitState { get; }
+
+    /// <summary>
+    /// The pointer to the game's `FieldSystem` (`sFieldSystem` in pret/pokeplatinum's src/field_system.c),
+    /// which leads to the screens run over the overworld, such as the Bag (plan core/st-27, section 1).
+    /// </summary>
+    public uint FieldSystem { get; }
 }
