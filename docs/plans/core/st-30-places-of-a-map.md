@@ -17,7 +17,7 @@
 - `PlaceSentence.Name` (`src/AccessiblePlatinum.Core/PlaceSentence.cs:40`) chooses the numbered wording with
   `place.Key.Kind == PlaceKind.Connection ? AccessNumbered : PlaceNumbered`: an `if` on a kind inside what is
   said, which a kind that is numbered differently would edit.
-- `MapPlaces` (`src/AccessiblePlatinum.Core/MapPlaces.cs:12`) makes places from doors; `MapConnections`
+- `MapPlaces` (renamed `DoorPlaces` by this story) makes places from doors; `MapConnections`
   (`src/AccessiblePlatinum.Core/MapConnections.cs:10`) from connections. Only `PlaceSpeech` calls them.
 - `Category` (`src/AccessiblePlatinum.Core/Category.cs:11-15`) already holds kinds as rows; `PlaceKind`
   (`src/AccessiblePlatinum.Core/Place.cs:7-11`) is the list of kinds.
@@ -120,6 +120,19 @@ None.
 
 ## 10. Review
 
+No hard findings. Source `generic-*` found nothing beyond what these two reports hold.
+
+| # | source | kind | where | finding | action / outcome |
+|---|---|---|---|---|---|
+| 1 | standards-core | judgement | `PlacesOfMap.cs:19-21`, `Place.cs` `PlaceKind`, `Category.cs` | A new kind still adds a line, an enum entry and a row. | justify: they are the table the solid standard asks for (§2, D3); `PlacesOfMap` is the one composition point of kinds |
+| 2 | standards-core | judgement | `PlacesOfMap.cs:11` | Takes the whole `OverworldView`. | justify: `HiddenPaths.StillHiddenFrom` already takes it; a narrower type would add one with no other user |
+| 3 | standards-core | judgement | `Place.cs` `Numbered` | A place carries which wording says its number. | justify: D2; looking it up from the kind would put back the `if` on a kind the story removes |
+| 4 | standards-core | judgement | `PlaceSpeech.cs:53` | Orders by `Key.Kind`, the enum's order; the story says speech doesn't name kinds. | justify: it orders by the enum's value without naming a kind (§2, last bullet); a new kind sorts after the others |
+| 5 | standards-core | judgement | `DoorPlaces.cs:36`, `MapConnections.cs:22-23` | Two ways of numbering repeated names. | justify: already so before this story, out of its scope |
+| 6 | standards-core | judgement | `PlacesGame.cs` `DoorKind` | Constant with no source for its index. | fix: the comment names the order of the events the fake writes |
+| 7 | spec | judgement | story criterion 2 | The story names "the kinds, the category and the module"; the plan also lists `MessageId.cs`, `Messages.cs` and a new `MapPeople.cs`. | justify: the category's name and the maker of the places are part of "the category that holds it" and "a kind"; the speech isn't edited, as the criterion ends |
+| 8 | spec | judgement | `PlaceSentence.cs:30-38` | Names that read the saved game switch on `PlaceNameId`; a person's name might edit it. | justify: unchanged by this story; a person's name is a decision of the story that adds people |
+
 ## 11. Retro
 
 ### Planning
@@ -132,8 +145,8 @@ None.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: none.
+- Gates: `scripts/check`.
+- Friction: the fake for a doors table that can't be read took a second try: pointing it to nowhere made the whole overworld unreadable.

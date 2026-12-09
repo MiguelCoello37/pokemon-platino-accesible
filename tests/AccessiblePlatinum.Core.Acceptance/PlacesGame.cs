@@ -66,7 +66,7 @@ public sealed class PlacesGame
     private const int ObjectEvents = 3;
     private const int CoordEvents = 1;
 
-    // The warp events, among the kinds the map's events hold.
+    // The warp events: third among the kinds WriteEvents writes (bg, object, warp, coord).
     private const int DoorKind = 2;
 
     // Entering a door: frames with no overworld before the next map (plan core/st-19, section 1).
