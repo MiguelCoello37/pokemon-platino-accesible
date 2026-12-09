@@ -15,12 +15,24 @@ Depends on ST-32.
 
 ## Acceptance criteria
 
-1. A new menu uses the generic menu steps by being registered, without
-   copying their steps.
-2. The battle's grid menus use the generic menu steps the same way.
+1. Adding a menu to the acceptance suite takes only registering it: no new
+   steps for appearing, moving the selection, staying put at an edge or
+   closing.
+2. The battle's moves menu and actions menu have no steps of their own for
+   those four things: the generic menu steps serve them like any other menu.
 3. Every scenario passes unchanged.
 
 ## Out of scope
 
 - The speech steps, the tool's window and the way a scenario starts the
   game: [ST-32](st-32-one-way-to-start-a-scenario.md).
+
+## Retro
+
+- Corrections: none; the user agreed to sharpen criteria 1 and 2 into
+  observable outcomes.
+- Repeated questions: none.
+- Escaped: none.
+- Gates: `scripts/sanchin check`.
+- Friction: no scenarios, as a technical story; criterion 3 (every scenario
+  passes unchanged) is what decides it.
