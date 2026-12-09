@@ -19,7 +19,7 @@ create its file and add its row here.
 | [page](page.md) | The text a text box adds between one stop and the next, where the game waits for A or goes on by itself; a line kept from before isn't part of it. | paragraph, chunk, screen |
 | [text printer](text-printer.md) | The game's side of a text box: what holds the text being written letter by letter and where it has got to. | renderer, writer |
 | [menu](menu.md) | A list of options on screen with one selected; includes battle menus. | panel |
-| [list](list.md) | A menu whose options are texts, one under another, with one selected that moves with up and down; heard as the option and its position. | list menu, choice box, cursor |
+| [option list](option-list.md) | A menu whose options are texts, one under another or in columns, with one selected that moves with the arrows; heard as the option and its position. | list (alone), list menu, choice box, cursor |
 | [start menu](start-menu.md) | The menu that X opens in the overworld; heard as the selected option's name, without its position. | X menu, pause menu; not the main menu |
 | [actions menu](actions-menu.md) | The first battle menu of each turn: Fight, Bag, Pokémon and Run; heard as the option's own word. | battle menu, main menu, command menu |
 | [moves menu](moves-menu.md) | The battle menu where the player chooses a move: four slots and the button to go back; a move is heard with its type and its PP. | attack menu, fight menu |

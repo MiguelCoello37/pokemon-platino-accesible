@@ -155,7 +155,7 @@ Since ST-08, T in the game's window says the page on screen again:
 4. With the game paused (BizHawk's Pause key), and with NVDA closed (SAPI), T repeats the page.
 5. On the keyboard for the name, T says nothing.
 
-Since ST-09, the selected option of each of Rowan's [lists](glossary/list.md) is heard with its position, "Info. controles, 1 de 3". BizHawk's default keys for up and down are the arrows:
+Since ST-09, the selected option of each of Rowan's [option lists](glossary/option-list.md) is heard with its position, "Info. controles, 1 de 3". BizHawk's default keys for up and down are the arrows:
 
 1. At the first list: the question, then its first option, without cutting the question. Down twice, down once more, up to the first, up once more: each press says its option once, at once; a press past either end says the same option again.
 2. T there: the question and then the option.
@@ -192,7 +192,7 @@ The end-to-end suite has no scenario for it: it presses no keys.
 
 ### Hear the Yes/No of saving and of conversations
 
-Since ST-18 the selected answer of the overworld's Yes/No is heard after the question, with its position, as in Rowan's [lists](glossary/list.md); answering stops it. From the launcher, with NVDA. Saving replaces the saved game: first copy `NDS/SaveRAM` from the launcher's BizHawk folder, and put it back with BizHawk closed at the end. The save state in slot 3 (F3) is in Twinleaf Town and holds no saved game: its first save asks once, the second asks twice. BizHawk's default key for the game's X is S; A is X, and B is Z:
+Since ST-18 the selected answer of the overworld's Yes/No is heard after the question, with its position, as in Rowan's [option lists](glossary/option-list.md); answering stops it. From the launcher, with NVDA. Saving replaces the saved game: first copy `NDS/SaveRAM` from the launcher's BizHawk folder, and put it back with BizHawk closed at the end. The save state in slot 3 (F3) is in Twinleaf Town and holds no saved game: its first save asks once, the second asks twice. BizHawk's default key for the game's X is S; A is X, and B is Z:
 
 1. F3, S, GUARDAR: the question whole, then "SÍ, 1 de 2", as a word and not spelled. Up: again. Down: "NO, 2 de 2". T: the question and the answer.
 2. X on NO: the answer stops, and the start menu's GUARDAR is heard.
