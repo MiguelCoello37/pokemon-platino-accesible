@@ -1,6 +1,6 @@
 ---
 id: ST-44
-state: pending
+state: ready
 scenarios: tests/features/ways.feature
 ---
 # ST-44 — The way P says jumps down ledges, and says when
