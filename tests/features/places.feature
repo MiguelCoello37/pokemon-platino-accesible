@@ -383,3 +383,45 @@ Feature: Places
       | Route 218             | the gate to Jubilife City | Caseta a Ciudad Jubileo |
       | the gate to Route 218 | the way to the route     | Salida a la ruta 218     |
       | the gate to Route 218 | the way to the city      | Salida a Ciudad Jubileo  |
+
+  # ST-46: AC 1, 2
+  @pending
+  Scenario Outline: Beyond Jubilife City a place has the name the game gives it
+    Given the player is in Oreburgh City, 1 step below the door of <place>
+    When the player presses L
+    Then the player hears a place named "<name>" 1 step up
+
+    Examples:
+      | place              | name                  |
+      | the Pokémon Center | Centro Pokémon        |
+      | the Poké Mart      | Tienda Pokémon        |
+      | the gym            | Gimnasio Pokémon      |
+      | the museum         | Museo Minero          |
+      | Oreburgh Mine      | Mina Pirita           |
+      | an anonymous house | Casa and its number   |
+
+  # ST-46: AC 4
+  @pending
+  Scenario Outline: Gates all over the game say where they lead
+    Given the player is in <area>, where <way> is 2 steps up and is the nearest
+    When the player presses L
+    Then the player hears a place named "<name>" 2 steps up
+
+    Examples:
+      | area                  | way                        | name                     |
+      | Hearthome City        | the gate to Route 208      | Caseta a la ruta 208     |
+      | Route 208             | the gate to Hearthome City | Caseta a Ciudad Corazón  |
+      | the gate to Route 208 | the way to the route       | Salida a la ruta 208     |
+      | the gate to Route 208 | the way to the city        | Salida a Ciudad Corazón  |
+
+  # ST-46: AC 3, 5
+  @pending
+  Scenario Outline: Ways out that come out at different places say where they lead
+    Given the player is in <area>, where <way> is 2 steps up and is the nearest
+    When the player presses L
+    Then the player hears a place named "<name>" 2 steps up
+
+    Examples:
+      | area                          | way                     | name                 |
+      | the south room of Mt. Coronet | the way to Route 207    | Salida a la ruta 207 |
+      | the south room of Mt. Coronet | the way to Route 208    | Salida a la ruta 208 |

@@ -7,9 +7,7 @@ a story through the product owner.
 
 | Proposal | From |
 |---|---|
-| Reviewed names for the places of the rest of Sinnoh, beyond Jubilife City. | [ST-19](../stories/st-19-places.md) |
 | The connections between the areas of the Great Marsh, which the game gives one same name. | [ST-25](../stories/st-25-connections.md) |
-| Reviewed looks for the people of the rest of Sinnoh, beyond Jubilife City, where they are "Persona" for now. | [ST-35](../stories/st-35-people.md) |
 | Water to surf, waterfalls and walls to climb, heard as obstacles of a whole area. | [ST-37](../stories/st-37-obstacles.md) |
 | Ways that push rocks, surf, ride the bike or cross to another map. | [ST-43](../stories/st-43-way-to-selected.md) |
 | A way never goes up a bike slope, which the game pushes a walker back down. | [ST-43](../stories/st-43-way-to-selected.md) |

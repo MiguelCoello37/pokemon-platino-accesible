@@ -160,3 +160,29 @@ Feature: People
     And a battle has started
     When the player presses K
     Then the last thing the player hears is "Ahora no"
+
+  # ST-47: AC 1
+  @pending
+  Scenario Outline: A person is heard by their looks anywhere in the game
+    Given the player is on Route 205, with <character> 3 steps up, looking down, and no other person
+    When the player presses L
+    Then the last thing the player hears is "<heard>"
+
+    Examples:
+      | character   | heard                              |
+      | a girl      | Chica, 3 arriba, mirando abajo     |
+      | a scientist | Científico, 3 arriba, mirando abajo |
+
+  # ST-47: AC 2
+  @pending
+  Scenario Outline: A character with a name of their own is heard by it
+    Given the player is on Route 205, with <character> 3 steps up, looking down, and no other person
+    When the player presses L
+    Then the last thing the player hears is "<heard>"
+
+    Examples:
+      | character        | heard                             |
+      | Roark            | Roco, 3 arriba, mirando abajo     |
+      | Cynthia          | Cintia, 3 arriba, mirando abajo   |
+      | Cyrus            | Helio, 3 arriba, mirando abajo    |
+      | Commander Saturn | Saturno, 3 arriba, mirando abajo  |
