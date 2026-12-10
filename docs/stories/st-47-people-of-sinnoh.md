@@ -1,6 +1,6 @@
 ---
 id: ST-47
-state: planned
+state: in progress
 scenarios: tests/features/people.feature
 plan: docs/plans/core/st-47-people-of-sinnoh.md
 ---
