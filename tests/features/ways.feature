@@ -285,7 +285,7 @@ Feature: Ways
     When the player presses P
     Then the last thing the player hears is "salta abajo, 1 a la derecha"
 
-  # ST-45: AC 1
+  # ST-45: AC 1, 3
   @pending
   Scenario: The way cuts a tree and says where
     Given the map is:
@@ -298,6 +298,7 @@ Feature: Ways
       #.#
       #@#
       """
+    And no Pokémon of the player knows Cut
     And the player has selected the Pokémon Center
     When the player presses P
     Then the last thing the player hears is "2 arriba, corta el árbol, 4 arriba"
