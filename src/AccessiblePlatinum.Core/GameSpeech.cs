@@ -37,7 +37,7 @@ internal sealed class GameSpeech
         _startMenu = new StartMenuSpeech(memory, addresses, speech, language);
         _textBoxes = new TextBoxSpeech(memory, addresses, speech);
         _question = new BattleQuestion(memory, addresses, _textBoxes);
-        _partyGauges = new PartyGaugeSpeech(memory, addresses, speech, language);
+        _partyGauges = new PartyGaugeSpeech(memory, addresses, speech, _textBoxes, language);
         _battlePresses = new BattlePresses(memory, addresses);
         _lists = new ListSpeech(() => RowanLists.Find(memory, addresses), speech, language);
         _yesNo = new ListSpeech(() => OverworldYesNo.Find(memory, addresses), speech, language);

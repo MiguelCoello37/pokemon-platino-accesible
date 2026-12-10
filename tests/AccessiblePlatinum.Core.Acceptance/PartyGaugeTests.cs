@@ -13,6 +13,7 @@ public sealed class PartyGaugeTests
     private BattleSystem _battle = null!;
     private PartyGaugeGame _game = null!;
     private GameFrames _frames = null!;
+    private TextBoxGame _textBox = null!;
 
     [SetUp]
     public void StartTheTool()
@@ -20,6 +21,7 @@ public sealed class PartyGaugeTests
         _tool = ToolSession.WithNewFakes();
         _speech = _tool.Speech;
         _frames = new GameFrames(_tool.Memory, _tool);
+        _textBox = new TextBoxGame(_tool.Memory, _frames);
         _battle = new BattleSystem(_tool.Memory);
         _game = new PartyGaugeGame(_tool.Memory, _battle, _frames);
         _tool.Start();
@@ -131,6 +133,38 @@ public sealed class PartyGaugeTests
         _tool.Memory.Write(gauge, 0);
         _frames.Frame();
         Assert.That(Heard(), Is.EqualTo(said + 1));
+    }
+
+    [Test]
+    public void APageAfterAPressMadeBeforeTheGaugeWaitsForIt()
+    {
+        _game.StartABattleAgainstATrainer();
+        _textBox.StartPage(TextBoxGame.Page("Se ha debilitado"), written: 1);
+        _textBox.FinishWriting();
+        _textBox.WaitForA();
+        _textBox.PressA();
+        _game.Show(new PartyGaugeGame.Gauge(Trainer, 1, 0, 0, 5));
+        _textBox.StartPage(TextBoxGame.Page("Ahora vamos"), written: 1);
+
+        Assert.That(_speech.Said.Last(), Is.EqualTo(("Ahora vamos", false)));
+    }
+
+    [Test]
+    public void AGaugeWithAnUnreadableSpriteIsSaidWhenItCan()
+    {
+        ShowTheTrainersGauge();
+        var gauge = _game.AddressOf(Trainer);
+        var sprite = _game.SpriteOfABall(Trainer, 5);
+        Hide();
+
+        _tool.Memory.Forget(sprite + 0xF0);
+        Point(gauge);
+        _frames.Frame();
+        Assert.That(Heard(), Is.EqualTo(1), "while it can't be read");
+
+        _tool.Memory.WriteUInt16(sprite + 0xF0, 6);
+        _frames.Frame();
+        Assert.That(Heard(), Is.EqualTo(2));
     }
 
     private void ShowTheTrainersGauge()

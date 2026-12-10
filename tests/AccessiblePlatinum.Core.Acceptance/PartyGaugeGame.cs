@@ -78,12 +78,9 @@ public sealed class PartyGaugeGame
     }
 
     /// <summary>The gauge made for a side, for a test to spoil part of it.</summary>
-    public uint AddressOf(int side)
-    {
-        var bytes = new byte[4];
-        _memory.TryReadBytes(PointerAddress(side), bytes);
-        return (uint)(bytes[0] | (bytes[1] << 8) | (bytes[2] << 16) | (bytes[3] << 24));
-    }
+    public uint AddressOf(int side) => Pointer(PointerAddress(side));
+
+    public uint SpriteOfABall(int side, int ball) => SpriteOf(BallAddress(AddressOf(side), ball));
 
     public void SetSideOfABall(int side, int ball, uint value) =>
         _memory.WriteUInt32(BallAddress(AddressOf(side), ball) + 0x08, value);

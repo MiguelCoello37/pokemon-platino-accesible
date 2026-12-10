@@ -9,15 +9,17 @@ internal sealed class PartyGaugeSpeech
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
     private readonly ISpeech _speech;
+    private readonly TextBoxSpeech _textBoxes;
     private readonly PartyGaugeSentence _sentence;
     private uint _ours;
     private uint _theirs;
 
-    public PartyGaugeSpeech(IMemory memory, AddressTable addresses, ISpeech speech, string language)
+    public PartyGaugeSpeech(IMemory memory, AddressTable addresses, ISpeech speech, TextBoxSpeech textBoxes, string language)
     {
         _memory = memory;
         _addresses = addresses;
         _speech = speech;
+        _textBoxes = textBoxes;
         _sentence = new PartyGaugeSentence(language);
     }
 
@@ -30,15 +32,21 @@ internal sealed class PartyGaugeSpeech
             return true;
         }
 
-        var spoken = Say(theirs, MessageId.PartyGaugeTheirs, ref _theirs);
-        return Say(ours, MessageId.PartyGaugeOurs, ref _ours) && spoken;
+        var spoken = Say(theirs, BattleSide.Opposing, ref _theirs);
+        return Say(ours, BattleSide.Player, ref _ours) && spoken;
     }
 
-    private bool Say(PartyGaugeView? gauge, MessageId side, ref uint seen)
+    private bool Say(PartyGaugeView? gauge, BattleSide side, ref uint seen)
     {
         var address = gauge?.Address ?? 0;
         var isNew = address != seen;
         seen = address;
-        return gauge is null || !isNew || _speech.Speak(_sentence.Of(gauge, side), interrupt: false);
+        if (gauge is null || !isNew)
+        {
+            return true;
+        }
+
+        _textBoxes.WaitForWhatIsSaid();
+        return _speech.Speak(_sentence.Of(gauge, side), interrupt: false);
     }
 }

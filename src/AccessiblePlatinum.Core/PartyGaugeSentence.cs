@@ -10,7 +10,7 @@ internal sealed class PartyGaugeSentence
         _language = language;
     }
 
-    public string Of(PartyGaugeView gauge, MessageId side)
+    public string Of(PartyGaugeView gauge, BattleSide side)
     {
         var parts = Joined(
             Messages.Text(MessageId.PartyGaugePokemon, _language, gauge.Pokemon),
@@ -20,7 +20,8 @@ internal sealed class PartyGaugeSentence
             parts = Joined(parts, Messages.Text(MessageId.PartyGaugeWithCondition, _language, gauge.WithCondition));
         }
 
-        return Messages.Text(side, _language, parts);
+        var message = side == BattleSide.Player ? MessageId.PartyGaugeOurs : MessageId.PartyGaugeTheirs;
+        return Messages.Text(message, _language, parts);
     }
 
     private string Joined(string first, string second) => Messages.Text(MessageId.Joined, _language, first, second);

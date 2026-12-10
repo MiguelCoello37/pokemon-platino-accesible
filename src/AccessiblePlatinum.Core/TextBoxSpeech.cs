@@ -82,6 +82,9 @@ internal sealed class TextBoxSpeech
     /// <summary>The game went on by itself, with no press of A: the next page interrupts, as after one.</summary>
     public void GoOn() => _interruption.GoOn();
 
+    /// <summary>Something else began to be said after the last press: the next page waits for it (ST-41).</summary>
+    public void WaitForWhatIsSaid() => _interruption.Forget();
+
     /// <summary>Says the page on screen again, interrupting. False when it couldn't be spoken; with no page, says nothing.</summary>
     public bool RepeatPage() => _pageOnScreen.Text is not { } text || _speech.Speak(text, interrupt: true);
 
