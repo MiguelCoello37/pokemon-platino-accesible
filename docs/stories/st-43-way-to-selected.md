@@ -38,7 +38,8 @@ guiding to a door or a person as a navigation aid (principle 2).
 3. Of the ways with the fewest steps, G says the one with the fewest stretches;
    of those, the one that goes sideways first, as J and L say the steps.
 4. The way ends where J and L count the steps to: on the door of a place, on the
-   tile of a connection. To what can't be stepped on, such as a person or a Poké
+   tile of a connection; on a connection several tiles wide, on the one it walks
+   to first, which may not be the one J and L count to. To what can't be stepped on, such as a person or a Poké
    Ball, its last step is the press towards it, which leaves the player next to
    it and facing it: a Poké Ball 3 tiles up, with nothing in between, is
    "3 arriba". To a person behind a counter, such as the Pokémon Center's nurse

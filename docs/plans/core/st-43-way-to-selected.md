@@ -117,6 +117,11 @@ asks the plan to say:
   where the player can only pass under it.
 - Ice and sliding floors, which move the player on their own.
 - Warps entered from one side (stairs, mats): the last step said may not be the press that enters.
+- A connection tile that is water: the last step is taken whatever the terrain, so the way may end into
+  the sea (kept so by the user, 2026-12-10).
+- Bike slopes (`0xD9`, `0xDA`) pass as floor, but on foot the game pushes the player back down
+  (`src/player_move.c`, `PlayerAvatar_TileMove_BikeSlope`): left for later
+  ([proposals](../../proposals/index.md)), the user, 2026-12-10.
 - The partner that walks behind the player in some places is a map object, so it blocks.
 - A way is worked out on the tool's thread inside a key press. A map is small (a city is a few thousand
   tiles), but each new cell is a ROM read of 2 KB.
@@ -171,9 +176,26 @@ asks the plan to say:
 - "Aquí" is its own message, `WayHere`: `Here` is the lowercase one that follows a name.
 - `WayOfMap` holds the ends and the blocked tiles, so `PointSpeech` only keeps the selection.
 - The tests of `Terrain` go through the tool, in `WayTests`, as `HiddenPathsTests` do: the core's types stay
-  internal. The ties of `WayFinder` (D6) are covered by its two scenarios.
+  internal. The ties of `WayFinder` (D6) are covered by its two scenarios, and a last step in a required
+  direction by `WayTests`; it has no tests of its own.
+- Holding G, a closed door drawn as floor, a Poké Ball as the goal and what stands on the map are in
+  `WayTests`. With the start menu open and during a conversation G goes the way of J, K and L (ST-26), with
+  no scenario of its own.
 
 ## 10. Review
+
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| 1 | generic-standards | hard | `ways.feature` | The scenarios are still `@pending` | Not a finding: the tag comes off at the close |
+| 2 | standards-core, spec | judgement | this plan, section 6 | No unit tests of `WayFinder` | Recorded in section 9; the case of a required direction tested |
+| 3 | standards-core | judgement | `Terrain.cs` | Takes the whole `OverworldView` for two members | Kept: the view is the one reader of the matrix, and `HiddenPaths` takes it the same way |
+| 4 | generic-standards | judgement | `WayTests.cs` | The unreadable cartridge didn't check the selection | Fixed |
+| 5 | generic-standards | judgement | `WayOfMap.cs` | A hidden map object had no test | Fixed |
+| 6 | spec | hard | `WayFinder.cs` | A water tile of a connection can end the way | Kept, the user's choice; in section 4 |
+| 7 | spec | hard | `Terrain.cs` | Bike slopes pass as floor | Left for later, the user's choice; proposal |
+| 8 | spec | hard | `ways.feature` | The other-door scenario passes without blocking doors | Fixed with a test of an open door |
+| 9 | spec | judgement | `ways.feature` | Selection, moving objects, held key and a Poké Ball goal untested | Fixed in `WayTests` |
+| 10 | spec | judgement | story, criterion 4 | A wide connection may end on another tile than J and L count to | Criterion reworded, the user's choice |
 
 ## 11. Retro
 

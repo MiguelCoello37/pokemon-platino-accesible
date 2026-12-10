@@ -15,6 +15,12 @@ public sealed class WayTests
 
     private const string Corridor = "#D#\n#.#\n#x#\n#@#";
 
+    // Two places side by side: the Poké Mart is the nearer from the start, the Pokémon Center after 3 steps right.
+    private const string TwoPlaces = "M....D\n......\n.@....";
+
+    // A tree to cut (generated/object_events_gfx.txt): it stands on its tile and J, K and L don't go through it.
+    private const int Tree = 86;
+
     private ToolSession _tool = null!;
     private PlacesGame _places = null!;
     private DrawnMap _map = null!;
@@ -76,10 +82,85 @@ public sealed class WayTests
     [Test]
     public void ACartridgeThatCantBeReadIsSaidAndNothingIsSelected()
     {
-        Show("D\n.\n@");
+        Show(TwoPlaces);
         _tool.Rom.Readable = false;
 
         Assert.That(PressG(), Is.EqualTo(Messages.Text(MessageId.MemoryUnreadable, "es")));
+
+        _tool.Rom.Readable = true;
+        WalkRight(3);
+        Assert.That(Press(Shortcut.SelectedPlace), Does.StartWith("Centro Pokémon, "));
+    }
+
+    [Test]
+    public void WhatGSelectsStaysSelected()
+    {
+        Show(TwoPlaces);
+        PressG();
+        WalkRight(3);
+
+        Assert.That(Press(Shortcut.SelectedPlace), Does.Not.StartWith("Centro Pokémon, "));
+    }
+
+    // The door is drawn as open floor, so only its being a door keeps the way off it.
+    [Test]
+    public void TheWayNeverStepsOnADoorItDoesntGoTo()
+    {
+        Show("#D#\n#d#\n#@#", new Dictionary<char, ushort> { ['d'] = 0 });
+        Press(Shortcut.SelectedPlace);
+        Press(Shortcut.NextPlace);
+
+        Assert.That(PressG(), Is.EqualTo("No hay camino"));
+    }
+
+    // Beside the counter, facing along it, the player would not be talking to the nurse.
+    [Test]
+    public void ACounterIsOnlyAnEndTowardsThePersonBehindIt()
+    {
+        Show("#N#\n@=#\n..#");
+
+        Assert.That(PressG(), Is.EqualTo("1 abajo, 1 a la derecha, 1 arriba"));
+    }
+
+    [Test]
+    public void TheWayToAPokeBallEndsWithThePressTowardsIt()
+    {
+        Show("B\n.\n.\n@");
+
+        Assert.That(PressG(), Is.EqualTo("3 arriba"));
+    }
+
+    [Test]
+    public void WhatStandsOnTheMapBlocksOnlyWhileItIsThere()
+    {
+        Show("D\n.\n@");
+        var tree = _places.AddObject(Tree, 170, 859, facing: 1);
+
+        Assert.That(PressG(), Is.EqualTo("No hay camino"));
+
+        _places.WalkObject(tree, 1, 0);
+        Assert.That(PressG(), Is.EqualTo("2 arriba"));
+    }
+
+    [Test]
+    public void WhatTheGameDoesntShowIsWalkedThrough()
+    {
+        Show("D\n.\n@");
+        _places.AddObject(Tree, 170, 859, facing: 1, shown: false);
+
+        Assert.That(PressG(), Is.EqualTo("2 arriba"));
+    }
+
+    [Test]
+    public void HoldingGSaysTheWayOnce()
+    {
+        Show("D\n.\n@");
+        PressG();
+        var said = _tool.Speech.Said.Count;
+
+        _tool.Press(Shortcut.Way, held: true);
+
+        Assert.That(_tool.Speech.Said.Count, Is.EqualTo(said));
     }
 
     [Test]
@@ -98,9 +179,19 @@ public sealed class WayTests
         _map.Show(drawing, GameDoors.Maps["LAKE_VERITY"].Number, (rows[row].IndexOf('@'), row), (170, playerZ), extra);
     }
 
-    private string PressG()
+    private string PressG() => Press(Shortcut.Way);
+
+    private string Press(Shortcut shortcut)
     {
-        _tool.Press(Shortcut.Way, held: false);
+        _tool.Press(shortcut, held: false);
         return _tool.Speech.Said.Last().Text;
+    }
+
+    private void WalkRight(int steps)
+    {
+        for (var i = 0; i < steps; i++)
+        {
+            _places.Step(1, 0);
+        }
     }
 }
