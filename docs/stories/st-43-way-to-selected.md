@@ -1,6 +1,6 @@
 ---
 id: ST-43
-state: pending
+state: ready
 scenarios: tests/features/ways.feature
 ---
 # ST-43 — Hear with P the way to what J and L have selected
