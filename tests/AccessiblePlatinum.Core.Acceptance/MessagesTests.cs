@@ -94,4 +94,12 @@ public sealed class MessagesTests
     [TestCase(MessageId.PocketTmsAndHms, "TMs and HMs")]
     public void TheBagsWordsInEnglish(MessageId message, string heard) =>
         Assert.That(Messages.Text(message, "en"), Is.EqualTo(heard));
+
+    [TestCase(MessageId.PartyGaugeTheirs, "Rival: 3")]
+    [TestCase(MessageId.PartyGaugeOurs, "Your team: 3")]
+    [TestCase(MessageId.PartyGaugePokemon, "3 Pokémon")]
+    [TestCase(MessageId.PartyGaugeStanding, "3 standing")]
+    [TestCase(MessageId.PartyGaugeWithCondition, "3 with a status condition")]
+    public void ThePartyGaugeInEnglish(MessageId message, string heard) =>
+        Assert.That(Messages.Text(message, "en", 3), Is.EqualTo(heard));
 }

@@ -123,6 +123,21 @@ public enum MessageId
 
     /// <summary>The word the game uses for the key item on the Y button.</summary>
     BagRegistered,
+
+    /// <summary>Arguments: what the trainer's party gauge shows.</summary>
+    PartyGaugeTheirs,
+
+    /// <summary>Arguments: what the player's party gauge shows.</summary>
+    PartyGaugeOurs,
+
+    /// <summary>Arguments: how many Pokémon.</summary>
+    PartyGaugePokemon,
+
+    /// <summary>Arguments: how many haven't fainted.</summary>
+    PartyGaugeStanding,
+
+    /// <summary>Arguments: how many have a status condition.</summary>
+    PartyGaugeWithCondition,
     PocketItems,
     PocketMedicine,
     PocketPokeBalls,

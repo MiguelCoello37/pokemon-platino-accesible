@@ -13,6 +13,7 @@ internal sealed class GameSpeech
     private readonly BagSpeech _bag;
     private readonly TextBoxSpeech _textBoxes;
     private readonly BattleQuestion _question;
+    private readonly PartyGaugeSpeech _partyGauges;
     private readonly BattlePresses _battlePresses;
     private readonly ListSpeech _lists;
     private readonly ListSpeech _yesNo;
@@ -36,6 +37,7 @@ internal sealed class GameSpeech
         _startMenu = new StartMenuSpeech(memory, addresses, speech, language);
         _textBoxes = new TextBoxSpeech(memory, addresses, speech);
         _question = new BattleQuestion(memory, addresses, _textBoxes);
+        _partyGauges = new PartyGaugeSpeech(memory, addresses, speech, language);
         _battlePresses = new BattlePresses(memory, addresses);
         _lists = new ListSpeech(() => RowanLists.Find(memory, addresses), speech, language);
         _yesNo = new ListSpeech(() => OverworldYesNo.Find(memory, addresses), speech, language);
@@ -64,6 +66,8 @@ internal sealed class GameSpeech
         spoken &= _movesMenu.AfterFrame();
         // Before the actions menu: the question goes before its option (plan core/st-22, section 2).
         spoken &= _question.AfterFrame();
+        // Before the actions menu and the text boxes: a gauge that appears with a text is heard first (plan core/st-41, D3).
+        spoken &= _partyGauges.AfterFrame();
         spoken &= _actionsMenu.AfterFrame();
         spoken &= _bag.AfterFrame(pressed);
         // Only the Yes/No and the conversation's option list stop when they close: the next page interrupts Rowan's lists (plan core/st-18, D2).
