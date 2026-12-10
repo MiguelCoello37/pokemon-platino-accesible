@@ -274,9 +274,9 @@ public sealed class PlacesGame
     }
 
     /// <summary>A person or a thing of the map appears at a tile, looking the way (0 up, 1 down, 2 left, 3 right), and a frame passes; its id.</summary>
-    public int AddObject(int looks, int x, int z, int facing, bool shown = true)
+    public int AddObject(int looks, int x, int z, int facing, bool shown = true, int? localId = null)
     {
-        var added = new FakeObject(_objects.Count + 1, looks, x, z, facing, shown);
+        var added = new FakeObject(localId ?? _objects.Count + 1, looks, x, z, facing, shown);
         _objects.Add(added);
         _frames.Frame();
         return added.LocalId;

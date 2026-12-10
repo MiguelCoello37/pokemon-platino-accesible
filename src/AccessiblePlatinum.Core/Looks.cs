@@ -13,17 +13,10 @@ internal enum LooksKind
 }
 
 /// <summary>What a map object looks like, as far as saying who it is goes: the species of a Pokémon or the name of a person.</summary>
-internal readonly record struct Looks(LooksKind Kind, int Species, PersonNameId Name, bool KnownAnywhere)
+internal readonly record struct Looks(LooksKind Kind, int Species, PersonNameId Name)
 {
     private const int RivalLooks = 148;
-    private const int PlayerMLooks = 0;
-    private const int PlayerFLooks = 97;
-    private const int RowanLooks = 99;
     private const int PokeBallLooks = 87;
-    private const int MomLooks = 140;
-
-    // The people the player knows from the start of the game are named wherever they are (plan core/st-35, D2).
-    private static readonly HashSet<int> Known = new() { PlayerMLooks, PlayerFLooks, RowanLooks, MomLooks };
 
     // Pokémon walking on the map, by species number (pret/pokeplatinum, generated/object_events_gfx.txt).
     private static readonly Dictionary<int, int> SpeciesOfLooks = new()
@@ -97,20 +90,20 @@ internal readonly record struct Looks(LooksKind Kind, int Species, PersonNameId 
     {
         if (SpeciesOfLooks.TryGetValue(graphicsId, out var species))
         {
-            return new Looks(LooksKind.Pokemon, species, PersonNameId.Person, false);
+            return new Looks(LooksKind.Pokemon, species, PersonNameId.Person);
         }
 
         if (graphicsId == RivalLooks)
         {
-            return new Looks(LooksKind.Rival, 0, PersonNameId.Person, true);
+            return new Looks(LooksKind.Rival, 0, PersonNameId.Person);
         }
 
         if (ThingIds.Contains(graphicsId) || ThingRanges.Any(range => graphicsId >= range.First && graphicsId <= range.Last))
         {
-            return new Looks(LooksKind.Thing, 0, PersonNameId.Person, false);
+            return new Looks(LooksKind.Thing, 0, PersonNameId.Person);
         }
 
         var name = PersonLooks.Names.TryGetValue(graphicsId, out var reviewed) ? reviewed : PersonNameId.Person;
-        return new Looks(LooksKind.Person, 0, name, Known.Contains(graphicsId));
+        return new Looks(LooksKind.Person, 0, name);
     }
 }

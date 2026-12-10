@@ -80,6 +80,82 @@ public sealed class PeopleTests
         Assert.That(_speech.Said.Last().Text, Is.EqualTo(selected));
     }
 
+    // Looks 0 to 275 are all the game's, generated/object_events_gfx.txt (criterion 3 of ST-47).
+    [Test]
+    public void EveryLooksOfAPersonHasAName()
+    {
+        var unnamed = new System.Collections.Generic.List<int>();
+        var person = PersonNames.Text(PersonNameId.Person, "es");
+        for (var looks = 0; looks <= 275; looks++)
+        {
+            var id = _places.AddObject(looks, X, Z - 2, 1);
+            if (PeopleCount() == 1)
+            {
+                Press(Shortcut.NextPlace);
+                if (_speech.Said.Last().Text.StartsWith(person + ",", System.StringComparison.Ordinal))
+                {
+                    unnamed.Add(looks);
+                }
+            }
+
+            _places.RemoveObject(id);
+        }
+
+        Assert.That(unnamed, Is.Empty);
+    }
+
+    // Map number, localID and looks of each character who shares their looks with ordinary people.
+    [TestCase(115, 0, 7, "Tecla")]
+    [TestCase(86, 32, 35, "Telma")]
+    [TestCase(117, 6, 35, "Telma")]
+    [TestCase(86, 6, 44, "Sr. Curiosidades")]
+    [TestCase(370, 1, 62, "Fortuny")]
+    [TestCase(205, 4, 62, "Sr. Fuego")]
+    [TestCase(33, 16, 56, "Ruperto")]
+    [TestCase(44, 2, 56, "Ruperto")]
+    [TestCase(375, 0, 19, "Dr. Pisada")]
+    [TestCase(170, 1, 13, "Regla")]
+    [TestCase(158, 0, 13, "Olga")]
+    [TestCase(364, 0, 18, "Abuela Ela")]
+    [TestCase(499, 0, 20, "Meister")]
+    [TestCase(11, 0, 13, "Felicity")]
+    [TestCase(118, 0, 36, "Salomón")]
+    [TestCase(422, 2, 30, "Roseanne")]
+    [TestCase(54, 1, 8, "Amanda")]
+    [TestCase(76, 0, 1, "Alfio")]
+    public void ACharacterWhoSharesTheirLooksIsHeardByName(int map, int localId, int looks, string name)
+    {
+        _places.Show(map, System.Array.Empty<GameDoor>(), X, Z);
+        _places.AddObject(looks, X, Z - 2, 1, localId: localId);
+        Assert.That(FirstPerson(), Does.StartWith(name + ", "));
+    }
+
+    [Test]
+    public void AnOrdinaryPersonOfTheSameLooksKeepsTheLooksNameAndIsNumberedWithoutTheNamed()
+    {
+        _places.Show(115, System.Array.Empty<GameDoor>(), X, Z);
+        _places.AddObject(7, X, Z - 2, 1, localId: 0);
+        _places.AddObject(7, X, Z - 5, 1, localId: 3);
+        FirstPerson();
+        Press(Shortcut.NextPlace);
+        Assert.That(_speech.Said.Last().Text, Does.StartWith("Luchadora, "));
+    }
+
+    [Test]
+    public void AThingWithTheLocalIdOfANamedPersonIsntHeard()
+    {
+        _places.Show(115, System.Array.Empty<GameDoor>(), X, Z);
+        _places.AddObject(87, X, Z - 2, 1, localId: 0);
+        Assert.That(PeopleCount(), Is.EqualTo(0));
+    }
+
+    private string FirstPerson()
+    {
+        Choose(MessageId.PeopleCategory);
+        Press(Shortcut.NextPlace);
+        return _speech.Said.Last().Text;
+    }
+
     private int PeopleCount()
     {
         Choose(MessageId.PeopleCategory);

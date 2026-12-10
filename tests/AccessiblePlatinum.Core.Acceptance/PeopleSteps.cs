@@ -24,6 +24,10 @@ public sealed class PeopleSteps
     private const int AssistantWhenBoy = 97;
     private const int AssistantWhenGirl = 0;
     private const int Psyduck = 74;
+    private const int Roark = 126;
+    private const int Cynthia = 138;
+    private const int Cyrus = 120;
+    private const int CommanderSaturn = 122;
     private const int PsyduckSpecies = 54;
 
     // The tile the player stands on a real map when a scenario puts people around: away from every door.
@@ -47,7 +51,7 @@ public sealed class PeopleSteps
     }
 
     // A list of buildings and people, or of people alone: "a girl 2 steps up and a scientist 6 steps up", "no other person".
-    [Given(@"^the map has (?=.*(?:girl|scientist|hiker|Psyduck|rival|mother|Rowan|assistant|person|Poké Ball))(.+)$")]
+    [Given(@"^the map has (?=.*(?:girl|scientist|hiker|Psyduck|rival|mother|Rowan|assistant|Roark|Cynthia|Cyrus|Saturn|person|Poké Ball))(.+)$")]
     public void GivenTheMapHas(string list)
     {
         var buildings = Regex.Matches(list, @"(a (?:Pokémon Center|Poké Mart|house)) (" + PlacesSteps.Where + ")")
@@ -116,7 +120,7 @@ public sealed class PeopleSteps
     private void AddPeople(string list)
     {
         var all = Regex.Match(list, @", (?:all|both) looking (up|down|left|right)").Groups[1].Value;
-        foreach (Match each in Regex.Matches(list, "(?:(?:a|another|the) )?(girl|scientist|hiker|Psyduck|rival|player's mother|Professor Rowan|assistant) (" + PlacesSteps.Where + @")(?:,? looking (up|down|left|right))?( the game doesn't show)?"))
+        foreach (Match each in Regex.Matches(list, "(?:(?:a|another|the) )?(girl|scientist|hiker|Psyduck|rival|player's mother|Professor Rowan|assistant|Roark|Cynthia|Cyrus|Commander Saturn) (" + PlacesSteps.Where + @")(?:,? looking (up|down|left|right))?( the game doesn't show)?"))
         {
             var name = each.Groups[1].Value;
             var (dx, dz) = PlacesSteps.Offset(each.Groups[2].Value);
@@ -144,6 +148,10 @@ public sealed class PeopleSteps
         "rival" => Rival,
         "player's mother" => Mom,
         "Professor Rowan" => Rowan,
+        "Roark" => Roark,
+        "Cynthia" => Cynthia,
+        "Cyrus" => Cyrus,
+        "Commander Saturn" => CommanderSaturn,
         _ => _save.PlayerIsGirl ? AssistantWhenGirl : AssistantWhenBoy,
     };
 

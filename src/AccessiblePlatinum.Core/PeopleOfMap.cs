@@ -22,7 +22,7 @@ internal static class PeopleOfMap
             .Where(each => each.InUse && !each.Hidden && each.Map == view.Map && each.LocalId != MapObjects.PlayerLocalId)
             .Select(each => (Record: each, Looks: Looks.Of(each.Looks)))
             .Where(each => each.Looks.Kind != LooksKind.Thing)
-            .Select(each => (each.Record, Call: Call(each.Looks, view.Map)))
+            .Select(each => (each.Record, Call: Call(each.Looks, view.Map, each.Record.LocalId)))
             .ToList();
         return called
             .Select(each => new Person(
@@ -35,11 +35,10 @@ internal static class PeopleOfMap
             .ToList();
     }
 
-    // Beyond Jubilife City a person is a person, but the people the player knows keep their name.
-    private static PersonCall Call(Looks looks, uint map) => new(
+    private static PersonCall Call(Looks looks, uint map, int localId) => new(
         looks.Kind,
         looks.Species,
-        looks.KnownAnywhere || ReviewedPeople.Contains(map) ? looks.Name : PersonNameId.Person);
+        looks.Kind == LooksKind.Person ? NamedPeople.Of(map, localId) ?? looks.Name : looks.Name);
 
     // From 1, from left to right and, in the same column, from top to bottom, by where the game put them.
     private static int? Number(List<(MapObjectRecord Record, PersonCall Call)> all, (MapObjectRecord Record, PersonCall Call) each)

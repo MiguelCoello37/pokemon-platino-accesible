@@ -11,6 +11,9 @@
 # Per-machine link to the sanchin checkout scripts/sanchin uses from WSL
 .agents/sanchin
 
+# Local copy of pret/pokeplatinum (docs/implementation/decompilation.md)
+/ref/
+
 # .NET build output
 bin/
 obj/

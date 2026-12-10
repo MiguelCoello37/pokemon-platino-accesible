@@ -13,5 +13,6 @@ is corrected here, with the date.
 | [bizhawk-memory.md](bizhawk-memory.md) | The memory domains BizHawk gives for a DS game, the cartridge among them. |
 | [bizhawk-window.md](bizhawk-window.md) | BizHawk's main window: its size with each layout, its menus and dialogs, and how a script sees them, drives them or runs BizHawk hidden. |
 | [conversation-option-lists.md](conversation-option-lists.md) | A conversation's option lists in memory: the field menu manager, its `Menu` in columns, and how it closes. |
+| [decompilation.md](decompilation.md) | The local copy of pret/pokeplatinum: where it is and where to find each kind of data in it. |
 | [map-objects.md](map-objects.md) | The map objects manager: where each person and thing is in memory, and its record. |
 | [nvda-speaking.md](nvda-speaking.md) | When NVDA says it is speaking, measured against what is heard. |

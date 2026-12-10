@@ -9,7 +9,7 @@ tool and the launcher don't change.
 
 - `PeopleOfMap` calls a person by their looks only when `ReviewedPeople.Contains(map)` or the looks are
   `KnownAnywhere`; elsewhere the name is `Person` (`src/AccessiblePlatinum.Core/PeopleOfMap.cs:38-42`).
-- `ReviewedPeople` lists the maps from Twinleaf Town to Jubilife City (`ReviewedPeople.cs:12-31`).
+- `ReviewedPeople` lists the maps from Twinleaf Town to Jubilife City.
 - `Looks.Of` returns thing, Pokémon, rival or person; `KnownAnywhere` marks the player's mother, Rowan and the
   assistant (`Looks.cs:30`, `Looks.cs:101-103`).
 - `PersonLooks.Names` gives a reviewed name per `graphicsID`; the looks without one are heard as "Persona"
@@ -100,13 +100,13 @@ player's ROM and the decompilation, without copying game text into the repositor
 
 ## 6. Steps
 
-- [ ] 1 — Check the data: how `local_id` numbers the records, the table of section 1 against each map's texts,
+- [x] 1 — Check the data: how `local_id` numbers the records, the table of section 1 against each map's texts,
   other characters the texts call by name, and the spelling of every name in the ROM's language and in English.
-- [ ] 2 — Scenarios red: update `people.feature` and the steps; red because Route 205's people are "Persona".
-- [ ] 3 — Delete `ReviewedPeople` and `KnownAnywhere`; names for every looks in `PersonLooks` and `PersonNames`
+- [x] 2 — Scenarios red: update `people.feature` and the steps; red because Route 205's people are "Persona".
+- [x] 3 — Delete `ReviewedPeople` and `KnownAnywhere`; names for every looks in `PersonLooks` and `PersonNames`
   (unit test first).
-- [ ] 4 — `NamedPeople` and its use in `PeopleOfMap` (unit tests first). Scenarios green.
-- [ ] 5 — Glossary "person": by their name when they have one of their own. Run `scripts/sanchin check`.
+- [x] 4 — `NamedPeople` and its use in `PeopleOfMap` (unit tests first). Scenarios green.
+- [x] 5 — Glossary "person": by their name when they have one of their own. Run `scripts/sanchin check`.
 - [ ] 6 — By ear, with the user (criterion 4): Oreburgh City, its gym leader as "Roco".
 
 ## 7. Open questions
@@ -121,6 +121,16 @@ player's ROM and the decompilation, without copying game text into the repositor
 - **D4** — Only the core plan.
 
 ## 9. Implementation
+
+- Step 1 confirmed `localID` as the position in `events.json`, from 0 (`mapproc.c`, `ProcEventBase`).
+- Four rows were added to section 1's table, found in the game's texts and trades: Roseanne (Sandgem's lab,
+  map 422, 2), and the trade partners Hilary (Oreburgh City, 54, 1) and Norton (Eterna City, 76, 0), named as the
+  original trainer of the Pokémon they give, as Mindy is. "McDexter" is Dexter, the contest's MC.
+- Spanish names are those of the user's ROM, "Sr. Curiosidades", "Abuela Ela" and "Plutón" (Charon) among them.
+- `GalacticCommander`, `BlueHairedMan` and `ManInTrenchCoat` were removed: every character with those looks has a name.
+- Looks of the Frontier's and the Wi-Fi Plaza's attendants are "Recepcionista"; the unused looks are "Hombre" or
+  "Mujer".
+- The decompilation is now in `ref/pokeplatinum` ([note](../../implementation/decompilation.md); user, 2026-12-10).
 
 ## 10. Review
 
