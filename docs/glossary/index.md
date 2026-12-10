@@ -48,6 +48,7 @@ create its file and add its row here.
 | [point of interest](point-of-interest.md) | What J, K and L go through on a map: a place, a connection or a person; the code's word for the list's entries, never said to the player. | target, entry, item |
 | [hidden path](hidden-path.md) | A connection the game keeps out of the outdoors until late; heard once opened. | secret path, locked connection |
 | [step](step.md) | Moving one tile left, right, up or down, never diagonally; a place is heard with the steps to its nearest door. | tile, square, distance |
+| [way](way.md) | The walking path to what J and L have selected, round what blocks it, said by P as its stretches in order. | route (a road of the game), directions |
 | [mailbox](mailbox.md) | The sign by a house's door that names who lives there; those houses are named as it does. | sign (any), nameplate, letterbox |
 | [overworld](overworld.md) | The map the player walks around in, outside menus and battles. | world, map screen |
 | [tool](tool.md) | The project as the player runs it: the BizHawk external tool, opened from BizHawk's menu or by the launcher. It "starts" when opened and again whenever a ROM is loaded or closed. | plugin, mod, addon |

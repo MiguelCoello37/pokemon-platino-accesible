@@ -9,9 +9,9 @@ a story through the product owner.
 |---|---|
 | Reviewed names for the places of the rest of Sinnoh, beyond Jubilife City. | [ST-19](../stories/st-19-places.md) |
 | The connections between the areas of the Great Marsh, which the game gives one same name. | [ST-25](../stories/st-25-connections.md) |
-| Guiding the player along the path to the selected place, around obstacles. | [ST-19](../stories/st-19-places.md) |
 | Reviewed looks for the people of the rest of Sinnoh, beyond Jubilife City, where they are "Persona" for now. | [ST-35](../stories/st-35-people.md) |
 | Water to surf, waterfalls and walls to climb, heard as obstacles of a whole area. | [ST-37](../stories/st-37-obstacles.md) |
+| Ways that push rocks, surf, ride the bike or cross to another map. | [ST-43](../stories/st-43-way-to-selected.md) |
 | The details of the game that saving shows: place, name, badges, Pokédex and time. | [ST-18](../stories/st-18-overworld-yes-no.md) |
 | The menu of an item in the Bag (use, give, trash, assign), with what the game says and asks after it. The user wants it right after ST-27. | [ST-27](../stories/st-27-bag-items.md) |
 | Moving an item of the Bag to another position with Select. | [ST-27](../stories/st-27-bag-items.md) |
