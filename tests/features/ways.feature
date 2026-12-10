@@ -4,8 +4,9 @@ Feature: Ways
   player, "." floor, "," tall grass, "#" wall, "v" a ledge jumped down, "D" the
   door of the Pokémon Center, "M" the door of the Poké Mart, "d" the door of a
   house, "C" the tile of the connection to Route 201, "G" a girl looking down,
-  "B" a Poké Ball, "T" a tree to cut, "R" a rock to break, "S" a rock to push.
-  Past the drawing there is no map.
+  "B" a Poké Ball, "T" a tree to cut, "R" a rock to break, "S" a rock to push,
+  "N" the Pokémon Center's nurse, "=" a counter. Past the drawing there is no
+  map.
 
   Background:
     Given the game's memory holds a ROM header with game code "CPUS" and revision 0
@@ -120,6 +121,20 @@ Feature: Ways
     And the player has selected the girl
     When the player presses P
     Then the last thing the player hears is "1 a la derecha, 3 arriba"
+
+  # ST-43: AC 4
+  @pending
+  Scenario: The way to a person behind a counter ends in front of it
+    Given the map is:
+      """
+      .N.
+      #=#
+      ...
+      @..
+      """
+    And the player has selected the nurse
+    When the player presses P
+    Then the last thing the player hears is "1 a la derecha, 2 arriba"
 
   # ST-43: AC 4
   @pending

@@ -41,7 +41,10 @@ guiding to a door or a person as a navigation aid (principle 2).
    tile of a connection. To what can't be stepped on, such as a person or a Poké
    Ball, its last step is the press towards it, which leaves the player next to
    it and facing it: a Poké Ball 3 tiles up, with nothing in between, is
-   "3 arriba". [DOUBT: behind a counter (the nurse, the clerks) there is no tile next to the person; the user wants the way to end in front of the counter, facing them (2026-12-10)]
+   "3 arriba". To a person behind a counter, such as the Pokémon Center's nurse
+   or a Poké Mart's clerk, the way ends in front of the counter, and its last
+   step is the press towards it, which leaves the player facing the person
+   across it: a nurse 3 tiles up, with the counter in between, is "2 arriba".
 5. Where the player already is at its end, P says "Aquí" ("Here").
 6. With no walking way, P says "No hay camino" ("No way there").
 7. With nothing selected, P selects the nearest entry of the category, as K
@@ -68,6 +71,7 @@ guiding to a door or a person as a navigation aid (principle 2).
 - + tests/features/ways.feature: Of the shortest ways, the one with fewest turns
 - + tests/features/ways.feature: Of those, the one that goes sideways first
 - + tests/features/ways.feature: The way to a person ends facing them
+- + tests/features/ways.feature: The way to a person behind a counter ends in front of it
 - + tests/features/ways.feature: The way to a connection ends on its tile
 - + tests/features/ways.feature: Where the way ends, P says here
 - + tests/features/ways.feature: With no way, P says so
@@ -101,3 +105,4 @@ guiding to a door or a person as a navigation aid (principle 2).
   increment; written with ST-44 and ST-45 in one grill, from the proposal left
   by ST-19.
 - Escaped: people behind a counter, found while planning; back to pending for it.
+  Closed in a second round: the way ends in front of the counter, facing them.
