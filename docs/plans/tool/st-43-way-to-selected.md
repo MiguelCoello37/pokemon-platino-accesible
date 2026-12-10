@@ -41,7 +41,7 @@ still passing and by ear (criterion 10).
 
 - [x] Bind G.
 - [x] End-to-end suite green on Windows.
-- [ ] Criterion 10 by ear, by the user.
+- [x] Criterion 10 by ear, by the user (2026-12-10: all went well).
 
 ## 7. Open questions
 
@@ -67,3 +67,5 @@ As designed.
 - Friction: none.
 
 ### Delivery
+
+See the core plan.

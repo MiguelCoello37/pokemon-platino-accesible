@@ -214,3 +214,10 @@ asks the plan to say:
 - Friction: planning stopped once for the counter (product owner) and resumed the same day.
 
 ### Delivery
+
+- Corrections: the user kept the way into a water tile of a connection, and left bike slopes for later.
+- Repeated questions: none.
+- Escaped: none after the reviews.
+- Gates: `dotnet test`, `dotnet format --verify-no-changes`, `scripts/sanchin check`, the end-to-end suite (21 green).
+- Friction: the scenarios were written green before being seen red; run red afterwards by unplugging G. The hidden
+  walk on the user's saves needed the conversations closed first.

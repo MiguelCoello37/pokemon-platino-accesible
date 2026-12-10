@@ -1,6 +1,7 @@
 ---
 id: ST-43
-state: in progress
+state: implemented
+date: 2026-12-10
 scenarios: tests/features/ways.feature
 plan: docs/plans/core/st-43-way-to-selected.md
 ---

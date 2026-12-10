@@ -13,7 +13,6 @@ Feature: Ways
     And the tool has started
 
   # ST-43: AC 1, 2, 4
-  @pending
   Scenario: The way goes round a wall, turn by turn
     Given the map is:
       """
@@ -27,7 +26,6 @@ Feature: Ways
     Then the last thing the player hears is "2 a la derecha, 3 abajo, 2 a la izquierda, 1 arriba"
 
   # ST-43: AC 1
-  @pending
   Scenario: The way is said only as directions and steps
     Given the map is:
       """
@@ -42,7 +40,6 @@ Feature: Ways
     Then the last thing the player hears is "4 arriba"
 
   # ST-43: AC 2
-  @pending
   Scenario: The way goes round people and Poké Balls
     Given the map is:
       """
@@ -56,7 +53,6 @@ Feature: Ways
     Then the last thing the player hears is "2 a la izquierda, 3 arriba, 2 a la derecha"
 
   # ST-43: AC 2
-  @pending
   Scenario: The way goes round water
     Given the map is:
       """
@@ -69,7 +65,6 @@ Feature: Ways
     Then the last thing the player hears is "2 a la izquierda, 2 arriba, 2 a la derecha"
 
   # ST-43: AC 2
-  @pending
   Scenario: The way never steps on another door
     Given the map is:
       """
@@ -82,7 +77,6 @@ Feature: Ways
     Then the last thing the player hears is "1 arriba, 3 a la derecha, 1 abajo"
 
   # ST-43: AC 2
-  @pending
   Scenario: Tall grass is walked like any floor
     Given the map is:
       """
@@ -96,7 +90,6 @@ Feature: Ways
     Then the last thing the player hears is "3 arriba"
 
   # ST-43: AC 3
-  @pending
   Scenario: Of the shortest ways, the one with fewest turns
     Given the map is:
       """
@@ -109,7 +102,6 @@ Feature: Ways
     Then the last thing the player hears is "4 a la derecha, 2 arriba"
 
   # ST-43: AC 3
-  @pending
   Scenario: Of those, the one that goes sideways first
     Given the map is:
       """
@@ -122,7 +114,6 @@ Feature: Ways
     Then the last thing the player hears is "2 arriba, 4 a la derecha"
 
   # ST-43: AC 4
-  @pending
   Scenario: The way to a person ends facing them
     Given the map is:
       """
@@ -136,7 +127,6 @@ Feature: Ways
     Then the last thing the player hears is "1 a la derecha, 3 arriba"
 
   # ST-43: AC 4
-  @pending
   Scenario: The way to a person behind a counter ends in front of it
     Given the map is:
       """
@@ -150,7 +140,6 @@ Feature: Ways
     Then the last thing the player hears is "1 a la derecha, 2 arriba"
 
   # ST-43: AC 4
-  @pending
   Scenario: The way to a connection ends on its tile
     Given the map is:
       """
@@ -163,7 +152,6 @@ Feature: Ways
     Then the last thing the player hears is "2 a la derecha, 2 arriba, 2 a la izquierda"
 
   # ST-43: AC 5
-  @pending
   Scenario: Where the way ends, G says here
     Given the map is:
       """
@@ -176,7 +164,6 @@ Feature: Ways
     Then the last thing the player hears is "Aquí"
 
   # ST-43: AC 6
-  @pending
   Scenario: With no way, G says so
     Given the map is:
       """
@@ -191,7 +178,6 @@ Feature: Ways
     Then the last thing the player hears is "No hay camino"
 
   # ST-43: AC 7
-  @pending
   Scenario: With nothing selected, G goes to the nearest
     Given the map is:
       """
@@ -208,7 +194,6 @@ Feature: Ways
     Then the last thing the player hears is "Centro Pokémon, 2 arriba"
 
   # ST-43: AC 7
-  @pending
   Scenario: With nothing in the category, G says what K says
     Given the map has no places
     And the player has chosen the category "Lugares"
@@ -216,7 +201,6 @@ Feature: Ways
     Then the last thing the player hears is "No hay lugares"
 
   # ST-43: AC 8
-  @pending
   Scenario: Each press works the way out again from where the player is
     Given the map is:
       """
@@ -235,7 +219,6 @@ Feature: Ways
     Then the last thing the player hears is "Centro Pokémon, 1 a la derecha, 4 arriba"
 
   # ST-43: AC 9
-  @pending
   Scenario: G interrupts what is being spoken
     Given the map is:
       """
@@ -249,7 +232,6 @@ Feature: Ways
     Then "2 arriba" interrupts "Hoy hace sol"
 
   # ST-43: AC 9
-  @pending
   Scenario Outline: Outside the overworld G says not now
     Given the map is:
       """
