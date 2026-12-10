@@ -40,7 +40,7 @@ still passing and by ear (criterion 10).
 ## 6. Steps
 
 - [x] Bind G.
-- [ ] End-to-end suite green on Windows.
+- [x] End-to-end suite green on Windows.
 - [ ] Criterion 10 by ear, by the user.
 
 ## 7. Open questions

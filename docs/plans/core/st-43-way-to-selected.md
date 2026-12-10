@@ -148,7 +148,7 @@ asks the plan to say:
 - [x] People and the counter; "here", no way, nothing selected, nothing in the category.
 - [x] Interrupting, outside the overworld, working it out again; every scenario of ST-43 without
   `@pending`.
-- [ ] On the user's game, hidden: the way from a save state, walked tile by tile by holding each stretch,
+- [x] On the user's game, hidden: the way from a save state, walked tile by tile by holding each stretch,
   ends where it says. Note in section 9 what water, a bridge and a door did.
 
 ## 7. Open questions
@@ -181,6 +181,12 @@ asks the plan to say:
 - Holding G, a closed door drawn as floor, a Poké Ball as the goal and what stands on the map are in
   `WayTests`. With the start menu open and during a conversation G goes the way of J, K and L (ST-26), with
   no scenario of its own.
+- On the user's game (hidden BizHawk, copies of the save states, 2026-12-10): the core, run over the
+  dumped memory, gave the ways, and each stretch was held in the game. 13 ways ended where they said: two
+  doors of Jubilife City, entered by the last step; people and a Poké Ball indoors, faced and not walked
+  into; two attendants across their counter; and the stairs down of that room. On Route 203 wild Pokémon
+  stopped every walk after two steps, so no long way was walked there. No water, bridge or one-direction
+  tile was on any of these ways: not tried.
 
 ## 10. Review
 
