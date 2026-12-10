@@ -88,3 +88,9 @@ to ST-10 and ST-16), from PowerShell with P/Invoke:
 From boot to the end of Rowan's lists takes about 8,700 frames, a minute or
 so. How Lua touches the touch screen: §1 of
 [the core plan of ST-09](../plans/core/st-09-list-options.md).
+
+## With no audio output
+
+Seen on 2026-12-10 (BizHawk 2.11.1): with no speaker or headphones connected, BizHawk stops at a dialog titled
+"Initialization Error" ("Couldn't initialize sound device!"), and the tool says nothing. The end-to-end tests that
+wait for "Listo" fail with that window title. Connecting an output fixes it.

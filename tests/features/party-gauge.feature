@@ -1,4 +1,3 @@
-@pending
 Feature: Party gauge
   In a battle against a trainer, the player hears the rows of Poké Balls the game
   shows for each side: how many Pokémon there are, how many are standing and how

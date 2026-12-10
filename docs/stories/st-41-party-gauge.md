@@ -1,6 +1,7 @@
 ---
 id: ST-41
-state: in progress
+state: implemented
+date: 2026-12-10
 scenarios: tests/features/party-gauge.feature
 plan: docs/plans/core/st-41-party-gauge.md
 ---

@@ -169,10 +169,10 @@ or walking to it from the first save of the game:
 
 ## 6. Steps
 
-- [ ] 1 — `PartyGaugeGame`, `PartyGaugeSteps` and the messages' ids; the seven scenarios red because nothing is said.
-- [ ] 2 — `PartyGauges`, `PartyGaugeView` and `PartyGaugeSentence`, with their NUnit tests.
-- [ ] 3 — `PartyGaugeSpeech` in `GameSpeech`: the scenarios green, and the other NUnit tests.
-- [ ] 4 — On Windows: `dotnet format`, the end-to-end suite green, and the checks of §5 with the user.
+- [x] 1 — `PartyGaugeGame`, `PartyGaugeSteps` and the messages' ids; the seven scenarios red because nothing is said.
+- [x] 2 — `PartyGauges`, `PartyGaugeView` and `PartyGaugeSentence`, with their NUnit tests.
+- [x] 3 — `PartyGaugeSpeech` in `GameSpeech`: the scenarios green, and the other NUnit tests.
+- [x] 4 — On Windows: `dotnet format`, the end-to-end suite green, and the checks of §5 with the user.
 
 They fit the 2 days.
 
@@ -194,7 +194,30 @@ None.
 
 ## 9. Implementation
 
+- **Step 1.** The seven scenarios were red for the right reason: only the tool's start-up message was heard.
+- **Steps 2 and 3.** As designed, with two changes from the review (§10): `PartyGaugeSentence.Of` takes the
+  `BattleSide`, and `PartyGaugeSpeech` tells `TextBoxSpeech.WaitForWhatIsSaid()` before it speaks, so a page started
+  after a press made before the gauge doesn't cut it.
+- **Deviations.** `MessagesTests` checks the five messages one by one, not a whole sentence: the acceptance project
+  can't see the core's internal types and no supported ROM is in English.
+- **Step 4 (2026-12-10).** End-to-end suite: 21 passed. The first run failed 3 tests with BizHawk's "Initialization
+  Error", with no audio output connected; see [BizHawk window](../../implementation/bizhawk-window.md).
+- **Ear check.** The user heard it from the launcher and answered that it sounds right. Which battle it was, SAPI and
+  a wild Pokémon (§5, points 3 to 5) weren't reported.
+
 ## 10. Review
+
+Two reviews over the diff from `main`, each by a sub-agent (spec and standards). The user chose to fix finding 1 and to
+leave the internal ones to the developer.
+
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| 1 | generic-spec, generic-standards | hard | `PartyGaugeSpeech` | A press before the gauge stayed pending, so the next page cut it (AC 5). | Fixed, with a unit test seen red without the fix. |
+| 2 | generic-standards | judgement | `PartyGauges.TryRead` | Reading the screen data as a `BattleSystem` repeats `BattlePokemon.TryRead`. | Left: two short reads that check different lengths. |
+| 3 | generic-standards | judgement | `PartyGaugeGame.AddressOf` | It repeats the fake's pointer read. | Fixed. |
+| 4 | generic-standards | judgement | `PartyGauges.TryReadAnimation` | No test with a sprite that can't be read. | Fixed: test added. Unreadable screen data stays untested. |
+| 5 | standards-core | hard | `PartyGaugeSentence.Of` | It took any `MessageId` and handled two. | Fixed: it takes the `BattleSide`. |
+| 6 | spec | judgement | plan §5 | No whole sentence in English. | Left: see §9. |
 
 ## 11. Retro
 
@@ -209,8 +232,10 @@ None.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: after the checks on Windows the user asked for the launcher to be updated before the ear check.
+- Repeated questions: none.
+- Escaped: the plan missed that a press before the gauge made the next page cut it; the review found it.
+- Gates: `scripts/check --no-pending` green (1245 passed; the skipped are other stories' `@pending` scenarios),
+  format ok, sanchin ok; end-to-end 21 passed.
+- Friction: without an audio output BizHawk opens an error dialog, and the end-to-end suite only says the tool said
+  nothing.
