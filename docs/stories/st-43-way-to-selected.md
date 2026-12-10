@@ -1,7 +1,6 @@
 ---
 id: ST-43
-state: ready
-holder: tech-lead
+state: pending
 scenarios: tests/features/ways.feature
 plan: docs/plans/core/st-43-way-to-selected.md
 ---
