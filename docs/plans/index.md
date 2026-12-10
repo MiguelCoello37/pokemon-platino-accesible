@@ -40,6 +40,7 @@ Per-component indexes: [core](core/index.md), [tool](tool/index.md),
 | [st-25-connections](core/st-25-connections.md) | core | [ST-25](../stories/st-25-connections.md) |
 | [st-26-categories](core/st-26-categories.md) | core | [ST-26](../stories/st-26-categories.md) |
 | [st-26-categories](tool/st-26-categories.md) | tool | [ST-26](../stories/st-26-categories.md) |
+| [st-43-way-to-selected](tool/st-43-way-to-selected.md) | tool | [ST-43](../stories/st-43-way-to-selected.md) |
 | [st-27-bag-items](core/st-27-bag-items.md) | core | [ST-27](../stories/st-27-bag-items.md) |
 | [st-28-honest-fake-speech](core/st-28-honest-fake-speech.md) | core | [ST-28](../stories/st-28-honest-fake-speech.md) |
 | [st-29-shortcuts-as-intents](core/st-29-shortcuts-as-intents.md) | core | [ST-29](../stories/st-29-shortcuts-as-intents.md) |

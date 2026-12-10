@@ -3,11 +3,11 @@ id: ST-45
 state: ready
 scenarios: tests/features/ways.feature
 ---
-# ST-45 — The way P says cuts trees and breaks rocks, and says when
+# ST-45 — The way G says cuts trees and breaks rocks, and says when
 
 [Docs](../index.md) · [Stories](index.md)
 
-As a player, I want the way P says to go through a tree to cut or a rock to
+As a player, I want the way G says to go through a tree to cut or a rock to
 break when that is shortest, telling me where to cut or break it, so that I am
 guided the whole way and not left with "No hay camino" where a sighted player
 would cut through.
@@ -33,7 +33,7 @@ Depends on ST-37 and ST-43.
 4. A rock to push is still a wall, as ST-43 says.
 5. (no scenario: checked by ear, it depends on Windows, BizHawk and NVDA) With
    the player's Spanish Platinum, in the Ravaged Path, the player selects a
-   place past a rock to break, presses P, and walks the way, breaking it where
+   place past a rock to break, presses G, and walks the way, breaking it where
    it says.
 
 **Supersedes:** criterion 2 of [ST-43](st-43-way-to-selected.md), on going round

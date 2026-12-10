@@ -3,11 +3,11 @@ id: ST-44
 state: ready
 scenarios: tests/features/ways.feature
 ---
-# ST-44 — The way P says jumps down ledges, and says when
+# ST-44 — The way G says jumps down ledges, and says when
 
 [Docs](../index.md) · [Stories](index.md)
 
-As a player, I want the way P says to jump down a ledge when that is shorter,
+As a player, I want the way G says to jump down a ledge when that is shorter,
 and to tell me where I jump, so that I take the short way the routes have, and
 know why one step carried me two tiles.
 
@@ -29,7 +29,7 @@ Depends on ST-43.
    counting as one, then the fewest stretches.
 4. (no scenario: checked by ear, it depends on Windows, BizHawk and NVDA) With
    the player's Spanish Platinum, on Route 202, the player selects the
-   connection to Sandgem Town from the north, presses P, and walks the way,
+   connection to Sandgem Town from the north, presses G, and walks the way,
    jumping where it says.
 
 ## Scenario delta

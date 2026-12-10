@@ -1,10 +1,10 @@
 Feature: Ways
-  P says the walking way from the player to what J and L have selected, turn by
+  G says the walking way from the player to what J and L have selected, turn by
   turn. A map is drawn one tile per character, with up at the top: "@" the
   player, "." floor, "," tall grass, "#" wall, "v" a ledge jumped down, "D" the
   door of the Pokémon Center, "M" the door of the Poké Mart, "d" the door of a
   house, "C" the tile of the connection to Route 201, "G" a girl looking down,
-  "B" a Poké Ball, "T" a tree to cut, "R" a rock to break, "S" a rock to push,
+  "B" a Poké Ball, "T" a tree to cut, "R" a rock to break, "S" a rock to push, "~" water,
   "N" the Pokémon Center's nurse, "=" a counter. Past the drawing there is no
   map.
 
@@ -23,7 +23,7 @@ Feature: Ways
       .....
       """
     And the player has selected the Pokémon Center
-    When the player presses P
+    When the player presses G
     Then the last thing the player hears is "2 a la derecha, 3 abajo, 2 a la izquierda, 1 arriba"
 
   # ST-43: AC 1
@@ -38,7 +38,7 @@ Feature: Ways
       @
       """
     And the player has selected the Pokémon Center
-    When the player presses P
+    When the player presses G
     Then the last thing the player hears is "4 arriba"
 
   # ST-43: AC 2
@@ -52,8 +52,21 @@ Feature: Ways
       ..@.#
       """
     And the player has selected the Pokémon Center
-    When the player presses P
+    When the player presses G
     Then the last thing the player hears is "2 a la izquierda, 3 arriba, 2 a la derecha"
+
+  # ST-43: AC 2
+  @pending
+  Scenario: The way goes round water
+    Given the map is:
+      """
+      ..D..
+      .~~~.
+      ..@..
+      """
+    And the player has selected the Pokémon Center
+    When the player presses G
+    Then the last thing the player hears is "2 a la izquierda, 2 arriba, 2 a la derecha"
 
   # ST-43: AC 2
   @pending
@@ -65,7 +78,7 @@ Feature: Ways
       #####
       """
     And the player has selected the Pokémon Center
-    When the player presses P
+    When the player presses G
     Then the last thing the player hears is "1 arriba, 3 a la derecha, 1 abajo"
 
   # ST-43: AC 2
@@ -79,7 +92,7 @@ Feature: Ways
       ..@..
       """
     And the player has selected the Pokémon Center
-    When the player presses P
+    When the player presses G
     Then the last thing the player hears is "3 arriba"
 
   # ST-43: AC 3
@@ -92,7 +105,7 @@ Feature: Ways
       @....
       """
     And the player has selected the Pokémon Center
-    When the player presses P
+    When the player presses G
     Then the last thing the player hears is "4 a la derecha, 2 arriba"
 
   # ST-43: AC 3
@@ -105,7 +118,7 @@ Feature: Ways
       @#...
       """
     And the player has selected the Pokémon Center
-    When the player presses P
+    When the player presses G
     Then the last thing the player hears is "2 arriba, 4 a la derecha"
 
   # ST-43: AC 4
@@ -119,7 +132,7 @@ Feature: Ways
       @..
       """
     And the player has selected the girl
-    When the player presses P
+    When the player presses G
     Then the last thing the player hears is "1 a la derecha, 3 arriba"
 
   # ST-43: AC 4
@@ -133,7 +146,7 @@ Feature: Ways
       @..
       """
     And the player has selected the nurse
-    When the player presses P
+    When the player presses G
     Then the last thing the player hears is "1 a la derecha, 2 arriba"
 
   # ST-43: AC 4
@@ -146,12 +159,12 @@ Feature: Ways
       ..@..
       """
     And the player has selected the connection to Route 201
-    When the player presses P
+    When the player presses G
     Then the last thing the player hears is "2 a la derecha, 2 arriba, 2 a la izquierda"
 
   # ST-43: AC 5
   @pending
-  Scenario: Where the way ends, P says here
+  Scenario: Where the way ends, G says here
     Given the map is:
       """
       ..C..
@@ -159,12 +172,12 @@ Feature: Ways
       """
     And the player stands on the tile of the connection to Route 201
     And the player has selected the connection to Route 201
-    When the player presses P
+    When the player presses G
     Then the last thing the player hears is "Aquí"
 
   # ST-43: AC 6
   @pending
-  Scenario: With no way, P says so
+  Scenario: With no way, G says so
     Given the map is:
       """
       .....
@@ -174,12 +187,12 @@ Feature: Ways
       ..@..
       """
     And the player has selected the Pokémon Center
-    When the player presses P
+    When the player presses G
     Then the last thing the player hears is "No hay camino"
 
   # ST-43: AC 7
   @pending
-  Scenario: With nothing selected, P goes to the nearest
+  Scenario: With nothing selected, G goes to the nearest
     Given the map is:
       """
       M....
@@ -189,17 +202,17 @@ Feature: Ways
       ..@..
       """
     And the player has chosen the category "Lugares"
-    When the player presses P
+    When the player presses G
     Then the last thing the player hears is "2 arriba"
     When the player presses K
     Then the last thing the player hears is "Centro Pokémon, 2 arriba"
 
   # ST-43: AC 7
   @pending
-  Scenario: With nothing in the category, P says what K says
+  Scenario: With nothing in the category, G says what K says
     Given the map has no places
     And the player has chosen the category "Lugares"
-    When the player presses P
+    When the player presses G
     Then the last thing the player hears is "No hay lugares"
 
   # ST-43: AC 8
@@ -214,16 +227,16 @@ Feature: Ways
       ..@..
       """
     And the player has selected the Pokémon Center
-    And the player has pressed P
+    And the player has pressed G
     When the player walks 1 step left
-    And the player presses P
+    And the player presses G
     Then the last thing the player hears is "1 a la derecha, 4 arriba"
     When the player presses K
     Then the last thing the player hears is "Centro Pokémon, 1 a la derecha, 4 arriba"
 
   # ST-43: AC 9
   @pending
-  Scenario: P interrupts what is being spoken
+  Scenario: G interrupts what is being spoken
     Given the map is:
       """
       D
@@ -232,12 +245,12 @@ Feature: Ways
       """
     And the player has selected the Pokémon Center
     And the player is still hearing the page "Hoy hace sol"
-    When the player presses P
+    When the player presses G
     Then "2 arriba" interrupts "Hoy hace sol"
 
   # ST-43: AC 9
   @pending
-  Scenario Outline: Outside the overworld P says not now
+  Scenario Outline: Outside the overworld G says not now
     Given the map is:
       """
       D
@@ -246,10 +259,10 @@ Feature: Ways
       """
     And the player has selected the Pokémon Center
     When the game goes to <screen>
-    And the player presses P
+    And the player presses G
     Then the last thing the player hears is "Ahora no"
     When the game goes back to the same map
-    And the player presses P
+    And the player presses G
     Then the last thing the player hears is "2 arriba"
 
     Examples:
@@ -269,7 +282,7 @@ Feature: Ways
       ..D..
       """
     And the player has selected the Pokémon Center
-    When the player presses P
+    When the player presses G
     Then the last thing the player hears is "1 abajo, salta abajo, 1 abajo"
 
   # ST-44: AC 2
@@ -284,7 +297,7 @@ Feature: Ways
       ..@..
       """
     And the player has selected the Pokémon Center
-    When the player presses P
+    When the player presses G
     Then the last thing the player hears is "No hay camino"
 
   # ST-44: AC 3
@@ -297,7 +310,7 @@ Feature: Ways
       .D
       """
     And the player has selected the Pokémon Center
-    When the player presses P
+    When the player presses G
     Then the last thing the player hears is "salta abajo, 1 a la derecha"
 
   # ST-45: AC 1, 3
@@ -315,7 +328,7 @@ Feature: Ways
       """
     And no Pokémon of the player knows Cut
     And the player has selected the Pokémon Center
-    When the player presses P
+    When the player presses G
     Then the last thing the player hears is "2 arriba, corta el árbol, 4 arriba"
 
   # ST-45: AC 1, 2
@@ -330,7 +343,7 @@ Feature: Ways
       ..@..
       """
     And the player has selected the Pokémon Center
-    When the player presses P
+    When the player presses G
     Then the last thing the player hears is "1 arriba, rompe la roca, 3 arriba"
 
   # ST-45: AC 2
@@ -344,7 +357,7 @@ Feature: Ways
       .@.
       """
     And the player has selected the Pokémon Center
-    When the player presses P
+    When the player presses G
     Then the last thing the player hears is "3 arriba, 1 a la izquierda"
 
   # ST-45: AC 4
@@ -357,5 +370,5 @@ Feature: Ways
       #@#
       """
     And the player has selected the Pokémon Center
-    When the player presses P
+    When the player presses G
     Then the last thing the player hears is "No hay camino"
