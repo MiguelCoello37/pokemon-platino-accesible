@@ -46,6 +46,7 @@ Waits for Q1.
   [Decision 0003](../../architecture/decisions/0003-read-the-rom.md), point 2, asks for a new decision
   first (architect). B: only what RAM holds, so P can't guide to what is far; that changes criteria 1 and
   6 (product owner). ST-44 and ST-45 depend on the answer too.
-  The user chose A on 2026-12-10; it stays open until the architect's decision record is accepted.
+  The user chose A on 2026-12-10;
+  [decision 0005](../../architecture/decisions/0005-terrain-from-the-rom.md) accepts it.
 
 ## 8. Decisions
