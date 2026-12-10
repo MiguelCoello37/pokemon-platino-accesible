@@ -34,6 +34,7 @@ internal static class PersonLooks
         [24] = PersonNameId.Clerk,
         [25] = PersonNameId.ClerkFemale,
         [26] = PersonNameId.Nurse,
+        [28] = PersonNameId.Receptionist,
         [29] = PersonNameId.Scientist,
         [30] = PersonNameId.ScientistFemale,
         [31] = PersonNameId.Roughneck,

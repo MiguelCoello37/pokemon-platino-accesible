@@ -123,16 +123,32 @@ player's ROM and the decompilation, without copying game text into the repositor
 ## 9. Implementation
 
 - Step 1 confirmed `localID` as the position in `events.json`, from 0 (`mapproc.c`, `ProcEventBase`).
-- Four rows were added to section 1's table, found in the game's texts and trades: Roseanne (Sandgem's lab,
+- Three rows of `NamedPeople` aren't in section 1's table, found in the game's texts and trades: Roseanne (Sandgem's lab,
   map 422, 2), and the trade partners Hilary (Oreburgh City, 54, 1) and Norton (Eterna City, 76, 0), named as the
   original trainer of the Pokémon they give, as Mindy is. "McDexter" is Dexter, the contest's MC.
 - Spanish names are those of the user's ROM, "Sr. Curiosidades", "Abuela Ela" and "Plutón" (Charon) among them.
 - `GalacticCommander`, `BlueHairedMan` and `ManInTrenchCoat` were removed: every character with those looks has a name.
 - Looks of the Frontier's and the Wi-Fi Plaza's attendants are "Recepcionista"; the unused looks are "Hombre" or
   "Mujer".
+- The unused receptionist looks (28) is "Recepcionista": no map has it.
+- Exception to criterion 2: Looker disguised as a grunt in Team Galactic's Eterna building is heard as "Recluta
+  Galaxia", as the game shows them (user, 2026-12-10).
 - The decompilation is now in `ref/pokeplatinum` ([note](../../implementation/decompilation.md); user, 2026-12-10).
 
 ## 10. Review
+
+Two sub-agents over the story's diff, 2026-12-10: one for the generic review and the standards, one for the spec.
+
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| 1 | generic-standards | hard | `people.feature` | The new scenarios are still `@pending`. | Removed in the close commit, as the process says. |
+| 2 | generic-standards, generic-spec | judgement | `PeopleTests.cs` | The every-looks test skips what it doesn't hear. | Fixed: it counts the looks heard. It was only checking the first objects, and found looks 28 without a name. |
+| 3 | generic-standards | judgement | `PeopleTests.cs` | No test shows a Pokémon with a named `localID` isn't named. | Fixed: test added. |
+| 4 | generic-standards | judgement | `PeopleSteps.cs` | Each new character edits two regex lists and a switch. | Not done: four names don't pay for the change (user left it to the developer). |
+| 5 | spec | hard | plan, section 9 | "Four rows" where three are listed. | Fixed. |
+| 6 | spec | judgement | `NamedPeople.cs` | Disguised Looker is heard as a grunt. | Kept, recorded in section 9 (user). |
+
+No finding against the project's standards.
 
 ## 11. Retro
 

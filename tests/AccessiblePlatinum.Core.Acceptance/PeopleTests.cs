@@ -85,23 +85,26 @@ public sealed class PeopleTests
     public void EveryLooksOfAPersonHasAName()
     {
         var unnamed = new System.Collections.Generic.List<int>();
+        var heard = 0;
         var person = PersonNames.Text(PersonNameId.Person, "es");
         for (var looks = 0; looks <= 275; looks++)
         {
-            var id = _places.AddObject(looks, X, Z - 2, 1);
+            _places.Show(GameDoors.Maps["LAKE_VERITY"].Number, System.Array.Empty<GameDoor>(), X, Z);
+            _places.AddObject(looks, X, Z - 2, 1);
             if (PeopleCount() == 1)
             {
+                heard++;
                 Press(Shortcut.NextPlace);
                 if (_speech.Said.Last().Text.StartsWith(person + ",", System.StringComparison.Ordinal))
                 {
                     unnamed.Add(looks);
                 }
             }
-
-            _places.RemoveObject(id);
         }
 
         Assert.That(unnamed, Is.Empty);
+        // Every looks but the things: a person left out as a thing would lower the count.
+        Assert.That(heard, Is.EqualTo(177), "looks heard");
     }
 
     // Map number, localID and looks of each character who shares their looks with ordinary people.
@@ -147,6 +150,15 @@ public sealed class PeopleTests
         _places.Show(115, System.Array.Empty<GameDoor>(), X, Z);
         _places.AddObject(87, X, Z - 2, 1, localId: 0);
         Assert.That(PeopleCount(), Is.EqualTo(0));
+    }
+
+    [Test]
+    public void APokemonWithTheLocalIdOfANamedPersonIsHeardByItsSpecies()
+    {
+        _tool.Rom.AddText(379, 412, 54, "Psyduck");
+        _places.Show(115, System.Array.Empty<GameDoor>(), X, Z);
+        _places.AddObject(74, X, Z - 2, 1, localId: 0);
+        Assert.That(FirstPerson(), Does.StartWith("Psyduck, "));
     }
 
     private string FirstPerson()
