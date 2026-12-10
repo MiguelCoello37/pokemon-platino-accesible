@@ -1,6 +1,6 @@
 ---
 id: ST-46
-state: pending
+state: ready
 scenarios: tests/features/places.feature
 ---
 # ST-46 — Hear the places of the whole game by their names
