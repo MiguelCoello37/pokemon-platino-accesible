@@ -1,6 +1,6 @@
 ---
 id: ST-45
-state: pending
+state: ready
 scenarios: tests/features/ways.feature
 ---
 # ST-45 — The way P says cuts trees and breaks rocks, and says when

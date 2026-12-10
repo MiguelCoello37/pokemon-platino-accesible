@@ -42,7 +42,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-42](st-42-conversation-lists.md) — Hear the option lists of conversations, in columns or longer than the screen | functional | implemented |
 | [ST-43](st-43-way-to-selected.md) — Hear with P the way to what J and L have selected | functional | ready |
 | [ST-44](st-44-way-down-ledges.md) — The way P says jumps down ledges, and says when | functional | ready |
-| [ST-45](st-45-way-through-obstacles.md) — The way P says cuts trees and breaks rocks, and says when | functional | pending |
+| [ST-45](st-45-way-through-obstacles.md) — The way P says cuts trees and breaks rocks, and says when | functional | ready |
 | [ST-11](st-11-boy-or-girl.md) — Hear whether the boy or the girl is selected | functional | pending |
 | [ST-12](st-12-write-a-name.md) — Write a name on the game's keyboard | functional | pending |
 | [ST-13](st-13-main-menu.md) — Hear the title screen and the main menu | functional | pending |
