@@ -3,6 +3,7 @@ id: ST-43
 state: ready
 holder: tech-lead
 scenarios: tests/features/ways.feature
+plan: docs/plans/core/st-43-way-to-selected.md
 ---
 # ST-43 — Hear with P the way to what J and L have selected
 
@@ -13,6 +14,8 @@ have selected, so that I reach a door, a person or a Poké Ball round the walls
 and buildings in between, without bumping along them to find a gap.
 
 Depends on ST-19, ST-25, ST-26, ST-35 and ST-36.
+
+**Plan:** [core](../plans/core/st-43-way-to-selected.md) (draft)
 
 J and L say the steps in a straight line, which a wall or a building can block.
 A [way](../glossary/way.md) is the walking path P says instead. The vision names

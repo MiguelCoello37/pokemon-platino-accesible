@@ -38,3 +38,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-36-map-items](st-36-map-items.md) | [ST-36](../../stories/st-36-map-items.md) |
 | [st-41-party-gauge](st-41-party-gauge.md) | [ST-41](../../stories/st-41-party-gauge.md) |
 | [st-42-conversation-lists](st-42-conversation-lists.md) | [ST-42](../../stories/st-42-conversation-lists.md) |
+| [st-43-way-to-selected](st-43-way-to-selected.md) | [ST-43](../../stories/st-43-way-to-selected.md) |
