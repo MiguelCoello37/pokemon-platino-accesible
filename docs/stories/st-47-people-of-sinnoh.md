@@ -1,6 +1,7 @@
 ---
 id: ST-47
 state: ready
+holder: tech-lead
 scenarios: tests/features/people.feature
 ---
 # ST-47 — Hear who the people of the whole game are
