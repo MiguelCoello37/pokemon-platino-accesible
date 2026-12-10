@@ -3,10 +3,13 @@ id: ST-47
 state: ready
 holder: tech-lead
 scenarios: tests/features/people.feature
+plan: docs/plans/core/st-47-people-of-sinnoh.md
 ---
 # ST-47 — Hear who the people of the whole game are
 
 [Docs](../index.md) · [Stories](index.md)
+
+**Plan:** [core](../plans/core/st-47-people-of-sinnoh.md)
 
 As a player, I want the people of all Sinnoh to be heard by their looks or by
 their name, so that I find the one I want to talk to for the rest of the game.
