@@ -30,7 +30,7 @@ internal sealed class GameSpeech
         _movesMenu = new MovesMenuSpeech(memory, addresses, new MoveWords(rom, version.Rom, words), speech, language);
         _actionsMenu = new ActionsMenuSpeech(memory, addresses, new ActionWords(words, version.Rom.BattleTexts), speech, language);
         _bag = new BagSpeech(memory, addresses, new ItemWords(words, version.Rom.ItemTexts), speech, language);
-        _places = new PointSpeech(memory, addresses, new SpeciesWords(words, version.Rom.SpeciesNamesBank), speech, language);
+        _places = new PointSpeech(memory, addresses, new SpeciesWords(words, version.Rom.SpeciesNamesBank), speech, language, new WayOfMap(rom, version.Rom.LandDataFile));
         _opposing = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Opposing);
         _player = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Player);
         _presses = new NewPresses(memory, addresses);
@@ -112,6 +112,9 @@ internal sealed class GameSpeech
 
     /// <summary>Selects a place of the map with J, K or L, and says it; T never says one (ST-19, criterion 6).</summary>
     public bool Place(Direction direction) => _places.Press(direction);
+
+    /// <summary>Says the way to the selected place with G (ST-43).</summary>
+    public bool Way() => _places.PressWay();
 
     /// <summary>Changes or says the category of the places with Shift+J, K or L (ST-26); T never says one.</summary>
     public bool Category(Direction direction) => _places.PressCategory(direction);

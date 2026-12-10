@@ -42,6 +42,10 @@ internal sealed class Place : IPointOfInterest
     /// <summary>The wording of the place name with its number, set by the module that makes the place.</summary>
     public MessageId Numbered { get; }
 
+    public IReadOnlyList<Tile> Tiles => _tiles;
+
+    public bool ReachedAcrossCounter => false;
+
     /// <summary>The tile of the place the player reaches first from where they stand; the first of equals.</summary>
     public Tile NearestTile(Tile player) => _tiles.OrderBy(tile => tile.StepsFrom(player)).First();
 

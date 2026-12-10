@@ -5,7 +5,7 @@ namespace AccessiblePlatinum.Core;
 
 /// <summary>
 /// The selected place of the map, among the places of the current category, and what
-/// J, K and L, and Shift+J, K and L, do with them (ST-19, ST-25, ST-26). Keeps the map it saw in the
+/// J, K and L, Shift+J, K and L, and G, do with them (ST-19, ST-25, ST-26, ST-43). Keeps the map it saw in the
 /// last frame of the overworld.
 /// </summary>
 internal sealed class PointSpeech
@@ -15,13 +15,15 @@ internal sealed class PointSpeech
     private readonly ISpeech _speech;
     private readonly string _language;
     private readonly PersonSentence _people;
+    private readonly WayOfMap _ways;
     private readonly MapItemNumbers _numbers = new();
     private uint? _map;
     private PointKey? _selected;
     private Category _category = Category.All;
 
-    public PointSpeech(IMemory memory, AddressTable addresses, SpeciesWords species, ISpeech speech, string language)
+    public PointSpeech(IMemory memory, AddressTable addresses, SpeciesWords species, ISpeech speech, string language, WayOfMap ways)
     {
+        _ways = ways;
         _memory = memory;
         _addresses = addresses;
         _speech = speech;
@@ -50,19 +52,13 @@ internal sealed class PointSpeech
             return Say(refusal);
         }
 
-        var places = all
-            .Where(_category.Holds)
-            .Select(place => (Place: place, Tile: place.NearestTile(view.Player)))
-            .OrderBy(place => place.Tile.StepsFrom(view.Player))
-            .ThenBy(place => place.Place.Key.Kind)
-            .ThenBy(place => place.Place.Key.Id)
-            .ToList();
+        var places = InOrder(all, view.Player);
         if (places.Count == 0)
         {
             return Say(Messages.Text(_category.Empty, _language));
         }
 
-        var current = places.FindIndex(place => place.Place.Key == _selected);
+        var current = places.FindIndex(place => place.Key == _selected);
         var next = current < 0 ? 0 : direction switch
         {
             Direction.Next => (current + 1) % places.Count,
@@ -70,7 +66,7 @@ internal sealed class PointSpeech
             _ => current,
         };
 
-        var selected = places[next].Place;
+        var selected = places[next];
         if (selected.Say(view, _language) is not { } sentence)
         {
             return Say(Messages.Text(MessageId.MemoryUnreadable, _language));
@@ -78,6 +74,33 @@ internal sealed class PointSpeech
 
         _selected = selected.Key;
         return Say(sentence);
+    }
+
+    /// <summary>
+    /// The player pressed G: says the way to the selected place, selecting the nearest when none is, as K does,
+    /// interrupting. False when it couldn't be spoken.
+    /// </summary>
+    public bool PressWay()
+    {
+        if (!TryReadMap(out var view, out var all, out var refusal))
+        {
+            return Say(refusal);
+        }
+
+        var places = InOrder(all, view.Player);
+        if (places.Count == 0)
+        {
+            return Say(Messages.Text(_category.Empty, _language));
+        }
+
+        var selected = places.FirstOrDefault(place => place.Key == _selected) ?? places[0];
+        if (!_ways.TryFind(view, selected, out var way))
+        {
+            return Say(Messages.Text(MessageId.MemoryUnreadable, _language));
+        }
+
+        _selected = selected.Key;
+        return Say(WaySentence.Of(way, _language));
     }
 
     /// <summary>
@@ -101,6 +124,14 @@ internal sealed class PointSpeech
         var name = Messages.Text(_category.Name, _language);
         return Say(Messages.Text(MessageId.Joined, _language, name, all.Count(_category.Holds)));
     }
+
+    // The places of the current category, the nearest first, as J, K and L go through them.
+    private List<IPointOfInterest> InOrder(IReadOnlyList<IPointOfInterest> all, Tile player) => all
+        .Where(_category.Holds)
+        .OrderBy(place => place.NearestTile(player).StepsFrom(player))
+        .ThenBy(place => place.Key.Kind)
+        .ThenBy(place => place.Key.Id)
+        .ToList();
 
     /// <summary>The overworld and every place of its map, in every category; or what to say instead.</summary>
     private bool TryReadMap(out OverworldView view, out IReadOnlyList<IPointOfInterest> places, out string refusal)

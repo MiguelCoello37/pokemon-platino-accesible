@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
@@ -11,6 +13,12 @@ internal interface IPointOfInterest
 
     /// <summary>The tile of the point the player reaches first from where they stand.</summary>
     Tile NearestTile(Tile player);
+
+    /// <summary>Every tile of the point, any of which a way to it can end on.</summary>
+    IReadOnlyList<Tile> Tiles { get; }
+
+    /// <summary>Whether it is also talked to from across a counter.</summary>
+    bool ReachedAcrossCounter { get; }
 
     /// <summary>The whole sentence; null when what its name needs can't be read.</summary>
     string? Say(OverworldView view, string language);

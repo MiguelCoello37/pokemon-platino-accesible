@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace AccessiblePlatinum.Core;
 
 /// <summary>What a person is called when the game doesn't say it in the map's data: their looks, or their name in the saved game.</summary>
@@ -23,6 +25,10 @@ internal sealed class Person : IPointOfInterest
     }
 
     public PointKey Key { get; }
+
+    public IReadOnlyList<Tile> Tiles => new[] { _tile };
+
+    public bool ReachedAcrossCounter => true;
 
     public Tile NearestTile(Tile player) => _tile;
 

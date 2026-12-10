@@ -9,7 +9,6 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal static class PeopleOfMap
 {
-    private const int PlayerLocalId = 255;
 
     /// <summary>Null when the map objects can't be read.</summary>
     public static IReadOnlyList<Person>? Read(OverworldView view, PersonSentence sentence)
@@ -20,7 +19,7 @@ internal static class PeopleOfMap
         }
 
         var called = objects
-            .Where(each => each.InUse && !each.Hidden && each.Map == view.Map && each.LocalId != PlayerLocalId)
+            .Where(each => each.InUse && !each.Hidden && each.Map == view.Map && each.LocalId != MapObjects.PlayerLocalId)
             .Select(each => (Record: each, Looks: Looks.Of(each.Looks)))
             .Where(each => each.Looks.Kind != LooksKind.Thing)
             .Select(each => (each.Record, Call: Call(each.Looks, view.Map)))

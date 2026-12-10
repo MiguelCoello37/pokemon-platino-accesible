@@ -9,6 +9,9 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal static class MapObjects
 {
+    /// <summary>The local id of the player's own object (include/constants/map_object.h).</summary>
+    public const int PlayerLocalId = 255;
+
     private const int CountOffset = 0x04;
     private const int ArrayOffset = 0x124;
     private const int ManagerLength = 0x128;

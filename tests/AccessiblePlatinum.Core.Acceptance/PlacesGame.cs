@@ -12,7 +12,10 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// </summary>
 public sealed class PlacesGame
 {
-    // MapMatrix: the land of each cell of the outdoors (2 bytes each), by rows of 30 (plan core/st-25, section 1).
+    // MapMatrix: its width and height in cells (1 byte each), and the land of each cell (2 bytes each), by rows of
+    // that width, 30 outdoors (plan core/st-25 and core/st-43, section 1).
+    private const uint WidthOffset = 0x00;
+    private const uint HeightOffset = 0x01;
     private const uint LandOffset = 0xA92;
     private const int CellsPerRow = 30;
 
@@ -160,6 +163,19 @@ public sealed class PlacesGame
     public void SetLand(int cellX, int cellZ, int land)
     {
         _memory.WriteUInt16(_mapMatrixAddress + LandOffset + (2 * (uint)((cellZ * CellsPerRow) + cellX)), (ushort)land);
+        _frames.Frame();
+    }
+
+    /// <summary>The matrix becomes one of this size holding these lands, by rows, and a frame passes.</summary>
+    public void SetMatrix(int width, int height, IReadOnlyList<int> lands)
+    {
+        _memory.Write(_mapMatrixAddress + WidthOffset, (byte)width);
+        _memory.Write(_mapMatrixAddress + HeightOffset, (byte)height);
+        for (var cell = 0; cell < lands.Count; cell++)
+        {
+            _memory.WriteUInt16(_mapMatrixAddress + LandOffset + (2 * (uint)cell), (ushort)lands[cell]);
+        }
+
         _frames.Frame();
     }
 
@@ -432,6 +448,8 @@ public sealed class PlacesGame
     // Both hidden paths start hidden: Spring Path's cell (23, 22) with land 176, Seabreak Path's (28, 15) with 115.
     private void WriteGrid()
     {
+        _memory.Write(_mapMatrixAddress + WidthOffset, CellsPerRow);
+        _memory.Write(_mapMatrixAddress + HeightOffset, CellsPerRow);
         for (uint cell = 0; cell < CellsPerRow * CellsPerRow; cell++)
         {
             _memory.WriteUInt16(_mapMatrixAddress + LandOffset + (2 * cell), OtherLand);

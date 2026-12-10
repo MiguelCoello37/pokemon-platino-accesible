@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace AccessiblePlatinum.Core;
 
 /// <summary>A Poké Ball on the ground of the map: where it lies and its number when the map has more than one. What is inside isn't said.</summary>
@@ -14,6 +16,10 @@ internal sealed class MapItem : IPointOfInterest
     }
 
     public PointKey Key { get; }
+
+    public IReadOnlyList<Tile> Tiles => new[] { _tile };
+
+    public bool ReachedAcrossCounter => false;
 
     public Tile NearestTile(Tile player) => _tile;
 

@@ -18,6 +18,9 @@ public enum Shortcut
     /// <summary>Select the place after the selected one, further from the player, and say it.</summary>
     NextPlace,
 
+    /// <summary>Say the walking way to the selected place, turn by turn, selecting the nearest when none is.</summary>
+    Way,
+
     /// <summary>Go to the category before the current one, and say its name and how many of the map's places it holds.</summary>
     PreviousCategory,
 

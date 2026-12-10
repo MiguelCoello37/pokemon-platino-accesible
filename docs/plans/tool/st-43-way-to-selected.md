@@ -39,7 +39,7 @@ still passing and by ear (criterion 10).
 
 ## 6. Steps
 
-- [ ] Bind G.
+- [x] Bind G.
 - [ ] End-to-end suite green on Windows.
 - [ ] Criterion 10 by ear, by the user.
 
@@ -51,6 +51,8 @@ still passing and by ear (criterion 10).
   battle (ST-23, ST-24) and I is "Quick Save".
 
 ## 9. Implementation
+
+As designed.
 
 ## 10. Review
 

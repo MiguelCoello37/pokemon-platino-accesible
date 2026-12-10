@@ -34,7 +34,9 @@ public static class RomVersions
                 new BattleTexts(bank: 368, fight: 924, bag: 925, pokemon: 926, run: 927, actionsGoBack: 928, movesGoBack: 929, ball: 931, bait: 932, mud: 933),
                 // The Bag's texts were traced the same way on 2026-12-08: bank 391 holds the descriptions, by item;
                 // bank 7, entry 94, is what the Bag shows for the entry that closes it (plan core/st-27, section 1).
-                new ItemTexts(descriptionsBank: 391, bagBank: 7, closeBagEntry: 94))),
+                new ItemTexts(descriptionsBank: 391, bagBank: 7, closeBagEntry: 94),
+                // Found in the user's ROM on 2026-12-10 (plan core/st-43, section 1).
+                landDataFile: 321)),
     };
 
     /// <summary>The supported version with this game code and revision; null when there is none.</summary>

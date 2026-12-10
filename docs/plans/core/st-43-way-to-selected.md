@@ -135,13 +135,13 @@ asks the plan to say:
 
 ## 6. Steps
 
-- [ ] `WayFinder` and its unit tests.
-- [ ] `LandData`, `Terrain`, the matrix size in `OverworldView`, `RomTable.LandDataFile`; unit tests.
-- [ ] The fake's matrix and land data; the first scenario passes: `Shortcut.Way`, `PressWay`,
+- [x] `WayFinder` and its unit tests.
+- [x] `LandData`, `Terrain`, the matrix size in `OverworldView`, `RomTable.LandDataFile`; unit tests.
+- [x] The fake's matrix and land data; the first scenario passes: `Shortcut.Way`, `PressWay`,
   `WaySentence`, the ends of a place.
-- [ ] Blocked tiles: map objects, doors, accesses; water.
-- [ ] People and the counter; "here", no way, nothing selected, nothing in the category.
-- [ ] Interrupting, outside the overworld, working it out again; every scenario of ST-43 without
+- [x] Blocked tiles: map objects, doors, accesses; water.
+- [x] People and the counter; "here", no way, nothing selected, nothing in the category.
+- [x] Interrupting, outside the overworld, working it out again; every scenario of ST-43 without
   `@pending`.
 - [ ] On the user's game, hidden: the way from a save state, walked tile by tile by holding each stretch,
   ends where it says. Note in section 9 what water, a bridge and a door did.
@@ -163,6 +163,15 @@ asks the plan to say:
   covers both, so the shorter wins without a special case.
 
 ## 9. Implementation
+
+- `WayFinder` searches forwards from the player, one layer of steps at a time, not backwards from the ends:
+  backwards, the tiles beyond a connection's tile lie on the next map, and a goal that can't be reached
+  would flood the whole outdoors. The result is the one of section 2, D4 and D6.
+- A heading is `Heading`, apart from `Direction`, which is J, K and L's previous, current and next.
+- "Aquí" is its own message, `WayHere`: `Here` is the lowercase one that follows a name.
+- `WayOfMap` holds the ends and the blocked tiles, so `PointSpeech` only keeps the selection.
+- The tests of `Terrain` go through the tool, in `WayTests`, as `HiddenPathsTests` do: the core's types stay
+  internal. The ties of `WayFinder` (D6) are covered by its two scenarios.
 
 ## 10. Review
 

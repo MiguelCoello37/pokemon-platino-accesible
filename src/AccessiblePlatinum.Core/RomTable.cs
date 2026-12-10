@@ -7,9 +7,10 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 public sealed class RomTable
 {
-    public RomTable(int textsFile, int moveDataFile, int moveNamesBank, int typeNamesBank, int speciesNamesBank, BattleTexts battleTexts, ItemTexts itemTexts)
+    public RomTable(int textsFile, int moveDataFile, int moveNamesBank, int typeNamesBank, int speciesNamesBank, BattleTexts battleTexts, ItemTexts itemTexts, int landDataFile)
     {
         ItemTexts = itemTexts;
+        LandDataFile = landDataFile;
         TextsFile = textsFile;
         MoveDataFile = moveDataFile;
         MoveNamesBank = moveNamesBank;
@@ -23,6 +24,9 @@ public sealed class RomTable
 
     /// <summary>The file of the moves' data, `poketool/waza/pl_waza_tbl.narc`: one member per move.</summary>
     public int MoveDataFile { get; }
+
+    /// <summary>The file of the maps' terrain, `fielddata/land_data/land_data.narc`: one member per land.</summary>
+    public int LandDataFile { get; }
 
     /// <summary>The bank of the moves' names, by move number.</summary>
     public int MoveNamesBank { get; }

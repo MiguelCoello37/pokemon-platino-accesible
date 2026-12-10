@@ -1,0 +1,118 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace AccessiblePlatinum.Core.Acceptance;
+
+/// <summary>
+/// A map drawn one tile per character (tests/features/ways.feature): its doors, its people and things,
+/// and its terrain as the cartridge's land data, with no map past the drawing.
+/// </summary>
+public sealed class DrawnMap
+{
+    // The land data's file in the Spanish Platinum, and a land: 32 by 32 tiles of 2 bytes after 0x10 (plan core/st-43, section 1).
+    private const int LandDataFile = 321;
+    private const int Side = 32;
+    private const int TerrainOffset = 0x10;
+    private const int NoLand = 0xFFFF;
+    private const ushort Wall = 0x8000;
+
+    // The looks of who the drawing places: graphicsID of generated/object_events_gfx.txt.
+    private const int Girl = 6;
+    private const int Nurse = 26;
+
+    // Bit 15 stops the walker; the low byte is the behaviour: tall grass 0x02, water 0x10, a ledge jumped down 0x3B,
+    // a door 0x69, a counter 0x80.
+    private static readonly Dictionary<char, ushort> Terrain = new()
+    {
+        ['.'] = 0,
+        ['@'] = 0,
+        ['C'] = 0,
+        ['G'] = 0,
+        ['B'] = 0,
+        ['N'] = 0,
+        [','] = 0x02,
+        ['~'] = 0x10,
+        ['#'] = Wall,
+        ['v'] = Wall | 0x3B,
+        ['D'] = Wall | 0x69,
+        ['M'] = Wall | 0x69,
+        ['d'] = Wall | 0x69,
+        ['='] = Wall | 0x80,
+    };
+
+    private static readonly Dictionary<char, string> Buildings = new()
+    {
+        ['D'] = "JUBILIFE_CITY_POKECENTER_1F",
+        ['M'] = "JUBILIFE_CITY_MART",
+        ['d'] = "JUBILIFE_CITY_SOUTH_HOUSE_1F",
+    };
+
+    private readonly PlacesGame _places;
+    private readonly FakeRom _rom;
+
+    public DrawnMap(PlacesGame places, FakeRom rom)
+    {
+        _places = places;
+        _rom = rom;
+    }
+
+    /// <summary>The tile of the connection the drawing marks with "C".</summary>
+    public (int X, int Z) Connection { get; private set; }
+
+    /// <summary>
+    /// Shows the drawing on `map`, with the character at (column, row) on tile (x, z). `extra` gives the terrain
+    /// of the characters a test adds. The matrix is `matrixSize` cells on each side.
+    /// </summary>
+    public void Show(string drawing, int map, (int Column, int Row) at, (int X, int Z) tile, IReadOnlyDictionary<char, ushort>? extra = null, int matrixSize = 30)
+    {
+        var rows = drawing.Replace("\r", string.Empty).Split('\n');
+        var drawn = (from row in Enumerable.Range(0, rows.Length)
+                     from column in Enumerable.Range(0, rows[row].Length)
+                     select (Character: rows[row][column], X: tile.X - at.Column + column, Z: tile.Z - at.Row + row)).ToList();
+
+        var lands = new Dictionary<int, ushort[]>();
+        foreach (var each in drawn)
+        {
+            var cell = (each.Z / Side * matrixSize) + (each.X / Side);
+            if (!lands.TryGetValue(cell, out var tiles))
+            {
+                lands[cell] = tiles = Enumerable.Repeat(Wall, Side * Side).ToArray();
+            }
+
+            tiles[(each.Z % Side * Side) + (each.X % Side)] =
+                extra is not null && extra.TryGetValue(each.Character, out var added) ? added : Terrain[each.Character];
+        }
+
+        var cells = Enumerable.Repeat(NoLand, matrixSize * matrixSize).ToArray();
+        var members = new List<byte[]>();
+        foreach (var (cell, tiles) in lands)
+        {
+            cells[cell] = members.Count;
+            var member = new byte[TerrainOffset + (2 * Side * Side)];
+            Buffer.BlockCopy(tiles, 0, member, TerrainOffset, 2 * tiles.Length);
+            members.Add(member);
+        }
+
+        _rom.SetFile(LandDataFile, FakeRom.Archive(members));
+
+        var player = drawn.Where(each => each.Character == '@').Concat(drawn.Where(each => each.Character == 'C')).First();
+        var doors = drawn
+            .Where(each => Buildings.ContainsKey(each.Character))
+            .Select(each => new GameDoor(each.X, each.Z, GameDoors.Maps[Buildings[each.Character]].Number))
+            .ToList();
+        _places.Show(map, doors, player.X, player.Z);
+        _places.SetMatrix(matrixSize, matrixSize, cells);
+
+        foreach (var each in drawn)
+        {
+            switch (each.Character)
+            {
+                case 'G': _places.AddObject(Girl, each.X, each.Z, facing: 1); break;
+                case 'N': _places.AddObject(Nurse, each.X, each.Z, facing: 1); break;
+                case 'B': _places.AddObject(MapItemSteps.PokeBall, each.X, each.Z, facing: 1); break;
+                case 'C': Connection = (each.X, each.Z); break;
+            }
+        }
+    }
+}

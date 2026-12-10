@@ -36,7 +36,7 @@ public sealed class MapItemSteps
         }
     }
 
-    [Given(@"^the player has pressed ((?:Shift\+)?[JKL])$")]
+    [Given(@"^the player has pressed ((?:Shift\+)?[JKLG])$")]
     public void GivenThePlayerHasPressed(string key) => _placesSteps.Press(key, held: false);
 
     [When(@"^the player picks up the Poké Ball (" + PlacesSteps.Where + ")$")]

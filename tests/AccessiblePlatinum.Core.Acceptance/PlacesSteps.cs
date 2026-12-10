@@ -151,13 +151,13 @@ public sealed class PlacesSteps
         _places.MoveDoor(_firstMap.Doors.ToList().FindIndex(door => door.Destination == mart), 59, 712);
     }
 
-    // J, K and L are requests of the player, with no frame in between, as T and C.
-    [Given(@"^the player presses ((?:Shift\+)?[JKL])$")]
-    [When(@"^the player presses ((?:Shift\+)?[JKL])$")]
+    // J, K, L and G are requests of the player, with no frame in between, as T and C.
+    [Given(@"^the player presses ((?:Shift\+)?[JKLG])$")]
+    [When(@"^the player presses ((?:Shift\+)?[JKLG])$")]
     public void WhenThePlayerPresses(string key) => Press(key, held: false);
 
     // Windows repeats a held key: the tool passes each repeat on as held.
-    [When(@"^the player presses ((?:Shift\+)?[JKL]) and keeps holding it$")]
+    [When(@"^the player presses ((?:Shift\+)?[JKLG]) and keeps holding it$")]
     public void WhenThePlayerHolds(string key)
     {
         Press(key, held: false);
@@ -165,13 +165,22 @@ public sealed class PlacesSteps
         Press(key, held: true);
     }
 
-    [Given(@"^the player presses the keys ((?:Shift\+)?[JKL](?:, (?:Shift\+)?[JKL])*) one after another$")]
-    [When(@"^the player presses the keys ((?:Shift\+)?[JKL](?:, (?:Shift\+)?[JKL])*) one after another$")]
+    [Given(@"^the player presses the keys ((?:Shift\+)?[JKLG](?:, (?:Shift\+)?[JKLG])*) one after another$")]
+    [When(@"^the player presses the keys ((?:Shift\+)?[JKLG](?:, (?:Shift\+)?[JKLG])*) one after another$")]
     public void WhenThePlayerPressesTheKeys(string keys)
     {
         foreach (var key in keys.Split(", "))
         {
             Press(key, held: false);
+        }
+    }
+
+    [When(@"^the player walks (\d+) steps? left$")]
+    public void WhenThePlayerWalksLeft(int steps)
+    {
+        for (var i = 0; i < steps; i++)
+        {
+            _places.Step(-1, 0);
         }
     }
 
@@ -356,6 +365,7 @@ public sealed class PlacesSteps
             "J" => Shortcut.PreviousPlace,
             "K" => Shortcut.SelectedPlace,
             "L" => Shortcut.NextPlace,
+            "G" => Shortcut.Way,
             "Shift+J" => Shortcut.PreviousCategory,
             "Shift+K" => Shortcut.CurrentCategory,
             "Shift+L" => Shortcut.NextCategory,

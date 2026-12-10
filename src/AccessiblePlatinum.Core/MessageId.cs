@@ -57,6 +57,12 @@ public enum MessageId
     Here,
     NoPlaces,
 
+    /// <summary>The player already is at the end of the way (ST-43).</summary>
+    WayHere,
+
+    /// <summary>There is no walking way to the selected place (ST-43).</summary>
+    NoWay,
+
     NoPeople,
     NoConnections,
     AllCategory,

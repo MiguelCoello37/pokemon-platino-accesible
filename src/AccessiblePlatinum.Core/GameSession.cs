@@ -48,6 +48,8 @@ public sealed class GameSession
     /// <item><see cref="Shortcut.PreviousPlace"/>, <see cref="Shortcut.SelectedPlace"/> and
     /// <see cref="Shortcut.NextPlace"/> select a place of the map and say it with its steps, interrupting;
     /// outside the overworld they say it isn't the moment.</item>
+    /// <item><see cref="Shortcut.Way"/> says the walking way to the selected place, selecting the nearest
+    /// when none is, interrupting; outside the overworld it says it isn't the moment.</item>
     /// <item><see cref="Shortcut.PreviousCategory"/> and <see cref="Shortcut.NextCategory"/> change the category the
     /// places go through, and <see cref="Shortcut.CurrentCategory"/> keeps it; the three say it with its count,
     /// interrupting; outside the overworld they change nothing and say it isn't the moment.</item>
@@ -71,6 +73,7 @@ public sealed class GameSession
             Shortcut.PreviousPlace => _speech.Place(Direction.Previous),
             Shortcut.SelectedPlace => _speech.Place(Direction.Current),
             Shortcut.NextPlace => _speech.Place(Direction.Next),
+            Shortcut.Way => _speech.Way(),
             Shortcut.PreviousCategory => _speech.Category(Direction.Previous),
             Shortcut.CurrentCategory => _speech.Category(Direction.Current),
             Shortcut.NextCategory => _speech.Category(Direction.Next),
