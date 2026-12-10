@@ -1,6 +1,7 @@
 ---
 id: ST-43
 state: ready
+holder: tech-lead
 scenarios: tests/features/ways.feature
 ---
 # ST-43 — Hear with P the way to what J and L have selected
