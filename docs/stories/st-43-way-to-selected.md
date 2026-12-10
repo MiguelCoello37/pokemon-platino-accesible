@@ -1,6 +1,6 @@
 ---
 id: ST-43
-state: planned
+state: in progress
 scenarios: tests/features/ways.feature
 plan: docs/plans/core/st-43-way-to-selected.md
 ---
