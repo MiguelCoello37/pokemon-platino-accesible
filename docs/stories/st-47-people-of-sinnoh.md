@@ -1,6 +1,6 @@
 ---
 id: ST-47
-state: pending
+state: ready
 scenarios: tests/features/people.feature
 ---
 # ST-47 — Hear who the people of the whole game are
