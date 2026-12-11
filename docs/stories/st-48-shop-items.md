@@ -1,6 +1,7 @@
 ---
 id: ST-48
 state: ready
+holder: tech-lead
 scenarios: tests/features/shop.feature
 ---
 # ST-48 — Hear a shop's menu and the items on sale
