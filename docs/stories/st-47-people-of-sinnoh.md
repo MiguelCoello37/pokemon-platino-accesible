@@ -1,6 +1,7 @@
 ---
 id: ST-47
-state: in progress
+state: implemented
+date: 2026-12-11
 scenarios: tests/features/people.feature
 plan: docs/plans/core/st-47-people-of-sinnoh.md
 ---

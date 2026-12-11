@@ -107,7 +107,7 @@ player's ROM and the decompilation, without copying game text into the repositor
   (unit test first).
 - [x] 4 — `NamedPeople` and its use in `PeopleOfMap` (unit tests first). Scenarios green.
 - [x] 5 — Glossary "person": by their name when they have one of their own. Run `scripts/sanchin check`.
-- [ ] 6 — By ear, with the user (criterion 4): Oreburgh City, its gym leader as "Roco".
+- [x] 6 — By ear, with the user (criterion 4): Oreburgh City, its gym leader as "Roco".
 
 ## 7. Open questions
 
@@ -160,3 +160,15 @@ No finding against the project's standards.
 - Gates: `scripts/sanchin check`.
 - Friction: long scripts through `wsl.exe` go in the scratchpad; the skills are read from the 0.1.12 Windows
   cache while WSL has 0.2.2.
+
+### Delivery
+
+- Corrections: the decompilation is kept in the repository's folder, ignored by git, not downloaded piece by
+  piece; the first state copied back for the ear check was Jubilife City's, not Oreburgh's.
+- Repeated questions: none.
+- Escaped: the every-looks unit test only checked the first objects the fake memory holds, and hid looks 28
+  without a name (found fixing a review finding).
+- Gates: `dotnet format`, `dotnet test`, `scripts/sanchin check`.
+- Friction: reaching Oreburgh City for the ear check: the player's Ctrl+R restarted BizHawk and the saved game was
+  in Jubilife City; it isn't known where the Oreburgh progress went. The validator has no way to retire a scenario of an
+  implemented story: ST-35 lost its delta line and went to the adapter's `legacy` list (user).

@@ -93,7 +93,6 @@ allows pointing at the people of the whole map, also out of the screen
 - + tests/features/people.feature: People with the same looks are numbered and keep their number
 - + tests/features/people.feature: A numbered person who walks keeps their number
 - + tests/features/people.feature: The known characters are heard by their name
-- + tests/features/people.feature: Beyond Jubilife City a person is heard as a person
 - + tests/features/people.feature: A Pokémon is heard by its species
 - + tests/features/people.feature: Outside the overworld the people aren't heard
 - ~ tests/features/categories.feature: Shift+L and Shift+J go through the categories and go round
