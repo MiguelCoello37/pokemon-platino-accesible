@@ -88,7 +88,7 @@ building's sign, else from what the game's people or the area call it.
   stays green).
 - [x] 4 — `ReviewedGates` and the maps whose ways out say where (unit tests first).
 - [x] 5 — The rows of `ReviewedPlaces` and their texts (the every-destination test first). Scenarios green.
-- [ ] 6 — `scripts/sanchin check`; by ear with the user in Oreburgh City (criterion 7).
+- [x] 6 — `scripts/sanchin check`; by ear with the user in Oreburgh City (criterion 7).
 
 ## 7. Open questions
 
@@ -115,7 +115,7 @@ building's sign, else from what the game's people or the area call it.
 
 - Reviewed inline by the developer (no sub-agents): the door names of every map, dumped in Spanish and read.
 - (standards, fixed) `ReviewedGates` stated twice which doors say where they lead.
-- Criterion 7 (by ear): pending.
+- Criterion 7 (by ear): checked by the user.
 
 ## 11. Retro
 
@@ -128,3 +128,9 @@ building's sign, else from what the game's people or the area call it.
 - Friction: the `sanchin:tech-lead` skill doesn't load in the Windows app; read from WSL's marketplace copy.
 
 ### Delivery
+
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: the story's delta didn't list the ST-19 rows that said the generic names its criteria replace (four rows).
+- Gates: `dotnet format`, `dotnet test`, `scripts/sanchin check`, `scripts\windows-checks.ps1`.
+- Friction: the session was asked for "la 50", which doesn't exist; the story meant was ST-46.

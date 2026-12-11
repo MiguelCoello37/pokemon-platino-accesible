@@ -1,6 +1,7 @@
 ---
 id: ST-46
-state: in progress
+state: implemented
+date: 2026-12-11
 scenarios: tests/features/places.feature
 plan: docs/plans/core/st-46-places-of-sinnoh.md
 ---

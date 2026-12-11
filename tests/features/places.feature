@@ -388,7 +388,6 @@ Feature: Places
       | the gate to Route 218 | the way to the city      | Salida a Ciudad Jubileo  |
 
   # ST-46: AC 1, 2
-  @pending
   Scenario Outline: Beyond Jubilife City a place has the name the game gives it
     Given the player is in Oreburgh City, 1 step below the door of <place>
     When the player presses L
@@ -404,7 +403,6 @@ Feature: Places
       | an anonymous house | Casa and its number   |
 
   # ST-46: AC 4
-  @pending
   Scenario Outline: Gates all over the game say where they lead
     Given the player is in <area>, where <way> is 2 steps up and is the nearest
     When the player presses L
@@ -418,7 +416,6 @@ Feature: Places
       | the gate to Route 208 | the way to the city        | Salida a Ciudad Corazón  |
 
   # ST-46: AC 3, 5
-  @pending
   Scenario Outline: Ways out that come out at different places say where they lead
     Given the player is in <area>, where <way> is 2 steps up and is the nearest
     When the player presses L
