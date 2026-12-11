@@ -2,6 +2,7 @@
 id: ST-46
 state: planned
 scenarios: tests/features/places.feature
+plan: docs/plans/core/st-46-places-of-sinnoh.md
 ---
 # ST-46 — Hear the places of the whole game by their names
 
