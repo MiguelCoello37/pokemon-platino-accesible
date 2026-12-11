@@ -1,7 +1,6 @@
 ---
 id: ST-48
-state: ready
-holder: tech-lead
+state: planned
 scenarios: tests/features/shop.feature
 plan: docs/plans/core/st-48-shop-items.md, docs/plans/tool/st-48-shop-items.md
 ---
