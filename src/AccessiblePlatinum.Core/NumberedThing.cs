@@ -2,16 +2,19 @@ using System.Collections.Generic;
 
 namespace AccessiblePlatinum.Core;
 
-/// <summary>A tree to cut or a rock to break or push: what it is, where it stands and its number when the map has more than one alike.</summary>
-internal sealed class Obstacle : IPointOfInterest
+/// <summary>
+/// A Poké Ball on the ground or an obstacle: what it is, where it stands and its number when the map has more than
+/// one alike. What is inside a Poké Ball isn't said.
+/// </summary>
+internal sealed class NumberedThing : IPointOfInterest
 {
     private readonly MessageId _name;
     private readonly int? _number;
     private readonly Tile _tile;
 
-    public Obstacle(int localId, MessageId name, int? number, Tile tile)
+    public NumberedThing(PointKey key, MessageId name, int? number, Tile tile)
     {
-        Key = new PointKey(PointKind.Obstacle, localId);
+        Key = key;
         _name = name;
         _number = number;
         _tile = tile;

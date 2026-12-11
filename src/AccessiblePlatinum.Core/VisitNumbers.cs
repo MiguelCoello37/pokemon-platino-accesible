@@ -24,15 +24,15 @@ internal sealed class VisitNumbers
         }
     }
 
-    public int? Of(int looks, int localId)
+    public int? Of(MapObjectRecord thing)
     {
         var alike = _seen
-            .Where(each => each.Key.Looks == looks)
+            .Where(each => each.Key.Looks == thing.Looks)
             .OrderBy(each => each.Value.X)
             .ThenBy(each => each.Value.Z)
             .ThenBy(each => each.Key.LocalId)
             .ToList();
-        var position = alike.FindIndex(each => each.Key.LocalId == localId);
+        var position = alike.FindIndex(each => each.Key.LocalId == thing.LocalId);
         return alike.Count < 2 || position < 0 ? null : position + 1;
     }
 

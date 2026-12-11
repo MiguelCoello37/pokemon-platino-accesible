@@ -115,6 +115,23 @@ them as they are. Only the name and the numbering are theirs, and the numbering 
   now a point and the nearest one, so the test selects the door first.
 - `PeopleSteps` also puts the obstacles a "the map has" list names, since a list may mix them with people and Poké Balls.
 
+## 10. Review
+
+Generic review (two sub-agents) and project review (in the session), 2026-12-11. No correctness bug found.
+
+| Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|
+| generic-standards | hard | `docs/glossary/category.md`, `point-of-interest.md` | Neither names obstacles | Fixed |
+| generic-standards | hard | `PointSpeech.cs`, `AfterFrame` | A new numbered kind edits the selection (solid, O) | Fixed: `PointsOfMap.Remember` |
+| generic-standards | judgement | `Obstacle.cs`, `MapItem.cs` | Duplicated class | Fixed: `NumberedThing` |
+| generic-standards | judgement | `ObstaclesOfMap.cs`, `VisitNumbers.cs` | Name looked up twice; looks and local id travel together | Fixed |
+| generic-standards | judgement | `ObstacleSteps.cs` | `Kind` is a pattern | Fixed |
+| generic-standards | judgement | `MapItemsOfMap.cs`, `ObstacleSteps.cs`, `PeopleSteps.cs` | Same filter and step shape repeated; one "the map has" step for every kind | Kept: a few lines each, and the step must be one for mixed lists |
+| generic-standards | judgement | `Looks.cs` | Looks ids outside the address table | Kept: they don't change with the ROM version, as `PokeBallLooks` |
+| generic-spec | judgement | G on an obstacle | The story leaves guiding to an obstacle out | Kept (user, 2026-12-11): G works as on any point; test added |
+| generic-spec | judgement | `PointSpeech.cs` | A removed obstacle stays as the selected key | Kept: a cut or broken one doesn't come back on the same visit |
+| generic-spec | judgement | `ObstacleTests.cs` | AC 4, 5 and 6 weakly guarded | Fixed: tests added |
+
 ## 11. Retro
 
 ### Planning

@@ -12,7 +12,7 @@ public sealed class ObstacleSteps
     internal const int RockToBreak = 85;
     internal const int TreeToCut = 86;
 
-    private const string Kind = "tree to cut|rock to break|rock to push";
+    private const string KindPattern = "tree to cut|rock to break|rock to push";
 
     private readonly PlacesGame _places;
     private readonly Dictionary<(int Dx, int Dz), int> _byPlace = new();
@@ -26,7 +26,7 @@ public sealed class ObstacleSteps
     internal void AddObstacles(string list)
     {
         var kind = string.Empty;
-        foreach (Match each in Regex.Matches(list, "(?:a (" + Kind + ")|another) (" + PlacesSteps.Where + ")"))
+        foreach (Match each in Regex.Matches(list, "(?:a (" + KindPattern + ")|another) (" + PlacesSteps.Where + ")"))
         {
             if (each.Groups[1].Success)
             {

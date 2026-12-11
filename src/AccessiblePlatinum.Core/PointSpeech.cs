@@ -40,8 +40,7 @@ internal sealed class PointSpeech
             Follow(view);
             ForgetAPersonNoLongerShown(view);
             // Seen every frame, so a Poké Ball picked up or a tree cut before the first press still counts for its neighbours' numbers.
-            MapItemsOfMap.Read(view, _numbers);
-            ObstaclesOfMap.Read(view, _numbers);
+            PointsOfMap.Remember(view, _numbers);
         }
     }
 

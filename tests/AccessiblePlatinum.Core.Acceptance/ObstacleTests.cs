@@ -71,6 +71,37 @@ public sealed class ObstacleTests
         Assert.That(Press(Shortcut.SelectedPlace), Is.EqualTo(selected));
     }
 
+    [Test]
+    public void ARockPushedPastAnotherKeepsItsNumber()
+    {
+        var left = _places.AddObject(ObstacleSteps.RockToPush, X, Z - 1, 1);
+        _places.AddObject(ObstacleSteps.RockToPush, X + 2, Z - 5, 1);
+        Press(Shortcut.NextPlace);
+        _places.WalkObject(left, 3, 0);
+        Assert.That(Press(Shortcut.SelectedPlace), Is.EqualTo("Roca para empujar 1, 3 a la derecha, 1 arriba"));
+    }
+
+    [Test]
+    public void AfterTheSelectedOneIsBrokenTheNearestOfTheRestIsSaid()
+    {
+        var near = _places.AddObject(ObstacleSteps.RockToBreak, X, Z - 1, 1);
+        _places.AddObject(ObstacleSteps.RockToBreak, X, Z - 9, 1);
+        _places.AddObject(ObstacleSteps.TreeToCut, X, Z - 5, 1);
+        Press(Shortcut.NextPlace);
+        _places.PickUpObject(near);
+        Assert.That(Press(Shortcut.NextPlace), Is.EqualTo("Árbol para cortar, 5 arriba"));
+    }
+
+    [Test]
+    public void TheNumbersStartAgainOnAnotherMap()
+    {
+        _places.AddObject(ObstacleSteps.TreeToCut, X, Z - 1, 1);
+        _places.AddObject(ObstacleSteps.TreeToCut, X, Z - 5, 1);
+        _places.GoTo(GameDoors.Maps["ROUTE_205_SOUTH"].Number, System.Array.Empty<GameDoor>(), X, Z);
+        _places.AddObject(ObstacleSteps.TreeToCut, X, Z - 2, 1);
+        Assert.That(Press(Shortcut.NextPlace), Is.EqualTo("Árbol para cortar, 2 arriba"));
+    }
+
     private string Press(Shortcut shortcut)
     {
         _tool.Press(shortcut, held: false);

@@ -22,4 +22,11 @@ internal static class PointsOfMap
 
         return places.Cast<IPointOfInterest>().Concat(persons).Concat(items).Concat(obstacles).ToList();
     }
+
+    /// <summary>Shows the numbers every numbered thing of the map as it is now, between presses.</summary>
+    public static void Remember(OverworldView view, VisitNumbers numbers)
+    {
+        MapItemsOfMap.Read(view, numbers);
+        ObstaclesOfMap.Read(view, numbers);
+    }
 }

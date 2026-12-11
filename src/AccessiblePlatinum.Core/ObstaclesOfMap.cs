@@ -10,19 +10,25 @@ namespace AccessiblePlatinum.Core;
 internal static class ObstaclesOfMap
 {
     /// <summary>Null when the map objects can't be read.</summary>
-    public static IReadOnlyList<Obstacle>? Read(OverworldView view, VisitNumbers numbers)
+    public static IReadOnlyList<NumberedThing>? Read(OverworldView view, VisitNumbers numbers)
     {
         if (view.ReadMapObjects() is not { } objects)
         {
             return null;
         }
 
-        var shown = objects
-            .Where(each => each.InUse && !each.Hidden && each.Map == view.Map && Looks.ObstacleName(each.Looks) is not null)
-            .ToList();
-        numbers.Remember(shown);
+        var shown = new List<(MapObjectRecord Record, MessageId Name)>();
+        foreach (var each in objects)
+        {
+            if (each.InUse && !each.Hidden && each.Map == view.Map && Looks.ObstacleName(each.Looks) is { } name)
+            {
+                shown.Add((each, name));
+            }
+        }
+
+        numbers.Remember(shown.Select(each => each.Record));
         return shown
-            .Select(each => new Obstacle(each.LocalId, Looks.ObstacleName(each.Looks)!.Value, numbers.Of(each.Looks, each.LocalId), each.Tile))
+            .Select(each => new NumberedThing(new PointKey(PointKind.Obstacle, each.Record.LocalId), each.Name, numbers.Of(each.Record), each.Record.Tile))
             .ToList();
     }
 }

@@ -145,6 +145,16 @@ public sealed class WayTests
         Assert.That(PressG(), Is.EqualTo("2 arriba"));
     }
 
+    // An obstacle is a point like any other, so G leads to it (ST-37, kept by the user).
+    [Test]
+    public void GSaysTheWayToAnObstacle()
+    {
+        Show(".\n.\n@");
+        _places.AddObject(Tree, 170, 858, facing: 1);
+
+        Assert.That(PressG(), Is.EqualTo("2 arriba"));
+    }
+
     [Test]
     public void WhatTheGameDoesntShowIsWalkedThrough()
     {
