@@ -1,6 +1,6 @@
 ---
 id: ST-48
-state: pending
+state: ready
 scenarios: tests/features/shop.feature
 ---
 # ST-48 — Hear a shop's menu and the items on sale
