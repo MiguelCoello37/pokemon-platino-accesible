@@ -35,3 +35,13 @@ Seen on 2026-12-09 on a hidden BizHawk from the save state in slot 6, on Route 2
   the ball's record was free again (`status` 0). The other two kept their records, still in use.
 - The player was put next to the ball by writing the player's tile in the location and in its own record; walking there
   was blocked by people and terrain.
+
+## A rock to break
+
+Seen on 2026-12-11 on a hidden BizHawk from the save state in slot 6, in the Ravaged Path (map 259; delivery of ST-37).
+
+- The map had rocks to break (`graphicsID` 85, nine of them) and rocks to push (84, two), each with `status` `0xC021`
+  and its own `localID`, also far from the player. The ids are those of generated/object_events_gfx.txt.
+- Broken with A, facing it: the game paused the object (`status` bit 6 set) during the messages and the animation, and
+  then its record was free (`status` 0). The others kept their records.
+- Cutting a tree and pushing a rock weren't traced.

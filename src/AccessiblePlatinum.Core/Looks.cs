@@ -17,6 +17,9 @@ internal readonly record struct Looks(LooksKind Kind, int Species, PersonNameId 
 {
     private const int RivalLooks = 148;
     private const int PokeBallLooks = 87;
+    private const int RockToPushLooks = 84;
+    private const int RockToBreakLooks = 85;
+    private const int TreeToCutLooks = 86;
 
     // Pokémon walking on the map, by species number (pret/pokeplatinum, generated/object_events_gfx.txt).
     private static readonly Dictionary<int, int> SpeciesOfLooks = new()
@@ -81,6 +84,15 @@ internal readonly record struct Looks(LooksKind Kind, int Species, PersonNameId 
     private static readonly (int First, int Last)[] ThingRanges =
     {
         (101, 116), (176, 181), (186, 189), (196, 201), (210, 212), (252, 261), (263, 263), (268, 275),
+    };
+
+    /// <summary>The wording of the obstacle with these looks, null for any other: ids 84 to 86 of generated/object_events_gfx.txt (pret/pokeplatinum, commit 79f40c4), the rock to break also traced (docs/implementation/map-objects.md).</summary>
+    public static MessageId? ObstacleName(int graphicsId) => graphicsId switch
+    {
+        RockToPushLooks => MessageId.RockToPush,
+        RockToBreakLooks => MessageId.RockToBreak,
+        TreeToCutLooks => MessageId.TreeToCut,
+        _ => null,
     };
 
     /// <summary>The Poké Ball lying on the ground: line 88 of generated/object_events_gfx.txt, id 87 (pret/pokeplatinum, commit 79f40c4; plan core/st-36).</summary>

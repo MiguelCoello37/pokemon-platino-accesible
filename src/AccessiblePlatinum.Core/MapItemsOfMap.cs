@@ -11,7 +11,7 @@ namespace AccessiblePlatinum.Core;
 internal static class MapItemsOfMap
 {
     /// <summary>Null when the map objects can't be read.</summary>
-    public static IReadOnlyList<MapItem>? Read(OverworldView view, MapItemNumbers numbers)
+    public static IReadOnlyList<MapItem>? Read(OverworldView view, VisitNumbers numbers)
     {
         if (view.ReadMapObjects() is not { } objects)
         {
@@ -22,6 +22,6 @@ internal static class MapItemsOfMap
             .Where(each => each.InUse && !each.Hidden && each.Map == view.Map && Looks.IsPokeBall(each.Looks))
             .ToList();
         numbers.Remember(shown);
-        return shown.Select(each => new MapItem(each.LocalId, numbers.Of(each.LocalId), each.Tile)).ToList();
+        return shown.Select(each => new MapItem(each.LocalId, numbers.Of(each.Looks, each.LocalId), each.Tile)).ToList();
     }
 }

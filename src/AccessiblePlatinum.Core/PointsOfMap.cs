@@ -10,15 +10,16 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal static class PointsOfMap
 {
-    public static IReadOnlyList<IPointOfInterest>? Read(OverworldView view, PersonSentence people, MapItemNumbers numbers)
+    public static IReadOnlyList<IPointOfInterest>? Read(OverworldView view, PersonSentence people, VisitNumbers numbers)
     {
         if (PlacesOfMap.Read(view) is not { } places
             || PeopleOfMap.Read(view, people) is not { } persons
-            || MapItemsOfMap.Read(view, numbers) is not { } items)
+            || MapItemsOfMap.Read(view, numbers) is not { } items
+            || ObstaclesOfMap.Read(view, numbers) is not { } obstacles)
         {
             return null;
         }
 
-        return places.Cast<IPointOfInterest>().Concat(persons).Concat(items).ToList();
+        return places.Cast<IPointOfInterest>().Concat(persons).Concat(items).Concat(obstacles).ToList();
     }
 }

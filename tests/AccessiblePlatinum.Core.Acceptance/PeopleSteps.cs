@@ -37,13 +37,15 @@ public sealed class PeopleSteps
     private readonly PlacesGame _places;
     private readonly PlacesSteps _placesSteps;
     private readonly MapItemSteps _mapItems;
+    private readonly ObstacleSteps _obstacles;
     private readonly SaveData _save;
     private readonly ToolSession _tool;
     private readonly Dictionary<string, List<int>> _byName = new();
 
-    public PeopleSteps(PlacesGame places, PlacesSteps placesSteps, MapItemSteps mapItems, SaveData save, ToolSession tool)
+    public PeopleSteps(PlacesGame places, PlacesSteps placesSteps, MapItemSteps mapItems, ObstacleSteps obstacles, SaveData save, ToolSession tool)
     {
         _mapItems = mapItems;
+        _obstacles = obstacles;
         _places = places;
         _placesSteps = placesSteps;
         _save = save;
@@ -51,7 +53,7 @@ public sealed class PeopleSteps
     }
 
     // A list of buildings and people, or of people alone: "a girl 2 steps up and a scientist 6 steps up", "no other person".
-    [Given(@"^the map has (?=.*(?:girl|scientist|hiker|Psyduck|rival|mother|Rowan|assistant|Roark|Cynthia|Cyrus|Saturn|person|Poké Ball))(.+)$")]
+    [Given(@"^the map has (?=.*(?:girl|scientist|hiker|Psyduck|rival|mother|Rowan|assistant|Roark|Cynthia|Cyrus|Saturn|person|Poké Ball|obstacle|tree to cut|rock to break|rock to push))(.+)$")]
     public void GivenTheMapHas(string list)
     {
         var buildings = Regex.Matches(list, @"(a (?:Pokémon Center|Poké Mart|house)) (" + PlacesSteps.Where + ")")
@@ -64,6 +66,7 @@ public sealed class PeopleSteps
 
         AddPeople(list);
         _mapItems.AddPokeBalls(list);
+        _obstacles.AddObstacles(list);
     }
 
     [Given(@"^the player is on Route 205, with (.+)$")]

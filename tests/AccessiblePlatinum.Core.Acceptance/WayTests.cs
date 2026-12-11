@@ -135,6 +135,9 @@ public sealed class WayTests
     {
         Show("D\n.\n@");
         var tree = _places.AddObject(Tree, 170, 859, facing: 1);
+        // The tree is a point too, and the nearest: the door behind it is the second.
+        _tool.Press(Shortcut.NextPlace, held: false);
+        _tool.Press(Shortcut.NextPlace, held: false);
 
         Assert.That(PressG(), Is.EqualTo("No hay camino"));
 

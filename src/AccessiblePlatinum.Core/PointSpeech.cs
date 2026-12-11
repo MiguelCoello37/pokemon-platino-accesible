@@ -16,7 +16,7 @@ internal sealed class PointSpeech
     private readonly string _language;
     private readonly PersonSentence _people;
     private readonly WayOfMap _ways;
-    private readonly MapItemNumbers _numbers = new();
+    private readonly VisitNumbers _numbers = new();
     private uint? _map;
     private PointKey? _selected;
     private Category _category = Category.All;
@@ -39,8 +39,9 @@ internal sealed class PointSpeech
         {
             Follow(view);
             ForgetAPersonNoLongerShown(view);
-            // Seen every frame, so a Poké Ball picked up before the first press still counts for its neighbours' numbers.
+            // Seen every frame, so a Poké Ball picked up or a tree cut before the first press still counts for its neighbours' numbers.
             MapItemsOfMap.Read(view, _numbers);
+            ObstaclesOfMap.Read(view, _numbers);
         }
     }
 

@@ -76,6 +76,11 @@ public enum MessageId
     NoMapItems,
 
     PokeBall,
+    ObstaclesCategory,
+    NoObstacles,
+    TreeToCut,
+    RockToBreak,
+    RockToPush,
 
     LookingUp,
 

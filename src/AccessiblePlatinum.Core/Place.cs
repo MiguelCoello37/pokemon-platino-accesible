@@ -3,13 +3,14 @@ using System.Linq;
 
 namespace AccessiblePlatinum.Core;
 
-/// <summary>What a point of interest is: a place entered through a door (ST-19), a connection walked into (ST-25) or a person (ST-35).</summary>
+/// <summary>What a point of interest is: a place entered through a door (ST-19), a connection walked into (ST-25), a person (ST-35), a Poké Ball on the ground (ST-36) or an obstacle (ST-37).</summary>
 internal enum PointKind
 {
     Door,
     Connection,
     Person,
     MapItem,
+    Obstacle,
 }
 
 /// <summary>

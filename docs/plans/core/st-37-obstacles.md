@@ -14,7 +14,7 @@
   `Door`, `Connection`, `Person`, `MapItem`.
 - `Category` has its rows in order at `Category.cs:18`, `MapItems` last; `All` names each kind (`Category.cs:11`).
 - `MapItemsOfMap.Read` (`MapItemsOfMap.cs:14`) takes the map objects in use, shown, of this map, with the Poké Ball
-  looks; `MapItemNumbers` (`MapItemNumbers.cs:11`) keeps every one seen on the visit and numbers them by initial tile.
+  looks; `MapItemNumbers` (then in its own file) keeps every one seen on the visit and numbers them by initial tile.
 - The three looks of this story are already things, so none is a person: 84, 85 and 86 in `Looks.ThingIds`
   (`Looks.cs:77`).
 - `WayOfMap` already blocks every standing object, obstacles among them (`WayOfMap.cs:74`).
@@ -37,7 +37,7 @@ hidden, of `view.Map`, with one of the three looks (`Looks.ObstacleName(id)`, a 
 ids named next to the Poké Ball's). Null when the records can't be read. `PointsOfMap.Read` adds them after the map
 items.
 
-**Numbers fixed on the visit (AC 4).** Obstacles need what Poké Balls have, one number per name. `MapItemNumbers`
+**Numbers fixed on the visit (AC 4).** Obstacles need what Poké Balls have, one number per name. `MapItemNumbers` (since renamed `VisitNumbers`)
 becomes `VisitNumbers`: it remembers every record shown to it by `(looks, localID)` and numbers among those of the
 same looks, by initial tile, left to right then top to bottom. For Poké Balls, all of one looks, nothing changes. A
 pushed rock keeps its initial tile, so its number (AC 6); a cut tree stays among the seen, so the others keep
@@ -87,12 +87,12 @@ them as they are. Only the name and the numbering are theirs, and the numbering 
 
 ## 6. Steps
 
-- [ ] 1 — Trace: in BizHawk, from slot 6, read the map objects, find the rock's looks and local id, break it and read
+- [x] 1 — Trace: in BizHawk, from slot 6, read the map objects, find the rock's looks and local id, break it and read
   again. Write the findings in Implementation and in the map objects note. If no rock stands there, stop and ask.
-- [ ] 2 — Scenarios red: run `obstacles.feature` without `@pending`, add the fake obstacles and the steps.
-- [ ] 3 — `MapItemNumbers` → `VisitNumbers`, per looks, existing tests green.
-- [ ] 4 — `Looks.ObstacleName`, `ObstaclesOfMap`, `Obstacle`, `PointKind.Obstacle`.
-- [ ] 5 — `Category.Obstacles`, the `MessageId`s, `PointsOfMap`, `PointSpeech` feeding the numbers. Scenarios green.
+- [x] 2 — Scenarios red: run `obstacles.feature` without `@pending`, add the fake obstacles and the steps.
+- [x] 3 — `MapItemNumbers` → `VisitNumbers`, per looks, existing tests green.
+- [x] 4 — `Looks.ObstacleName`, `ObstaclesOfMap`, `Obstacle`, `PointKind.Obstacle`.
+- [x] 5 — `Category.Obstacles`, the `MessageId`s, `PointsOfMap`, `PointSpeech` feeding the numbers. Scenarios green.
 - [ ] 6 — Whole suite green; AC 9 checked by ear.
 
 ## 7. Open questions
@@ -102,6 +102,18 @@ them as they are. Only the name and the numbering are theirs, and the numbering 
 - **D1** — One `VisitNumbers` for Poké Balls and obstacles instead of a second class with the same rule.
 - **D2** — No player-facing choice was open after the story: the technical choices were the tech-lead's.
 - **D3** — Only the core plan: the keys already reach `GameSpeech`.
+
+## 9. Implementation
+
+- Trace (step 1, 2026-12-11, hidden BizHawk, slot 6, Ravaged Path, map 259): rocks to break are objects with looks 85
+  and rocks to push 84; a broken rock's record is paused and then free. Written in
+  [map objects](../../implementation/map-objects.md#a-rock-to-break). Cutting and pushing weren't traced.
+- Deviation: the scenario "An obstacle isn't a person nor an object" pressed Shift+K after choosing the category,
+  which says the count a second time, so "1 time" could never hold. The Shift+K step was removed; what it checks is
+  the same.
+- Deviation: `WayTests.WhatStandsOnTheMapBlocksOnlyWhileItIsThere` used a tree as the thing in the way. The tree is
+  now a point and the nearest one, so the test selects the door first.
+- `PeopleSteps` also puts the obstacles a "the map has" list names, since a list may mix them with people and Poké Balls.
 
 ## 11. Retro
 

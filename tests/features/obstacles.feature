@@ -95,8 +95,7 @@ Feature: Obstacles
   Scenario Outline: An obstacle isn't a person nor an object
     Given the map has a girl 2 steps up, looking down, a Poké Ball 3 steps up, and a tree to cut 1 step up
     And the player has chosen the category "<category>"
-    When the player presses Shift+K
-    And the player presses L
+    When the player presses L
     Then the player has heard "<count>" 1 time
     And the last thing the player hears is "<heard>"
 
