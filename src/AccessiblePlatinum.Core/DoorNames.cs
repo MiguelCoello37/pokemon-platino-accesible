@@ -6,14 +6,14 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 public static class DoorNames
 {
-    public static PlaceNameId Of(uint from, uint to)
+    public static DoorName Of(uint from, uint to)
     {
         var here = MapKinds.Of(from);
         var there = MapKinds.Of(to);
 
-        if (ReviewedPlaces.Between(from, to) is { } pair)
+        if (ReviewedGates.Between(from, to) is { } saysWhere)
         {
-            return pair;
+            return saysWhere;
         }
 
         if (ReviewedPlaces.Room(to) is { } room)
@@ -55,7 +55,7 @@ public static class DoorNames
         return here.Kind is MapKind.Cave or MapKind.NaturalArea ? PlaceNameId.Passage : PlaceNameId.Door;
     }
 
-    // Criterion 14: beyond Jubilife City, what has no reviewed name is told by what it is.
+    // What has no reviewed name is told by what it is.
     private static PlaceNameId SeenFromOutside(MapKind kind) => kind switch
     {
         MapKind.PokemonCenter => PlaceNameId.PokemonCenter,

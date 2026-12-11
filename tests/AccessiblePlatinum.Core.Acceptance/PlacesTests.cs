@@ -38,8 +38,8 @@ public sealed class PlacesTests
         {
             var there = DoorNames.Of((uint)data.Number, (uint)door.Destination);
             var back = DoorNames.Of((uint)door.Destination, (uint)data.Number);
-            if ((there == PlaceNameId.StairsUp && back != PlaceNameId.StairsDown)
-                || (there == PlaceNameId.StairsDown && back != PlaceNameId.StairsUp))
+            if ((there.Name == PlaceNameId.StairsUp && back.Name != PlaceNameId.StairsDown)
+                || (there.Name == PlaceNameId.StairsDown && back.Name != PlaceNameId.StairsUp))
             {
                 wrong.Add($"{map} ({door.X}, {door.Z}): {there}, and back {back}");
             }
@@ -55,6 +55,62 @@ public sealed class PlacesTests
         var closed = EveryDoor().Count(d => ClosedDoors.Contains((uint)d.Data.Number, d.Door.X, d.Door.Z));
 
         Assert.That(closed, Is.EqualTo(41));
+    }
+
+    // ST-46, criterion 6: no place seen from outside is left with the generic name.
+    [Test]
+    public void EveryPlaceSeenFromOutsideHasItsReviewedName()
+    {
+        var gates = ReviewedGates.All.Select(gate => gate.Gate).ToHashSet();
+        var missing = EveryDoor()
+            .Where(d => d.Door.Destination != GameDoors.Dynamic)
+            .Select(d => (From: MapKinds.Of((uint)d.Data.Number), To: (uint)d.Door.Destination))
+            .Where(d => d.From.Kind == MapKind.Outdoors && MapKinds.Of(d.To).Kind is not (MapKind.Outdoors or MapKind.None or MapKind.PokemonCenter or MapKind.PokeMart)
+                || d.From.Kind == MapKind.NaturalArea && (MapKinds.Of(d.To).IsIndoors || MapKinds.Of(d.To).Kind == MapKind.Cave))
+            .Where(d => ReviewedPlaces.Of(d.To) is null && !gates.Contains(d.To))
+            .Select(d => d.To)
+            .Distinct()
+            .ToList();
+
+        Assert.That(missing, Is.Empty);
+    }
+
+    [Test]
+    public void EachGateHasADoorToEachOfItsSides()
+    {
+        var wrong = ReviewedGates.All
+            .SelectMany(gate => new[] { (gate.Gate, Side: gate.One), (gate.Gate, Side: gate.Other) })
+            .Where(pair => !EveryDoor().Any(d => d.Data.Number == pair.Gate && d.Door.Destination == pair.Side)
+                || !EveryDoor().Any(d => d.Data.Number == pair.Side && d.Door.Destination == pair.Gate))
+            .ToList();
+
+        Assert.That(wrong, Is.Empty);
+    }
+
+    [Test]
+    public void EveryDoorThatSaysWhereHasADestination()
+    {
+        var silent = EveryDoor()
+            .Where(d => d.Door.Destination != GameDoors.Dynamic && ReviewedGates.SaysWhere((uint)d.Data.Number, (uint)d.Door.Destination))
+            .Where(d => DoorNames.Of((uint)d.Data.Number, (uint)d.Door.Destination).To is null)
+            .Select(d => $"{d.Map} ({d.Door.X}, {d.Door.Z})")
+            .ToList();
+
+        Assert.That(silent, Is.Empty);
+    }
+
+    // Gates and ways out of the whole game: each one's destination has its phrase.
+    [TestCase("es")]
+    [TestCase("en")]
+    public void EveryDestinationADoorSaysHasItsPhrase(string language)
+    {
+        foreach (var (_, data, door) in EveryDoor().Where(d => d.Door.Destination != GameDoors.Dynamic))
+        {
+            if (DoorNames.Of((uint)data.Number, (uint)door.Destination).To is { } destination)
+            {
+                Assert.That(PlaceNames.To(destination, language), Does.Not.Contain("{"));
+            }
+        }
     }
 
     [TestCaseSource(nameof(EveryNameInEveryLanguage))]

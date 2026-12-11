@@ -23,7 +23,7 @@ internal sealed class Place : IPointOfInterest
 {
     private readonly IReadOnlyList<Tile> _tiles;
 
-    public Place(PlaceNameId name, int? number, IReadOnlyList<Tile> tiles, PointKey key, MessageId numbered)
+    public Place(DoorName name, int? number, IReadOnlyList<Tile> tiles, PointKey key, MessageId numbered)
     {
         Name = name;
         Number = number;
@@ -32,7 +32,7 @@ internal sealed class Place : IPointOfInterest
         Numbered = numbered;
     }
 
-    public PlaceNameId Name { get; }
+    public DoorName Name { get; }
 
     /// <summary>From 1, among the places of the map with its name and kind; null when no other has it.</summary>
     public int? Number { get; }

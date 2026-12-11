@@ -81,13 +81,13 @@ building's sign, else from what the game's people or the area call it.
 
 ## 6. Steps
 
-- [ ] 1 — List from the data every destination seen from outside, gate, cave with ways out and named room,
+- [x] 1 — List from the data every destination seen from outside, gate, cave with ways out and named room,
   with its name in both languages.
-- [ ] 2 — Scenarios red, with the steps of `PlacesSteps`.
-- [ ] 3 — `DoorName` with a destination and its wording, replacing the pair ids (unit tests first; the suite
+- [x] 2 — Scenarios red, with the steps of `PlacesSteps`.
+- [x] 3 — `DoorName` with a destination and its wording, replacing the pair ids (unit tests first; the suite
   stays green).
-- [ ] 4 — `ReviewedGates` and the maps whose ways out say where (unit tests first).
-- [ ] 5 — The rows of `ReviewedPlaces` and their texts (the every-destination test first). Scenarios green.
+- [x] 4 — `ReviewedGates` and the maps whose ways out say where (unit tests first).
+- [x] 5 — The rows of `ReviewedPlaces` and their texts (the every-destination test first). Scenarios green.
 - [ ] 6 — `scripts/sanchin check`; by ear with the user in Oreburgh City (criterion 7).
 
 ## 7. Open questions
@@ -102,6 +102,14 @@ building's sign, else from what the game's people or the area call it.
 - **D4** — Only the core plan.
 
 ## 9. Implementation
+
+- The rows of `ReviewedPlaces` and the texts were generated once from the decompilation and the player's ROM
+  by throwaway scripts; names come from the signs, else from the area's name.
+- Gate sides and the ways that say where are in `ReviewedGates`; `DoorName` carries the destination.
+- The only new room is the Hall of Fame ("Hall de la Fama"); its way back is "Puerta", as the hallway has no name.
+- Four rows of two ST-19 scenarios said the generic names that criteria 2, 4 and 5 replace; they changed
+  and are in the story's delta (`~`), which didn't list them.
+- The removed outline stays tagged `@deprecated`.
 
 ## 10. Review
 

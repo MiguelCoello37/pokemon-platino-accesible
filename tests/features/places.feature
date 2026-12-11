@@ -213,6 +213,7 @@ Feature: Places
       | two doors on the spot 6 steps up  | L, L, L | Centro Pokémon, 2 arriba |
 
   # ST-19: AC 8, 9
+  # ST-46: AC 2, 4, 5
   Scenario Outline: Separate ways are numbered, and exits that come out together are one
     Given the player is in <area>, where <way> is 2 steps up and is the nearest
     When the player presses L
@@ -222,12 +223,12 @@ Feature: Places
       | area                                    | way                        | name                  |
       | the ground floor of the Pokétch Company | the west exit              | Salida                |
       | the ground floor of the Pokétch Company | the east exit              | Salida                |
-      | the south gate of Cycling Road          | the exit on the north side | Salida and its number |
+      | the south gate of Cycling Road          | the exit on the north side | Salida a la ruta 206 and its number |
 
     Examples: caves and meadows
       | area           | way                                | name                           |
-      | Wayward Cave   | the west exit                      | Salida and its number          |
-      | Route 206      | the west entrance of Wayward Cave  | Cueva and its number           |
+      | Wayward Cave   | the west exit                      | Salida a la ruta 206 and its number |
+      | Route 206      | the west entrance of Wayward Cave  | Cueva Extravío and its number |
       | Floaroma Town  | the north entrance of the meadow   | Prado Aromaflor and its number |
 
   # ST-19: AC 8, 9
@@ -303,6 +304,7 @@ Feature: Places
     And the player doesn't hear "Ahora no"
 
   # ST-19: AC 8, 14
+  @deprecated
   Scenario Outline: Beyond Jubilife City the names are generic
     Given the player is in Oreburgh City, 1 step below the door of <place>
     When the player presses L
@@ -354,6 +356,7 @@ Feature: Places
       | the dining area of the Old Chateau | the way back               | Puerta                |
 
   # ST-19: AC 8, 17
+  # ST-46: AC 5
   Scenario Outline: Inside caves and forests, the ways out and on are places
     Given the player is in <area>, where <way> is 2 steps up and is the nearest
     When the player presses L
@@ -362,7 +365,7 @@ Feature: Places
     Examples:
       | area                                | way                          | name                        |
       | Lake Verity                         | the way to the lakefront     | Salida                      |
-      | Eterna Forest                       | the way to the south         | Salida and its number       |
+      | Eterna Forest                       | the way to the south         | Salida a la ruta 205 sur |
       | the ground floor of Oreburgh Gate   | the stairs                   | Escaleras de bajada         |
       | the basement of Oreburgh Gate       | the stairs                   | Escaleras de subida         |
       | the tunnel room of Mt. Coronet      | the way to the north room    | Paso                        |

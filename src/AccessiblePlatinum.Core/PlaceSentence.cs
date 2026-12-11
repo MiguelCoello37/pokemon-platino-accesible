@@ -23,15 +23,17 @@ internal sealed class PlaceSentence
     // The mailboxes' names come from the saved game.
     private string? Name(Place place, SavedGame savedGame)
     {
-        string? name = place.Name switch
+        string? name = place.Name.Name switch
         {
             PlaceNameId.RivalsHouse => savedGame.ReadRivalName() is { } rival
-                ? PlaceNames.Text(place.Name, _language, GameText.Speech(rival, 0, rival.Length))
+                ? PlaceNames.Text(PlaceNameId.RivalsHouse, _language, GameText.Speech(rival, 0, rival.Length))
                 : null,
             PlaceNameId.AssistantsHouse => savedGame.ReadPlayerIsGirl() is { } isGirl
                 ? PlaceNames.Text(isGirl ? PlaceNameId.LucasHouse : PlaceNameId.DawnsHouse, _language)
                 : null,
-            _ => PlaceNames.Text(place.Name, _language),
+            var words => place.Name.To is { } to
+                ? PlaceNames.Text(words, _language, PlaceNames.To(to, _language))
+                : PlaceNames.Text(words, _language),
         };
         return name is not null && place.Number is { } number ? Messages.Text(place.Numbered, _language, name, number) : name;
     }

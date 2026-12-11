@@ -52,6 +52,8 @@ Depends on ST-19.
 ## Scenario delta
 
 - − tests/features/places.feature: Beyond Jubilife City the names are generic
+- ~ tests/features/places.feature: Separate ways are numbered, and exits that come out together are one
+- ~ tests/features/places.feature: Inside caves and forests, the ways out and on are places
 - + tests/features/places.feature: Beyond Jubilife City a place has the name the game gives it
 - + tests/features/places.feature: Gates all over the game say where they lead
 - + tests/features/places.feature: Ways out that come out at different places say where they lead
