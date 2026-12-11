@@ -1,6 +1,6 @@
 ---
 id: ST-37
-state: planned
+state: in progress
 scenarios: tests/features/obstacles.feature
 plan: docs/plans/core/st-37-obstacles.md
 ---
