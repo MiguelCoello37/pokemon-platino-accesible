@@ -1,6 +1,6 @@
 ---
 id: ST-50
-state: pending
+state: ready
 scenarios: tests/features/shop.feature
 ---
 # ST-50 — Sell to a shop from the Bag
