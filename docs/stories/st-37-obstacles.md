@@ -1,6 +1,7 @@
 ---
 id: ST-37
-state: in progress
+state: implemented
+date: 2026-12-11
 scenarios: tests/features/obstacles.feature
 plan: docs/plans/core/st-37-obstacles.md
 ---

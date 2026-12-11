@@ -93,7 +93,7 @@ them as they are. Only the name and the numbering are theirs, and the numbering 
 - [x] 3 — `MapItemNumbers` → `VisitNumbers`, per looks, existing tests green.
 - [x] 4 — `Looks.ObstacleName`, `ObstaclesOfMap`, `Obstacle`, `PointKind.Obstacle`.
 - [x] 5 — `Category.Obstacles`, the `MessageId`s, `PointsOfMap`, `PointSpeech` feeding the numbers. Scenarios green.
-- [ ] 6 — Whole suite green; AC 9 checked by ear.
+- [x] 6 — Whole suite green; AC 9 checked by ear.
 
 ## 7. Open questions
 
@@ -141,3 +141,12 @@ Generic review (two sub-agents) and project review (in the session), 2026-12-11.
 - Escaped: none seen. AC 9 names the Ravaged Path; the user's saves stand next to a rock to break, which step 1 uses.
 - Gates: `scripts/sanchin check`.
 - Friction: a claim command with a broken heredoc hung and had to be stopped; scripts written to a file first.
+
+### Delivery
+
+- Corrections: none from the user; AC 9 heard right on the Ravaged Path (2026-12-11).
+- Repeated questions: none.
+- Escaped: two the plan didn't see: a scenario whose own steps said the count twice, and a `WayTests` test that used a
+  tree as a mere thing in the way.
+- Gates: `scripts/check --no-pending`, `scripts\windows-checks.ps1`, `scripts/sanchin check`.
+- Friction: Python isn't on Windows, so edit scripts run through WSL.

@@ -1,4 +1,3 @@
-@pending
 Feature: Obstacles
   J, K and L go through the trees to cut and the rocks to break or push of the
   map, in their own category, "Obstáculos", and among everything else in "Todos".
