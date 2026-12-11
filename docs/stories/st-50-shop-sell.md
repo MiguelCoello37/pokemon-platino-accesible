@@ -27,7 +27,7 @@ sold (`applications/bag/` in `pret/pokeplatinum`).
    Bag says from the start menu: "Tienes 3000 pokédólares. Botiquín, 2 objetos.
    Tila, 3 unidades, 1 de 3". Moving through entries and pockets is heard as
    from the start menu.
-2. With the Bag open to sell, T says the description of the selected entry and M
+2. With the Bag open to sell, T says the description of the selected entry and N
    says the money.
 3. When the game asks how many, the player hears the question and then the
    quantity and what it pays, "1, 100 pokédólares". Each change says only both,
@@ -49,7 +49,7 @@ sold (`applications/bag/` in `pret/pokeplatinum`).
 ## Scenario delta
 
 - + tests/features/shop.feature: The Bag opened to sell says the money before the pocket
-- + tests/features/shop.feature: T and M in the Bag opened to sell say the description and the money
+- + tests/features/shop.feature: T and N in the Bag opened to sell say the description and the money
 - + tests/features/shop.feature: Choosing how many to sell says the quantity and what it pays
 - + tests/features/shop.feature: Confirming a sale says the question and the answer
 - + tests/features/shop.feature: What the game says after trying to sell is heard whole

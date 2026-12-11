@@ -1,7 +1,7 @@
 Feature: Shops
   The player hears the clerk's menu, the items on sale with their prices, how
   many they are buying or selling and for how much. The money is heard on
-  opening a list that shows it, and with M. The items and the clerk's words here
+  opening a list that shows it, and with N. The items and the clerk's words here
   are invented: the game's own text never enters the repository.
 
   Background:
@@ -87,16 +87,16 @@ Feature: Shops
 
   # ST-48: AC 8
   @pending
-  Scenario: M says the money with the items on sale on screen
+  Scenario: N says the money with the items on sale on screen
     Given the list of items on sale appears with "Tila" selected
-    When the player presses M
+    When the player presses N
     Then the last thing the player hears is "Tienes 3000 pokédólares"
 
   # ST-48: AC 9
   @pending
-  Scenario: M says nothing where no money is on screen
+  Scenario: N says nothing where no money is on screen
     Given the clerk's menu appears with "Comprar" selected
-    When the player presses M
+    When the player presses N
     Then the last thing the player hears is "Comprar, 1 de 3"
 
   # ST-48: AC 10
@@ -106,7 +106,7 @@ Feature: Shops
     And the player is still hearing "Tienes 3000 pokédólares. Tila, 200 pokédólares, 1 de 3"
     When the list of items on sale closes
     Then "Tienes 3000 pokédólares. Tila, 200 pokédólares, 1 de 3" stops being spoken
-    When the player presses M
+    When the player presses N
     Then the player has not heard "Tienes 3000 pokédólares"
 
   # ST-49: AC 1
@@ -165,9 +165,9 @@ Feature: Shops
 
   # ST-49: AC 6
   @pending
-  Scenario: M says the money left after buying
+  Scenario: N says the money left after buying
     Given the player has bought 2 of "Tila"
-    When the player presses M
+    When the player presses N
     Then the last thing the player hears is "Tienes 2600 pokédólares"
 
   # ST-49: AC 7
@@ -189,14 +189,14 @@ Feature: Shops
 
   # ST-50: AC 2
   @pending
-  Scenario: T and M in the Bag opened to sell say the description and the money
+  Scenario: T and N in the Bag opened to sell say the description and the money
     Given the pocket "Botiquín" has:
       | item | quantity | description       |
       | Tila | 3        | Calma los nervios |
     And the Bag opens to sell on the pocket "Botiquín", with "Tila" selected
     When the player presses T
     Then the last thing the player hears is "Calma los nervios"
-    When the player presses M
+    When the player presses N
     Then the last thing the player hears is "Tienes 3000 pokédólares"
 
   # ST-50: AC 3

@@ -21,3 +21,4 @@ BizHawk tool; one plan per story, named after it.
 | [st-24-opposing-pokemon](st-24-opposing-pokemon.md) | [ST-24](../../stories/st-24-opposing-pokemon.md) |
 | [st-26-categories](st-26-categories.md) | [ST-26](../../stories/st-26-categories.md) |
 | [st-43-way-to-selected](st-43-way-to-selected.md) | [ST-43](../../stories/st-43-way-to-selected.md) |
+| [st-48-shop-items](st-48-shop-items.md) | [ST-48](../../stories/st-48-shop-items.md) |

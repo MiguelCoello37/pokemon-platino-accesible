@@ -3,6 +3,7 @@ id: ST-48
 state: ready
 holder: tech-lead
 scenarios: tests/features/shop.feature
+plan: docs/plans/core/st-48-shop-items.md, docs/plans/tool/st-48-shop-items.md
 ---
 # ST-48 — Hear a shop's menu and the items on sale
 
@@ -19,6 +20,8 @@ the herb shop. The clerk greets and offers to buy, to sell or to leave. The
 list of items on sale shows each name and price, the money the player has, the
 description of the selected item, and ends with an entry that leaves it
 (`overlay007/shop_menu.c` in `pret/pokeplatinum`).
+
+**Plans:** [core](../plans/core/st-48-shop-items.md), [tool](../plans/tool/st-48-shop-items.md)
 
 ## Gherkin
 
@@ -45,16 +48,16 @@ description of the selected item, and ends with an entry that leaves it
 7. With the list on screen, T says only the description the game shows of the
    selected item, interrupting what was being spoken; on the entry that leaves,
    it says nothing.
-8. With the list on screen, M says the money the player has, "Tienes 3000
+8. With the list on screen, N says the money the player has, "Tienes 3000
    pokédólares" ("You have 3000 Pokédollars"), interrupting what was being
    spoken.
-9. M says nothing where the screen shows no money: walking, and in the clerk's
+9. N says nothing where the screen shows no money: walking, and in the clerk's
    menu.
-10. When the list closes, what is being spoken of it stops, and T and M say
+10. When the list closes, what is being spoken of it stops, and T and N say
     nothing of it.
 11. (no scenario: checked by ear, the game's text can't enter the repository)
     With the player's Spanish Platinum, in a Poké Mart, this is heard: the
-    greeting, the clerk's menu, the list from one end to the other, T, M and
+    greeting, the clerk's menu, the list from one end to the other, T, N and
     leaving.
 
 ## Scenario delta
@@ -68,8 +71,8 @@ description of the selected item, and ends with an entry that leaves it
 - + tests/features/shop.feature: A TM on sale is heard with its number and its move
 - + tests/features/shop.feature: The entry that leaves the list has a position and no price
 - + tests/features/shop.feature: T says only the description of the item on sale
-- + tests/features/shop.feature: M says the money with the items on sale on screen
-- + tests/features/shop.feature: M says nothing where no money is on screen
+- + tests/features/shop.feature: N says the money with the items on sale on screen
+- + tests/features/shop.feature: N says nothing where no money is on screen
 - + tests/features/shop.feature: Closing the list of items on sale stops it being spoken
 
 ## Out of scope
@@ -82,8 +85,9 @@ description of the selected item, and ends with an entry that leaves it
 ## Retro
 
 - Corrections: the product owner recommended the money on opening the list only;
-  the user added the M key to ask for it. M says it only where the screen shows
+  the user added a key to ask for it. N says it only where the screen shows
   it.
+- Corrections at planning: the key was M; the user changed it to N, as M is the DS microphone in BizHawk.
 - Repeated questions: none.
 - Escaped: none.
 - Gates: `scripts/sanchin check`.

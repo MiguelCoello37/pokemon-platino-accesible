@@ -15,4 +15,5 @@ is corrected here, with the date.
 | [conversation-option-lists.md](conversation-option-lists.md) | A conversation's option lists in memory: the field menu manager, its `Menu` in columns, and how it closes. |
 | [decompilation.md](decompilation.md) | The local copy of pret/pokeplatinum: where it is and where to find each kind of data in it. |
 | [map-objects.md](map-objects.md) | The map objects manager: where each person and thing is in memory, and its record. |
+| [shop-menu.md](shop-menu.md) | The shop that sells items for money: where it is in memory, its states, its list, and the items' prices in the ROM. |
 | [nvda-speaking.md](nvda-speaking.md) | When NVDA says it is speaking, measured against what is heard. |

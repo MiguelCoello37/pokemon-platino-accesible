@@ -37,7 +37,7 @@ the clerk asks to confirm with Yes or No (`overlay007/shop_menu.c` in
    Premier Ball, not enough money, and no room in the Bag.
 5. Back in the list, after buying, refusing or cancelling the quantity, the
    player hears the selected entry, without the money.
-6. M says the money the player has while choosing the quantity and confirming,
+6. N says the money the player has while choosing the quantity and confirming,
    and after buying it says what is left.
 7. While choosing the quantity or confirming, T repeats the clerk's question and
    then the quantity with its total, or the selected answer.
@@ -53,7 +53,7 @@ the clerk asks to confirm with Yes or No (`overlay007/shop_menu.c` in
 - + tests/features/shop.feature: Confirming a purchase says the question and the answer
 - + tests/features/shop.feature: What the clerk says on each ending of a purchase is heard whole
 - + tests/features/shop.feature: Back in the list after the quantity the entry is heard without the money
-- + tests/features/shop.feature: M says the money left after buying
+- + tests/features/shop.feature: N says the money left after buying
 - + tests/features/shop.feature: T repeats the clerk's question and then the quantity
 
 ## Out of scope
