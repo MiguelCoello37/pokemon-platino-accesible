@@ -14,3 +14,4 @@ a story through the product owner.
 | The details of the game that saving shows: place, name, badges, Pokédex and time. | [ST-18](../stories/st-18-overworld-yes-no.md) |
 | The menu of an item in the Bag (use, give, trash, assign), with what the game says and asks after it. The user wants it right after ST-27. | [ST-27](../stories/st-27-bag-items.md) |
 | Moving an item of the Bag to another position with Select. | [ST-27](../stories/st-27-bag-items.md) |
+| The shops of seals, of Underground goods, of accessories and the exchange of Battle Points. | [ST-48](../stories/st-48-shop-items.md) |
