@@ -63,24 +63,31 @@ public static class ReviewedGates
     /// <summary>Each gate with a map on each of its two sides.</summary>
     public static IEnumerable<(uint Gate, uint One, uint Other)> All =>
         Gates.Select(gate => (gate.Key, gate.Value.One, gate.Value.Other));
-
     /// <summary>Whether the door from `from` to `to` is one that has to say where it leads.</summary>
-    public static bool SaysWhere(uint from, uint to) =>
-        (Gates.TryGetValue(to, out var gate) && (from == gate.One || from == gate.Other))
-        || (Gates.TryGetValue(from, out var here) && (to == here.One || to == here.Other))
-        || (WaysThatSayWhere.Contains(from) && MapKinds.Of(to).Kind == MapKind.Outdoors);
+    public static bool SaysWhere(uint from, uint to) => Said(from, to) is not null;
 
     /// <summary>The name of a door that says where it leads, from `from` to `to`; null when it doesn't.</summary>
     public static DoorName? Between(uint from, uint to)
     {
+        if (Said(from, to) is not { } said || DestinationOf(said.Map) is not { } destination)
+        {
+            return null;
+        }
+
+        return said.IntoGate ? DoorName.Gate(destination) : DoorName.Exit(destination);
+    }
+
+    // The map the door says, and whether it says it from outside a gate.
+    private static (uint Map, bool IntoGate)? Said(uint from, uint to)
+    {
         if (Gates.TryGetValue(to, out var gate) && (from == gate.One || from == gate.Other))
         {
-            return DestinationOf(from == gate.One ? gate.Other : gate.One) is { } beyond ? DoorName.Gate(beyond) : null;
+            return (from == gate.One ? gate.Other : gate.One, true);
         }
 
         var leavesGate = Gates.TryGetValue(from, out var here) && (to == here.One || to == here.Other);
         var leavesCave = WaysThatSayWhere.Contains(from) && MapKinds.Of(to).Kind == MapKind.Outdoors;
-        return (leavesGate || leavesCave) && DestinationOf(to) is { } destination ? DoorName.Exit(destination) : null;
+        return leavesGate || leavesCave ? (to, false) : null;
     }
 
     private static PlaceNameId? DestinationOf(uint map) =>

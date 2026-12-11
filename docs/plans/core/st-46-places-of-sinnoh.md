@@ -113,6 +113,10 @@ building's sign, else from what the game's people or the area call it.
 
 ## 10. Review
 
+- Reviewed inline by the developer (no sub-agents): the door names of every map, dumped in Spanish and read.
+- (standards, fixed) `ReviewedGates` stated twice which doors say where they lead.
+- Criterion 7 (by ear): pending.
+
 ## 11. Retro
 
 ### Planning
