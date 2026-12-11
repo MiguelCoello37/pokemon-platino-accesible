@@ -1,7 +1,6 @@
 ---
 id: ST-37
-state: ready
-holder: tech-lead-st-37
+state: planned
 scenarios: tests/features/obstacles.feature
 plan: docs/plans/core/st-37-obstacles.md
 ---
