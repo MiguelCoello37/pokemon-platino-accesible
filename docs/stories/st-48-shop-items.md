@@ -1,6 +1,6 @@
 ---
 id: ST-48
-state: planned
+state: in progress
 scenarios: tests/features/shop.feature
 plan: docs/plans/core/st-48-shop-items.md, docs/plans/tool/st-48-shop-items.md
 ---

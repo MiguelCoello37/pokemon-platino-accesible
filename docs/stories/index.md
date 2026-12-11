@@ -45,7 +45,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-47](st-47-people-of-sinnoh.md) — Hear who the people of the whole game are | functional | implemented |
 | [ST-44](st-44-way-down-ledges.md) — The way G says jumps down ledges, and says when | functional | ready |
 | [ST-45](st-45-way-through-obstacles.md) — The way G says cuts trees and breaks rocks, and says when | functional | ready |
-| [ST-48](st-48-shop-items.md) — Hear a shop's menu and the items on sale | functional | planned |
+| [ST-48](st-48-shop-items.md) — Hear a shop's menu and the items on sale | functional | in progress |
 | [ST-49](st-49-shop-buy.md) — Buy in a shop, hearing how many and for how much | functional | ready |
 | [ST-50](st-50-shop-sell.md) — Sell to a shop from the Bag | functional | ready |
 | [ST-11](st-11-boy-or-girl.md) — Hear whether the boy or the girl is selected | functional | pending |
