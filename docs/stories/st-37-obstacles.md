@@ -3,10 +3,13 @@ id: ST-37
 state: ready
 holder: tech-lead-st-37
 scenarios: tests/features/obstacles.feature
+plan: docs/plans/core/st-37-obstacles.md
 ---
 # ST-37 — Find the trees to cut and the rocks of the map with J and L
 
 [Docs](../index.md) · [Stories](index.md)
+
+**Plan:** [core](../plans/core/st-37-obstacles.md)
 
 As a player, I want J and L to go through the trees to cut and the rocks to
 break or push on the map, so that I know what blocks the way and what it needs,
