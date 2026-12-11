@@ -47,3 +47,4 @@ Per-component indexes: [core](core/index.md), [tool](tool/index.md),
 | [st-30-places-of-a-map](core/st-30-places-of-a-map.md) | core | [ST-30](../stories/st-30-places-of-a-map.md) |
 | [st-42-conversation-lists](core/st-42-conversation-lists.md) | core | [ST-42](../stories/st-42-conversation-lists.md) |
 | [st-47-people-of-sinnoh](core/st-47-people-of-sinnoh.md) | core | [ST-47](../stories/st-47-people-of-sinnoh.md) |
+| [st-46-places-of-sinnoh](core/st-46-places-of-sinnoh.md) | core | [ST-46](../stories/st-46-places-of-sinnoh.md) |

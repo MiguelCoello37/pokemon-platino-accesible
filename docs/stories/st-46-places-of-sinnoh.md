@@ -56,6 +56,10 @@ Depends on ST-19.
 - + tests/features/places.feature: Gates all over the game say where they lead
 - + tests/features/places.feature: Ways out that come out at different places say where they lead
 
+## Plans
+
+[core](../plans/core/st-46-places-of-sinnoh.md).
+
 ## Out of scope
 
 - The connections between the areas of the Great Marsh: [proposals](../proposals/index.md).
