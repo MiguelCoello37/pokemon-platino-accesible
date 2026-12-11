@@ -38,10 +38,9 @@ stories:
   # ST-17's plan cites lines of StartMenu.cs that ST-18 moved to OverworldTask.cs and Menus.cs (user, 2026-12-08).
   # ST-29's plan cites a line of ListSteps.cs that ST-31 moved to Pad.cs (user, 2026-12-09).
   # ST-28's plan cites lines of AnnouncementSteps.cs, ActionsMenuSteps.cs and TextBoxSteps.cs that ST-32 moved to SpeechSteps.cs (user, 2026-12-09).
-  legacy: [docs/stories/st-02-walking-skeleton.md, docs/stories/st-08-repeat-speech.md, docs/stories/st-09-list-options.md, docs/stories/st-20-battle-moves.md, docs/stories/st-24-opposing-pokemon.md, docs/stories/st-17-start-menu.md, docs/stories/st-29-shortcuts-as-intents.md, docs/stories/st-28-honest-fake-speech.md, docs/stories/st-31-fake-memory-owner.md, docs/stories/st-25-connections.md, docs/stories/st-26-categories.md, docs/stories/st-30-places-of-a-map.md, docs/stories/st-35-people.md]
+  legacy: [docs/stories/st-02-walking-skeleton.md, docs/stories/st-08-repeat-speech.md, docs/stories/st-09-list-options.md, docs/stories/st-20-battle-moves.md, docs/stories/st-24-opposing-pokemon.md, docs/stories/st-17-start-menu.md, docs/stories/st-29-shortcuts-as-intents.md, docs/stories/st-28-honest-fake-speech.md, docs/stories/st-31-fake-memory-owner.md, docs/stories/st-25-connections.md, docs/stories/st-26-categories.md, docs/stories/st-30-places-of-a-map.md]
   # ST-31's plan cites a line of ListSteps.cs that ST-34 moved to MenuSteps.cs (user, 2026-12-09).
   # ST-24's, ST-25's, ST-26's, ST-29's and ST-30's plans cite PlaceSpeech.cs, which ST-35 deleted, and a line of PlaceSentence.cs it moved (user, 2026-12-09).
-  # ST-35 listed a scenario that ST-47 removed; the validator has no way to retire it (user, 2026-12-11).
   increment: 2 days   # a story fits this, from ready to merged
 
 scenarios:

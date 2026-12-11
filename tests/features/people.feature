@@ -136,6 +136,18 @@ Feature: People
       | boy    | the assistant       | Maya, 3 arriba, mirando abajo            |
       | girl   | the assistant       | León, 3 arriba, mirando abajo            |
 
+  # ST-35: AC 5, 6
+  @deprecated
+  Scenario Outline: Beyond Jubilife City a person is heard as a person
+    Given the player is on Route 205, with <character> 3 steps up, looking down, and no other person
+    When the player presses L
+    Then the last thing the player hears is "<heard>"
+
+    Examples:
+      | character       | heard                                    |
+      | a girl          | Persona, 3 arriba, mirando abajo         |
+      | Professor Rowan | Profesor Serbal, 3 arriba, mirando abajo |
+
   # ST-35: AC 7
   Scenario: A Pokémon is heard by its species
     Given the map has a Psyduck 4 steps up, looking down, and no other person

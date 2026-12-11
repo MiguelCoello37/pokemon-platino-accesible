@@ -14,6 +14,10 @@ public sealed class TagPolicyTests
         asked => asked == name ? value : null;
 
     [Test]
+    public void A_deprecated_scenario_is_skipped_even_when_pending_runs_are_asked_for() =>
+        Assert.That(TagPolicy.SkipReason(new[] { "deprecated" }, Variable(TagPolicy.RunPendingVariable, "1")), Is.Not.Null);
+
+    [Test]
     public void A_pending_scenario_is_skipped() =>
         Assert.That(TagPolicy.SkipReason(new[] { "pending" }, NoVariables), Is.Not.Null);
 

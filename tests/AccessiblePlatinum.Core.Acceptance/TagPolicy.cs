@@ -7,6 +7,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 public static class TagPolicy
 {
     public const string PendingTag = "pending";
+    public const string DeprecatedTag = "deprecated";
     public const string EndToEndTag = "e2e";
     public const string EndToEndVariable = "ACCESSIBLE_PLATINUM_E2E";
     public const string RunPendingVariable = "ACCESSIBLE_PLATINUM_RUN_PENDING";
@@ -15,6 +16,11 @@ public static class TagPolicy
     public static string? SkipReason(IEnumerable<string> tags, Func<string, string?> environment)
     {
         var tagged = new HashSet<string>(tags, StringComparer.OrdinalIgnoreCase);
+        if (tagged.Contains(DeprecatedTag))
+        {
+            return "deprecated: a later story removed it";
+        }
+
         if (tagged.Contains(PendingTag) && environment(RunPendingVariable) != "1")
         {
             return "pending: not implemented yet";
