@@ -41,7 +41,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-41](st-41-party-gauge.md) — Hear how many Pokémon the trainer has, and how many are still standing | functional | implemented |
 | [ST-42](st-42-conversation-lists.md) — Hear the option lists of conversations, in columns or longer than the screen | functional | implemented |
 | [ST-43](st-43-way-to-selected.md) — Hear with G the way to what J and L have selected | functional | implemented |
-| [ST-46](st-46-places-of-sinnoh.md) — Hear the places of the whole game by their names | functional | ready |
+| [ST-46](st-46-places-of-sinnoh.md) — Hear the places of the whole game by their names | functional | planned |
 | [ST-47](st-47-people-of-sinnoh.md) — Hear who the people of the whole game are | functional | implemented |
 | [ST-44](st-44-way-down-ledges.md) — The way G says jumps down ledges, and says when | functional | ready |
 | [ST-45](st-45-way-through-obstacles.md) — The way G says cuts trees and breaks rocks, and says when | functional | ready |

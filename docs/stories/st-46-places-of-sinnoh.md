@@ -1,7 +1,6 @@
 ---
 id: ST-46
-state: ready
-holder: tech-lead
+state: planned
 scenarios: tests/features/places.feature
 ---
 # ST-46 — Hear the places of the whole game by their names
