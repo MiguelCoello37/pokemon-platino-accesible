@@ -157,4 +157,10 @@ public enum MessageId
     PocketMail,
     PocketBattleItems,
     PocketKeyItems,
+
+    /// <summary>Arguments: the money the player has.</summary>
+    Money,
+
+    /// <summary>Arguments: an item on sale, its price.</summary>
+    ItemOnSale,
 }

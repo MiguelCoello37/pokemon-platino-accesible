@@ -53,6 +53,7 @@ public sealed class GameSession
     /// <item><see cref="Shortcut.PreviousCategory"/> and <see cref="Shortcut.NextCategory"/> change the category the
     /// places go through, and <see cref="Shortcut.CurrentCategory"/> keeps it; the three say it with its count,
     /// interrupting; outside the overworld they change nothing and say it isn't the moment.</item>
+    /// <item><see cref="Shortcut.Money"/> says the money the player has, where the screen shows it, interrupting;</item>
     /// <item><see cref="Shortcut.OpposingPokemon"/> says the opposing Pokémon in battle, from left to right,
     /// interrupting; with none, says it isn't the moment.</item>
     /// <item><see cref="Shortcut.PlayerPokemon"/> says the player's Pokémon in battle, the player's own first,
@@ -79,6 +80,7 @@ public sealed class GameSession
             Shortcut.NextCategory => _speech.Category(Direction.Next),
             Shortcut.OpposingPokemon => _speech.OpposingPokemon(),
             Shortcut.PlayerPokemon => _speech.PlayerPokemon(),
+            Shortcut.Money => _speech.Money(),
             _ => throw new System.ArgumentOutOfRangeException(nameof(shortcut), shortcut, "Not a shortcut"),
         };
         if (!spoken)

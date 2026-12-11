@@ -111,10 +111,10 @@ By ear, criterion 11, from the launcher with NVDA, from the save state in slot 1
 
 ## 6. Steps
 
-- [ ] 1 — `ShopGame` and `ShopSteps`; ST-48's scenarios run and are red because nothing of the shop is heard.
-- [ ] 2 — `ShopScreen`, `ShopView`, `ShopList` and the clerk's menu in `GameSpeech`: its three scenarios green.
-- [ ] 3 — `ItemPrices`, the messages, `ShopSentence` and `ShopSpeech`: the list's scenarios green.
-- [ ] 4 — T, `Shortcut.Money` and N: every scenario green.
+- [x] 1 — `ShopGame` and `ShopSteps`; ST-48's scenarios run and are red because nothing of the shop is heard.
+- [x] 2 — `ShopScreen`, `ShopView`, `ShopList` and the clerk's menu in `GameSpeech`: its three scenarios green.
+- [x] 3 — `ItemPrices`, the messages, `ShopSentence` and `ShopSpeech`: the list's scenarios green.
+- [x] 4 — T, `Shortcut.Money` and N: every scenario green.
 - [ ] 5 — The glossary, `stack.md` (the checks of §5), and the tool's plan. On Windows: the tool and the launcher built,
   the end-to-end suite green, and the checks with the user.
 
@@ -134,6 +134,14 @@ None.
   needs no new address and was checked against the prices on screen.
 
 ## 9. Implementation
+
+As designed, with these additions:
+
+- `ShopList` has its own file, and the TMs' and HMs' first items moved to `ItemNumbers`, used by `BagSentence` and
+  `ShopSentence`.
+- `ItemWords` has `Description(int item)` and, for the Bag's entry that closes, `CloseBagDescription()`.
+- `ShopGame` is registered in the suite's menus as "clerk's menu", so the shared menu steps act on it.
+- `SpeechSteps` also takes "the player has not heard", the words of criterion 10's scenario.
 
 ## 10. Review
 

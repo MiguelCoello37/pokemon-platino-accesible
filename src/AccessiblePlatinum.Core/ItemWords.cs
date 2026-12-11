@@ -1,8 +1,8 @@
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
-/// The Bag's description of its selected entry, read from the cartridge each time it is asked
-/// for (plan core/st-20, D3): an item's, or what the game shows for the entry that closes the Bag.
+/// The descriptions of items and of the entry that closes the Bag, read from the cartridge each time it is asked
+/// for (plan core/st-20, D3).
 /// Null when it can't be read, or decodes to nothing.
 /// </summary>
 internal sealed class ItemWords
@@ -16,7 +16,7 @@ internal sealed class ItemWords
         _texts = texts;
     }
 
-    public string? Description(BagList list) => list.ClosesTheBag
-        ? _words.Text(_texts.BagBank, _texts.CloseBagEntry)
-        : _words.Text(_texts.DescriptionsBank, list.Item);
+    public string? Description(int item) => _words.Text(_texts.DescriptionsBank, item);
+
+    public string? CloseBagDescription() => _words.Text(_texts.BagBank, _texts.CloseBagEntry);
 }

@@ -89,6 +89,8 @@ public static class Messages
             [MessageId.PocketMail] = "Mail",
             [MessageId.PocketBattleItems] = "Battle items",
             [MessageId.PocketKeyItems] = "Key items",
+            [MessageId.Money] = "You have {0} Pokédollars",
+            [MessageId.ItemOnSale] = "{0}, {1} Pokédollars",
         },
         ["es"] = new()
         {
@@ -172,6 +174,8 @@ public static class Messages
             [MessageId.PocketMail] = "Cartas",
             [MessageId.PocketBattleItems] = "Objetos de batalla",
             [MessageId.PocketKeyItems] = "Objetos clave",
+            [MessageId.Money] = "Tienes {0} pokédólares",
+            [MessageId.ItemOnSale] = "{0}, {1} pokédólares",
         },
     };
 

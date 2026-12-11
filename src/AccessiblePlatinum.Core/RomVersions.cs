@@ -36,7 +36,9 @@ public static class RomVersions
                 // bank 7, entry 94, is what the Bag shows for the entry that closes it (plan core/st-27, section 1).
                 new ItemTexts(descriptionsBank: 391, bagBank: 7, closeBagEntry: 94),
                 // Found in the user's ROM on 2026-12-10 (plan core/st-43, section 1).
-                landDataFile: 321)),
+                landDataFile: 321,
+                // Found in the user's ROM on 2026-12-11 (docs/implementation/shop-menu.md).
+                itemDataFile: 377)),
     };
 
     /// <summary>The supported version with this game code and revision; null when there is none.</summary>

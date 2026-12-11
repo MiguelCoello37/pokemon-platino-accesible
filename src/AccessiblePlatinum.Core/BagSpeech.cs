@@ -76,7 +76,7 @@ internal sealed class BagSpeech
             return true;
         }
 
-        var text = _words.Description(_list) ?? Messages.Text(MessageId.MemoryUnreadable, _language);
+        var text = (_list.ClosesTheBag ? _words.CloseBagDescription() : _words.Description(_list.Item)) ?? Messages.Text(MessageId.MemoryUnreadable, _language);
         return _speech.Speak(text, interrupt: true);
     }
 }

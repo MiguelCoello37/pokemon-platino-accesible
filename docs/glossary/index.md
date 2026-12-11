@@ -51,6 +51,8 @@ create its file and add its row here.
 | [way](way.md) | The walking path to what J and L have selected, round what blocks it, said by G as its stretches in order. | route (a road of the game), directions |
 | [mailbox](mailbox.md) | The sign by a house's door that names who lives there; those houses are named as it does. | sign (any), nameplate, letterbox |
 | [overworld](overworld.md) | The map the player walks around in, outside menus and battles. | world, map screen |
+| [shop](shop.md) | A counter of the overworld that sells items for money: a Poké Mart, an item counter of the Veilstone Department Store or the herb shop. | store; not the seal, Underground goods, accessory or Battle Points counters |
+| [clerk](clerk.md) | The person behind a shop who greets the player and shows the clerk's menu: buy, sell or leave. | shopkeeper, seller, vendor |
 | [tool](tool.md) | The project as the player runs it: the BizHawk external tool, opened from BizHawk's menu or by the launcher. It "starts" when opened and again whenever a ROM is loaded or closed. | plugin, mod, addon |
 | [tool's window](tools-window.md) | The tool's own window in BizHawk, holding the last message said, for a screen reader to find. | form, dialog; not "text box", which is the game's |
 | [game's window](games-window.md) | BizHawk's main window, where the game runs and takes the player's keys; the project's shortcuts, such as T, work only there. | main form, emulator window; not the tool's window |

@@ -287,6 +287,17 @@ Since ST-23 Shift+H says the player's Pokémon in battle as its box on the top s
 
 The end-to-end suite has no scenario for it: it presses no keys.
 
+### Hear a shop
+
+Since ST-48 the clerk's menu of a [shop](glossary/shop.md) and its list of items on sale are heard, with each price and the money; T says the selected item's description and N the money. From the launcher, with NVDA, and the save state in slot 1 (F1), in front of a Poké Mart's counter. BizHawk's default keys for the game: the arrows, X for A, and Z for B:
+
+1. The greeting, then "Comprar, 1 de 3"; down and up through the menu.
+2. Buy: the money and the first entry. Down to the end and once more, up to the top and once more.
+3. T on an item and on the entry that leaves. N: the money, with no letter heard.
+4. Z: silence, the clerk's message and the menu. N: nothing. Leave. N walking: nothing.
+
+The end-to-end suite has no scenario for it: it presses no keys.
+
 ## The launcher on Windows
 
 The launcher is what the player runs. It checks BizHawk's version, asks for

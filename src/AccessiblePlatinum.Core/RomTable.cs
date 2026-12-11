@@ -7,10 +7,11 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 public sealed class RomTable
 {
-    public RomTable(int textsFile, int moveDataFile, int moveNamesBank, int typeNamesBank, int speciesNamesBank, BattleTexts battleTexts, ItemTexts itemTexts, int landDataFile)
+    public RomTable(int textsFile, int moveDataFile, int moveNamesBank, int typeNamesBank, int speciesNamesBank, BattleTexts battleTexts, ItemTexts itemTexts, int landDataFile, int itemDataFile)
     {
         ItemTexts = itemTexts;
         LandDataFile = landDataFile;
+        ItemDataFile = itemDataFile;
         TextsFile = textsFile;
         MoveDataFile = moveDataFile;
         MoveNamesBank = moveNamesBank;
@@ -27,6 +28,9 @@ public sealed class RomTable
 
     /// <summary>The file of the maps' terrain, `fielddata/land_data/land_data.narc`: one member per land.</summary>
     public int LandDataFile { get; }
+
+    /// <summary>The file of the items' data, `itemtool/itemdata/pl_item_data.narc`: one member per item with data.</summary>
+    public int ItemDataFile { get; }
 
     /// <summary>The bank of the moves' names, by move number.</summary>
     public int MoveNamesBank { get; }

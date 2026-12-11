@@ -11,6 +11,8 @@ internal sealed class GameSpeech
     private readonly MovesMenuSpeech _movesMenu;
     private readonly ActionsMenuSpeech _actionsMenu;
     private readonly BagSpeech _bag;
+    private readonly ShopSpeech _shop;
+    private readonly ListSpeech _clerkMenu;
     private readonly TextBoxSpeech _textBoxes;
     private readonly BattleQuestion _question;
     private readonly PartyGaugeSpeech _partyGauges;
@@ -29,7 +31,10 @@ internal sealed class GameSpeech
         var words = new RomWords(rom, version.Rom.TextsFile);
         _movesMenu = new MovesMenuSpeech(memory, addresses, new MoveWords(rom, version.Rom, words), speech, language);
         _actionsMenu = new ActionsMenuSpeech(memory, addresses, new ActionWords(words, version.Rom.BattleTexts), speech, language);
-        _bag = new BagSpeech(memory, addresses, new ItemWords(words, version.Rom.ItemTexts), speech, language);
+        var itemWords = new ItemWords(words, version.Rom.ItemTexts);
+        _bag = new BagSpeech(memory, addresses, itemWords, speech, language);
+        _shop = new ShopSpeech(memory, addresses, new ShopSentence(new ItemPrices(rom, version.Rom.ItemDataFile), language), itemWords, speech, language);
+        _clerkMenu = new ListSpeech(() => ShopScreen.Find(memory, addresses)?.ClerkMenu, speech, language);
         _places = new PointSpeech(memory, addresses, new SpeciesWords(words, version.Rom.SpeciesNamesBank), speech, language, new WayOfMap(rom, version.Rom.LandDataFile));
         _opposing = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Opposing);
         _player = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Player);
@@ -70,13 +75,16 @@ internal sealed class GameSpeech
         spoken &= _partyGauges.AfterFrame();
         spoken &= _actionsMenu.AfterFrame();
         spoken &= _bag.AfterFrame(pressed);
-        // Only the Yes/No and the conversation's option list stop when they close: the next page interrupts Rowan's lists (plan core/st-18, D2).
+        spoken &= _shop.AfterFrame(pressed);
+        // Only the Yes/No, the conversation's option list and the clerk's menu stop when they close: the next page interrupts Rowan's lists (plan core/st-18, D2).
         _yesNo.StopIfClosed();
         _conversationList.StopIfClosed();
+        _clerkMenu.StopIfClosed();
         spoken &= _textBoxes.AfterFrame(pressed, meaning);
         spoken &= _lists.AfterFrame(pressed);
         spoken &= _yesNo.AfterFrame(pressed);
         spoken &= _conversationList.AfterFrame(pressed);
+        spoken &= _clerkMenu.AfterFrame(pressed);
         _places.AfterFrame();
         return _pokeBall.AfterFrame() && spoken;
     }
@@ -85,7 +93,8 @@ internal sealed class GameSpeech
     /// Says again what is on screen: with the start menu, its option alone,
     /// interrupting, even over a page left under it (plan core/st-17, D3); otherwise
     /// the page, interrupting, then the selected option and the prompt; with the Bag's list, the description of
-    /// its selected entry, interrupting (ST-27). False when
+    /// its selected entry, interrupting (ST-27); with a shop's list of items on sale, the
+    /// description of the selected item (ST-48). False when
     /// something couldn't be spoken; with nothing, says nothing.
     /// </summary>
     public bool Repeat()
@@ -94,6 +103,11 @@ internal sealed class GameSpeech
         if (_bag.OnScreen)
         {
             return _bag.Repeat();
+        }
+
+        if (_shop.OnScreen)
+        {
+            return _shop.Repeat();
         }
 
         if (_startMenu.OnScreen)
@@ -105,10 +119,14 @@ internal sealed class GameSpeech
         spoken &= _lists.Repeat();
         spoken &= _yesNo.Repeat();
         spoken &= _conversationList.Repeat();
+        spoken &= _clerkMenu.Repeat();
         return _pokeBall.Repeat() && spoken;
     }
 
     public bool Touch() => _pokeBall.Touch();
+
+    /// <summary>Says the money with N, where the screen shows it (ST-48).</summary>
+    public bool Money() => _shop.Money();
 
     /// <summary>Selects a place of the map with J, K or L, and says it; T never says one (ST-19, criterion 6).</summary>
     public bool Place(Direction direction) => _places.Press(direction);

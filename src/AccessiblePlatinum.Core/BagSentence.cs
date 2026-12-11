@@ -4,8 +4,6 @@ namespace AccessiblePlatinum.Core;
 internal sealed class BagSentence
 {
     // Items are numbered the same in every ROM version (plan core/st-27, section 1).
-    private const int FirstTm = 328;
-    private const int FirstHm = 420;
     private const int HmCount = 8;
     private const int FirstBerry = 149;
 
@@ -35,11 +33,11 @@ internal sealed class BagSentence
     private string Item(BagList list)
     {
         var name = GameText.Speech(list.Name, 0, list.Name.Length);
-        var isHm = list.Item >= FirstHm && list.Item < FirstHm + HmCount;
-        var label = list.Pocket == Core.Pocket.TmsAndHms && list.Item >= FirstTm
+        var isHm = list.Item >= ItemNumbers.FirstHm && list.Item < ItemNumbers.FirstHm + HmCount;
+        var label = list.Pocket == Core.Pocket.TmsAndHms && list.Item >= ItemNumbers.FirstTm
             ? isHm
-                ? Messages.Text(MessageId.BagHm, _language, list.Item - FirstHm + 1, name)
-                : Messages.Text(MessageId.BagTm, _language, list.Item - FirstTm + 1, name)
+                ? Messages.Text(MessageId.BagHm, _language, list.Item - ItemNumbers.FirstHm + 1, name)
+                : Messages.Text(MessageId.BagTm, _language, list.Item - ItemNumbers.FirstTm + 1, name)
             : name;
         if (list.Pocket == Core.Pocket.Berries)
         {

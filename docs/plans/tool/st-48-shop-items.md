@@ -18,6 +18,7 @@ One more binding: N is `Shortcut.Money`. The class's summary names it. Nothing e
 
 - atdd: ok — what N does is in the core's scenarios; the key is checked by ear (criterion 11)
 - core-puro: n/a — in the core's plan
+- solid: ok — one more entry in the table of bindings
 - adaptadores-finos: ok — a key becomes a call
 - lenguaje-del-dominio: ok — no new term
 - fallos-esperados-sin-excepciones: n/a — nothing new can fail here
@@ -35,7 +36,7 @@ By ear, with the core's checks: N in the list, in the clerk's menu and walking, 
 
 ## 6. Steps
 
-- [ ] 1 — The binding. The tool builds.
+- [x] 1 — The binding. The tool builds.
 
 ## 7. Open questions
 
@@ -44,3 +45,7 @@ None.
 ## 8. Decisions
 
 None.
+
+## 9. Implementation
+
+- As designed. The checklist lacked its `solid` line, added here (`scripts/dated-rules`).

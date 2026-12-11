@@ -36,6 +36,7 @@ public sealed class SpeechSteps
     // Also a Given: it holds before anything is said.
     [Given("the player hasn't heard {string}")]
     [Then("the player hasn't heard {string}")]
+    [Then("the player has not heard {string}")]
     public void ThenThePlayerHasntHeard(string text) =>
         Assert.That(_speech.Said.Select(said => said.Text), Does.Not.Contain(text));
 
