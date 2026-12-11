@@ -49,3 +49,7 @@ None.
 ## 9. Implementation
 
 - As designed. The checklist lacked its `solid` line, added here (`scripts/dated-rules`).
+
+## 10. Review
+
+No finding on the tool; the story's are in the [core's plan](../core/st-48-shop-items.md).

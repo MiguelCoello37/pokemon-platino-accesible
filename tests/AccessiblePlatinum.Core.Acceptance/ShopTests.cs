@@ -52,6 +52,39 @@ public sealed class ShopTests
     }
 
     [Test]
+    public void NoListDrawnInAnotherWindow()
+    {
+        _shop.Tamper = memory => memory.WriteUInt32(_shop.ListAddress + 0x0C, 0x02199F00);
+        _shop.ShowList("Tila");
+
+        Assert.That(Heard(Opening), Is.Zero);
+    }
+
+    [Test]
+    public void BackFromBuyingTheEntryIsHeardWithoutTheMoney()
+    {
+        _shop.ShowList("Tila");
+        _shop.ChooseToBuy();
+
+        _shop.ShowList("Tila");
+
+        Assert.That(_speech.Said.Last().Text, Is.EqualTo("Tila, 200 pokédólares, 1 de 2"));
+        Assert.That(Heard(Opening), Is.EqualTo(1));
+    }
+
+    // Items 113 to 134 have no data in the cartridge.
+    [Test]
+    public void AnItemWithNoDataHasNoPrice()
+    {
+        _shop.ClearItems();
+        _shop.AddItemNumbered(120, "Fósil", 200);
+
+        _shop.ShowList("Fósil");
+
+        Assert.That(Heard("Tienes 3000 pokédólares. " + Unreadable), Is.EqualTo(1));
+    }
+
+    [Test]
     public void APriceThatCantBeReadIsSaidSo()
     {
         _rom.CutAt = 0x40;

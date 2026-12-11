@@ -145,6 +145,20 @@ As designed, with these additions:
 
 ## 10. Review
 
+Generic review (Standards and Spec, by sub-agents) and then the project's, over the branch against `main`.
+
+| Source | Kind | Finding | Outcome |
+|---|---|---|---|
+| generic-standards | judgement | No test of the way back from buying (D2) | fixed: `ShopTests` |
+| generic-spec | judgement | No test of a list drawn in another window (§5) | fixed: `ShopTests` |
+| generic-spec | judgement | No test that items 113 to 134 have no price (§5) | fixed: `ShopTests`; before and after the gap are the scenarios' items |
+| generic-standards | judgement | `GameSession`'s summary of T didn't name the shop's list | fixed |
+| generic-standards | judgement | The TM label is written in `BagSentence` and `ShopSentence` | kept: the Bag's also tells HMs apart, which shops don't sell |
+| generic-standards | judgement | The shop is read twice a frame, for the list and for the clerk's menu | kept: the `ListSpeech` seam, as the Yes/No (D1) |
+| generic-spec | judgement | The way back from buying assumes states not traced | left to ST-49, which traces them |
+
+The project's review (`core`, `tool` and spec) added no finding.
+
 ## 11. Retro
 
 ### Planning

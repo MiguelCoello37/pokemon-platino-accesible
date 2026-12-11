@@ -22,6 +22,7 @@ public sealed class ShopGame : IMenuGame
     private const uint TrainerLength = 0x20;
 
     // The shop's states (docs/implementation/shop-menu.md).
+    private const byte BuyingState = 5;
     private const byte ClerkMenuState = 1;
     private const byte ToListState = 3;
     private const byte ListState = 4;
@@ -80,6 +81,8 @@ public sealed class ShopGame : IMenuGame
 
     internal uint ShopAddress => _shopAddress;
 
+    internal uint ListAddress => _listAddress;
+
     public bool IsOnScreen => _state is ClerkMenuState or ListState;
 
     public string? Selected => _state == ClerkMenuState ? ClerkOptions[_clerkSelected] : null;
@@ -93,6 +96,10 @@ public sealed class ShopGame : IMenuGame
 
     public void AddItem(string name, int price, string description) =>
         _items.Add(new Item(name, FirstItem + _items.Count, price, description));
+
+    /// <summary>An item under a number of the game's, for those the data has a gap at.</summary>
+    public void AddItemNumbered(int number, string name, int price) =>
+        _items.Add(new Item(name, number, price, string.Empty));
 
     public void AddTm(int number, string move, int price) =>
         _items.Add(new Item(move, FirstTm + number - 1, price, string.Empty));
@@ -135,6 +142,9 @@ public sealed class ShopGame : IMenuGame
     }
 
     public void CloseList() => Leave(Pad.B, LeavingListState);
+
+    /// <summary>The player takes an item of the list: the game asks how many.</summary>
+    public void ChooseToBuy() => Leave(Pad.A, BuyingState);
 
     private void ShowList(int selected)
     {

@@ -42,7 +42,7 @@ public sealed class GameSession
     /// <item><see cref="Shortcut.RepeatPage"/> says the page on screen again, interrupting, and then
     /// the selected option and the prompt, without interrupting; with the start menu on screen, only
     /// its option, interrupting; with the Bag's list, only the description of its selected entry, interrupting;
-    /// with none, says nothing.</item>
+    /// with none, says nothing. With a shop's list of items on sale, only the selected item's description;</item>
     /// <item><see cref="Shortcut.TouchScreen"/> touches the screen where the game waits for a touch,
     /// saying nothing; otherwise says why nothing was touched, interrupting.</item>
     /// <item><see cref="Shortcut.PreviousPlace"/>, <see cref="Shortcut.SelectedPlace"/> and
