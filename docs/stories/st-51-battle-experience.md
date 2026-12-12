@@ -1,6 +1,7 @@
 ---
 id: ST-51
 state: ready
+holder: tech-lead
 plan: docs/plans/core/st-51-battle-experience.md, docs/plans/tool/st-51-battle-experience.md
 scenarios: tests/features/battle-experience.feature
 ---
