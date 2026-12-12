@@ -1,6 +1,7 @@
 ---
 id: ST-53
 state: ready
+holder: tech-lead
 scenarios: tests/features/party.feature
 plan: docs/plans/core/st-53-party-pokemon-menu.md
 ---
