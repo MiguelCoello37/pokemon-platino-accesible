@@ -240,6 +240,14 @@ Feature: Shops
     When the player presses T
     Then the player hears "1, 100 pokédólares" after "¿Cuántas vendes?"
 
+  # ST-50: AC 7
+  @pending
+  Scenario: T repeats what the game answered to a sale
+    Given the Bag opens to sell "Tila", of which there are 3, for 100 each
+    And the Bag says "Eso no te lo compro"
+    When the player presses T
+    Then the last thing the player hears is "Eso no te lo compro"
+
   # ST-50: AC 8
   @pending
   Scenario: Closing the Bag opened to sell returns to the clerk's menu

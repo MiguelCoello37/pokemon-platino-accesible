@@ -40,7 +40,8 @@ sold (`applications/bag/` in `pret/pokeplatinum`).
 6. Back in the Bag after selling, refusing or cancelling, the player hears the
    selected entry with the quantity left, without the pocket or the money.
 7. While choosing the quantity or confirming, T repeats the question and then
-   the quantity with what it pays, or the selected answer.
+   the quantity with what it pays, or the selected answer. While the game says
+   how the sale ended, or that it won't buy the item, it repeats that.
 8. When the Bag closes, the player hears the clerk and the clerk's menu again,
    as in ST-48.
 9. (no scenario: checked by ear, the game's text can't enter the repository)
@@ -57,6 +58,7 @@ sold (`applications/bag/` in `pret/pokeplatinum`).
 - + tests/features/shop.feature: Back in the Bag after selling the entry is heard with what is left
 - + tests/features/shop.feature: T repeats the selling question and then the quantity
 - + tests/features/shop.feature: Closing the Bag opened to sell returns to the clerk's menu
+- + tests/features/shop.feature: T repeats what the game answered to a sale
 
 ## Out of scope
 
@@ -65,8 +67,9 @@ sold (`applications/bag/` in `pret/pokeplatinum`).
 
 ## Retro
 
-- Corrections: none.
+- Corrections: none. Refined again on 2026-12-12, with ST-49: T repeats what the
+  game answered.
 - Repeated questions: none.
-- Escaped: none.
+- Escaped: the first refinement left T unsaid while the game answers.
 - Gates: `scripts/sanchin check`.
 - Friction: none.
