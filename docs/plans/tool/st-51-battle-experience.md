@@ -51,8 +51,8 @@ The end-to-end suite gets no scenario, since it presses no keys. It must stay gr
 
 ## 6. Steps
 
-- [ ] 1 — The binding, with the core's step 4. The tool builds.
-- [ ] 2 — `stack.md`: the checks of §5 in the "Hear your Pokémon in battle" section.
+- [x] 1 — The binding, with the core's step 4. The tool builds.
+- [x] 2 — `stack.md`: the checks of §5 in the "Hear your Pokémon in battle" section.
 - [ ] 3 — On Windows: `dotnet format` of the tool, the end-to-end suite green, the launcher built, and the checks
   with the user.
 
@@ -66,7 +66,11 @@ None of its own.
 
 ## 9. Implementation
 
+As planned.
+
 ## 10. Review
+
+No findings on the tool; the story's are in the [core plan](../core/st-51-battle-experience.md#10-review).
 
 ## 11. Retro
 

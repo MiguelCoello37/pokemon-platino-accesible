@@ -60,6 +60,7 @@ screen shows, as H does with the opposing Pokémon's HP bar.
 - + tests/features/battle-experience.feature: A nickname is heard instead of the species
 - + tests/features/battle-experience.feature: The experience heard is the one on screen, not the one a battle will give
 - + tests/features/battle-experience.feature: The experience is heard as it is after the game shows it
+- + tests/features/battle-experience.feature: The full bar is heard while a level up is shown
 - + tests/features/battle-experience.feature: A Pokémon at level 100 is heard as maximum level
 - + tests/features/battle-experience.feature: Shift+E says "Not now" in a double battle
 - + tests/features/battle-experience.feature: The experience is heard on the screens opened from the battle

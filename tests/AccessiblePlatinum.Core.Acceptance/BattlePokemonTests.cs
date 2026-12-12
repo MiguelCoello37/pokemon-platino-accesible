@@ -64,8 +64,27 @@ public sealed class BattlePokemonTests
         Assert.That(PressShiftE(), Is.EqualTo("Hojas, experiencia 100 por ciento"));
     }
 
+    [Test]
+    public void TheLevelUpIsOfTheBoxsOwnPartySlot()
+    {
+        StartTheExperienceBar(command: 38, partySlot: 2);
+        _battle.RunTheExperienceTask(step: 7, partySlot: 2);
+
+        Assert.That(PressShiftE(), Is.EqualTo("Hojas, experiencia 100 por ciento"));
+    }
+
+    [Test]
+    public void ReachingTheLastLevelTheFullBarIsSaidWhileTheLevelUpIsShown()
+    {
+        StartTheExperienceBar(command: 38);
+        _battle.ReachTheMaximumLevel(BattlePokemonGame.DefaultPlayer.Name);
+        _battle.RunTheExperienceTask(step: 7, partySlot: 0);
+
+        Assert.That(PressShiftE(), Is.EqualTo("Hojas, experiencia 100 por ciento"));
+    }
+
     [TestCase(7, 1, 38, TestName = "A level up of a Pokémon that isn't out leaves the bar current")]
-    [TestCase(1, 0, 38, TestName = "Before the active Pokémon gets its experience the bar is current")]
+    [TestCase(2, 0, 38, TestName = "Before the active Pokémon gets its experience the bar is current")]
     [TestCase(7, 0, 25, TestName = "Once the gauge is drawn the bar is the box's")]
     public void OutsideALevelUpTheBarIsTheBoxs(int step, int partySlot, int command)
     {
@@ -124,12 +143,11 @@ public sealed class BattlePokemonTests
     private void Start(int pixels) =>
         _battle.Start(BattlePokemonGame.Kind.Trainer, new[] { new BattlePokemonGame.Shown("Brasa", 5, "male", pixels, "none") });
 
-    // The player's bar half full, and the box with the gauge's last command.
-    private void StartTheExperienceBar(byte command)
+    private void StartTheExperienceBar(byte command, byte partySlot = 0)
     {
         _battle.StartWithThePlayersSide(new[] { BattlePokemonGame.DefaultPlayer });
         _battle.SetExperience(BattlePokemonGame.DefaultPlayer.Name, 48);
-        _battle.SetCommand(BattlePokemonGame.DefaultPlayer.Name, command, partySlot: 0);
+        _battle.SetCommand(BattlePokemonGame.DefaultPlayer.Name, command, partySlot);
     }
 
     private string PressShiftE()

@@ -106,6 +106,9 @@ public sealed class BattlePokemonSteps
     [Given("the game shows the bar of {string} filled {int} of 96 steps")]
     public void GivenTheGameShowsTheExperience(string name, int filled) => _battle.SetExperience(name, filled);
 
+    [Given("{string} has leveled up and the game still shows its bar full")]
+    public void GivenALevelUpIsShown(string name) => _battle.ShowALevelUp(name);
+
     [Given("a single battle where {string} is at level 100 and the game shows its experience bar empty")]
     public void GivenASingleBattleAtTheMaximumLevel(string name)
     {

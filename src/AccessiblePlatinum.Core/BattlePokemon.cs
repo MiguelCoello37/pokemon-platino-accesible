@@ -28,27 +28,20 @@ internal static class BattlePokemon
     // BattlerData: its box, in place.
     private const uint BoxOffset = 0x28;
 
-    // The box: its state, the BattleSystem it belongs to, its type, the party slot; HP, maximum, the hit being drawn and
-    // the HP drawn; experience, what the level takes, the gain being drawn and the experience drawn; level, gender,
-    // status, the caught mark, the last command; and the bits of sliding in and out.
+    // The box: its state, the BattleSystem it belongs to, its type; HP, maximum, the hit being drawn and the HP drawn;
+    // level, gender, status, the caught mark; and the bits of sliding in and out.
     private const int BoxLength = 0x50;
     private const int StateOffset = 0x00;
     private const int BattleOffset = 0x0C;
     private const int TypeOffset = 0x25;
-    private const int PartySlotOffset = 0x26;
     private const int HpOffset = 0x28;
     private const int MaximumHpOffset = 0x2C;
     private const int DamageOffset = 0x30;
     private const int HpDrawnOffset = 0x34;
-    private const int ExperienceOffset = 0x38;
-    private const int MaximumExperienceOffset = 0x3C;
-    private const int ExperienceRewardOffset = 0x40;
-    private const int ExperienceDrawnOffset = 0x44;
     private const int LevelOffset = 0x48;
     private const int GenderOffset = 0x49;
     private const int ConditionOffset = 0x4A;
     private const int CaughtOffset = 0x4B;
-    private const int CommandOffset = 0x4C;
     private const int SlidingOffset = 0x4F;
     private const byte Caught = 1;
 
@@ -63,16 +56,6 @@ internal static class BattlePokemon
 
     // Of the player's types, only the one of a single battle shows an experience bar.
     private const byte PlayerSoloType = 0;
-
-    // A level up (`BATTLE_COMMAND_REFRESH_HP_GAUGE` leaves the bar as it was; plan core/st-51, D3).
-    private const byte RefreshCommand = 38;
-
-    // BattleContext: the running task, 0 when none; in the experience task, its step, from the one that waits for the
-    // level up's messages on, and the party slot it is giving experience to (`enum GetExpTaskState`).
-    private const uint TaskPointerOffset = 0x178;
-    private const uint TaskStepOffset = 0x28;
-    private const uint TaskSlotOffset = 0x48;
-    private const uint FirstStepWithTheOldBar = 3;
 
     // BattleContext: the BattleMons, in the order of the battlers; each one's name, up to 11 characters ended by 0xFFFF.
     private const uint BattleMonsOffset = 0x2D40;
@@ -148,7 +131,7 @@ internal static class BattlePokemon
             int? experienceSteps = null;
             if (side == BattleSide.Player && box[TypeOffset] == PlayerSoloType)
             {
-                if (!TryReadExperienceSteps(memory, LittleEndian.UInt32(system, ContextOffset), box, out var steps))
+                if (!ShownExperience.TryReadSteps(memory, LittleEndian.UInt32(system, ContextOffset), box, out var steps))
                 {
                     return false;
                 }
@@ -172,50 +155,6 @@ internal static class BattlePokemon
         }
 
         pokemon = found.OrderBy(each => each.Place).Select(each => each.Pokemon).ToList();
-        return true;
-    }
-
-    // The bar the screen shows: the box's, except in a level up, while the box already holds the next level's
-    // experience and the screen still shows the full bar. False when the memory can't be read.
-    private static bool TryReadExperienceSteps(IMemory memory, uint context, byte[] box, out int steps)
-    {
-        steps = ExperienceBar.FilledSteps(
-            (int)LittleEndian.UInt32(box, ExperienceOffset),
-            (int)LittleEndian.UInt32(box, MaximumExperienceOffset),
-            (int)LittleEndian.UInt32(box, ExperienceRewardOffset),
-            (int)LittleEndian.UInt32(box, ExperienceDrawnOffset));
-        if (box[CommandOffset] != RefreshCommand)
-        {
-            return true;
-        }
-
-        var pointer = new byte[MainRam.PointerSize];
-        if (!MainRam.Contains(context) || !memory.TryReadBytes(context + TaskPointerOffset, pointer))
-        {
-            return false;
-        }
-
-        var task = LittleEndian.UInt32(pointer, 0);
-        if (task == 0)
-        {
-            return true;
-        }
-
-        var step = new byte[MainRam.PointerSize];
-        var slot = new byte[MainRam.PointerSize];
-        if (!MainRam.Contains(task)
-            || !memory.TryReadBytes(task + TaskStepOffset, step)
-            || !memory.TryReadBytes(task + TaskSlotOffset, slot))
-        {
-            return false;
-        }
-
-        // The same refresh goes to this box when a Pokémon that isn't out levels up, and then the bar is current.
-        if (LittleEndian.UInt32(step, 0) >= FirstStepWithTheOldBar && LittleEndian.UInt32(slot, 0) == box[PartySlotOffset])
-        {
-            steps = ExperienceBar.Steps;
-        }
-
         return true;
     }
 

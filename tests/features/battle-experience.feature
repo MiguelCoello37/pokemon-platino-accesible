@@ -53,6 +53,13 @@ Feature: Experience of my Pokémon in battle
     When the player presses Shift+E
     Then the last thing the player hears is "Hojas, experiencia 75 por ciento"
 
+  # ST-51: AC 3
+  Scenario: The full bar is heard while a level up is shown
+    Given a single battle where the experience bar of "Hojas" is filled 48 of 96 steps
+    And "Hojas" has leveled up and the game still shows its bar full
+    When the player presses Shift+E
+    Then the last thing the player hears is "Hojas, experiencia 100 por ciento"
+
   # ST-51: AC 4
   Scenario: A Pokémon at level 100 is heard as maximum level
     Given a single battle where "Hojas" is at level 100 and the game shows its experience bar empty

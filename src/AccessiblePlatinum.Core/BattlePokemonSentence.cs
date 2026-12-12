@@ -30,7 +30,7 @@ internal sealed class BattlePokemonSentence
             name = name.Take(name.Length - 1).ToArray();
         }
 
-        if (Spoken(name) is not { } spoken)
+        if (NameOf(name) is not { } spoken)
         {
             return null;
         }
@@ -58,9 +58,7 @@ internal sealed class BattlePokemonSentence
     }
 
     /// <summary>The name as the box shows it, gender symbol and all; null when it says nothing.</summary>
-    public string? NameOf(BattlePokemonView pokemon) => Spoken(pokemon.Name);
-
-    private static string? Spoken(ushort[] name)
+    public static string? NameOf(ushort[] name)
     {
         var spoken = GameText.Speech(name, 0, name.Length).Trim();
         return spoken.Length == 0 ? null : spoken;

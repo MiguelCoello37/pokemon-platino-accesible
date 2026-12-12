@@ -6,14 +6,10 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal sealed class ExperienceSpeech
 {
-    // At this level the game draws the bar empty, whatever the experience (`DrawGauge`).
-    private const int LastLevel = 100;
-
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
     private readonly ISpeech _speech;
     private readonly string _language;
-    private readonly BattlePokemonSentence _sentence;
 
     public ExperienceSpeech(IMemory memory, AddressTable addresses, ISpeech speech, string language)
     {
@@ -21,7 +17,6 @@ internal sealed class ExperienceSpeech
         _addresses = addresses;
         _speech = speech;
         _language = language;
-        _sentence = new BattlePokemonSentence(language);
     }
 
     /// <summary>The player pressed the key: says the bar, interrupting. False when it couldn't be spoken.</summary>
@@ -38,12 +33,13 @@ internal sealed class ExperienceSpeech
             return Say(Messages.Text(MessageId.NotNow, _language));
         }
 
-        if (_sentence.NameOf(pokemon[0]) is not { } name)
+        if (BattlePokemonSentence.NameOf(pokemon[0].Name) is not { } name)
         {
             return Say(Messages.Text(MessageId.MemoryUnreadable, _language));
         }
 
-        var bar = pokemon[0].Level >= LastLevel
+        // Reaching the last level, the bar is still full while the level up is shown, and is said as it looks.
+        var bar = pokemon[0].Level >= ShownExperience.LastLevel && steps == 0
             ? Messages.Text(MessageId.MaximumLevel, _language)
             : Messages.Text(MessageId.ExperiencePercent, _language, Gauge.Percent(steps, ExperienceBar.Steps));
         return Say(Messages.Text(MessageId.Joined, _language, name, bar));

@@ -126,6 +126,8 @@ the others. The tool binds Shift+E to it.
   frames. The percentage is still a bar the screen shows at some instant of the animation.
 - **Level 100 is not reachable** in the emulator with the save states there are. It is the source's, and the scenario.
 - A Nidoran's name carries the gender symbol, and `GameText.Speech` decides what it says (D2).
+- **A ball thrown after a benched level up** (from the review, not traced): the box can still hold 38 and the catch task
+  uses the same pointer, so Shift+E might say 100 percent during the throw. The user chose to leave it until heard.
 
 ## 5. Tests
 
@@ -159,13 +161,13 @@ By ear: criterion 9, in the [tool's plan](../tool/st-51-battle-experience.md#5-t
 
 - [x] 1 — Trace the box in the user's ROM (hidden BizHawk, slot 5): bytes 0x38 to 0x47 at rest, and while the bar
   moves after the first win. If they aren't where §1 says, stop and fix this plan.
-- [ ] 2 — `Shortcut.PlayerExperience`, the two messages, the fake's experience, the steps for Shift+E. The scenarios
+- [x] 2 — `Shortcut.PlayerExperience`, the two messages, the fake's experience, the steps for Shift+E. The scenarios
   are red because Shift+E says nothing.
-- [ ] 3 — The shared gauge rule (`Gauge`) out of `HpBar`, which keeps its tests green; `ExperienceBar` with its tests.
-- [ ] 4 — The view's `ExperienceSteps` with the level up's rule, `BattlePokemonSentence.NameOf`, `ExperienceSpeech` and `GameSpeech`. The
+- [x] 3 — The shared gauge rule (`Gauge`) out of `HpBar`, which keeps its tests green; `ExperienceBar` with its tests.
+- [x] 4 — The view's `ExperienceSteps` with the level up's rule, `BattlePokemonSentence.NameOf`, `ExperienceSpeech` and `GameSpeech`. The
   scenarios are green, and ST-23's and ST-24's still are.
 - [ ] 5 — The [tool's steps](../tool/st-51-battle-experience.md#6-steps).
-- [ ] 6 — The glossary's "shortcut" says Shift+E.
+- [x] 6 — The glossary's "shortcut" says Shift+E.
 
 They fit the 2 days.
 
@@ -188,7 +190,35 @@ None. The level up's window (developer, 2026-12-12) is settled in §2 and D3.
 
 ## 9. Implementation
 
+- The bar the screen shows is in its own module, `ShownExperience`, with the level up's and level 100's rules, so
+  `BattlePokemon` keeps one reason to change.
+- At level 100 the steps are 0 and `ExperienceSpeech` says "maximum level" only with an empty bar: while the level up to
+  100 is shown, the full bar is said (the user's choice at review).
+- One scenario more than planned, "The full bar is heard while a level up is shown" (atdd).
+- `HpBarTests` unchanged. No test of the opposing side's missing bar: nothing reads it, so it can't be observed; the box
+  of type 2 is the double battle's scenario.
+
 ## 10. Review
+
+| Source | Kind | Finding | Outcome |
+|---|---|---|---|
+| generic-spec | hard | The feature is still `@pending` | No change: the close commit drops the tag |
+| generic-spec | judgement | No unit test of the views without a bar | Justified in Implementation |
+| generic-spec | judgement | Level up tests always use party slot 0, and no step 2 | Fixed: tests for both |
+| generic-spec | judgement | A catch task after a benched level up may read as a level up | Risk in §4 (user) |
+| generic-spec | judgement | Reaching level 100 says "maximum level" with a full bar on screen | Fixed: 100 percent (user) |
+| generic-standards | hard | The level up's full bar has no scenario (atdd) | Fixed: scenario added (user) |
+| generic-standards | hard | `NameOf` takes the whole view for its name (solid I) | Fixed: takes the name |
+| generic-standards | hard | `GameSession.Press` grows its switch (solid O) | Justified: the switch is how every shortcut is taken, as before |
+| generic-standards | judgement | `ExperienceSpeech.Press` shares its checks with `BattlePokemonSpeech` | Justified: three lines of rules with different endings |
+| generic-standards | judgement | `BattlePokemon` had a second reason to change | Fixed: `ShownExperience` |
+| generic-standards | judgement | Word buffers sized as pointers | Fixed |
+| generic-standards | judgement | "experience bar" not in the glossary | Fixed |
+| generic-standards | judgement | `Gauge.Filled` takes six values | Justified: the game's own function's inputs, two callers |
+| generic-standards | judgement | Comments that say what; `HpBar`'s comment out of place | Fixed |
+
+The project review was made in the same two passes, which read the standards, the story and the plans; it found nothing
+further.
 
 ## 11. Retro
 

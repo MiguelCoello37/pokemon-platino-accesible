@@ -33,10 +33,9 @@ public sealed class BattlePokemonGame
     // Under the bar's length the HP drawn are 256ths.
     private const int Fraction = 256;
 
-    // The experience bar's steps, and so the experience a box's level takes, so the steps are the experience it has.
+    // What a box's level takes is the bar's length, so its steps are the experience it has.
     private const int ExperienceMaximum = 96;
 
-    // The experience task: the context's pointer to it, and in it its step and the party slot it gives experience to.
     private const uint TaskPointerOffset = 0x178;
     private const uint TaskLength = 0x50;
     private const uint TaskStepOffset = 0x28;
@@ -218,6 +217,16 @@ public sealed class BattlePokemonGame
         Write();
     }
 
+    /// <summary>The game has drawn the new level but not yet its bar: the box holds the next level's experience.</summary>
+    public void ShowALevelUp(string name)
+    {
+        var box = Named(name);
+        box.Experience = 10;
+        box.Command = 38;
+        _task = (7, box.PartySlot);
+        Write();
+    }
+
     /// <summary>For the unit tests: the box's last command, its party slot, and the experience task running, if any.</summary>
     public void SetCommand(string name, byte command, byte partySlot)
     {
@@ -356,7 +365,7 @@ public sealed class BattlePokemonGame
 
         public int MaximumExperience { get; set; } = ExperienceMaximum;
 
-        // Stale, as the game leaves it after a gain; the command is the gauge's draw, the one at rest.
+        // Stale, as the game leaves it after a gain, so no reading relies on it being 0.
         public int ExperienceReward { get; set; } = -7;
 
         public int ExperienceTemp { get; set; }

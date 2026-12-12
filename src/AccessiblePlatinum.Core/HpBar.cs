@@ -15,7 +15,7 @@ public static class HpBar
     /// The bar's filled pixels, from 0 to 48. `damage` is the hit the bar is drawing,
     /// negative when healing; `hpDrawn`, the HP it is passing through.
     /// </summary>
-    // The game sets the state to moving also in the last frame of sliding in, with no hit to draw.
+    /// <remarks>The game sets the state to moving also in the last frame of sliding in, with no hit to draw.</remarks>
     public static int FilledPixels(int state, int hp, int maximum, int damage, int hpDrawn) =>
         Gauge.Filled(Pixels, hp, maximum, state == MovingState && damage != 0, damage, hpDrawn);
 }
