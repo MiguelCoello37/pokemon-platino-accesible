@@ -1,6 +1,7 @@
 ---
 id: ST-50
 state: ready
+holder: product-owner
 scenarios: tests/features/shop.feature
 ---
 # ST-50 — Sell to a shop from the Bag
