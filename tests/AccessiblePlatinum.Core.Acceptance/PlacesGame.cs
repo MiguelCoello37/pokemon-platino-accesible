@@ -55,12 +55,14 @@ public sealed class PlacesGame
     private const uint PlayerLocalId = 255;
     private const uint StatusInUse = 0x1;
     private const uint StatusHidden = 0x200;
+    private const uint StatusOnBridge = 0x10000000;
 
     private const uint MapHeaderDataLength = 0x1000;
     private const uint LocationLength = 0x1000;
     private const uint OtherStructureLength = 0x1000;
     private const uint MapMatrixLength = 0x2000;
 
+    private bool _onBridge;
     private readonly FakeMemory _memory;
     private readonly uint _mapHeaderDataAddress;
     private readonly uint _locationAddress;
@@ -202,6 +204,13 @@ public sealed class PlacesGame
         _frames.Frame();
     }
 
+    /// <summary>The player is up on a bridge, as the player's own object keeps it.</summary>
+    public void PutOnBridge()
+    {
+        _onBridge = true;
+        WriteObjects();
+    }
+
     public void StandAt(int x, int z)
     {
         X = x;
@@ -331,7 +340,7 @@ public sealed class PlacesGame
     {
         _memory.WriteUInt32(_managerAddress + 0x04, ObjectRoom);
         _memory.WriteUInt32(_managerAddress + 0x124, _objectsAddress);
-        WriteObject(0, StatusInUse, PlayerLocalId, 1, 0, 0, X, Z, X, Z);
+        WriteObject(0, StatusInUse | (_onBridge ? StatusOnBridge : 0), PlayerLocalId, 1, 0, 0, X, Z, X, Z);
         for (var slot = 1; slot < ObjectRoom; slot++)
         {
             if (slot - 1 < _objects.Count)

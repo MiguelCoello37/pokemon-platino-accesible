@@ -15,6 +15,9 @@ every offset below was seen in the real game.
   `0x28` (0 north, 1 south, 2 west, 3 east), initial tile `0x4C` and `0x54`, current tile `0x64` and `0x6C`
   (signed, 4 bytes). The tile is the same global one the player's location uses.
 - A free slot has `status` 0. A used one has bit 0 set; the hidden flag is bit 9 (`0x200`) and none was seen.
+  Bit 28 (`0x10000000`) is set while the walker is up on a bridge (`MAP_OBJ_STATUS_ON_ELEVATED_BRIDGE`); seen
+  on the player on 2026-12-12, from the save state in slot 1. The height is at `0x68`, between the two
+  tile coordinates: 14 on that bridge and 10 on the ground under it (ISSUE-05).
 - The player is `localID` 255 and `mapHeaderID` 1, not the map's number: its tile is the player's.
 - The others have the map's number in `mapHeaderID` (411 in Twinleaf Town, the same as the location's).
 - A `localID` can repeat: two records had 3 (a person, and graphics 94 with `status` bit 25 set, a

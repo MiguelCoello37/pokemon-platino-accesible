@@ -12,8 +12,13 @@ public sealed class WayTests
     private const ushort BlockSouthward = 0x33;
     private const ushort BridgeOverWater = 0x73;
     private const ushort BikeBridge = 0x76;
+    private const ushort BikeBridgeOverWater = 0x78;
+    private const ushort BridgeEnd = 0x70;
 
     private const string Corridor = "#D#\n#.#\n#x#\n#@#";
+
+    // A bridge "x" between its two ends.
+    private const string Bridge = "#D#\n#E#\n#x#\n#E#\n#@#";
 
     // Two places side by side: the Poké Mart is the nearer from the start, the Pokémon Center after 3 steps right.
     private const string TwoPlaces = "M....D\n......\n.@....";
@@ -35,13 +40,23 @@ public sealed class WayTests
         _tool.Start();
     }
 
-    [TestCase(BridgeOverWater, "3 arriba")]
-    [TestCase(BikeBridge, "No hay camino")]
+    [TestCase(BridgeOverWater, "No hay camino", TestName = "Under a bridge over water there is water")]
+    [TestCase(BikeBridgeOverWater, "No hay camino", TestName = "Under a bike bridge over water there is water")]
+    [TestCase(BikeBridge, "3 arriba", TestName = "A bike bridge is passed under")]
     [TestCase(BlockSouthward, "No hay camino", TestName = "A one-direction tile isn't entered from its closed side")]
     [TestCase(BlockNorthward, "No hay camino", TestName = "A one-direction tile isn't left through its closed side")]
     public void TheTileInTheMiddleOfACorridor(int terrain, string heard)
     {
         Show(Corridor, new Dictionary<char, ushort> { ['x'] = (ushort)terrain });
+
+        Assert.That(PressG(), Is.EqualTo(heard));
+    }
+
+    [TestCase(BridgeOverWater, "4 arriba", TestName = "A bridge over water is crossed from its end")]
+    [TestCase(BikeBridge, "No hay camino", TestName = "A bike bridge isn't walked on")]
+    public void TheMiddleOfABridge(int terrain, string heard)
+    {
+        Show(Bridge, new Dictionary<char, ushort> { ['x'] = (ushort)terrain, ['E'] = BridgeEnd });
 
         Assert.That(PressG(), Is.EqualTo(heard));
     }

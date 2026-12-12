@@ -49,8 +49,8 @@ public sealed class WaySteps
             return;
         }
 
-        row = rows.FindIndex(each => each.Contains('@'));
-        _map.Show(drawing, GameDoors.Maps["LAKE_VERITY"].Number, (rows[row].IndexOf('@'), row), (PlayerX, PlayerZ));
+        row = rows.FindIndex(each => each.Contains('@') || each.Contains('A'));
+        _map.Show(drawing, GameDoors.Maps["LAKE_VERITY"].Number, (rows[row].IndexOfAny(new[] { '@', 'A' }), row), (PlayerX, PlayerZ));
     }
 
     [Given("the player stands on the tile of the connection to Route 201")]

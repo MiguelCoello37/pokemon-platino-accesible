@@ -3,8 +3,11 @@ using System.Linq;
 
 namespace AccessiblePlatinum.Core;
 
+/// <summary>Where a walker is: its tile and, where a bridge crosses it, whether up on the bridge or underneath.</summary>
+internal readonly record struct Spot(Tile Tile, bool OnBridge);
+
 /// <summary>
-/// The walls and water of the map matrix the player is on: which steps the ground allows. Each cell's
+/// The walls, water and bridges of the map matrix the player is on: which steps the ground allows. Each cell's
 /// land is read once, and only when a step reaches it.
 /// </summary>
 internal sealed class Terrain
@@ -21,8 +24,14 @@ internal sealed class Terrain
     private static readonly HashSet<int> Water = new() { 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x19, 0x22, 0x2A, 0x50, 0x51, 0x52, 0x53 };
     private const int FirstLedge = 0x38;
     private const int LastLedge = 0x3B;
+
+    // A bridge's end takes the walker up on it, and the tiles after it keep them there until they step off
+    // (src/map_object_move.c, MapObject_DetermineElevatedBridgeStatus).
+    private const int BridgeEnd = 0x70;
+    private const int FirstBridge = 0x71;
     private const int FirstBikeBridge = 0x76;
-    private const int LastBikeBridge = 0x7D;
+    private const int LastBridge = 0x7D;
+    private static readonly HashSet<int> BridgesOverWater = new() { 0x73, 0x78, 0x7C };
     private const int Counter = 0x80;
 
     // The behaviours a step can't cross in a heading, whether it leaves their tile that way or enters it
@@ -58,27 +67,49 @@ internal sealed class Terrain
     public static Terrain? Of(OverworldView view, IRom rom, int landDataFile) =>
         view.ReadMatrixSize() is { } size ? new Terrain(view, rom, landDataFile, size.Width, size.Height) : null;
 
-    /// <summary>Whether the ground lets a step leave `from` in a heading.</summary>
-    public bool Allows(Tile from, Heading heading)
+    /// <summary>Where a step in a heading takes the walker; null when the ground doesn't let them take it.</summary>
+    public Spot? Step(Spot from, Heading heading)
     {
-        if (Read(from.Step(heading)) is not { } to || (to & BlockedBit) != 0)
+        var tile = from.Tile.Step(heading);
+        if (Read(tile) is not { } to || (to & BlockedBit) != 0 || !KeepsLevel(from, tile))
         {
-            return false;
+            return null;
         }
 
         var behaviour = to & BehaviourMask;
+        var onBridge = behaviour == BridgeEnd || (from.OnBridge && IsBridge(behaviour));
         if (Water.Contains(behaviour)
             || (behaviour >= FirstLedge && behaviour <= LastLedge)
-            || (behaviour >= FirstBikeBridge && behaviour <= LastBikeBridge)
-            || Blocking[heading.Opposite()].Contains(behaviour))
+            // A bike bridge is only passed under on foot, and under a bridge over water there is water.
+            || (onBridge && behaviour >= FirstBikeBridge && behaviour <= LastBridge)
+            || (!onBridge && BridgesOverWater.Contains(behaviour))
+            || Blocking[heading.Opposite()].Contains(behaviour)
+            || (Read(from.Tile) is { } left && Blocking[heading].Contains(left & BehaviourMask)))
         {
-            return false;
+            return null;
         }
 
-        return Read(from) is not { } left || !Blocking[heading].Contains(left & BehaviourMask);
+        return new Spot(tile, onBridge);
+    }
+
+    /// <summary>
+    /// Whether the next tile is at the walker's height: up on a bridge they only go along it or to an end,
+    /// and from underneath they never go up through an end.
+    /// </summary>
+    public bool KeepsLevel(Spot from, Tile next)
+    {
+        if (Read(from.Tile) is not { } left || !IsBridge(left & BehaviourMask) || Read(next) is not { } to)
+        {
+            return true;
+        }
+
+        var behaviour = to & BehaviourMask;
+        return from.OnBridge ? behaviour == BridgeEnd || IsBridge(behaviour) : behaviour != BridgeEnd;
     }
 
     public bool IsCounter(Tile tile) => Read(tile) is { } found && (found & BehaviourMask) == Counter;
+
+    private static bool IsBridge(int behaviour) => behaviour >= FirstBridge && behaviour <= LastBridge;
 
     // Null outside the matrix, in a cell with no land, and when the land can't be read.
     private ushort? Read(Tile tile)

@@ -16,44 +16,48 @@ internal static class WayFinder
 {
     /// <summary>
     /// `ends` gives, by tile, the headings in which the last step may enter it. The last step is taken
-    /// whatever the tile's terrain or what stands on it; every other step has to pass `canStep`, asked with
-    /// the tile left and the heading. Null when no end can be walked to; empty when `start` is an end.
+    /// whatever the tile's terrain or what stands on it, if `canEnd` lets it leave the spot before; every other
+    /// step is the one `step` takes from a spot in a heading, or none. Null when no end can be walked to; empty when `start` is an end.
     /// </summary>
-    public static IReadOnlyList<Stretch>? Find(Tile start, IReadOnlyDictionary<Tile, IReadOnlyCollection<Heading>> ends, Func<Tile, Heading, bool> canStep)
+    public static IReadOnlyList<Stretch>? Find(
+        Spot start,
+        IReadOnlyDictionary<Tile, IReadOnlyCollection<Heading>> ends,
+        Func<Spot, Heading, Spot?> step,
+        Func<Spot, Heading, bool> canEnd)
     {
-        if (ends.ContainsKey(start))
+        if (ends.ContainsKey(start.Tile))
         {
             return Array.Empty<Stretch>();
         }
 
         // The ways of one length, in the order that breaks their ties; each longer layer keeps that order.
         var layer = new List<Walk> { new(start, null, 0, null) };
-        var reached = new HashSet<Tile> { start };
+        var reached = new HashSet<Spot> { start };
         while (layer.Count > 0)
         {
             var longer = new List<Walk>();
-            var index = new Dictionary<(Tile, Heading), int>();
+            var index = new Dictionary<(Spot, Heading), int>();
             Walk? best = null;
             foreach (var walk in layer)
             {
                 foreach (var heading in Headings.All)
                 {
-                    var tile = walk.Tile.Step(heading);
+                    var tile = walk.Spot.Tile.Step(heading);
                     var turns = walk.Heading == heading ? walk.Stretches : walk.Stretches + 1;
-                    if (ends.TryGetValue(tile, out var entries) && entries.Contains(heading))
+                    if (ends.TryGetValue(tile, out var entries) && entries.Contains(heading) && canEnd(walk.Spot, heading))
                     {
                         if (best is null || turns < best.Stretches)
                         {
-                            best = new Walk(tile, heading, turns, walk);
+                            best = new Walk(new Spot(tile, walk.Spot.OnBridge), heading, turns, walk);
                         }
                     }
-                    else if (!reached.Contains(tile) && canStep(walk.Tile, heading))
+                    else if (step(walk.Spot, heading) is { } spot && !reached.Contains(spot))
                     {
                         // Arriving the same way, only the one with fewer stretches can end up shorter to say.
-                        var next = new Walk(tile, heading, turns, walk);
-                        if (!index.TryGetValue((tile, heading), out var at))
+                        var next = new Walk(spot, heading, turns, walk);
+                        if (!index.TryGetValue((spot, heading), out var at))
                         {
-                            index[(tile, heading)] = longer.Count;
+                            index[(spot, heading)] = longer.Count;
                             longer.Add(next);
                         }
                         else if (turns < longer[at].Stretches)
@@ -74,7 +78,7 @@ internal static class WayFinder
             for (var order = 0; order < layer.Count; order++)
             {
                 layer[order].Order = order;
-                reached.Add(layer[order].Tile);
+                reached.Add(layer[order].Spot);
             }
         }
 
@@ -101,15 +105,15 @@ internal static class WayFinder
 
     private sealed class Walk
     {
-        public Walk(Tile tile, Heading? heading, int stretches, Walk? before)
+        public Walk(Spot spot, Heading? heading, int stretches, Walk? before)
         {
-            Tile = tile;
+            Spot = spot;
             Heading = heading;
             Stretches = stretches;
             Before = before;
         }
 
-        public Tile Tile { get; }
+        public Spot Spot { get; }
 
         public Heading? Heading { get; }
 

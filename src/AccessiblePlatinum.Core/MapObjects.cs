@@ -29,6 +29,7 @@ internal static class MapObjects
     private const int ZOffset = 0x6C;
     private const uint InUseBit = 0x1;
     private const uint HiddenBit = 0x200;
+    private const uint OnBridgeBit = 0x10000000;
 
     /// <summary>The objects, in the order the game keeps them, the free ones too; null when they can't be read.</summary>
     public static IReadOnlyList<MapObjectRecord>? Read(IMemory memory, uint manager)
@@ -64,7 +65,8 @@ internal static class MapObjects
                 (int)LittleEndian.UInt32(bytes, GraphicsOffset),
                 (int)LittleEndian.UInt32(bytes, FacingOffset),
                 new Tile((int)LittleEndian.UInt32(bytes, InitialXOffset), (int)LittleEndian.UInt32(bytes, InitialZOffset)),
-                new Tile((int)LittleEndian.UInt32(bytes, XOffset), (int)LittleEndian.UInt32(bytes, ZOffset))));
+                new Tile((int)LittleEndian.UInt32(bytes, XOffset), (int)LittleEndian.UInt32(bytes, ZOffset)),
+                (status & OnBridgeBit) != 0));
         }
 
         return objects;

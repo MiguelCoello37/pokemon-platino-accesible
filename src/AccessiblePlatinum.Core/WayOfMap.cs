@@ -25,15 +25,19 @@ internal sealed class WayOfMap
     public bool TryFind(OverworldView view, IPointOfInterest point, out IReadOnlyList<Stretch>? way)
     {
         way = null;
-        if (Terrain.Of(view, _rom, _landDataFile) is not { } terrain || Blocked(view) is not { } blocked)
+        if (Terrain.Of(view, _rom, _landDataFile) is not { } terrain
+            || view.ReadMapObjects() is not { } objects
+            || Blocked(view, objects) is not { } blocked)
         {
             return false;
         }
 
+        var onBridge = objects.Any(each => each.InUse && each.LocalId == MapObjects.PlayerLocalId && each.OnBridge);
         way = WayFinder.Find(
-            view.Player,
+            new Spot(view.Player, onBridge),
             Ends(point, terrain),
-            (from, heading) => !blocked.Contains(from.Step(heading)) && terrain.Allows(from, heading));
+            (from, heading) => blocked.Contains(from.Tile.Step(heading)) ? null : terrain.Step(from, heading),
+            (from, heading) => terrain.KeepsLevel(from, from.Tile.Step(heading)));
         return !terrain.Unreadable;
     }
 
@@ -63,9 +67,9 @@ internal sealed class WayOfMap
     }
 
     // What stands on the map, and every door and access: a way goes through none but the one it goes to (D2, D5).
-    private static HashSet<Tile>? Blocked(OverworldView view)
+    private static HashSet<Tile>? Blocked(OverworldView view, IReadOnlyList<MapObjectRecord> objects)
     {
-        if (view.ReadMapObjects() is not { } objects || view.ReadDoors() is not { } doors)
+        if (view.ReadDoors() is not { } doors)
         {
             return null;
         }

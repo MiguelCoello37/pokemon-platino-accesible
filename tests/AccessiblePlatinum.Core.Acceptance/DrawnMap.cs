@@ -39,6 +39,9 @@ public sealed class DrawnMap
         ['M'] = Wall | 0x69,
         ['d'] = Wall | 0x69,
         ['='] = Wall | 0x80,
+        ['E'] = 0x70,
+        ['H'] = 0x71,
+        ['A'] = 0x71,
     };
 
     private static readonly Dictionary<char, string> Buildings = new()
@@ -96,13 +99,17 @@ public sealed class DrawnMap
 
         _rom.SetFile(LandDataFile, FakeRom.Archive(members));
 
-        var player = drawn.Where(each => each.Character == '@').Concat(drawn.Where(each => each.Character == 'C')).First();
+        var player = drawn.Where(each => each.Character is '@' or 'A').Concat(drawn.Where(each => each.Character == 'C')).First();
         var doors = drawn
             .Where(each => Buildings.ContainsKey(each.Character))
             .Select(each => new GameDoor(each.X, each.Z, GameDoors.Maps[Buildings[each.Character]].Number))
             .ToList();
         _places.Show(map, doors, player.X, player.Z);
         _places.SetMatrix(matrixSize, matrixSize, cells);
+        if (player.Character == 'A')
+        {
+            _places.PutOnBridge();
+        }
 
         foreach (var each in drawn)
         {

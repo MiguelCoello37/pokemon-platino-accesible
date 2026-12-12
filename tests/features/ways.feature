@@ -5,8 +5,8 @@ Feature: Ways
   door of the Pokémon Center, "M" the door of the Poké Mart, "d" the door of a
   house, "C" the tile of the connection to Route 201, "G" a girl looking down,
   "B" a Poké Ball, "T" a tree to cut, "R" a rock to break, "S" a rock to push, "~" water,
-  "N" the Pokémon Center's nurse, "=" a counter. Past the drawing there is no
-  map.
+  "N" the Pokémon Center's nurse, "=" a counter, "H" a bridge, "E" the end of a
+  bridge, "A" the player up on a bridge. Past the drawing there is no map.
 
   Background:
     Given the game's memory holds a ROM header with game code "CPUS" and revision 0
@@ -361,3 +361,42 @@ Feature: Ways
     And the player has selected the Pokémon Center
     When the player presses G
     Then the last thing the player hears is "No hay camino"
+
+  # ISSUE-05
+  Scenario: On a bridge, the way goes round to what is underneath
+    Given the map is:
+      """
+      ....
+      #E#.
+      BA..
+      #E#.
+      """
+    When the player presses G
+    Then the last thing the player hears is "2 arriba, 2 a la derecha, 2 abajo, 3 a la izquierda"
+
+  # ISSUE-05
+  Scenario: From under a bridge, the way never climbs onto it
+    Given the map is:
+      """
+      #D#
+      #E#
+      .H.
+      #@#
+      """
+    And the player has selected the Pokémon Center
+    When the player presses G
+    Then the last thing the player hears is "No hay camino"
+
+  # ISSUE-05
+  Scenario: A way crosses a bridge from its end
+    Given the map is:
+      """
+      D
+      E
+      H
+      E
+      @
+      """
+    And the player has selected the Pokémon Center
+    When the player presses G
+    Then the last thing the player hears is "4 arriba"

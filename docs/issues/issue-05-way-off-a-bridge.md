@@ -15,7 +15,26 @@ ground under the bridge, and the player can't step off the bridge's side.
 
 ## Root cause
 
-Written after diagnosis, before any fix.
+The way is worked out on flat ground. `Terrain.Allows` looks only at the walls, water, ledges and
+one-direction tiles of the ROM, and `WayFinder` searches tiles with no notion of which level the player is
+on. The tiles beside a bridge are open floor, of the ground underneath, so they are taken as one step away.
+
+How the game keeps the two levels apart (pret/pokeplatinum, commit `79f40c4`, `src/map_object_move.c`,
+`MapObject_DetermineElevatedBridgeStatus` and `MapObject_IsOnElevatedBridge`;
+`include/constants/field/map_tile_behaviors.h`):
+
+- Behaviour `0x70` is a bridge's end and `0x71`-`0x7D` are the bridge. Stepping on `0x70` puts the walker
+  up on the bridge, stepping off the bridge's tiles brings them down, and the player's map object keeps it
+  in bit 28 of its status.
+- Up on a bridge, the walker only goes along it or to an end; the sides are a change of height. Underneath,
+  it can't go up through an end, a bridge over water (`0x73`, `0x78`, `0x7C`) is water, and a bike bridge
+  is passed under.
+
+Reproduced from a copy of the save in slot 1, with the installed core on the dumped memory: J says
+"Poké Ball 2, 2 a la izquierda" and G "2 a la izquierda". The memory has the player at tile (206, 618),
+height 14, with bit 28 set, on behaviour `0x71`; the ball at (204, 618), height 10, on plain ground.
+
+ST-43's plan listed bridges as a risk (section 4) and said that none was traced.
 
 ## Workaround
 
