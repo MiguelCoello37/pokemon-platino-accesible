@@ -1,0 +1,16 @@
+# Stack
+
+[Docs](../index.md)
+
+Chosen by [decision 0001](../architecture/decisions/0001-stack.md); read it
+for the reasons and the alternatives.
+
+| Document | What it contains | When to read it |
+|---|---|---|
+| [overview.md](overview.md) | Platform, emulator, information source, speech, languages, and the layout of the repository. | Before planning or writing code. |
+| [build-and-test.md](build-and-test.md) | Building and testing in WSL, and the scenario tags. | Before building, testing or proposing gates. |
+| [ci.md](ci.md) | What continuous integration runs and what it doesn't. | When CI fails or a check is added to it. |
+| [tool.md](tool.md) | Installing BizHawk, building, installing and opening the tool, checking it by hand, rebuilding Tolk. | Before building or running the tool on Windows. |
+| [by-ear.md](by-ear.md) | What is heard in each part of the game and how to check it, one section per part. | When a story changes what is heard; read only that section. |
+| [launcher.md](launcher.md) | Building, running and checking the launcher. | When touching the launcher. |
+| [end-to-end.md](end-to-end.md) | Setting up and running the end-to-end suite, and how it hears the tool. | Before running or changing the end-to-end suite. |

@@ -21,7 +21,7 @@ public sealed class EndToEndSteps
         var (setup, missing) = LocalSetup.Read(root, Environment.GetEnvironmentVariable(LocalSetup.BizHawkVariable));
         if (setup is null)
         {
-            Assert.Fail("The end-to-end setup is incomplete (docs/stack.md says how to set it up):\n- " + string.Join("\n- ", missing));
+            Assert.Fail("The end-to-end setup is incomplete (docs/stack/end-to-end.md says how to set it up):\n- " + string.Join("\n- ", missing));
         }
 
         _setup = setup;

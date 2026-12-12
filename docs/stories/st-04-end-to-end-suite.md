@@ -27,7 +27,7 @@ Implements [decision 0001](../architecture/decisions/0001-stack.md), point 8
    ignored by git.
 4. Without that local configuration, the end-to-end run fails with a
    message saying what is missing, rather than skipping silently.
-5. [stack.md](../stack.md) says how to set up and run the suite.
+5. [stack.md](../stack/index.md) says how to set up and run the suite.
 
 ## Out of scope
 

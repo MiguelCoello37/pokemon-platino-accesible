@@ -17,7 +17,7 @@ param([string]$Checkout = (Split-Path $PSScriptRoot -Parent))
 $ErrorActionPreference = 'Continue'
 
 if (Get-Process EmuHawk -ErrorAction SilentlyContinue) { 'Close EmuHawk first: it locks the tool''s DLLs.'; exit 1 }
-if (-not $env:BIZHAWK_HOME) { 'BIZHAWK_HOME is unset: docs/stack.md says how to set it.'; exit 1 }
+if (-not $env:BIZHAWK_HOME) { 'BIZHAWK_HOME is unset: docs/stack/tool.md says how to set it.'; exit 1 }
 
 $localSetup = Join-Path $Checkout 'e2e.local.json'
 $gitFile = Join-Path $Checkout '.git'

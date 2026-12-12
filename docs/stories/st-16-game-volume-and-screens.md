@@ -29,7 +29,7 @@ same volume and screens, as the end-to-end suite does.
 3. The launcher keeps BizHawk's other settings.
 4. Only the game sounds lower: the speech is heard as loud as before, through
    NVDA and through SAPI.
-5. [stack.md](../stack.md) says how BizHawk starts, in the suite and in the
+5. [stack.md](../stack/index.md) says how BizHawk starts, in the suite and in the
    launcher.
 
 ## Out of scope

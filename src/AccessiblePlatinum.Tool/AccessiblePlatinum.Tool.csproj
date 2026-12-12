@@ -32,7 +32,7 @@
 
   <Target Name="RequireBizHawkHome" BeforeTargets="ResolveAssemblyReferences">
     <Error Condition="'$(BIZHAWK_HOME)' == '' Or !Exists('$(BizHawkHome)EmuHawk.exe')"
-           Text="Set BIZHAWK_HOME to the folder of BizHawk 2.11.1 (the one holding EmuHawk.exe). See docs/stack.md." />
+           Text="Set BIZHAWK_HOME to the folder of BizHawk 2.11.1 (the one holding EmuHawk.exe). See docs/stack/tool.md." />
   </Target>
 
   <!-- Installs the tool into BizHawk: the tool, the core and Tolk's DLLs go to ExternalTools/. -->

@@ -18,7 +18,7 @@ Implements [decision 0001](../architecture/decisions/0001-stack.md), points
 
 1. A BizHawk external tool project builds on Windows against BizHawk
    2.11.1, targeting the framework its external tools require; that
-   framework is written in [stack.md](../stack.md).
+   framework is written in [stack.md](../stack/index.md).
 2. Opened by hand from BizHawk's External Tools menu with a ROM running,
    the tool reads one byte from a memory domain and, only if the read
    succeeds, says that it is ready.
@@ -31,7 +31,7 @@ Implements [decision 0001](../architecture/decisions/0001-stack.md), points
 6. The tool's own messages come from a localizable string table, in the
    Windows display language when a translation exists, otherwise in
    English; Spanish and English are provided.
-7. [stack.md](../stack.md) says how a developer installs BizHawk 2.11.1 and
+7. [stack.md](../stack/index.md) says how a developer installs BizHawk 2.11.1 and
    opens the tool in it.
 
 ## Out of scope

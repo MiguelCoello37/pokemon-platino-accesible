@@ -16,5 +16,38 @@
         "repo": "rai22474/sanchin"
       }
     }
-  }
+  },
+  "permissions": {
+    "deny": [
+      "mcp__claude-artifacts__*",
+      "mcp__Claude_Browser__*",
+      "mcp__claude-in-chrome__*",
+      "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c__*",
+      "mcp__mcp-registry__*",
+      "mcp__scheduled-tasks__*",
+      "mcp__claude-code-remote__*",
+      "mcp__terminal__*",
+      "mcp__ccd_connectors__*",
+      "mcp__ccd_directory__*",
+      "mcp__ccd_host__*",
+      "mcp__ccd_pr__*",
+      "mcp__ccd_settings__*",
+      "mcp__ccd_sidebar__*",
+      "mcp__ccd_view__*",
+      "mcp__ccd_window__*",
+      "CronCreate",
+      "CronDelete",
+      "CronList",
+      "DesignSync",
+      "NotebookEdit",
+      "PushNotification",
+      "RemoteTrigger",
+      "ReportFindings",
+      "ScheduleWakeup",
+      "SendUserFile",
+      "SuggestPluginInstall",
+      "SuggestSkills"
+    ]
+  },
+  "disableBundledSkills": true
 }

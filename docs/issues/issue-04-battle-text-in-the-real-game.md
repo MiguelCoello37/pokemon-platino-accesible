@@ -26,7 +26,7 @@ Two causes, neither a defect in the code of [ST-22](../stories/st-22-battle-text
    `AccessiblePlatinum\Tool` and in BizHawk's `ExternalTools` dated from 09:43,
    and the story was merged after. Building the core, the tool or the launcher
    in WSL doesn't update them; the Windows build of the launcher does
-   ([stack](../stack.md), "Build and install the tool"). With the tool rebuilt
+   ([the tool on Windows](../stack/tool.md), "Build and install the tool"). With the tool rebuilt
    from `main`, the real game says "¿Qué debería hacer TURTWIG?" once the menu
    opens, and T repeats it (checked running BizHawk with the tool and recording
    what it said).

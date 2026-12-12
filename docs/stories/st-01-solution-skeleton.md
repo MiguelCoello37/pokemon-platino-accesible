@@ -33,7 +33,7 @@ Implements [decision 0001](../architecture/decisions/0001-stack.md), points 7, 8
 6. `.claude/sanchin.yaml` names the components, scenario globs,
    code reference globs, acceptance command and gates, and
    `scripts/sanchin check` validates the project with no errors.
-7. [stack.md](../stack.md) lists what decision 0001 chose, and how to build
+7. [stack.md](../stack/index.md) lists what decision 0001 chose, and how to build
    and test in WSL.
 
 ## Out of scope

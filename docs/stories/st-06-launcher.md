@@ -33,7 +33,7 @@ ST-02.
    alternative, and decision 0001 gets a dated revision saying which.
 6. The launcher's messages follow the same language rule as the tool's
    (ST-02, criterion 6).
-7. [stack.md](../stack.md) says where the player puts BizHawk and how to
+7. [stack.md](../stack/index.md) says where the player puts BizHawk and how to
    run the launcher.
 
 ## Out of scope

@@ -10,7 +10,7 @@ No code yet: the repository holds only docs, `scripts/sanchin` and the
 adapter. The adapter's code-related fields are placeholders
 (`.claude/sanchin.yaml:5-8` says so): `components: [app]`,
 `code_reference_globs: ['src/**/*']`, `gates: []`, no `acceptance`.
-[stack.md](../../stack.md) still reads "Not decided yet".
+[stack.md](../../stack/index.md) still reads "Not decided yet".
 
 Environment facts, checked on 2026-12-06:
 
@@ -124,7 +124,7 @@ The constitution has no rules yet ([architecture/index.md](../../architecture/in
   `{name: format, run: 'dotnet format --verify-no-changes', level: pre-commit}`
   and `{name: test, run: 'dotnet test', level: pre-push, timeout: 600}`;
   `scripts/sanchin trust`, then `scripts/sanchin check` green.
-- [x] 7 — [stack.md](../../stack.md): what decision 0001 chose, the layout,
+- [x] 7 — [stack.md](../../stack/index.md): what decision 0001 chose, the layout,
   the tags and the variable, and how to build and test in WSL.
 
 ## 7. Open questions

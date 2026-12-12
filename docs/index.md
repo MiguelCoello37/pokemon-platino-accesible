@@ -6,7 +6,7 @@ took it.
 | Document | What it contains | When to read it |
 |---|---|---|
 | [vision.md](vision.md) | Mission, users, the incremental path and the design principles. | Before writing or judging any story; when unsure whether a feature fits. |
-| [stack.md](stack.md) | Languages, emulator, speech output, test runner, layout, and how to build and test. | Before planning or writing code; when proposing gates. |
+| [stack/index.md](stack/index.md) | Languages, emulator, speech output, test runner, layout, and how to build and test. | Before planning or writing code; when proposing gates. |
 | [glossary/index.md](glossary/index.md) | Domain terms and the synonyms to avoid. | When naming anything in a story, plan or code. |
 | [architecture/index.md](architecture/index.md) | The constitution: decision records, standards and design smells. | When planning a story or reviewing code against the rules in force. |
 | [stories/index.md](stories/index.md) | The stories catalog. | When looking for what to build, or what was built. |

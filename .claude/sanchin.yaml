@@ -1,6 +1,6 @@
 # Sanchin adapter for pokemon-platino-accesible.
 # Full reference: docs/adapter.md in the sanchin package.
-# Stack: decision 0001 (docs/stack.md). Components are the projects under
+# Stack: decision 0001 (docs/stack/). Components are the projects under
 # src/: AccessiblePlatinum.Core, .Tool and .Launcher.
 version: 1
 language: en
@@ -11,7 +11,7 @@ merge: local
 
 base_docs:
   mission_vision: docs/vision.md
-  stack: docs/stack.md
+  stack: docs/stack/
   constitution: docs/architecture/index.md
   glossary: docs/glossary/
   decisions: docs/architecture/decisions/

@@ -25,7 +25,7 @@ Depends on ST-01.
    or skipped, it is green. (no scenario: checked by pushing a branch with
    a deliberately failing scenario, then removing it)
 4. The workflow needs no ROM, save state or Windows-only component.
-5. [stack.md](../stack.md) says what CI runs and what it doesn't.
+5. [stack.md](../stack/index.md) says what CI runs and what it doesn't.
 
 ## Out of scope
 

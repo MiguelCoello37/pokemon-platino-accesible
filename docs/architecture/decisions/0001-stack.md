@@ -7,7 +7,7 @@
 ## Context
 
 The project needs a stack before its first story can be planned
-([stack.md](../../stack.md)). The constraints come from the
+([stack.md](../../stack/index.md)). The constraints come from the
 [vision](../../vision.md#design-principles):
 
 - *"The original ROM stays intact. The project never modifies or
