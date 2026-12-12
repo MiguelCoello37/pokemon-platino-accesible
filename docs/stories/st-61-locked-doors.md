@@ -1,6 +1,7 @@
 ---
 id: ST-61
-state: in progress
+state: implemented
+date: 2026-12-12
 scenarios: tests/features/places.feature, tests/features/ways.feature
 plan: docs/plans/core/st-61-locked-doors.md
 ---

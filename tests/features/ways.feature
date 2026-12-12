@@ -253,7 +253,6 @@ Feature: Ways
       | the Bag  |
 
   # ST-61: AC 2
-  @pending
   Scenario: G says the way to a locked door
     Given the player is 3 steps below the locked door of the Valley Windworks
     And the player has pressed L

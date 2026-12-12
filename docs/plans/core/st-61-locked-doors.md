@@ -77,9 +77,9 @@
 
 ## 6. Steps
 
-- [ ] `LockedDoors`, its use in `ReadDoors` and the entries dropped from `ClosedDoors`, with the
+- [x] `LockedDoors`, its use in `ReadDoors` and the entries dropped from `ClosedDoors`, with the
   unit test and the three scenarios no longer `@pending`.
-- [ ] Criterion 4: the new build in the player's install, checked by ear in front of the Valley
+- [x] Criterion 4: the new build in the player's install, checked by ear in front of the Valley
   Windworks.
 
 ## 7. Open questions
@@ -103,6 +103,8 @@ None.
 - The step "below the locked door" draws open ground between the player and the door, so that G
   has a way to find.
 - The end-to-end suite passed on this branch (21 of 21).
+- Criterion 4 was confirmed by the user with their Spanish Platinum: the windworks was found and
+  entered.
 
 ## 10. Review
 
@@ -121,3 +123,9 @@ change being one table and one call. No findings.
   index.
 
 ### Delivery
+
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: none.
+- Gates: `scripts/check --no-pending`, `scripts\windows-checks.ps1`.
+- Friction: the new DLLs are copied by hand into the player's install for the check by ear.
