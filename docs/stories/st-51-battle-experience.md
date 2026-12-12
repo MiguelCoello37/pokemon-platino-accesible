@@ -56,7 +56,7 @@ screen shows, as H does with the opposing Pokémon's HP bar.
 ## Scenario delta
 
 - + tests/features/battle-experience.feature: The experience bar is heard as a percentage
-- + tests/features/battle-experience.feature: The percentage is the bar's whole, rounded
+- + tests/features/battle-experience.feature: The percentage is the bar's, rounded to the nearest whole number
 - + tests/features/battle-experience.feature: A nickname is heard instead of the species
 - + tests/features/battle-experience.feature: The experience heard is the one on screen, not the one a battle will give
 - + tests/features/battle-experience.feature: The experience is heard as it is after the game shows it
