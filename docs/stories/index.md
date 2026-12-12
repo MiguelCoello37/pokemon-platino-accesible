@@ -35,6 +35,12 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-35](st-35-people.md) — Find the people of the map with J and L | functional | in progress |
 | [ST-36](st-36-map-items.md) — Find the Poké Balls on the ground of the map with J and L | functional | implemented |
 | [ST-37](st-37-obstacles.md) — Find the trees to cut and the rocks of the map with J and L | functional | implemented |
+| [ST-52](st-52-party-screen.md) — Hear the Pokémon of the team screen | functional | pending |
+| [ST-53](st-53-party-pokemon-menu.md) — Hear the menu of a Pokémon of the team, and change their order | functional | pending |
+| [ST-54](st-54-summary-info.md) — Hear the information page of a Pokémon's data | functional | pending |
+| [ST-55](st-55-summary-memo.md) — Hear the trainer's notes of a Pokémon | functional | pending |
+| [ST-56](st-56-summary-skills.md) — Hear the stats and the ability of a Pokémon | functional | pending |
+| [ST-57](st-57-summary-moves.md) — Hear the moves of a Pokémon in its data | functional | pending |
 | [ST-38](st-38-signs.md) — Find the signs and mailboxes of the map with J and L | functional | ready |
 | [ST-39](st-39-berry-patches.md) — Find the berry patches of the map with J and L, and hear how they are | functional | ready |
 | [ST-40](st-40-furnishings.md) — Find the PC, the TV and the furniture of the map with J and L | functional | ready |
@@ -48,6 +54,9 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-48](st-48-shop-items.md) — Hear a shop's menu and the items on sale | functional | implemented |
 | [ST-49](st-49-shop-buy.md) — Buy in a shop, hearing how many and for how much | functional | ready |
 | [ST-50](st-50-shop-sell.md) — Sell to a shop from the Bag | functional | ready |
+| [ST-58](st-58-summary-condition.md) — Hear the contest condition of a Pokémon | functional | pending |
+| [ST-59](st-59-summary-contest-moves.md) — Hear the contest moves of a Pokémon | functional | pending |
+| [ST-60](st-60-summary-ribbons.md) — Hear the ribbons of a Pokémon | functional | pending |
 | [ST-51](st-51-battle-experience.md) — Hear how much experience my Pokémon has toward its next level | functional | in progress |
 | [ST-11](st-11-boy-or-girl.md) — Hear whether the boy or the girl is selected | functional | pending |
 | [ST-12](st-12-write-a-name.md) — Write a name on the game's keyboard | functional | pending |

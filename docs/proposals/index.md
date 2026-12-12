@@ -15,3 +15,8 @@ a story through the product owner.
 | The menu of an item in the Bag (use, give, trash, assign), with what the game says and asks after it. The user wants it right after ST-27. | [ST-27](../stories/st-27-bag-items.md) |
 | Moving an item of the Bag to another position with Select. | [ST-27](../stories/st-27-bag-items.md) |
 | The shops of seals, of Underground goods, of accessories and the exchange of Battle Points. | [ST-48](../stories/st-48-shop-items.md) |
+| The team screen in a battle, to change Pokémon, and the data opened from there. | [ST-52](../stories/st-52-party-screen.md) |
+| The team screen when using, giving or teaching something from the Bag. | [ST-52](../stories/st-52-party-screen.md) |
+| The data of a Pokémon opened from the PC. | [ST-54](../stories/st-54-summary-info.md) |
+| Choosing which move to forget to learn another. | [ST-57](../stories/st-57-summary-moves.md) |
+| Feeding Poffins, which shows how the condition changes. | [ST-58](../stories/st-58-summary-condition.md) |

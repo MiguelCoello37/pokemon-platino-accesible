@@ -1,0 +1,48 @@
+---
+id: ST-55
+state: pending
+scenarios: tests/features/summary.feature
+---
+# ST-55 — Hear the trainer's notes of a Pokémon
+
+[Docs](../index.md) · [Stories](index.md)
+
+As a player, I want to hear the trainer's notes of a Pokémon and how my egg is doing, so that I know its nature, where it comes from and what an egg says.
+
+Depends on ST-54.
+
+The second page of the data writes, in sentences, the nature, when and where the
+Pokémon was met and at what level, its characteristic and the flavour it likes.
+An egg only has this page and the one that leaves: it writes when and where it
+was got and how close it seems to hatching.
+
+## Gherkin
+
+- [tests/features/summary.feature](../../tests/features/summary.feature)
+
+## Acceptance criteria
+
+1. The page is heard with its title, the data beside it and every sentence the
+   game writes, in its order.
+2. J, K and L go through it sentence by sentence; T says the whole page.
+3. An egg is heard as "Huevo" with the sentences of the page. The data beside
+   it that the screen doesn't show, such as level and gender, aren't said.
+4. (no scenario: checked by ear, the game's text can't enter the repository) With the player's Spanish Platinum, the notes of a Pokémon and of an egg, if the player has one, are heard.
+
+## Scenario delta
+
+- + tests/features/summary.feature: The trainer's notes are heard sentence by sentence
+- + tests/features/summary.feature: J, K and L go through the sentences of the notes
+- + tests/features/summary.feature: An egg is heard with its notes and no level
+
+## Out of scope
+
+- How many steps are left to hatch: the game never shows them.
+
+## Retro
+
+- Corrections: none; the sentences are the game's own.
+- Repeated questions: none.
+- Escaped: none.
+- Gates: `scripts/sanchin check`.
+- Friction: none.
