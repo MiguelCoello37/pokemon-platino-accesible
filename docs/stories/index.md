@@ -52,7 +52,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-44](st-44-way-down-ledges.md) — The way G says jumps down ledges, and says when | functional | ready |
 | [ST-45](st-45-way-through-obstacles.md) — The way G says cuts trees and breaks rocks, and says when | functional | ready |
 | [ST-48](st-48-shop-items.md) — Hear a shop's menu and the items on sale | functional | implemented |
-| [ST-49](st-49-shop-buy.md) — Buy in a shop, hearing how many and for how much | functional | ready |
+| [ST-49](st-49-shop-buy.md) — Buy in a shop, hearing how many and for how much | functional | planned |
 | [ST-50](st-50-shop-sell.md) — Sell to a shop from the Bag | functional | ready |
 | [ST-58](st-58-summary-condition.md) — Hear the contest condition of a Pokémon | functional | ready |
 | [ST-59](st-59-summary-contest-moves.md) — Hear the contest moves of a Pokémon | functional | ready |

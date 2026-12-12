@@ -1,7 +1,6 @@
 ---
 id: ST-49
-state: ready
-holder: tech-lead
+state: planned
 scenarios: tests/features/shop.feature
 plan: docs/plans/core/st-49-shop-buy.md
 ---
