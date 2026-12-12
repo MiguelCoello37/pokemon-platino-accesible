@@ -1,6 +1,6 @@
 ---
 id: ST-54
-state: pending
+state: ready
 scenarios: tests/features/summary.feature
 ---
 # ST-54 — Hear the information page of a Pokémon's data
