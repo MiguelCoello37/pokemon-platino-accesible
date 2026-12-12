@@ -7,7 +7,7 @@ internal sealed class BattlePokemonView
         BattleSide side,
         ushort[] name,
         int level,
-        BoxGender gender,
+        PokemonGender gender,
         int filledPixels,
         int hp,
         int maximumHp,
@@ -34,7 +34,7 @@ internal sealed class BattlePokemonView
 
     public int Level { get; }
 
-    public BoxGender Gender { get; }
+    public PokemonGender Gender { get; }
 
     /// <summary>The HP bar's filled pixels, from 0 to <see cref="HpBar.Pixels"/>.</summary>
     public int FilledPixels { get; }
@@ -51,14 +51,6 @@ internal sealed class BattlePokemonView
 
     /// <summary>The experience bar's filled steps, from 0 to <see cref="ExperienceBar.Steps"/>; null where the game shows no bar.</summary>
     public int? ExperienceSteps { get; }
-}
-
-/// <summary>The gender a box shows, numbered as the game keeps it.</summary>
-internal enum BoxGender
-{
-    Male = 0,
-    Female = 1,
-    None = 2,
 }
 
 /// <summary>The status condition a box shows, numbered as the game keeps it; badly poisoned is poisoned.</summary>

@@ -145,7 +145,7 @@ internal static class BattlePokemon
                 side,
                 name,
                 box[LevelOffset],
-                Enum.IsDefined(typeof(BoxGender), (int)box[GenderOffset]) ? (BoxGender)box[GenderOffset] : BoxGender.None,
+                Enum.IsDefined(typeof(PokemonGender), (int)box[GenderOffset]) ? (PokemonGender)box[GenderOffset] : PokemonGender.None,
                 HpBar.FilledPixels(box[StateOffset], hp, maximum, damage, hpDrawn),
                 HpNumber.Shown(hp, maximum, damage, hpDrawn),
                 maximum,

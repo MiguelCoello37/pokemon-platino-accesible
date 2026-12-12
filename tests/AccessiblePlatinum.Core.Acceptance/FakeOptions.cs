@@ -20,21 +20,25 @@ public static class FakeOptions
     {
         for (var i = 0; i < options.Count; i++)
         {
-            var characters = TextBoxGame.Page(options[i]);
-            var text = memory.Allocate(TextHeaderLength + (2 * ((uint)characters.Count + 1)));
-            memory.WriteUInt32(address + (8 * (uint)i), text);
+            memory.WriteUInt32(address + (8 * (uint)i), WriteText(memory, options[i]));
             memory.WriteUInt32(address + (8 * (uint)i) + 4, (uint)(i + 1));
-
-            memory.WriteUInt16(text + 0, 64);
-            memory.WriteUInt16(text + 2, (ushort)characters.Count);
-            memory.WriteUInt16(text + 4, Integrity1);
-            memory.WriteUInt16(text + 6, Integrity2);
-            for (var c = 0; c < characters.Count; c++)
-            {
-                memory.WriteUInt16(text + 8 + (2 * (uint)c), characters[c]);
-            }
-
-            memory.WriteUInt16(text + 8 + (2 * (uint)characters.Count), Terminator);
         }
+    }
+    /// <summary>A String with a text, in a block of its own.</summary>
+    public static uint WriteText(FakeMemory memory, string value)
+    {
+        var characters = TextBoxGame.Page(value);
+        var text = memory.Allocate(TextHeaderLength + (2 * ((uint)characters.Count + 1)));
+        memory.WriteUInt16(text + 0, 64);
+        memory.WriteUInt16(text + 2, (ushort)characters.Count);
+        memory.WriteUInt16(text + 4, Integrity1);
+        memory.WriteUInt16(text + 6, Integrity2);
+        for (var c = 0; c < characters.Count; c++)
+        {
+            memory.WriteUInt16(text + 8 + (2 * (uint)c), characters[c]);
+        }
+
+        memory.WriteUInt16(text + 8 + (2 * (uint)characters.Count), Terminator);
+        return text;
     }
 }

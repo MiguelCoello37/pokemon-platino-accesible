@@ -7,6 +7,7 @@ namespace AccessiblePlatinum.Core;
 internal sealed class GameSpeech
 {
     private readonly NewPresses _presses;
+    private readonly PartySpeech _party;
     private readonly StartMenuSpeech _startMenu;
     private readonly MovesMenuSpeech _movesMenu;
     private readonly ActionsMenuSpeech _actionsMenu;
@@ -41,6 +42,7 @@ internal sealed class GameSpeech
         _player = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Player);
         _experience = new ExperienceSpeech(memory, addresses, speech, language);
         _presses = new NewPresses(memory, addresses);
+        _party = new PartySpeech(memory, addresses, new PartySentence(words, version.Rom.PartyTexts, language), speech);
         _startMenu = new StartMenuSpeech(memory, addresses, speech, language);
         _textBoxes = new TextBoxSpeech(memory, addresses, speech);
         _question = new BattleQuestion(memory, addresses, _textBoxes);
@@ -53,7 +55,7 @@ internal sealed class GameSpeech
     }
 
     /// <summary>
-    /// Looks at the game after a frame and says what started: the start menu and
+    /// Looks at the game after a frame and says what started: the team screen, the start menu and
     /// the battle's menus before the text boxes, so stopping an option never cuts the
     /// page that follows it, and the battle's question before its option; the text boxes before
     /// the lists, so a question goes before its option;
@@ -69,7 +71,9 @@ internal sealed class GameSpeech
 
         var pressed = _presses.AfterFrame();
         var meaning = _battlePresses.AfterFrame(pressed);
-        var spoken = _startMenu.AfterFrame();
+        // Before the start menu: closing the team screen never cuts the option that follows (plan core/st-52, D3).
+        var spoken = _party.AfterFrame();
+        spoken &= _startMenu.AfterFrame();
         spoken &= _movesMenu.AfterFrame();
         // Before the actions menu: the question goes before its option (plan core/st-22, section 2).
         spoken &= _question.AfterFrame();
@@ -92,7 +96,7 @@ internal sealed class GameSpeech
     }
 
     /// <summary>
-    /// Says again what is on screen: with the start menu, its option alone,
+    /// Says again what is on screen: with the team screen, its selected entry (ST-52); with the start menu, its option alone,
     /// interrupting, even over a page left under it (plan core/st-17, D3); otherwise
     /// the page, interrupting, then the selected option and the prompt; with the Bag's list, the description of
     /// its selected entry, interrupting (ST-27); with a shop's list of items on sale, the
@@ -101,6 +105,11 @@ internal sealed class GameSpeech
     /// </summary>
     public bool Repeat()
     {
+        if (_party.OnScreen)
+        {
+            return _party.Repeat();
+        }
+
         // With the Bag's list on screen, only the description of its selected entry (plan core/st-27, section 2).
         if (_bag.OnScreen)
         {

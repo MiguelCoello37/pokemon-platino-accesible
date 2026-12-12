@@ -167,4 +167,8 @@ public enum MessageId
     /// <summary>Arguments: the percentage of the experience bar.</summary>
     ExperiencePercent,
     MaximumLevel,
+
+    Fainted,
+    HoldsItem,
+    Egg,
 }

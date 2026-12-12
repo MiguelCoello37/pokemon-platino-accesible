@@ -26,7 +26,7 @@ create its file and add its row here.
 | [opposing Pokémon](opposing-pokemon.md) | A Pokémon fighting against the player in a battle, wild or a trainer's; its HP are shown as a bar, never in numbers. | rival's Pokémon, enemy, foe |
 | [player's side](players-side.md) | The Pokémon fighting for the player in a battle: the player's own, and in some double battles a partner's; their HP are shown in numbers. | ally, team, our side |
 | [battle box](battle-box.md) | The box next to each Pokémon in battle on the top screen: name, level, gender, HP, status condition, caught mark. | healthbox, HUD, panel |
-| [status condition](status-condition.md) | Asleep, poisoned, burned, frozen or paralyzed, as a battle box shows it. | status effect, ailment |
+| [status condition](status-condition.md) | Asleep, poisoned, burned, frozen or paralyzed, as a battle box or the team screen shows it; there, fainted too. | status effect, ailment |
 | [experience bar](experience-bar.md) | The bar under the player's Pokémon's HP in a single battle: how much experience it has toward its next level, without numbers. | experience gauge, XP bar |
 | [party gauge](party-gauge.md) | The row of six Poké Balls shown for a side in a battle against a trainer: empty, standing, with a status condition or fainted. | party balls, ball counter, party indicator |
 | [trainer card](trainer-card.md) | The card with the player's data, a start menu option the game shows only as the player's name; heard as "Lucas, ficha de entrenador". | player card, ID card, profile |

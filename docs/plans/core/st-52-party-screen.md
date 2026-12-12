@@ -96,8 +96,8 @@ each Pokémon, the button, T, and leaving (the start menu's option is heard agai
 
 ## 6. Steps
 
-- [ ] 1 — `PartyGame` and `PartySteps`; ST-52's scenarios run and are red because nothing of the screen is heard.
-- [ ] 2 — `PokemonHeading` and `PokemonGender`, with the battle's tests green.
+- [x] 1 — `PartyGame` and `PartySteps`; ST-52's scenarios run and are red because nothing of the screen is heard.
+- [x] 2 — `PokemonHeading` and `PokemonGender`, with the battle's tests green.
 - [ ] 3 — `PartyScreen` and its views, the messages, `PartySentence`, `PartySpeech` and `GameSpeech`: every ST-52
   scenario green, without `@pending`.
 - [ ] 4 — `PartyTests`, `stack.md` (the check of §5), the glossary's "status condition" (the team screen shows it, and
@@ -118,6 +118,11 @@ None.
 - **D3** — The team screen's speech runs before the start menu's: its silence comes first.
 
 ## 9. Implementation
+
+- The bank and the button's entry are a `PartyTexts` in `RomTable`, as the battle's and the items' words are, instead
+  of a lone `PartyMenuBank`: the entry's number needed a place in the version's table too (magic-address).
+- `NameOf` moved with the heading to `PokemonHeading`; the experience bar uses it from there.
+- The glossary already had "team screen"; only "status condition" changed.
 
 ## 10. Review
 

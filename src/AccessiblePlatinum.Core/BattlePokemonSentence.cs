@@ -20,27 +20,12 @@ internal sealed class BattlePokemonSentence
     /// <summary>The whole sentence; null when the name says nothing.</summary>
     public string? Of(BattlePokemonView pokemon)
     {
-        var name = pokemon.Name;
-        var gender = pokemon.Gender;
-
-        // A box with no gender of its own shows the one in the name, as with a Nidoran without a nickname (plan core/st-24, D2).
-        if (gender == BoxGender.None && name.Length > 0 && name[name.Length - 1] is CharCodes.Male or CharCodes.Female)
-        {
-            gender = name[name.Length - 1] == CharCodes.Male ? BoxGender.Male : BoxGender.Female;
-            name = name.Take(name.Length - 1).ToArray();
-        }
-
-        if (NameOf(name) is not { } spoken)
+        if (PokemonHeading.Of(pokemon.Name, pokemon.Level, pokemon.Gender, _language) is not { } heading)
         {
             return null;
         }
 
-        var parts = new List<string> { spoken, Messages.Text(MessageId.Level, _language, pokemon.Level) };
-        if (gender != BoxGender.None)
-        {
-            parts.Add(Messages.Text(gender == BoxGender.Male ? MessageId.Male : MessageId.Female, _language));
-        }
-
+        var parts = new List<string> { heading };
         parts.Add(pokemon.Side == BattleSide.Player
             ? Messages.Text(MessageId.HpOf, _language, pokemon.Hp, pokemon.MaximumHp)
             : Messages.Text(MessageId.Percent, _language, Gauge.Percent(pokemon.FilledPixels, HpBar.Pixels)));
@@ -55,13 +40,6 @@ internal sealed class BattlePokemonSentence
         }
 
         return parts.Aggregate((first, second) => Messages.Text(MessageId.Joined, _language, first, second));
-    }
-
-    /// <summary>The name as the box shows it, gender symbol and all; null when it says nothing.</summary>
-    public static string? NameOf(ushort[] name)
-    {
-        var spoken = GameText.Speech(name, 0, name.Length).Trim();
-        return spoken.Length == 0 ? null : spoken;
     }
 
     private static MessageId? Condition(BoxCondition condition) => condition switch

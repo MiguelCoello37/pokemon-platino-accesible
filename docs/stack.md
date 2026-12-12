@@ -190,6 +190,16 @@ Since ST-17 the selected option of the [start menu](glossary/start-menu.md) is h
 
 The end-to-end suite has no scenario for it: it presses no keys.
 
+### Hear the team screen
+
+Since ST-52 each Pokémon of the [team screen](glossary/team-screen.md) is heard. From the launcher, with NVDA, from a save state with the team screen open or with the start menu's "Pokémon":
+
+1. Open the screen: the selected Pokémon, with its level, gender, HP, condition, whether it holds an item and its position, once.
+2. Move over the team: only the new Pokémon, interrupting. Its data match the screen's.
+3. Down to the button that leaves: the word it shows, with no position.
+4. T: the selected entry again, interrupting.
+5. Leave: nothing of the screen is heard any more, and the start menu's option is heard again.
+
 ### Hear the Yes/No of saving and of conversations
 
 Since ST-18 the selected answer of the overworld's Yes/No is heard after the question, with its position, as in Rowan's [option lists](glossary/option-list.md); answering stops it. From the launcher, with NVDA. Saving replaces the saved game: first copy `NDS/SaveRAM` from the launcher's BizHawk folder, and put it back with BizHawk closed at the end. The save state in slot 3 (F3) is in Twinleaf Town and holds no saved game: its first save asks once, the second asks twice. BizHawk's default key for the game's X is S; A is X, and B is Z:

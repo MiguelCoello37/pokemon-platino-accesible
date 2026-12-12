@@ -33,7 +33,7 @@ internal sealed class ExperienceSpeech
             return Say(Messages.Text(MessageId.NotNow, _language));
         }
 
-        if (BattlePokemonSentence.NameOf(pokemon[0].Name) is not { } name)
+        if (PokemonHeading.NameOf(pokemon[0].Name) is not { } name)
         {
             return Say(Messages.Text(MessageId.MemoryUnreadable, _language));
         }
