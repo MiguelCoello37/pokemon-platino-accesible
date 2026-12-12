@@ -1,6 +1,6 @@
 ---
 id: ST-59
-state: pending
+state: ready
 scenarios: tests/features/contest-data.feature
 ---
 # ST-59 — Hear the contest moves of a Pokémon
