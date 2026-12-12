@@ -252,6 +252,14 @@ Feature: Ways
       | a battle |
       | the Bag  |
 
+  # ST-61: AC 2
+  @pending
+  Scenario: G says the way to a locked door
+    Given the player is 3 steps below the locked door of the Valley Windworks
+    And the player has pressed L
+    When the player presses G
+    Then the last thing the player hears is "3 arriba"
+
   # ST-44: AC 1
   @pending
   Scenario: The way jumps down a ledge and says where

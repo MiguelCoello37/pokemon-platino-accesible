@@ -244,6 +244,28 @@ Feature: Places
     Then the player has heard a place whose name starts with "Centro Pokémon"
     And the player hasn't heard a place at the doors of the two unused houses
 
+  # ST-61: AC 1
+  @pending
+  Scenario Outline: A building with a locked door is a place
+    Given the player is 1 step below the locked door of <building>
+    When the player presses L
+    Then the last thing the player hears is "<heard>"
+
+    Examples:
+      | building                               | heard                   |
+      | the Valley Windworks                   | Valle Eólico, 1 arriba  |
+      | the inn of Canalave City               | Taberna Bahía, 1 arriba |
+      | the battleground of the Survival Area  | Café Revancha, 1 arriba |
+
+  # ST-61: AC 3
+  @pending
+  Scenario: A door that is opened stays the same place
+    Given the player is 1 step below the locked door of the Valley Windworks
+    And the player has pressed L
+    When the door is opened
+    And the player presses K
+    Then the player has heard "Valle Eólico, 1 arriba" twice
+
   # ST-19: AC 10
   Scenario Outline: Indoors, the exit, the stairs and the lift are places
     Given the player is on <floor>, where <door> is 2 steps up and is the nearest
