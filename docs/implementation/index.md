@@ -15,6 +15,7 @@ is corrected here, with the date.
 | [bizhawk-window.md](bizhawk-window.md) | BizHawk's main window: its size with each layout, its menus and dialogs, and how a script sees them, drives them or runs BizHawk hidden. |
 | [conversation-option-lists.md](conversation-option-lists.md) | A conversation's option lists in memory: the field menu manager, its `Menu` in columns, and how it closes. |
 | [decompilation.md](decompilation.md) | The local copy of pret/pokeplatinum: where it is and where to find each kind of data in it. |
+| [forget-move-screen.md](forget-move-screen.md) | The screen that asks which move to forget: the game's task list that leads to it, its states, cursor, words and the moves' data. |
 | [map-objects.md](map-objects.md) | The map objects manager: where each person and thing is in memory, and its record. |
 | [shop-menu.md](shop-menu.md) | The shop that sells items for money: where it is in memory, its states, its list, and the items' prices in the ROM. |
 | [party-screen.md](party-screen.md) | The team screen: where it is in memory, its states, its cursor and each member's data. |
