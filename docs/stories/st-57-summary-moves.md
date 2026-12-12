@@ -1,6 +1,6 @@
 ---
 id: ST-57
-state: pending
+state: ready
 scenarios: tests/features/summary.feature
 ---
 # ST-57 — Hear the moves of a Pokémon in its data

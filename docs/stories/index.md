@@ -40,7 +40,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-54](st-54-summary-info.md) — Hear the information page of a Pokémon's data | functional | ready |
 | [ST-55](st-55-summary-memo.md) — Hear the trainer's notes of a Pokémon | functional | ready |
 | [ST-56](st-56-summary-skills.md) — Hear the stats and the ability of a Pokémon | functional | ready |
-| [ST-57](st-57-summary-moves.md) — Hear the moves of a Pokémon in its data | functional | pending |
+| [ST-57](st-57-summary-moves.md) — Hear the moves of a Pokémon in its data | functional | ready |
 | [ST-38](st-38-signs.md) — Find the signs and mailboxes of the map with J and L | functional | ready |
 | [ST-39](st-39-berry-patches.md) — Find the berry patches of the map with J and L, and hear how they are | functional | ready |
 | [ST-40](st-40-furnishings.md) — Find the PC, the TV and the furniture of the map with J and L | functional | ready |
