@@ -52,3 +52,4 @@ Per-component indexes: [core](core/index.md), [tool](tool/index.md),
 | [st-48-shop-items](tool/st-48-shop-items.md) | tool | [ST-48](../stories/st-48-shop-items.md) |
 | [st-49-shop-buy](core/st-49-shop-buy.md) | core | [ST-49](../stories/st-49-shop-buy.md) |
 | [st-52-party-screen](core/st-52-party-screen.md) | core | [ST-52](../stories/st-52-party-screen.md) |
+| [st-61-locked-doors](core/st-61-locked-doors.md) | core | [ST-61](../stories/st-61-locked-doors.md) |
