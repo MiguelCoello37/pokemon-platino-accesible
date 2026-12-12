@@ -1,6 +1,6 @@
 ---
 id: ST-62
-state: pending
+state: ready
 scenarios: tests/features/forget-move.feature
 ---
 # ST-62 — Hear the moves when a Pokémon learns a new one in a battle
