@@ -2,6 +2,7 @@
 id: ST-51
 state: ready
 holder: st-51-battle-experience
+plan: docs/plans/core/st-51-battle-experience.md, docs/plans/tool/st-51-battle-experience.md
 scenarios: tests/features/battle-experience.feature
 ---
 # ST-51 — Hear how much experience my Pokémon has toward its next level
