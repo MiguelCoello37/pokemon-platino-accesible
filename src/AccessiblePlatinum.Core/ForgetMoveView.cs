@@ -25,6 +25,9 @@ internal sealed class ForgetMove
     public int? PpLeft { get; }
 
     public int? PpMaximum { get; }
+
+    /// <summary>The move the Pokémon wants to learn: it has no PP of its own yet.</summary>
+    public bool IsNew => PpLeft is null;
 }
 
 /// <summary>The forget-move screen in one frame.</summary>

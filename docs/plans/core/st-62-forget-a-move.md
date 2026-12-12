@@ -158,6 +158,16 @@ Followed the design. Differences:
 
 ## 10. Review
 
+| Source | Finding | Outcome |
+|---|---|---|
+| generic-standards | No test held the HM refusal for several frames or confirmed twice | Fixed: the fake holds it; a unit test |
+| generic-standards | No test opened a second sheet after moving through the first | Fixed: a unit test |
+| generic-standards, project-standards | `GameSession.Press`'s doc and the glossary's shortcut entry said J, K and L are only for the map | Fixed |
+| project-standards | `ForgetMoveSentence` took the whole view to read one move | Fixed: it takes a `ForgetMove`, which says whether it is the new one |
+| generic-spec | J, K or L in the change from a sheet to the list still say the sheet's datum, cut at once by the list's option | Kept (the user, 2026-12-13): the alternative is hearing "Ahora no" there |
+| generic-spec | Criterion 1 doesn't say the list opens with nothing selected | Story left as it is (the user, 2026-12-13); D4 records it |
+| generic-spec, project-spec | The scenarios still carry `@pending` | Not a defect: the tag comes off in the close commit (delivery.md §3.5); they were run with the pending ones included |
+
 ## 11. Retro
 
 ### Planning

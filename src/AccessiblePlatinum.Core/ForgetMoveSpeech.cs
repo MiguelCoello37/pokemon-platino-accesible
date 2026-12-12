@@ -67,7 +67,7 @@ internal sealed class ForgetMoveSpeech
 
     /// <summary>The player pressed J, K or L on a sheet: says a datum of it, interrupting. False when it couldn't be spoken.</summary>
     public bool Press(Direction direction) =>
-        Say(_sentence.SheetData(_shown!) is { } data ? _data.Move(direction, data) : null, interrupt: true);
+        Say(_sentence.SheetData(_shown!.Moves[_shown.Slot]) is { } data ? _data.Move(direction, data) : null, interrupt: true);
 
     private bool SayList(ForgetMoveView view, ForgetMoveView? previous)
     {
@@ -82,7 +82,7 @@ internal sealed class ForgetMoveSpeech
             return true;
         }
 
-        var words = option == ForgetMoveView.GoBackPosition ? _moveWords.GoBack() : _sentence.Option(view, option);
+        var words = option == ForgetMoveView.GoBackPosition ? _moveWords.GoBack() : _sentence.Option(view.Moves[option]);
         // The first option of the screen doesn't cut the question, whether it appears with the screen or with the cursor.
         return Say(words, interrupt: _heard);
     }
@@ -92,7 +92,7 @@ internal sealed class ForgetMoveSpeech
         if (previous?.Shown != ForgetMoveShown.Sheet || previous.Slot != view.Slot)
         {
             _data.Reset();
-            return Say(_sentence.Sheet(view), interrupt: true);
+            return Say(_sentence.Sheet(view.Moves[view.Slot]), interrupt: true);
         }
 
         if (view.Option == previous.Option)
@@ -102,7 +102,7 @@ internal sealed class ForgetMoveSpeech
 
         return view.Option switch
         {
-            ForgetMoveView.SheetConfirmPosition => Say(_screenWords.Confirm(view.Slot == ForgetMoveView.NewMoveSlot), interrupt: true),
+            ForgetMoveView.SheetConfirmPosition => Say(_screenWords.Confirm(view.Moves[view.Slot].IsNew), interrupt: true),
             ForgetMoveView.SheetGoBackPosition => Say(_moveWords.GoBack(), interrupt: true),
             _ => true,
         };

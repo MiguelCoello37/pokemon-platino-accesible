@@ -46,8 +46,9 @@ public sealed class GameSession
     /// <item><see cref="Shortcut.TouchScreen"/> touches the screen where the game waits for a touch,
     /// saying nothing; otherwise says why nothing was touched, interrupting.</item>
     /// <item><see cref="Shortcut.PreviousPlace"/>, <see cref="Shortcut.SelectedPlace"/> and
-    /// <see cref="Shortcut.NextPlace"/> select a place of the map and say it with its steps, interrupting;
-    /// outside the overworld they say it isn't the moment.</item>
+    /// <see cref="Shortcut.NextPlace"/> select a place of the map and say it with its steps, interrupting; on a
+    /// sheet of the forget-move screen they say its data instead, one by one (ST-62);
+    /// elsewhere outside the overworld they say it isn't the moment.</item>
     /// <item><see cref="Shortcut.Way"/> says the walking way to the selected place, selecting the nearest
     /// when none is, interrupting; outside the overworld it says it isn't the moment.</item>
     /// <item><see cref="Shortcut.PreviousCategory"/> and <see cref="Shortcut.NextCategory"/> change the category the

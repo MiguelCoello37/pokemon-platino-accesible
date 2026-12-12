@@ -24,9 +24,8 @@ internal sealed class ForgetMoveSentence
         _language = language;
     }
 
-    public string? Option(ForgetMoveView view, int slot)
+    public string? Option(ForgetMove move)
     {
-        var move = view.Moves[slot];
         if (_moves.Name(move.Number) is not { } name || _moves.TypeName(move.Number) is not { } type
             || _moves.Data(move.Number) is not { } data)
         {
@@ -35,13 +34,12 @@ internal sealed class ForgetMoveSentence
 
         var (left, maximum) = Pp(move, data);
         var sentence = Messages.Text(MessageId.Move, _language, name, type, left, maximum);
-        return AsNew(sentence, slot);
+        return AsNew(sentence, move);
     }
 
     /// <summary>The data of the sheet's move, in order: name, type, class, power, accuracy, PP and description.</summary>
-    public IReadOnlyList<string>? SheetData(ForgetMoveView view)
+    public IReadOnlyList<string>? SheetData(ForgetMove move)
     {
-        var move = view.Moves[view.Slot];
         if (_moves.Name(move.Number) is not { } name || _moves.TypeName(move.Number) is not { } type
             || _moves.Data(move.Number) is not { } data || _screen.ClassName(data.Class) is not { } className
             || _moves.Description(move.Number) is not { } description)
@@ -59,14 +57,14 @@ internal sealed class ForgetMoveSentence
         return new[] { name, type, className, power, accuracy, Messages.Text(MessageId.MovePp, _language, left, maximum), description };
     }
 
-    public string? Sheet(ForgetMoveView view) => SheetData(view) is { } data
-        ? AsNew(Messages.Text(MessageId.MoveSheet, _language, data.Cast<object>().ToArray()), view.Slot)
+    public string? Sheet(ForgetMove move) => SheetData(move) is { } data
+        ? AsNew(Messages.Text(MessageId.MoveSheet, _language, data.Cast<object>().ToArray()), move)
         : null;
 
     // The new move has all its PP.
     private static (int Left, int Maximum) Pp(ForgetMove move, MoveData data) =>
         (move.PpLeft ?? data.Pp, move.PpMaximum ?? data.Pp);
 
-    private string AsNew(string sentence, int slot) =>
-        slot == ForgetMoveView.NewMoveSlot ? Messages.Text(MessageId.NewMove, _language, sentence) : sentence;
+    private string AsNew(string sentence, ForgetMove move) =>
+        move.IsNew ? Messages.Text(MessageId.NewMove, _language, sentence) : sentence;
 }

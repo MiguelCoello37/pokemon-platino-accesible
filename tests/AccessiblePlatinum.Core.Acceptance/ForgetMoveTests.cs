@@ -109,5 +109,28 @@ public sealed class ForgetMoveTests
         Assert.That(Heard("No puedo leer la memoria del juego"), Is.EqualTo(1));
     }
 
+    [Test]
+    public void TheWarningIsSaidOnceForEachConfirm()
+    {
+        _screen.OpenSheet(0);
+        _screen.Refuse("Eso no se olvida.");
+        _screen.Refuse("Eso no se olvida.");
+
+        Assert.That(Heard("Eso no se olvida."), Is.EqualTo(2));
+    }
+
+    [Test]
+    public void AnotherSheetStartsAgainFromTheName()
+    {
+        _screen.OpenSheet(0);
+        _tool.Press(Shortcut.NextPlace, held: false);
+        _tool.Press(Shortcut.NextPlace, held: false);
+        _screen.GoBackToTheList();
+        _screen.OpenSheet(ForgetMoveGame.NewMove);
+        _tool.Press(Shortcut.SelectedPlace, held: false);
+
+        Assert.That(_tool.Speech.Said.Last(), Is.EqualTo(("Chispa", true)));
+    }
+
     private int Heard(string text) => _tool.Speech.Said.Count(said => said.Text == text);
 }

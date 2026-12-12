@@ -162,6 +162,8 @@ public sealed class ForgetMoveGame : IMenuGame
         _warning = warning;
         WriteWords();
         Button(Pad.A);
+        // The game stays changing for some frames.
+        Step(ChangingState, SheetState);
         Step(ChangingState, SheetState);
         Step(SheetState, SheetState);
         _frames.ReleaseButtons();
