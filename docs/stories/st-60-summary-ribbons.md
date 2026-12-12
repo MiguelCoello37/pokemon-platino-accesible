@@ -1,6 +1,6 @@
 ---
 id: ST-60
-state: pending
+state: ready
 scenarios: tests/features/contest-data.feature
 ---
 # ST-60 — Hear the ribbons of a Pokémon
