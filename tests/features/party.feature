@@ -97,12 +97,21 @@ Feature: Team screen
     When the menu of the item appears under "¿Qué hacer con el objeto?" with "Dar" selected
     Then the last thing the player hears is "¿Qué hacer con el objeto? Dar, 1 de 3"
 
+  # ST-53: AC 2
+  @pending
+  Scenario: Pressing past the end of the menu of the item says the same option again
+    Given the menu of the item of the first Pokémon appears with "Dar" selected
+    When the player presses up and the menu of the item stays on "Dar"
+    Then the last thing the player hears is "Dar, 1 de 3"
+    And "Dar, 1 de 3" interrupts what was being spoken
+
   # ST-53: AC 4
   @pending
   Scenario: Leaving the menu of a Pokémon says the Pokémon again
     Given the menu of the first Pokémon appears with "Datos" selected
     When the menu of the Pokémon closes
     Then the last thing the player hears is "Turtwig, nivel 5, macho, 17 de 23 PS, 1 de 2"
+    And the player has heard "Turtwig, nivel 5, macho, 17 de 23 PS, 1 de 2" 2 times
 
   # ST-53: AC 5
   @pending

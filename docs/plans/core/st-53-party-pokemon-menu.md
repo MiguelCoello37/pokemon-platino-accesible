@@ -4,19 +4,20 @@
 
 **Story:** [ST-53 — Hear the menu of a Pokémon of the team, and change their order](../../stories/st-53-party-pokemon-menu.md)
 
-Draft: the story went back to pending with the questions of §7.
-
 ## 1. Current state
 
-- `TeamScreen.Find` (`src/AccessiblePlatinum.Core/TeamScreen.cs:49`) reads the screen in any state but the two of the
-  fade out (`:52`), and only the members and the cursor.
-- `TeamSpeech.AfterFrame` (`src/AccessiblePlatinum.Core/TeamSpeech.cs:29`) speaks when the screen appears or the cursor
-  moves (`:44`): nothing of a menu, and nothing when two Pokémon change places under a still cursor.
+- `TeamScreen.Find` (`src/AccessiblePlatinum.Core/TeamScreen.cs:50`) reads the screen in any state but the two of the
+  fade out (`:53`), and only the members and the cursor.
+- `TeamSpeech.AfterFrame` (`src/AccessiblePlatinum.Core/TeamSpeech.cs:27`) speaks when the screen appears or the cursor
+  moves (`:41`): nothing of a menu, and nothing when two Pokémon change places under a still cursor.
 - `Menus.Read` (`src/AccessiblePlatinum.Core/Menus.cs:21`) and `StringLists.ReadOption`
-  (`src/AccessiblePlatinum.Core/StringLists.cs:23`) read a `Menu` and its options; `GameText.Speech` leaves out the
-  format codes a field move's option carries.
-- The messages after an action are text printers, so `TextBoxSpeech` already says them.
-- `GameSpeech.Repeat` (`src/AccessiblePlatinum.Core/GameSpeech.cs:102`) answers with the team screen whenever it is on,
+  (`src/AccessiblePlatinum.Core/StringLists.cs:23`) read a `Menu` and its options. `ListView.IsAtEdge`
+  (`src/AccessiblePlatinum.Core/ListView.cs:55`) tells a press past an end, as `ListSpeech` uses it
+  (`src/AccessiblePlatinum.Core/ListSpeech.cs:64`). `GameText.Speech` leaves out the format codes a field move's
+  option carries.
+- The messages after an action are text printers, so `TextBoxSpeech` already says them, and its `RepeatPage`
+  (`src/AccessiblePlatinum.Core/TextBoxSpeech.cs:89`) keeps a finished one while its box is on screen.
+- `GameSpeech.Repeat` (`src/AccessiblePlatinum.Core/GameSpeech.cs:106`) answers with the team screen whenever it is on,
   also over one of those messages.
 
 The screen in memory, traced: [the team screen](../../implementation/party-screen.md).
@@ -27,45 +28,50 @@ No change to the contract with the tool.
 
 ### Reading
 
-- `TeamScreenView` gains its state: choosing (`procState` 0 and 1), menu open (2 and 15), moving (28), other.
-- With a menu open, a `TeamMenuView` (new): the question (the `String` at +0x6A4), the options, their number, the
-  selected one and its characters. Null unless the `Menu` at +0x700 has the options at +0x6FC, one column, a selected
-  option that can be read, and the window of its state (+0x254 for 2, +0x234 for 15) (D1).
+- `TeamScreenView` gains its mode, from `procState`: choosing (0 and 1), menu (2 the Pokémon's, 15 the item's),
+  moving (28), and anything else.
+- In a menu, the view holds the question (the `String` at +0x6A4) and the menu as a `ListView`. The menu is null unless
+  the `Menu` at +0x700 has the options at +0x6FC, one column, the window of its state (+0x254 for 2, +0x234 for 15) and
+  a selected option that can be read (D1).
 - In moving, the question is read the same way.
 
 ### What is said
 
 - `TeamSentence`: an option with its position (`ListOption`), with or without the question before it
   (a new `MessageId.Asked`, "{0} {1}").
-- `TeamSpeech`, by the state (D2):
+- `TeamSpeech.AfterFrame` takes the frame's presses and speaks by the mode (D2):
 
 | Frame | Said, interrupting |
 |---|---|
 | A menu appears, or the other menu replaces it | question and selected option |
 | The selection of a menu moves | the option |
+| Up or down pressed past an end of a menu that doesn't wrap | the option (D3) |
 | Moving starts | the question |
 | The cursor moves while choosing or moving | the entry |
-| Choosing comes back from any other state | the entry |
-| Any other state | nothing |
+| Choosing comes back from any other mode | the entry |
+| Anything else | nothing |
 
-- T: the option in a menu, the entry while choosing or moving. Over a message: open (§7).
+- T (D4): the option in a menu, the entry while choosing or moving. In any other mode, the page on screen
+  (`TextBoxSpeech.RepeatPage`); `TeamSpeech` receives `TextBoxSpeech`, so `GameSpeech` builds it first.
 
 ## 3. Constitution checklist
 
-- atdd: ok — the story's scenarios; one of them waits for §7
+- atdd: ok — the story's eight scenarios
 - core-puro: ok — only `IMemory`, `IRom` and `ISpeech`
 - adaptadores-finos: n/a — the tool and the launcher don't change
 - lenguaje-del-dominio: ok — "team screen" and "menu of a Pokémon"
 - fallos-esperados-sin-excepciones: ok — a menu that can't be read is no menu
-- solid: ok — a new view; `TeamScreen`, `TeamSentence` and `TeamSpeech` are extended
+- solid: ok — `TeamScreen`, `TeamSentence` and `TeamSpeech` are extended; `GameSpeech`, the composition point, is edited
 - god-module: ok — reading, wording and timing stay in their three modules
 - magic-address: ok — offsets and states named, citing the decompilation and the trace
 - literal-speech-text: ok — message ids; the question and the options are the game's
 
 ## 4. Risks
 
-- **The Yes/No of taking or reading mail** is drawn by the same screen in another state: it stays silent. Mail's own
-  menu is read as the item's.
+- **The message's text box** is assumed to stay in its layer's tilemap after its printer ends, as other text boxes do;
+  the check by ear confirms T on it.
+- **The Yes/No of taking or reading mail** is drawn by the same screen in another mode: it is silent, and T says its
+  question. Mail's own menu is read as the item's.
 - **The summary and the Bag** leave the screen and come back to it: the entry is said again on the way back.
 - **A field move not in the player's saves** beyond Rock Smash wasn't traced; all are read the same way.
 
@@ -74,35 +80,35 @@ No change to the contract with the tool.
 ST-53's scenarios of `tests/features/party.feature`, with `TeamGame` extended: the state, the menu, its window and the
 question; a change of order writes state 29, swaps the members and goes back to 1; a message is a text printer and
 state 17. NUnit, `TeamTests`: no menu with freed options or the other state's window; cancelling a change of order says
-the Pokémon; T interrupts in a menu; the new message in English.
+the Pokémon; a press past an end of a menu of four says nothing by itself; T interrupts in a menu; T in states 3 and 23
+(a field move refused, another message) says the page; the new message in English.
 
-By ear (criterion 7): the menu of a Pokémon, the field move, the item's menu, taking an item and changing the order.
+By ear (criterion 7): the menu of a Pokémon, a field move and its refusal, the item's menu, taking an item with T over
+the message, and changing the order.
 
 ## 6. Steps
 
 - [ ] 1 — `TeamGame` and `TeamSteps`; ST-53's scenarios red because nothing is heard.
-- [ ] 2 — The state and `TeamMenuView` in `TeamScreen`; ST-52's scenarios stay green.
+- [ ] 2 — The mode, the question and the menu in `TeamScreen`; ST-52's scenarios stay green.
 - [ ] 3 — `MessageId.Asked`, `TeamSentence` and `TeamSpeech`: the menus and moving.
-- [ ] 4 — T and the messages after an action, as §7 settles.
+- [ ] 4 — T outside choosing, menus and moving.
 - [ ] 5 — `TeamTests`, and the check by ear with the user.
 
 They fit the 2 days.
 
 ## 7. Open questions
 
-The product owner's, marked as doubts in the story:
-
-- **Q1** — The order of the menu and the positions in the scenarios.
-- **Q2** — Whether the item's menu says its question (the design says it does).
-- **Q3** — What T says over a message the screen writes.
-- **Q4** — The scenario of taking an item passes on today's code.
-
 ## 8. Decisions
 
 - **D1** — A menu is open by the screen's state and then checked by its window and options: its pointer outlives it
-  over freed memory, and the frames between the two menus hold the first one half freed.
-- **D2** — What is said follows the screen's state, not only the cursor: two Pokémon change places under a still
+  over freed memory, and the frames between the two menus hold the first one half freed. The game goes from one menu to
+  the other, and from either back to choosing, with no state in between (`context_menu.c`, `PartyMenu_SelectItem`).
+- **D2** — What is said follows the screen's mode, not only the cursor: two Pokémon change places under a still
   cursor, and a menu closes without moving it.
+- **D3** — A press past an end says the option again, as in the lists and the overworld's Yes/No (the user,
+  2026-12-12). A menu of four options or more wraps (`windows.c`, `loopAround`), so it has no end.
+- **D4** — T says the page in every mode the tool doesn't read, not in a list of message states: the screen writes
+  its messages in several (17 after taking an item, 3 after a field move is refused, 23, 25).
 
 ## 9. Implementation
 
@@ -114,7 +120,8 @@ The product owner's, marked as doubts in the story:
 
 - Corrections: the user asked to trace the menu of a Pokémon with a field move too.
 - Repeated questions: none.
-- Escaped: the story and its scenarios assumed an order of the menu that the game doesn't have.
+- Escaped: the story and its scenarios assumed an order of the menu that the game doesn't have; on the second
+  refinement, a press past an end had no criterion and the scenario of leaving the menu passed before any code.
 - Gates: `scripts/sanchin check`.
 - Friction: none.
 

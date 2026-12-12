@@ -29,7 +29,9 @@ the team screen.
 1. When the menu of a Pokémon appears, the player hears the game's question and
    the selected option with its position, interrupting what was being spoken.
 2. When the selection moves, the player hears only the new option. The field
-   moves are options like the others. T says the selected option again.
+   moves are options like the others. T says the selected option again. When the
+   player presses past an end of a menu, where the selection doesn't move, they
+   hear the same option again.
 3. The menu of the item is heard in the same way, with its own question.
 4. When a menu or a message closes and the team screen is back, the player hears
    the selected Pokémon again.
@@ -50,6 +52,9 @@ the team screen.
 - + tests/features/party.feature: Leaving the menu of a Pokémon says the Pokémon again
 - + tests/features/party.feature: Changing the order says what is asked and each Pokémon
 - + tests/features/party.feature: T says again what the game writes after taking an item
+- + tests/features/party.feature: Pressing past the end of the menu of the item says the same option again
+
+The last scenario and its part of criterion 2 were added during planning.
 
 ## Out of scope
 
