@@ -1,7 +1,6 @@
 ---
 id: ST-53
-state: ready
-holder: tech-lead
+state: pending
 scenarios: tests/features/party.feature
 ---
 # ST-53 — Hear the menu of a Pokémon of the team, and change their order
