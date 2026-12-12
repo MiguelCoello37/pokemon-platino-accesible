@@ -14,7 +14,6 @@ Feature: Shops
       | Jarabe | 300   | Sabe a fresa      |
 
   # ST-48: AC 1
-  @pending
   Scenario: The clerk's menu is heard after the greeting with its position
     Given the player is still hearing the page "Buenas, dime"
     When the clerk's menu appears with "Comprar" selected
@@ -24,7 +23,6 @@ Feature: Shops
     Then the player has heard "Comprar, 1 de 3" 1 time
 
   # ST-48: AC 2
-  @pending
   Scenario: Moving in the clerk's menu says the new option at once
     Given the clerk's menu appears with "Comprar" selected
     And the player is still hearing "Comprar, 1 de 3"
@@ -33,7 +31,6 @@ Feature: Shops
     And "Vender, 2 de 3" interrupts what was being spoken
 
   # ST-48: AC 2
-  @pending
   Scenario: Choosing in the clerk's menu stops the option being spoken
     Given the clerk's menu appears with "Comprar" selected
     And the player is still hearing "Comprar, 1 de 3"
@@ -41,7 +38,6 @@ Feature: Shops
     Then "Comprar, 1 de 3" stops being spoken
 
   # ST-48: AC 3
-  @pending
   Scenario: The list of items on sale says the money and the selected entry
     When the list of items on sale appears with "Tila" selected
     Then the last thing the player hears is "Tienes 3000 pokédólares. Tila, 200 pokédólares, 1 de 3"
@@ -49,7 +45,6 @@ Feature: Shops
     Then the player has heard "Tienes 3000 pokédólares. Tila, 200 pokédólares, 1 de 3" 1 time
 
   # ST-48: AC 4
-  @pending
   Scenario: Moving through the items on sale says only the new entry
     Given the list of items on sale appears with "Tila" selected
     And the player is still hearing "Tienes 3000 pokédólares. Tila, 200 pokédólares, 1 de 3"
@@ -58,49 +53,42 @@ Feature: Shops
     And "Jarabe, 300 pokédólares, 2 de 3" interrupts what was being spoken
 
   # ST-48: AC 4
-  @pending
   Scenario: Pressing past the end of the items on sale says the same entry again
     Given the list of items on sale appears with "Tila" selected
     When the player presses up and the list does not move
     Then the last thing the player hears is "Tila, 200 pokédólares, 1 de 3"
 
   # ST-48: AC 5
-  @pending
   Scenario: A TM on sale is heard with its number and its move
     Given the shop sells the TM 38 with the move "Llamarada" for 5500
     When the list of items on sale appears with the TM selected
     Then the last thing the player hears is "Tienes 3000 pokédólares. MT38 Llamarada, 5500 pokédólares, 1 de 2"
 
   # ST-48: AC 6
-  @pending
   Scenario: The entry that leaves the list has a position and no price
     Given the list of items on sale appears with "Jarabe" selected
     When the player presses down and the list selects the entry that leaves it, "Salir"
     Then the last thing the player hears is "Salir, 3 de 3"
 
   # ST-48: AC 7
-  @pending
   Scenario: T says only the description of the item on sale
     Given the list of items on sale appears with "Tila" selected
     When the player presses T
     Then the last thing the player hears is "Calma los nervios"
 
   # ST-48: AC 8
-  @pending
   Scenario: N says the money with the items on sale on screen
     Given the list of items on sale appears with "Tila" selected
     When the player presses N
     Then the last thing the player hears is "Tienes 3000 pokédólares"
 
   # ST-48: AC 9
-  @pending
   Scenario: N says nothing where no money is on screen
     Given the clerk's menu appears with "Comprar" selected
     When the player presses N
     Then the last thing the player hears is "Comprar, 1 de 3"
 
   # ST-48: AC 10
-  @pending
   Scenario: Closing the list of items on sale stops it being spoken
     Given the list of items on sale appears with "Tila" selected
     And the player is still hearing "Tienes 3000 pokédólares. Tila, 200 pokédólares, 1 de 3"

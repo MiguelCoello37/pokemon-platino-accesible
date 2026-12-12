@@ -115,7 +115,7 @@ By ear, criterion 11, from the launcher with NVDA, from the save state in slot 1
 - [x] 2 — `ShopScreen`, `ShopView`, `ShopList` and the clerk's menu in `GameSpeech`: its three scenarios green.
 - [x] 3 — `ItemPrices`, the messages, `ShopSentence` and `ShopSpeech`: the list's scenarios green.
 - [x] 4 — T, `Shortcut.Money` and N: every scenario green.
-- [ ] 5 — The glossary, `stack.md` (the checks of §5), and the tool's plan. On Windows: the tool and the launcher built,
+- [x] 5 — The glossary, `stack.md` (the checks of §5), and the tool's plan. On Windows: the tool and the launcher built,
   the end-to-end suite green, and the checks with the user.
 
 They fit the 2 days.
@@ -170,3 +170,9 @@ The project's review (`core`, `tool` and spec) added no finding.
 - Friction: none; the save state in front of a clerk and dumps of Main RAM settled the layout in one trace.
 
 ### Delivery
+
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: none; the by-ear check on the real game found nothing wrong.
+- Gates: `scripts/check` runs the `@pending` scenarios of other stories by default, so it fails on them; `scripts/check --no-pending` is the run that matches the pre-push one.
+- Friction: the story's scenarios passed on the first green run; the review found only missing tests, not behaviour.

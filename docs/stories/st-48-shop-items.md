@@ -1,6 +1,7 @@
 ---
 id: ST-48
-state: in progress
+state: implemented
+date: 2026-12-12
 scenarios: tests/features/shop.feature
 plan: docs/plans/core/st-48-shop-items.md, docs/plans/tool/st-48-shop-items.md
 ---
