@@ -1,6 +1,6 @@
 ---
 id: ST-61
-state: pending
+state: ready
 scenarios: tests/features/places.feature, tests/features/ways.feature
 ---
 # ST-61 — Find the buildings whose doors are still locked
