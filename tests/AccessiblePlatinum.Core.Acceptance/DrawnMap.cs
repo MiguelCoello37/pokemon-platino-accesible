@@ -41,6 +41,8 @@ public sealed class DrawnMap
         ['='] = Wall | 0x80,
         ['E'] = 0x70,
         ['H'] = 0x71,
+        ['W'] = 0x73,
+        ['K'] = 0x76,
         ['A'] = 0x71,
     };
 

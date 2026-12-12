@@ -29,6 +29,7 @@ internal static class MapObjects
     private const int ZOffset = 0x6C;
     private const uint InUseBit = 0x1;
     private const uint HiddenBit = 0x200;
+    // MAP_OBJ_STATUS_ON_ELEVATED_BRIDGE (include/constants/map_object.h).
     private const uint OnBridgeBit = 0x10000000;
 
     /// <summary>The objects, in the order the game keeps them, the free ones too; null when they can't be read.</summary>

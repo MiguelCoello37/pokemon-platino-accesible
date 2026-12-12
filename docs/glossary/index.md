@@ -50,6 +50,7 @@ create its file and add its row here.
 | [hidden path](hidden-path.md) | A connection the game keeps out of the outdoors until late; heard once opened. | secret path, locked connection |
 | [step](step.md) | Moving one tile left, right, up or down, never diagonally; a place is heard with the steps to its nearest door. | tile, square, distance |
 | [way](way.md) | The walking path to what J and L have selected, round what blocks it, said by G as its stretches in order. | route (a road of the game), directions |
+| [bridge](bridge.md) | A walkway with a level of its own, got on only by its ends; what is under it is walked separately. | overpass, walkway, elevated path |
 | [mailbox](mailbox.md) | The sign by a house's door that names who lives there; those houses are named as it does. | sign (any), nameplate, letterbox |
 | [overworld](overworld.md) | The map the player walks around in, outside menus and battles. | world, map screen |
 | [shop](shop.md) | A counter of the overworld that sells items for money: a Poké Mart, an item counter of the Veilstone Department Store or the herb shop. | store; not the seal, Underground goods, accessory or Battle Points counters |

@@ -1,6 +1,6 @@
 ---
 id: ISSUE-05
-state: in progress
+state: resolved
 date: 2026-12-12
 ---
 # ISSUE-05 — On a bridge, G says a way off its side, to what is underneath
@@ -46,7 +46,24 @@ G says only ways the player can walk: none leaves a bridge by its side, or goes 
 onto it. What can't be reached that way is reached round, or G says "No hay camino"
 ([ST-43](../stories/st-43-way-to-selected.md), criteria 1 and 6).
 
+## Resolution
+
+The way is searched with the walker's level: `Terrain.Step` says where a step takes them and whether up
+on the bridge, from the player's status bit 28 and the bridge behaviours. Scenarios in
+[ways.feature](../../tests/features/ways.feature), marked `# ISSUE-05`. Checked on 2026-12-12 from a copy
+of the save in slot 1: the fixed core says "2 a la derecha, 16 abajo, 9 a la derecha, 14 arriba,
+13 a la izquierda, 2 arriba", and walking it in the game (hidden, people taken out of the copy) ends
+beside the ball.
+
+Review findings: what stands or lies on the other level of a bridge is still taken as being on the
+walker's ([ISSUE-06](issue-06-other-level-of-a-bridge.md), the user's choice); `Terrain` now both reads
+the land and applies the movement rules, to split if ST-44's rules grow it further.
+
 ## Retro
 
-- Corrections:
-- Escaped:
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: ST-43's planning listed bridges as a risk with none traced; no step asked to trace one before
+  the story closed.
+- Gates: `scripts/check --no-pending`.
+- Friction: walking the way in the real game needed retries for wild battles.

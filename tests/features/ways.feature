@@ -6,7 +6,7 @@ Feature: Ways
   house, "C" the tile of the connection to Route 201, "G" a girl looking down,
   "B" a Poké Ball, "T" a tree to cut, "R" a rock to break, "S" a rock to push, "~" water,
   "N" the Pokémon Center's nurse, "=" a counter, "H" a bridge, "E" the end of a
-  bridge, "A" the player up on a bridge. Past the drawing there is no map.
+  bridge, "K" a bike bridge, "W" a bridge over water, "A" the player up on a bridge. Past the drawing there is no map.
 
   Background:
     Given the game's memory holds a ROM header with game code "CPUS" and revision 0
@@ -400,3 +400,30 @@ Feature: Ways
     And the player has selected the Pokémon Center
     When the player presses G
     Then the last thing the player hears is "4 arriba"
+
+  # ISSUE-05
+  Scenario: A bike bridge is passed under on foot
+    Given the map is:
+      """
+      D
+      .
+      K
+      .
+      @
+      """
+    And the player has selected the Pokémon Center
+    When the player presses G
+    Then the last thing the player hears is "4 arriba"
+
+  # ISSUE-05
+  Scenario: Under a bridge over water there is water
+    Given the map is:
+      """
+      #D#
+      #.#
+      .W.
+      #@#
+      """
+    And the player has selected the Pokémon Center
+    When the player presses G
+    Then the last thing the player hears is "No hay camino"
