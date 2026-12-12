@@ -42,9 +42,9 @@ internal sealed class GameSpeech
         _player = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Player);
         _experience = new ExperienceSpeech(memory, addresses, speech, language);
         _presses = new NewPresses(memory, addresses);
-        _team = new TeamSpeech(memory, addresses, new TeamSentence(words, version.Rom.TeamTexts, language), speech);
-        _startMenu = new StartMenuSpeech(memory, addresses, speech, language);
         _textBoxes = new TextBoxSpeech(memory, addresses, speech);
+        _team = new TeamSpeech(memory, addresses, new TeamSentence(words, version.Rom.TeamTexts, language), _textBoxes, speech);
+        _startMenu = new StartMenuSpeech(memory, addresses, speech, language);
         _question = new BattleQuestion(memory, addresses, _textBoxes);
         _partyGauges = new PartyGaugeSpeech(memory, addresses, speech, _textBoxes, language);
         _battlePresses = new BattlePresses(memory, addresses);
@@ -72,7 +72,7 @@ internal sealed class GameSpeech
         var pressed = _presses.AfterFrame();
         var meaning = _battlePresses.AfterFrame(pressed);
         // Before the start menu: closing the team screen never cuts the option that follows (plan core/st-52, D3).
-        var spoken = _team.AfterFrame();
+        var spoken = _team.AfterFrame(pressed);
         spoken &= _startMenu.AfterFrame();
         spoken &= _movesMenu.AfterFrame();
         // Before the actions menu: the question goes before its option (plan core/st-22, section 2).
@@ -96,7 +96,7 @@ internal sealed class GameSpeech
     }
 
     /// <summary>
-    /// Says again what is on screen: with the team screen, its selected entry (ST-52); with the start menu, its option alone,
+    /// Says again what is on screen: with the team screen, its selected entry or menu option, or over a message of the screen its page (ST-52, ST-53); with the start menu, its option alone,
     /// interrupting, even over a page left under it (plan core/st-17, D3); otherwise
     /// the page, interrupting, then the selected option and the prompt; with the Bag's list, the description of
     /// its selected entry, interrupting (ST-27); with a shop's list of items on sale, the

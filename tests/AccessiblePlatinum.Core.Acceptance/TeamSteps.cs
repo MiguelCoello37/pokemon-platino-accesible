@@ -6,6 +6,10 @@ namespace AccessiblePlatinum.Core.Acceptance;
 [Binding]
 public sealed class TeamSteps
 {
+    // What the game asks over each menu, when the scenario doesn't say.
+    private const string Question = "¿Qué hacer?";
+    private const string ItemQuestion = "¿Qué hacer con el objeto?";
+
     private readonly TeamGame _team;
 
     public TeamSteps(TeamGame party)
@@ -51,6 +55,50 @@ public sealed class TeamSteps
 
     [When("the team screen closes")]
     public void WhenTheScreenCloses() => _team.Close(Pad.B);
+
+    [Given("the {word} Pokémon knows the field move {string}")]
+    public void GivenKnowsTheFieldMove(string ordinal, string move) => _team.LearnFieldMove(Slot(ordinal), move);
+
+    [Given("the menu of the {word} Pokémon appears with {string} selected")]
+    public void GivenTheMenu(string ordinal, string selected)
+    {
+        _team.Appear(Slot(ordinal));
+        _team.OpenMenu(Question, selected);
+    }
+
+    [Given("the menu of the item of the {word} Pokémon appears with {string} selected")]
+    public void GivenTheItemMenu(string ordinal, string selected)
+    {
+        GivenTheMenu(ordinal, "Objeto");
+        _team.OpenItemMenu(ItemQuestion, selected);
+    }
+
+    [When("the menu of the Pokémon appears under {string} with {string} selected")]
+    public void WhenTheMenuAppears(string question, string selected) => _team.OpenMenu(question, selected);
+
+    [When("the menu of the item appears under {string} with {string} selected")]
+    public void WhenTheItemMenuAppears(string question, string selected) => _team.OpenItemMenu(question, selected);
+
+    [When("the player presses {word} and the menu of the Pokémon selects {string}")]
+    public void WhenTheMenuSelects(string key, string option) => _team.PressInMenu(Pad.Button(key), option);
+
+    [When("the player presses {word} and the menu of the item stays on {string}")]
+    public void WhenTheItemMenuStays(string key, string option) => _team.PressInMenu(Pad.Button(key), option);
+
+    [When("the menu of the Pokémon closes")]
+    public void WhenTheMenuCloses() => _team.CloseMenu();
+
+    [When("the player chooses to change the order and the game asks {string}")]
+    public void WhenThePlayerChoosesToMove(string question) => _team.ChooseToMove(question);
+
+    [When("the player confirms and the two Pokémon change places")]
+    public void WhenThePlayerConfirms() => _team.ConfirmMove(other: 0);
+
+    [When("the player takes the item and the team screen says {string}")]
+    public void WhenThePlayerTakesTheItem(string message) => _team.Say(message);
+
+    [When("the player closes the message of the team screen")]
+    public void WhenThePlayerClosesTheMessage() => _team.CloseMessage();
 
     private static int Slot(string ordinal) => ordinal switch
     {

@@ -2,14 +2,30 @@ using System.Collections.Generic;
 
 namespace AccessiblePlatinum.Core;
 
-/// <summary>What the team screen shows: the team, in order, and where the cursor is.</summary>
+/// <summary>What the team screen shows: the team, in order, where the cursor is, and what the player is doing on it.</summary>
 internal sealed class TeamScreenView
 {
-    public TeamScreenView(IReadOnlyList<TeamMemberView> members, int cursor)
+    // A menu with this many options or more wraps at its ends (pret/pokeplatinum: src/applications/party_menu, loopAround).
+    private const int OptionsToWrap = 4;
+
+    public TeamScreenView(IReadOnlyList<TeamMemberView> members, int cursor, TeamMode mode, ushort[]? question, ListView? menu)
     {
         Members = members;
         Cursor = cursor;
+        Mode = mode;
+        Question = question;
+        Menu = menu;
     }
+
+    public TeamMode Mode { get; }
+
+    /// <summary>What the game asks over the menu or while moving, in its characters; null when it can't be read.</summary>
+    public ushort[]? Question { get; }
+
+    /// <summary>The open menu; null outside <see cref="TeamMode.Menu"/> and while it can't be read.</summary>
+    public ListView? Menu { get; }
+
+    public bool MenuWraps => Menu is { } menu && menu.Count >= OptionsToWrap;
 
     public IReadOnlyList<TeamMemberView> Members { get; }
 
@@ -17,6 +33,22 @@ internal sealed class TeamScreenView
     public int Cursor { get; }
 
     public bool OnLeaveButton => Cursor >= Members.Count;
+}
+
+/// <summary>What the player is doing on the team screen.</summary>
+internal enum TeamMode
+{
+    /// <summary>Choosing a Pokémon or the button that leaves.</summary>
+    Choosing,
+
+    /// <summary>With the menu of a Pokémon or of its item open.</summary>
+    Menu,
+
+    /// <summary>Choosing where to move a Pokémon.</summary>
+    Moving,
+
+    /// <summary>Anything else: a message the screen wrote, the two rows sliding.</summary>
+    Other,
 }
 
 /// <summary>What the team screen's row shows of a Pokémon.</summary>

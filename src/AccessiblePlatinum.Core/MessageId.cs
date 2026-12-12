@@ -171,4 +171,7 @@ public enum MessageId
     Fainted,
     HoldsItem,
     Egg,
+
+    /// <summary>Arguments: the game's question, then what is selected of the menu under it.</summary>
+    Asked,
 }

@@ -1,30 +1,33 @@
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
-/// Says the selected entry of the team screen when the screen appears and when the
-/// cursor moves, and stops it when the screen goes. T says it again (ST-52).
+/// Says what the team screen starts showing: the selected entry when the screen appears, the cursor moves or
+/// choosing comes back; the menu of a Pokémon with its question, and its options as they are selected; the
+/// question of the change of order. It stops when the screen goes, and T says it again (ST-52, ST-53).
 /// </summary>
 internal sealed class TeamSpeech
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
     private readonly TeamSentence _sentence;
+    private readonly TextBoxSpeech _textBoxes;
     private readonly ISpeech _speech;
     private TeamScreenView? _view;
 
-    public TeamSpeech(IMemory memory, AddressTable addresses, TeamSentence sentence, ISpeech speech)
+    public TeamSpeech(IMemory memory, AddressTable addresses, TeamSentence sentence, TextBoxSpeech textBoxes, ISpeech speech)
     {
         _memory = memory;
         _addresses = addresses;
         _sentence = sentence;
+        _textBoxes = textBoxes;
         _speech = speech;
     }
 
     /// <summary>Whether the team screen was on screen in the last frame.</summary>
     public bool OnScreen => _view is not null;
 
-    /// <summary>Looks at the game after a frame. False when it couldn't be spoken.</summary>
-    public bool AfterFrame()
+    /// <summary>Looks at the game after a frame, given the buttons that went down in it. False when it couldn't be spoken.</summary>
+    public bool AfterFrame(Buttons pressed)
     {
         var previous = _view;
         _view = TeamScreen.Find(_memory, _addresses);
@@ -38,9 +41,54 @@ internal sealed class TeamSpeech
             return true;
         }
 
-        return previous?.Cursor == _view.Cursor || _speech.Speak(_sentence.Entry(_view), interrupt: true);
+        return Started(previous, _view, pressed) is not { } said || _speech.Speak(said, interrupt: true);
     }
 
-    /// <summary>Says the selected entry again, interrupting. False when it couldn't be spoken; with no screen, says nothing.</summary>
-    public bool Repeat() => _view is null || _speech.Speak(_sentence.Entry(_view), interrupt: true);
+    /// <summary>
+    /// Says again what is selected: the option of the menu, or the entry; over anything else, such as a
+    /// message of the screen, the page on screen. False when it couldn't be spoken; with nothing, says nothing.
+    /// </summary>
+    public bool Repeat() => _view switch
+    {
+        null => true,
+        { Mode: TeamMode.Choosing or TeamMode.Moving } view => _speech.Speak(_sentence.Entry(view), interrupt: true),
+        { Mode: TeamMode.Menu, Menu: { } menu } => _speech.Speak(_sentence.Option(menu), interrupt: true),
+        { Mode: TeamMode.Menu } => true,
+        _ => _textBoxes.RepeatPage(),
+    };
+
+    // Two Pokémon change places under a still cursor and a menu closes without moving it: the mode tells (plan core/st-53, D2).
+    private string? Started(TeamScreenView? previous, TeamScreenView view, Buttons pressed)
+    {
+        if (previous is null)
+        {
+            return _sentence.Entry(view);
+        }
+
+        return view.Mode switch
+        {
+            TeamMode.Menu => InMenu(previous.Menu, view, pressed),
+            TeamMode.Moving when previous.Mode != TeamMode.Moving =>
+                view.Question is { } question ? _sentence.Question(question) : null,
+            TeamMode.Moving => previous.Cursor == view.Cursor ? null : _sentence.Entry(view),
+            TeamMode.Choosing => previous.Mode == TeamMode.Choosing && previous.Cursor == view.Cursor ? null : _sentence.Entry(view),
+            _ => null,
+        };
+    }
+
+    private string? InMenu(ListView? previous, TeamScreenView view, Buttons pressed)
+    {
+        if (view is not { Menu: { } menu, Question: { } question })
+        {
+            return null;
+        }
+
+        if (previous is null || previous.WindowAddress != menu.WindowAddress)
+        {
+            return _sentence.Asked(question, menu);
+        }
+
+        var pressedPastAnEnd = !view.MenuWraps && ListSpeech.PressedPastAnEdge(menu, pressed);
+        return previous.Selected != menu.Selected || pressedPastAnEnd ? _sentence.Option(menu) : null;
+    }
 }

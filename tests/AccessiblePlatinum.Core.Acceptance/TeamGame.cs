@@ -7,8 +7,8 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// <summary>
 /// The team screen as the game keeps it, as far as the tool can tell from its memory:
 /// the `FieldSystem`, its process manager and the child that runs the screen, the screen's
-/// own arguments and its application, with six members and the cursor. Plain numbers, as in
-/// every fake (docs/implementation/party-screen.md).
+/// own arguments and its application, with six members, the cursor, the question and the open
+/// menu. Plain numbers, as in every fake (docs/implementation/party-screen.md).
 /// </summary>
 public sealed class TeamGame
 {
@@ -27,7 +27,19 @@ public sealed class TeamGame
     // The screen's states, as traced.
     private const uint FadingIn = 0;
     private const uint Choosing = 1;
+    private const uint Menu = 2;
+    private const uint ItemMenu = 15;
+    private const uint Message = 17;
+    private const uint Moving = 28;
+    private const uint Sliding = 29;
     private const uint FadingOut = 32;
+
+    // Where each menu's window lies inside the application.
+    private const uint MenuWindowOffset = 0x254;
+    private const uint ItemMenuWindowOffset = 0x234;
+
+    private const uint MenuLength = 0x18;
+    private const uint OptionsLength = 0x100;
 
     // The status icon, as the screen numbers it.
     private const ushort Poisoned = 4;
@@ -46,11 +58,19 @@ public sealed class TeamGame
     private readonly uint _managerAddress;
     private readonly uint _argumentsAddress;
     private readonly uint _applicationAddress;
+    private readonly uint _menuAddress;
+    private readonly uint _optionsAddress;
+    private readonly TextBoxGame _textBox;
     private readonly List<Member> _members = new();
     private byte _cursor;
+    private uint _state = Choosing;
+    private uint _question;
+    private IReadOnlyList<string>? _options;
+    private int _selected;
 
-    public TeamGame(FakeMemory memory, FakeRom rom, GameFrames frames, FieldSystem field)
+    public TeamGame(FakeMemory memory, FakeRom rom, GameFrames frames, FieldSystem field, TextBoxGame textBox)
     {
+        _textBox = textBox;
         _memory = memory;
         _rom = rom;
         _frames = frames;
@@ -59,6 +79,8 @@ public sealed class TeamGame
         _managerAddress = memory.Allocate(ManagerLength);
         _argumentsAddress = memory.Allocate(ArgumentsLength);
         _applicationAddress = memory.Allocate(ApplicationLength);
+        _menuAddress = memory.Allocate(MenuLength);
+        _optionsAddress = memory.Allocate(OptionsLength);
     }
 
     public void Add(string name, int level, string gender, int hp, int maximumHp) =>
@@ -74,6 +96,8 @@ public sealed class TeamGame
         _members[slot].Hp = 0;
     }
 
+    public void LearnFieldMove(int slot, string move) => _members[slot].FieldMoves.Add(move);
+
     public void SetLeaveWord(string word) => _rom.AddText(TextsFile, PartyMenuBank, LeaveEntry, word);
 
     /// <summary>The screen opens: a frame while the picture fades in, and then the player can choose.</summary>
@@ -85,12 +109,92 @@ public sealed class TeamGame
         Frame(Choosing);
     }
 
+    /// <summary>The player chooses the selected Pokémon: its menu, under the question, with one option per action.</summary>
+    public void OpenMenu(string question, string selected)
+    {
+        var options = new[] { "Datos" }.Concat(_members[_cursor].FieldMoves).Concat(new[] { "Mover", "Objeto", "Salir" }).ToList();
+        Open(Menu, question, options, selected);
+    }
+
+    public void OpenItemMenu(string question, string selected) =>
+        Open(ItemMenu, question, new[] { "Dar", "Quitar", "Salir" }, selected);
+
+    /// <summary>A button goes down and the open menu selects `selected` in the same frame.</summary>
+    public void PressInMenu(ushort button, string selected)
+    {
+        _frames.ReleaseButtons();
+        _selected = IndexOf(selected);
+        _frames.SetButtons(button, button, button);
+        Frame(_state);
+    }
+
+    public void CloseMenu()
+    {
+        _frames.ReleaseButtons();
+        _options = null;
+        _frames.SetButtons(Pad.B, Pad.B, Pad.B);
+        Frame(Choosing);
+    }
+
+    /// <summary>The menu closes over freed memory, the question is written and, a frame later, moving starts.</summary>
+    public void ChooseToMove(string question)
+    {
+        _frames.ReleaseButtons();
+        _options = null;
+        _question = FakeStrings.Write(_memory, question);
+        _frames.SetButtons(Pad.A, Pad.A, Pad.A);
+        Frame(_state);
+        _frames.ReleaseButtons();
+        Frame(Moving);
+    }
+
+    /// <summary>The two rows slide, their members change places half way, and the player is choosing again.</summary>
+    public void ConfirmMove(int other)
+    {
+        _frames.ReleaseButtons();
+        _frames.SetButtons(Pad.A, Pad.A, Pad.A);
+        Frame(Sliding);
+        _frames.ReleaseButtons();
+        (_members[_cursor], _members[other]) = (_members[other], _members[_cursor]);
+        Frame(Sliding);
+        Frame(Choosing);
+    }
+
+    public void CancelMove()
+    {
+        _frames.ReleaseButtons();
+        _frames.SetButtons(Pad.B, Pad.B, Pad.B);
+        Frame(Choosing);
+    }
+
+    /// <summary>The menu closes and a text printer writes what the screen says, which stays until A or B.</summary>
+    public void Say(string message, uint state = Message)
+    {
+        _frames.ReleaseButtons();
+        _options = null;
+        _frames.SetButtons(Pad.A, Pad.A, Pad.A);
+        Frame(_state);
+        _frames.ReleaseButtons();
+        _textBox.OpenNewTextBox(TextBoxGame.Page(message), written: 1);
+        Frame(state);
+        _textBox.FinishWriting();
+        _textBox.EndPrinterKeepingTheBox();
+    }
+
+    public void CloseMessage()
+    {
+        _frames.ReleaseButtons();
+        _frames.SetButtons(Pad.A, Pad.A, Pad.A);
+        _textBox.CloseTextBox();
+        Frame(Choosing);
+    }
+
     public void Press(ushort button, int cursor)
     {
         _frames.ReleaseButtons();
         _cursor = (byte)cursor;
         _frames.SetButtons(button, button, button);
-        Frame(Choosing);
+        Frame(_state);
     }
 
     /// <summary>The screen fades out and the child that ran it is gone.</summary>
@@ -104,6 +208,44 @@ public sealed class TeamGame
         _frames.Frame();
     }
 
+    private void Open(uint state, string question, IReadOnlyList<string> options, string selected)
+    {
+        _frames.ReleaseButtons();
+        _question = FakeStrings.Write(_memory, question);
+        _options = options;
+        _selected = IndexOf(selected);
+        FakeOptions.Write(_memory, _optionsAddress, options);
+        _frames.SetButtons(Pad.A, Pad.A, Pad.A);
+        Frame(state);
+    }
+
+    private int IndexOf(string option)
+    {
+        var index = _options!.ToList().IndexOf(option);
+        return index >= 0 ? index : throw new ArgumentException($"The menu has no option \"{option}\"");
+    }
+
+    // Menu: the options and the window (pointers), columns, how many options and the selected one (bytes).
+    // A closed one is left as freed memory, its pointer in place.
+    private void WriteMenu()
+    {
+        _memory.Fill(_menuAddress, MenuLength);
+        _memory.WriteUInt32(_applicationAddress + 0x6A4, _question);
+        _memory.WriteUInt32(_applicationAddress + 0x6FC, _optionsAddress);
+        _memory.WriteUInt32(_applicationAddress + 0x700, _menuAddress);
+        if (_options is null)
+        {
+            return;
+        }
+
+        var window = _state == ItemMenu ? ItemMenuWindowOffset : MenuWindowOffset;
+        _memory.WriteUInt32(_menuAddress + 0x00, _optionsAddress);
+        _memory.WriteUInt32(_menuAddress + 0x04, _applicationAddress + window);
+        _memory.Write(_menuAddress + 0x09, 1);
+        _memory.Write(_menuAddress + 0x0A, (byte)_options.Count);
+        _memory.Write(_menuAddress + 0x15, (byte)_selected);
+    }
+
     private static int GenderNumber(string gender) => gender switch
     {
         "male" => 0,
@@ -114,6 +256,7 @@ public sealed class TeamGame
 
     private void Frame(uint state)
     {
+        _state = state;
         Write(state);
         _frames.Frame();
     }
@@ -143,6 +286,7 @@ public sealed class TeamGame
         }
 
         _memory.Write(_applicationAddress + 0xB29, _cursor);
+        WriteMenu();
         Tamper?.Invoke(_memory);
     }
 
@@ -205,6 +349,8 @@ public sealed class TeamGame
         public int HeldItem { get; set; }
 
         public bool IsEgg { get; set; }
+
+        public List<string> FieldMoves { get; } = new();
 
         internal uint? NameAddress { get; set; }
     }

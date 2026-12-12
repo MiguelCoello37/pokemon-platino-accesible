@@ -11,9 +11,22 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal static class TeamScreen
 {
-    // The screen's two states while it fades out.
+    // The screen's states, as traced (docs/implementation/party-screen.md).
+    private const uint FadingIn = 0;
+    private const uint ChoosingMember = 1;
+    private const uint MemberMenu = 2;
+    private const uint ItemMenu = 15;
+    private const uint ChoosingDestination = 28;
     private const uint FadingOut = 32;
     private const uint FadedOut = 33;
+
+    // PartyMenuApplication: the question last written (a String), the open menu's options (a StringList) and its
+    // Menu (pointers), and the windows the two menus are drawn in, inside the application.
+    private const uint QuestionOffset = 0x6A4;
+    private const uint OptionsOffset = 0x6FC;
+    private const uint MenuOffset = 0x700;
+    private const uint MemberMenuWindowOffset = 0x254;
+    private const uint ItemMenuWindowOffset = 0x234;
 
     // PartyMenuApplication: its arguments, a PartyMenu (a pointer); six members and the cursor (a byte).
     private const uint PartyMenuOffset = 0x5A4;
@@ -74,7 +87,40 @@ internal static class TeamScreen
             return null;
         }
 
-        return new TeamScreenView(team, cursor == LeaveCursor ? team.Count : cursor);
+        var shown = screen.State switch
+        {
+            FadingIn or ChoosingMember => TeamMode.Choosing,
+            MemberMenu or ItemMenu => TeamMode.Menu,
+            ChoosingDestination => TeamMode.Moving,
+            _ => TeamMode.Other,
+        };
+        var question = shown is TeamMode.Menu or TeamMode.Moving ? ReadQuestion(memory, screen.Data) : null;
+        var menu = shown == TeamMode.Menu && question is not null
+            ? ReadMenu(memory, screen.Data, screen.State == ItemMenu ? ItemMenuWindowOffset : MemberMenuWindowOffset)
+            : null;
+
+        return new TeamScreenView(team, cursor == LeaveCursor ? team.Count : cursor, shown, question, menu);
+    }
+
+    private static ushort[]? ReadQuestion(IMemory memory, uint application) =>
+        MainRam.TryReadPointer(memory, application + QuestionOffset, out var text) ? GameString.Read(memory, text) : null;
+
+    // A closed menu leaves its pointer over freed memory: the window and the options tell an open one (plan core/st-53, D1).
+    private static ListView? ReadMenu(IMemory memory, uint application, uint windowOffset)
+    {
+        if (!MainRam.TryReadPointer(memory, application + OptionsOffset, out var options)
+            || !MainRam.TryReadPointer(memory, application + MenuOffset, out var address)
+            || Menus.Read(memory, address) is not { } menu
+            || menu.Choices != options
+            || menu.Window != application + windowOffset
+            || menu.Columns != 1
+            || menu.CursorPos >= menu.Count
+            || StringLists.ReadOption(memory, options, menu.CursorPos) is not { } characters)
+        {
+            return null;
+        }
+
+        return new ListView(menu.Window, menu.Choices, menu.Count, menu.CursorPos, characters);
     }
 
     // The team fills the slots from the first one.

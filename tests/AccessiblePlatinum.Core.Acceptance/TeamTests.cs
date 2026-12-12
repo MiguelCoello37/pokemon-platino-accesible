@@ -7,6 +7,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 public sealed class TeamTests
 {
     private const string Turtwig = "Turtwig, nivel 5, macho, 17 de 23 PS, 1 de 1";
+    private const string Question = "¿Qué hacer con Turtwig?";
     private const string Unreadable = "No puedo leer la memoria del juego";
 
     private ToolSession _tool = null!;
@@ -18,7 +19,8 @@ public sealed class TeamTests
     {
         _tool = ToolSession.WithNewFakes();
         _speech = _tool.Speech;
-        _team = new TeamGame(_tool.Memory, _tool.Rom, new GameFrames(_tool.Memory, _tool), new FieldSystem(_tool.Memory));
+        var frames = new GameFrames(_tool.Memory, _tool);
+        _team = new TeamGame(_tool.Memory, _tool.Rom, frames, new FieldSystem(_tool.Memory), new TextBoxGame(_tool.Memory, frames));
         _team.Add("Turtwig", 5, "male", 17, 23);
         _tool.Start();
     }
@@ -117,6 +119,10 @@ public sealed class TeamTests
     public void TheNewWordsInEnglish(MessageId message, string expected) =>
         Assert.That(Messages.Text(message, "en"), Is.EqualTo(expected));
 
+    [Test]
+    public void AQuestionGoesBeforeItsOptionInEnglish() =>
+        Assert.That(Messages.Text(MessageId.Asked, "en", "What?", "Summary, 1 of 4"), Is.EqualTo("What? Summary, 1 of 4"));
+
     // The start menu back in the very frame the team screen goes, the worst case for the order of the two (plan core/st-52, D3).
     [Test]
     public void LeavingTheScreenDoesntCutTheStartMenusOption()
@@ -124,7 +130,7 @@ public sealed class TeamTests
         var frames = new GameFrames(_tool.Memory, _tool);
         var field = new FieldSystem(_tool.Memory);
         var startMenu = new StartMenuGame(_tool.Memory, new TextBoxGame(_tool.Memory, frames), frames, field);
-        var team = new TeamGame(_tool.Memory, _tool.Rom, frames, field);
+        var team = new TeamGame(_tool.Memory, _tool.Rom, frames, field, new TextBoxGame(_tool.Memory, frames));
         team.Add("Turtwig", 5, "male", 17, 23);
         startMenu.Appear("Mapa", keepPage: false);
         startMenu.ChooseAndGoToAnotherScreen();
@@ -135,6 +141,75 @@ public sealed class TeamTests
 
         Assert.That(_speech.Said.Last().Text, Is.EqualTo("Mochila"));
         Assert.That(_speech.SilencedAfter(_speech.Said.Count - 1), Is.False);
+    }
+
+    [Test]
+    public void NoMenuOverFreedOptions()
+    {
+        _team.Appear(0);
+        _team.Tamper = memory => memory.WriteUInt32(_team.ApplicationAddress + 0x6FC, _team.ApplicationAddress);
+        _team.OpenMenu(Question, "Datos");
+
+        Assert.That(_speech.Said.Last().Text, Is.EqualTo(Turtwig));
+    }
+
+    [Test]
+    public void NoMenuInTheWindowOfTheOtherState()
+    {
+        _team.Appear(0);
+        _team.Tamper = memory => memory.WriteUInt32(_team.ManagerAddress + 0x14, 15);
+        _team.OpenMenu(Question, "Datos");
+
+        Assert.That(_speech.Said.Last().Text, Is.EqualTo(Turtwig));
+    }
+
+    [Test]
+    public void APressPastAnEndOfAMenuThatWrapsSaysNothing()
+    {
+        _team.Appear(0);
+        _team.OpenMenu(Question, "Datos");
+        var said = _speech.Said.Count;
+
+        _team.PressInMenu(Pad.Up, "Datos");
+
+        Assert.That(_speech.Said, Has.Count.EqualTo(said));
+    }
+
+    [Test]
+    public void CancellingTheChangeOfOrderSaysThePokemonAgain()
+    {
+        _team.Appear(0);
+        _team.OpenMenu(Question, "Mover");
+        _team.ChooseToMove("¿Adónde?");
+
+        _team.CancelMove();
+
+        Assert.That(_speech.Said.Last(), Is.EqualTo((Turtwig, true)));
+    }
+
+    [Test]
+    public void TInterruptsInAMenu()
+    {
+        _team.Appear(0);
+        _team.OpenMenu(Question, "Datos");
+
+        _tool.Press(Shortcut.RepeatPage, held: false);
+
+        Assert.That(_speech.Said.Last(), Is.EqualTo(("Datos, 1 de 4", true)));
+    }
+
+    [TestCase(3u, TestName = "TSaysTheRefusalOfAFieldMove")]
+    [TestCase(23u, TestName = "TSaysAnotherMessageOfTheScreen")]
+    public void TOverAMessageSaysThePage(uint state)
+    {
+        const string message = "No puedes usarlo aquí.";
+        _team.Appear(0);
+        _team.OpenMenu(Question, "Datos");
+        _team.Say(message, state);
+
+        _tool.Press(Shortcut.RepeatPage, held: false);
+
+        Assert.That(_speech.Said.Last(), Is.EqualTo((message, true)));
     }
 
     private void NothingWasSaid() => Assert.That(_speech.Said, Has.Count.EqualTo(_tool.MessagesAtStart));

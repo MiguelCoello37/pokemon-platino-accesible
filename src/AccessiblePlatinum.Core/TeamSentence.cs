@@ -1,8 +1,9 @@
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
-/// How the selected entry of the team screen is said (ST-52): a Pokémon's name, level, gender, HP,
-/// condition, held item and position; an egg and its position; or the word of the button that leaves.
+/// How the team screen is said: the selected entry (ST-52), a Pokémon's name, level, gender, HP,
+/// condition, held item and position; an egg and its position; or the word of the button that leaves;
+/// and the menus of a Pokémon with the game's question (ST-53).
 /// </summary>
 internal sealed class TeamSentence
 {
@@ -32,6 +33,17 @@ internal sealed class TeamSentence
 
         return Messages.Text(MessageId.ListOption, _language, sentence, view.Cursor + 1, view.Members.Count);
     }
+
+    /// <summary>The selected option of the open menu with its position.</summary>
+    public string Option(ListView menu) =>
+        Messages.Text(MessageId.ListOption, _language, Read(menu.SelectedCharacters), menu.Selected + 1, menu.Count);
+
+    /// <summary>The game's question and then the selected option of its menu.</summary>
+    public string Asked(ushort[] question, ListView menu) => Messages.Text(MessageId.Asked, _language, Read(question), Option(menu));
+
+    public string Question(ushort[] question) => Read(question);
+
+    private static string Read(ushort[] characters) => GameText.Speech(characters, 0, characters.Length);
 
     private string? Of(TeamMemberView member)
     {
