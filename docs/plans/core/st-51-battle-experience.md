@@ -42,9 +42,23 @@ Read in `pret/pokeplatinum` (commit `79f40c4`: `include/battle/healthbox.h`, `sr
 ### In the user's ROM
 
 Traced on 2026-12-12 ([notes](../../implementation/battle-health-box.md)): the fields are where the table says, and
-the steps at rest and while filling follow the rule above. **Except in a level up:** while the message and the stat
-lists are shown, the box already holds the new level's `curExp` and `maxExp` (25 of 57 in the trace), and the bar on
-screen is still the full one. §2 would say 44 percent there, against criterion 3.
+the steps at rest and while filling follow the rule above. **Except in a level up:** while the message, the stat
+lists and a new move's questions are shown, the box already holds the new level's `curExp` and `maxExp` (25 of 57 in
+the trace), and the bar on screen is still the full one.
+
+### A level up
+
+The refresh writes `command` 38 (`BATTLE_COMMAND_REFRESH_HP_GAUGE`) in the box, and the bar's next draw writes 25
+(`BATTLE_COMMAND_UPDATE_EXP_GAUGE`). 38 alone doesn't say the bar is behind: the game sends the same refresh to the
+active Pokémon's box when one that isn't out levels up (`SEQ_GET_EXP_WAIT_LEVEL_UP_EFFECT`, `battle_script.c`), and
+there the bar is current. The game's experience task tells them apart. `BattleContext.taskData` points to it while it
+runs and is 0 afterwards; it holds its step (`seqNum`) and the party slot it is giving experience to
+(`tmpData[GET_EXP_PARTY_SLOT]`), and the box holds its own slot (`selectedPartySlot`, 0x26). After a level up's
+moves, the task always draws the gauge again (`SEQ_GET_EXP_CHECK_LEARN_MOVE`), even with nothing left over.
+
+Traced on 2026-12-12: `taskData` at context+0x178, `seqNum` at task+0x28, the slot at task+0x48. The level up is
+steps 7 to 15 and then 3 and 4 (`SEQ_GET_EXP_GAUGE`, `SEQ_GET_EXP_WAIT_GAUGE`) with `command` still 38, and the
+screen shows the full bar.
 
 ## 2. Design
 
@@ -63,6 +77,9 @@ the others. The tool binds Shift+E to it.
   - a maximum of 0 or less is 0 steps.
 
   The game's rule for the pixels is shared with `HpBar` (D1).
+- **A level up** (`BattlePokemon`): the bar is full (96 steps), whatever the box's experience says, when all of
+  these hold: the box's `command` is 38; `taskData` isn't 0; the task's `seqNum` is 3 or more; and the task's party
+  slot is the box's `selectedPartySlot`. An unreadable task is `MemoryUnreadable`.
 - `BattlePokemonView` gains `ExperienceSteps`: `int?`, null where the game shows no bar: on the opposing side and in a
   double battle (a box of type 2 or 4). `BattlePokemon.TryRead` fills it from bytes 0x38 to 0x47 of the player's box
   of type 0, with `ExperienceBar.FilledSteps`. The level is the view's `Level`, as the game's own check uses.
@@ -94,13 +111,16 @@ the others. The tool binds Shift+E to it.
   "shortcut" names Shift+E (step 6)
 - fallos-esperados-sin-excepciones: ok — memory that can't be read is `MemoryUnreadable`, as in ST-24 and ST-23
 - god-module: ok — the bar's rule has its own module; `BattlePokemon` keeps one reason to change (where the boxes are)
-- magic-address: ok — the four offsets and the level 100 are named and cite the source
+- magic-address: ok — the box's and the task's offsets, the refresh command, the task's step and the level 100 are
+  named and cite the source
 - literal-speech-text: ok — two new message ids; the name is the game's text
 
 ## 4. Risks
 
-- **Not traced:** the four fields in the user's ROM, and a bar that moves. They come from the source, whose offsets
-  were right in ST-24 and ST-23. Step 1 traces them, and a level up if the save state allows it, before any code.
+- **Three frames can be wrong** (not heard in practice): when a Pokémon that isn't out levels up before the active
+  one gets its experience, the box holds 38 and the task is at the gauge step for the active slot just before the bar
+  moves, and Shift+E would say 100 percent.
+- **Not traced:** a level up of a Pokémon that isn't out, and a new move's questions. They come from the source.
 - **A level up** draws the bar again from 0 with another `maxExp`, in the game's own order. If the trace shows the
   level byte and the maximum out of step for some frames, "maximum level" and the percentage may be of two different
   frames. The percentage is still a bar the screen shows at some instant of the animation.
@@ -118,6 +138,7 @@ the others. The tool binds Shift+E to it.
 - "the game shows the bar filled 72": `curExp` 72, `expReward` stale, `expTemp` 0.
 - "at level 100 and shows its bar empty": level 100, `curExp` 0, `maxExp` 0.
 - A double battle: the boxes of types 2 and 4, as in ST-23.
+- At rest `command` is 25 and `taskData` 0.
 - The steps for Shift+E, pressed and held, with the same shape as Shift+H's. The Bag and the Pokémon screen use the
   existing steps, which the outline's text matches.
 
@@ -126,7 +147,10 @@ NUnit:
 - `ExperienceBarTests`: at rest; a bar moving (`expTemp` between `curExp` and where it goes), with a maximum of 96 or
   more and under it (256ths); the minimum of 1 step; `expTemp` `int.MinValue` and 0 at rest with a stale reward; a
   maximum of 0.
-- `BattlePokemonTests`: the opposing side and a box of type 2 have no experience; a box of type 0 has it.
+- `BattlePokemonTests`: the opposing side and a box of type 2 have no experience; a box of type 0 has it. A level up
+  (criterion 3): 96 steps with `command` 38, the task at step 7 or 3 and its slot the box's; the box's own experience
+  with another slot (a Pokémon that isn't out), with the task at step 1 (before the active one gets its experience),
+  with no task and with `command` 25.
 - `MessagesTests`: the two new messages in English.
 
 By ear: criterion 9, in the [tool's plan](../tool/st-51-battle-experience.md#5-tests).
@@ -138,7 +162,7 @@ By ear: criterion 9, in the [tool's plan](../tool/st-51-battle-experience.md#5-t
 - [ ] 2 — `Shortcut.PlayerExperience`, the two messages, the fake's experience, the steps for Shift+E. The scenarios
   are red because Shift+E says nothing.
 - [ ] 3 — The shared gauge rule (`Gauge`) out of `HpBar`, which keeps its tests green; `ExperienceBar` with its tests.
-- [ ] 4 — The view's `ExperienceSteps`, `BattlePokemonSentence.NameOf`, `ExperienceSpeech` and `GameSpeech`. The
+- [ ] 4 — The view's `ExperienceSteps` with the level up's rule, `BattlePokemonSentence.NameOf`, `ExperienceSpeech` and `GameSpeech`. The
   scenarios are green, and ST-23's and ST-24's still are.
 - [ ] 5 — The [tool's steps](../tool/st-51-battle-experience.md#6-steps).
 - [ ] 6 — The glossary's "shortcut" says Shift+E.
@@ -147,11 +171,7 @@ They fit the 2 days.
 
 ## 7. Open questions
 
-- **The level up** (developer, 2026-12-12). From the box's refresh until the gauge task that follows, memory runs
-  ahead of the screen (§1). The user chose that Shift+E says **what the screen shows** (100 percent) there. What tells
-  that window from the box at rest? Seen in it: `state` 0 (100 after a gain, 2 at the battle's start) and, by the
-  source, `command` (0x4C) is the refresh of the HP gauge, which the game also sends when the bar is current. Neither
-  is shown to be enough on its own.
+None. The level up's window (developer, 2026-12-12) is settled in §2 and D3.
 
 ## 8. Decisions
 
@@ -161,6 +181,10 @@ They fit the 2 days.
 - **D2** — The name is the whole text the game shows, nickname included, with no gender symbol removed, since this
   sentence has no gender. *Why:* the story asks for "the name the game shows"; H splits the symbol out only because it
   then says the gender.
+
+- **D3** — A level up is told by the experience task, not by the box alone. *Why:* the box holds the same values when
+  a Pokémon that isn't out levels up, where the bar is current, and reading the drawn tiles would need the video
+  memory, which the tool doesn't read. The user chose that Shift+E says what the screen shows.
 
 ## 9. Implementation
 
@@ -175,7 +199,8 @@ They fit the 2 days.
 - Escaped: that Shift+E is free in BizHawk's default hotkeys, which the story left to the tech lead: it is: no
   hotkey in the `config.ini` of BizHawk 2.11.1 (the user's install and the launcher's copy) is Shift+E.
 - Gates: `scripts/sanchin check`.
-- Friction: the experience fields were not traced in the user's ROM while planning, to save time; step 1 does it.
+- Friction: the experience fields were not traced in the user's ROM while planning, to save time; step 1 did it and
+  found the level up's window, which came back to planning. It was traced here before closing.
 
 ### Delivery
 

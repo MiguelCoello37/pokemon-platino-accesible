@@ -40,7 +40,8 @@ By ear, with the user, from the launcher, with NVDA, in the way of ST-23's check
 1. From the save state in slot 5 (F5), Shift+E says "Turtwig, experiencia N por ciento", with N matching the bar on
    the screen, and no letter heard. Held, it is said once.
 2. Win the battle and, after the game shows the new bar, Shift+E says the new percentage; while the bar moves, a value
-   between the old and the new. Not before the game shows it.
+   between the old and the new. Not before the game shows it. In a level up, while its message and stat lists are
+   shown, 100 percent.
 3. H and Shift+H still say what they did. E alone, Ctrl+Shift+E, Ctrl+E and Alt+E say nothing of this. Shift+E in
    another program does nothing.
 4. With the Bag and the Pokémon screen open from the battle, Shift+E says the same.

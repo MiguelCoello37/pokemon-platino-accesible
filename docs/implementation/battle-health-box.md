@@ -22,3 +22,12 @@ In the level up, `BattleController_EmitRefreshHPGauge` (`battle_script.c`,
 `maxExp` into the box and redraws everything but the experience bar
 (`~HEALTHBOX_INFO_EXP_GAUGE`, `battle_display.c`). The bar is redrawn only by
 the gauge task that follows.
+
+## The experience task
+
+`BattleContext.taskData` (context+0x178; 0 when no task runs) points to a `BattleScriptTaskData`: `battleSys` +0x00,
+`battleCtx` +0x04, `seqNum` +0x28, `tmpData` +0x30 (so `GET_EXP_PARTY_SLOT`, its 7th, is +0x48). `seqNum` follows
+`enum GetExpTaskState` (`battle_script.c`). The catch task uses the same pointer.
+
+In the trace's level up, the box's `command` (0x4C) is 38 (`BATTLE_COMMAND_REFRESH_HP_GAUGE`) from step 7 to step 15
+and through the next gauge steps (3, 4), until the draw writes 25 (`BATTLE_COMMAND_UPDATE_EXP_GAUGE`).
