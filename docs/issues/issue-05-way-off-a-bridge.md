@@ -55,6 +55,8 @@ of the save in slot 1: the fixed core says "2 a la derecha, 16 abajo, 9 a la der
 13 a la izquierda, 2 arriba", and walking it in the game (hidden, people taken out of the copy) ends
 beside the ball.
 
+Checked by ear by the user on 2026-12-12, with the fixed version installed in their own game.
+
 Review findings: what stands or lies on the other level of a bridge is still taken as being on the
 walker's ([ISSUE-06](issue-06-other-level-of-a-bridge.md), the user's choice); `Terrain` now both reads
 the land and applies the movement rules, to split if ST-44's rules grow it further.
