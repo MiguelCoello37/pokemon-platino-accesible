@@ -1,6 +1,7 @@
 ---
 id: ST-52
 state: ready
+holder: tech-lead
 scenarios: tests/features/party.feature
 ---
 # ST-52 — Hear the Pokémon of the team screen
