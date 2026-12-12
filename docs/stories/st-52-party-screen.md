@@ -1,6 +1,6 @@
 ---
 id: ST-52
-state: planned
+state: in progress
 scenarios: tests/features/party.feature
 plan: docs/plans/core/st-52-party-screen.md
 ---
