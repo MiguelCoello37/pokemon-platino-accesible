@@ -10,11 +10,8 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// own arguments and its application, with six members and the cursor. Plain numbers, as in
 /// every fake (docs/implementation/party-screen.md).
 /// </summary>
-public sealed class PartyGame : IMenuGame
+public sealed class TeamGame
 {
-    /// <summary>The button that leaves the screen, as <see cref="Selected"/> calls it.</summary>
-    public const string LeaveButton = "<the button that leaves>";
-
     private const uint FieldSystemPointerAddress = 0x021C09DC;
 
     private const uint ProcessManagerLength = 0x08;
@@ -23,7 +20,9 @@ public sealed class PartyGame : IMenuGame
     private const uint ApplicationLength = 0xB30;
 
     private const int Slots = 6;
-    private const byte LeaveCursor = 7;
+
+    /// <summary>Where the cursor is on the button that leaves.</summary>
+    public const byte LeaveCursor = 7;
 
     // The screen's states, as traced.
     private const uint FadingIn = 0;
@@ -50,7 +49,7 @@ public sealed class PartyGame : IMenuGame
     private readonly List<Member> _members = new();
     private byte _cursor;
 
-    public PartyGame(FakeMemory memory, FakeRom rom, GameFrames frames, FieldSystem field)
+    public TeamGame(FakeMemory memory, FakeRom rom, GameFrames frames, FieldSystem field)
     {
         _memory = memory;
         _rom = rom;
@@ -61,10 +60,6 @@ public sealed class PartyGame : IMenuGame
         _argumentsAddress = memory.Allocate(ArgumentsLength);
         _applicationAddress = memory.Allocate(ApplicationLength);
     }
-
-    public bool IsOnScreen { get; private set; }
-
-    public string Selected => _cursor == LeaveCursor ? LeaveButton : _members[_cursor].Name;
 
     public void Add(string name, int level, string gender, int hp, int maximumHp) =>
         _members.Add(new Member(name, level, GenderNumber(gender), hp, maximumHp));
@@ -86,13 +81,9 @@ public sealed class PartyGame : IMenuGame
     {
         _cursor = (byte)cursor;
         _frames.ReleaseButtons();
-        IsOnScreen = true;
         Frame(FadingIn);
         Frame(Choosing);
     }
-
-    public void Appear(string? selected, bool keepPage) =>
-        Appear(CursorOf(MenuAppearance.RequireOption(selected, keepPage, "team screen")));
 
     public void Press(ushort button, int cursor)
     {
@@ -102,8 +93,6 @@ public sealed class PartyGame : IMenuGame
         Frame(Choosing);
     }
 
-    public void Press(ushort button, string selected) => Press(button, CursorOf(selected));
-
     /// <summary>The screen fades out and the child that ran it is gone.</summary>
     public void Close(ushort button)
     {
@@ -111,18 +100,9 @@ public sealed class PartyGame : IMenuGame
         _frames.SetButtons(button, button, button);
         Frame(FadingOut);
         _frames.ReleaseButtons();
-        IsOnScreen = false;
         _memory.WriteUInt32(_processManagerAddress + 0x04, 0);
         _frames.Frame();
     }
-
-    public int LeaveButtonCursor => LeaveCursor;
-
-    private int CursorOf(string option) => option == LeaveButton
-        ? LeaveCursor
-        : _members.FindIndex(member => member.Name == option) is var index and >= 0
-            ? index
-            : throw new ArgumentException($"\"{option}\" isn't in the team");
 
     private static int GenderNumber(string gender) => gender switch
     {
@@ -186,7 +166,7 @@ public sealed class PartyGame : IMenuGame
             return;
         }
 
-        member.NameAddress ??= FakeOptions.WriteText(_memory, member.Name);
+        member.NameAddress ??= FakeStrings.Write(_memory, member.Name);
         _memory.WriteUInt32(address, member.NameAddress.Value);
         _memory.WriteUInt16(address + 0x06, (ushort)member.Hp);
         _memory.WriteUInt16(address + 0x08, (ushort)member.MaximumHp);

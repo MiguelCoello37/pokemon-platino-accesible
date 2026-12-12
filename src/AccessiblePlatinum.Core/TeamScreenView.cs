@@ -3,15 +3,15 @@ using System.Collections.Generic;
 namespace AccessiblePlatinum.Core;
 
 /// <summary>What the team screen shows: the team, in order, and where the cursor is.</summary>
-internal sealed class PartyScreenView
+internal sealed class TeamScreenView
 {
-    public PartyScreenView(IReadOnlyList<PartyMemberView> members, int cursor)
+    public TeamScreenView(IReadOnlyList<TeamMemberView> members, int cursor)
     {
         Members = members;
         Cursor = cursor;
     }
 
-    public IReadOnlyList<PartyMemberView> Members { get; }
+    public IReadOnlyList<TeamMemberView> Members { get; }
 
     /// <summary>The selected member's place in the team, from 0; past the last one, the button that leaves.</summary>
     public int Cursor { get; }
@@ -20,9 +20,9 @@ internal sealed class PartyScreenView
 }
 
 /// <summary>What the team screen's row shows of a Pokémon.</summary>
-internal sealed class PartyMemberView
+internal sealed class TeamMemberView
 {
-    public PartyMemberView(ushort[]? name, int level, int hp, int maximumHp, PokemonGender gender, PartyCondition condition, bool holdsItem, bool isEgg)
+    public TeamMemberView(ushort[]? name, int level, int hp, int maximumHp, PokemonGender gender, TeamCondition condition, bool holdsItem, bool isEgg)
     {
         Name = name;
         Level = level;
@@ -46,7 +46,7 @@ internal sealed class PartyMemberView
     /// <summary>None when the row shows no gender of its own.</summary>
     public PokemonGender Gender { get; }
 
-    public PartyCondition Condition { get; }
+    public TeamCondition Condition { get; }
 
     public bool HoldsItem { get; }
 
@@ -54,7 +54,7 @@ internal sealed class PartyMemberView
 }
 
 /// <summary>The status icon of a row, numbered as the game's screen numbers it.</summary>
-internal enum PartyCondition
+internal enum TeamCondition
 {
     Paralyzed = 1,
     Frozen = 2,

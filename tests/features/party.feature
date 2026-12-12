@@ -61,6 +61,7 @@ Feature: Team screen
     Given the team screen appears with the first Pokémon selected
     When the player presses T
     Then the player has heard "Turtwig, nivel 5, macho, 17 de 23 PS, 1 de 2" 2 times
+    And the repetition of "Turtwig, nivel 5, macho, 17 de 23 PS, 1 de 2" interrupts what was being spoken
 
   # ST-52: AC 7
   @pending

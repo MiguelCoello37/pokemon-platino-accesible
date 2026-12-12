@@ -4,15 +4,15 @@ namespace AccessiblePlatinum.Core;
 /// Says the selected entry of the team screen when the screen appears and when the
 /// cursor moves, and stops it when the screen goes. T says it again (ST-52).
 /// </summary>
-internal sealed class PartySpeech
+internal sealed class TeamSpeech
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
-    private readonly PartySentence _sentence;
+    private readonly TeamSentence _sentence;
     private readonly ISpeech _speech;
-    private PartyScreenView? _view;
+    private TeamScreenView? _view;
 
-    public PartySpeech(IMemory memory, AddressTable addresses, PartySentence sentence, ISpeech speech)
+    public TeamSpeech(IMemory memory, AddressTable addresses, TeamSentence sentence, ISpeech speech)
     {
         _memory = memory;
         _addresses = addresses;
@@ -27,7 +27,7 @@ internal sealed class PartySpeech
     public bool AfterFrame()
     {
         var previous = _view;
-        _view = PartyScreen.Find(_memory, _addresses);
+        _view = TeamScreen.Find(_memory, _addresses);
         if (_view is null)
         {
             if (previous is not null)

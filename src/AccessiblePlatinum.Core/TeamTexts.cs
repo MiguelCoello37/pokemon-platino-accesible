@@ -1,9 +1,9 @@
 namespace AccessiblePlatinum.Core;
 
 /// <summary>Where the team screen's words are in a ROM version's texts file.</summary>
-public sealed class PartyTexts
+public sealed class TeamTexts
 {
-    public PartyTexts(int bank, int leaveEntry)
+    public TeamTexts(int bank, int leaveEntry)
     {
         Bank = bank;
         LeaveEntry = leaveEntry;

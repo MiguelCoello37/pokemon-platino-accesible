@@ -36,11 +36,3 @@ internal static class PokemonHeading
         return spoken.Length == 0 ? null : spoken;
     }
 }
-
-/// <summary>The gender of a Pokémon, numbered as the game keeps it.</summary>
-internal enum PokemonGender
-{
-    Male = 0,
-    Female = 1,
-    None = 2,
-}

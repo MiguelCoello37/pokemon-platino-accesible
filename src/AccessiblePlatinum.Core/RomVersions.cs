@@ -40,7 +40,7 @@ public static class RomVersions
                 // Found in the user's ROM on 2026-12-11 (docs/implementation/shop-menu.md).
                 itemDataFile: 377,
                 // TEXT_BANK_PARTY_MENU and its button's word, from the decompilation (docs/implementation/party-screen.md).
-                partyTexts: new PartyTexts(bank: 453, leaveEntry: 1))),
+                teamTexts: new TeamTexts(bank: 453, leaveEntry: 1))),
     };
 
     /// <summary>The supported version with this game code and revision; null when there is none.</summary>

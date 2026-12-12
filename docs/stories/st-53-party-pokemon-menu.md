@@ -50,6 +50,11 @@ item has its own menu to give or take it.
 - What each field move does once chosen: its own text boxes are heard as any other.
 - The Bag opened to give an item: a [proposal](../proposals/index.md).
 
+## Notes for planning
+
+From ST-52's review: giving an item from the team screen goes through the Bag and reopens it with another mode, so it
+is silent until the next key; and T says the selected Pokémon even over a message the screen writes.
+
 ## Retro
 
 - Corrections: messages after an action (criterion 6) are the product owner's.

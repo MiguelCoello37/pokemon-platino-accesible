@@ -4,29 +4,29 @@ using NUnit.Framework;
 namespace AccessiblePlatinum.Core.Acceptance;
 
 /// <summary>What the game may hold that the scenarios don't show: a team screen open for something else, or one that can't be read.</summary>
-public sealed class PartyTests
+public sealed class TeamTests
 {
     private const string Turtwig = "Turtwig, nivel 5, macho, 17 de 23 PS, 1 de 1";
     private const string Unreadable = "No puedo leer la memoria del juego";
 
     private ToolSession _tool = null!;
     private FakeSpeech _speech = null!;
-    private PartyGame _party = null!;
+    private TeamGame _team = null!;
 
     [SetUp]
     public void StartTheTool()
     {
         _tool = ToolSession.WithNewFakes();
         _speech = _tool.Speech;
-        _party = new PartyGame(_tool.Memory, _tool.Rom, new GameFrames(_tool.Memory, _tool), new FieldSystem(_tool.Memory));
-        _party.Add("Turtwig", 5, "male", 17, 23);
+        _team = new TeamGame(_tool.Memory, _tool.Rom, new GameFrames(_tool.Memory, _tool), new FieldSystem(_tool.Memory));
+        _team.Add("Turtwig", 5, "male", 17, 23);
         _tool.Start();
     }
 
     [Test]
     public void TheStartMenusTeamScreenIsHeard()
     {
-        _party.Appear(0);
+        _team.Appear(0);
 
         Assert.That(Heard(Turtwig), Is.EqualTo(1));
     }
@@ -34,8 +34,8 @@ public sealed class PartyTests
     [Test]
     public void NothingWithAnotherMode()
     {
-        _party.Mode = 5;
-        _party.Appear(0);
+        _team.Mode = 5;
+        _team.Appear(0);
 
         NothingWasSaid();
     }
@@ -45,8 +45,8 @@ public sealed class PartyTests
     [TestCase(0x1Cu, 0x02199F00u, TestName = "NothingWhenTheDataIsNotTheRunningScreens")]
     public void NothingWithAnotherManager(uint offset, uint value)
     {
-        _party.Tamper = memory => memory.WriteUInt32(_party.ManagerAddress + offset, value);
-        _party.Appear(0);
+        _team.Tamper = memory => memory.WriteUInt32(_team.ManagerAddress + offset, value);
+        _team.Appear(0);
 
         NothingWasSaid();
     }
@@ -54,7 +54,7 @@ public sealed class PartyTests
     [Test]
     public void NothingWithTheCursorOnAnEmptySlot()
     {
-        _party.Appear(1);
+        _team.Appear(1);
 
         NothingWasSaid();
     }
@@ -67,8 +67,8 @@ public sealed class PartyTests
     [TestCase(6, "debilitado")]
     public void EachStatusIconHasItsCondition(int icon, string condition)
     {
-        _party[0].Status = (ushort)icon;
-        _party.Appear(0);
+        _team[0].Status = (ushort)icon;
+        _team.Appear(0);
 
         Assert.That(Heard($"Turtwig, nivel 5, macho, 17 de 23 PS, {condition}, 1 de 1"), Is.EqualTo(1));
     }
@@ -76,9 +76,9 @@ public sealed class PartyTests
     [Test]
     public void AHiddenGenderIsTheOneInTheName()
     {
-        _party[0].Name = "Nidoran♀";
-        _party[0].HidesGender = true;
-        _party.Appear(0);
+        _team[0].Name = "Nidoran♀";
+        _team[0].HidesGender = true;
+        _team.Appear(0);
 
         Assert.That(Heard("Nidoran, nivel 5, hembra, 17 de 23 PS, 1 de 1"), Is.EqualTo(1));
     }
@@ -86,8 +86,8 @@ public sealed class PartyTests
     [Test]
     public void ANameThatCantBeReadIsSaidAsMemoryUnreadable()
     {
-        _party.Tamper = memory => memory.WriteUInt32(_party.ApplicationAddress + 0x704, 0);
-        _party.Appear(0);
+        _team.Tamper = memory => memory.WriteUInt32(_team.ApplicationAddress + 0x704, 0);
+        _team.Appear(0);
 
         Assert.That(Heard(Unreadable), Is.EqualTo(1));
     }
@@ -96,7 +96,7 @@ public sealed class PartyTests
     public void AButtonWordThatCantBeReadIsSaidAsMemoryUnreadable()
     {
         _tool.Rom.Readable = false;
-        _party.Appear(_party.LeaveButtonCursor);
+        _team.Appear(TeamGame.LeaveCursor);
 
         Assert.That(Heard(Unreadable), Is.EqualTo(1));
     }
@@ -104,7 +104,7 @@ public sealed class PartyTests
     [Test]
     public void TInterrupts()
     {
-        _party.Appear(0);
+        _team.Appear(0);
 
         _tool.Press(Shortcut.RepeatPage, held: false);
 
@@ -116,6 +116,26 @@ public sealed class PartyTests
     [TestCase(MessageId.Egg, "Egg")]
     public void TheNewWordsInEnglish(MessageId message, string expected) =>
         Assert.That(Messages.Text(message, "en"), Is.EqualTo(expected));
+
+    // The start menu back in the very frame the team screen goes, the worst case for the order of the two (plan core/st-52, D3).
+    [Test]
+    public void LeavingTheScreenDoesntCutTheStartMenusOption()
+    {
+        var frames = new GameFrames(_tool.Memory, _tool);
+        var field = new FieldSystem(_tool.Memory);
+        var startMenu = new StartMenuGame(_tool.Memory, new TextBoxGame(_tool.Memory, frames), frames, field);
+        var team = new TeamGame(_tool.Memory, _tool.Rom, frames, field);
+        team.Add("Turtwig", 5, "male", 17, 23);
+        startMenu.Appear("Mapa", keepPage: false);
+        startMenu.ChooseAndGoToAnotherScreen();
+        team.Appear(0);
+
+        RunningScreen.Show(_tool.Memory, field.Address);
+        startMenu.Press(Pad.B, "Mochila");
+
+        Assert.That(_speech.Said.Last().Text, Is.EqualTo("Mochila"));
+        Assert.That(_speech.SilencedAfter(_speech.Said.Count - 1), Is.False);
+    }
 
     private void NothingWasSaid() => Assert.That(_speech.Said, Has.Count.EqualTo(_tool.MessagesAtStart));
 

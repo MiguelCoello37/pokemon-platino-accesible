@@ -4,20 +4,20 @@ namespace AccessiblePlatinum.Core;
 /// How the selected entry of the team screen is said (ST-52): a Pokémon's name, level, gender, HP,
 /// condition, held item and position; an egg and its position; or the word of the button that leaves.
 /// </summary>
-internal sealed class PartySentence
+internal sealed class TeamSentence
 {
     private readonly RomWords _words;
-    private readonly PartyTexts _texts;
+    private readonly TeamTexts _texts;
     private readonly string _language;
 
-    public PartySentence(RomWords words, PartyTexts texts, string language)
+    public TeamSentence(RomWords words, TeamTexts texts, string language)
     {
         _words = words;
         _texts = texts;
         _language = language;
     }
 
-    public string Entry(PartyScreenView view)
+    public string Entry(TeamScreenView view)
     {
         if (view.OnLeaveButton)
         {
@@ -33,7 +33,7 @@ internal sealed class PartySentence
         return Messages.Text(MessageId.ListOption, _language, sentence, view.Cursor + 1, view.Members.Count);
     }
 
-    private string? Of(PartyMemberView member)
+    private string? Of(TeamMemberView member)
     {
         if (member.IsEgg)
         {
@@ -56,14 +56,14 @@ internal sealed class PartySentence
 
     private string Join(string first, string second) => Messages.Text(MessageId.Joined, _language, first, second);
 
-    private static MessageId? Condition(PartyCondition condition) => condition switch
+    private static MessageId? Condition(TeamCondition condition) => condition switch
     {
-        PartyCondition.Paralyzed => MessageId.Paralyzed,
-        PartyCondition.Frozen => MessageId.Frozen,
-        PartyCondition.Asleep => MessageId.Asleep,
-        PartyCondition.Poisoned => MessageId.Poisoned,
-        PartyCondition.Burned => MessageId.Burned,
-        PartyCondition.Fainted => MessageId.Fainted,
+        TeamCondition.Paralyzed => MessageId.Paralyzed,
+        TeamCondition.Frozen => MessageId.Frozen,
+        TeamCondition.Asleep => MessageId.Asleep,
+        TeamCondition.Poisoned => MessageId.Poisoned,
+        TeamCondition.Burned => MessageId.Burned,
+        TeamCondition.Fainted => MessageId.Fainted,
         _ => null,
     };
 }

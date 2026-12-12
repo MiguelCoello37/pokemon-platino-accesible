@@ -8,20 +8,7 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal static class BagScreen
 {
-    // FieldSystem: its process manager (a pointer); FieldProcessManager: its child (a pointer), the ApplicationManager of the screen over the overworld.
-    private const uint ProcessManagerOffset = 0x00;
-    private const uint ChildOffset = 0x04;
-
-    // ApplicationManager: execState, procState (4 bytes each), then the arguments and the data (pointers).
-    private const uint ManagerOffset = 0x10;
-    private const int ManagerLength = 0x10;
-    private const int ExecStateOffset = 0x00;
-    private const int ProcStateOffset = 0x04;
-    private const int ArgumentsOffset = 0x08;
-    private const int DataOffset = 0x0C;
-
-    // execState while the Bag's main function runs; the Bag's states that matter (traced on 2026-12-08).
-    private const uint Running = 2;
+    // The Bag's states that matter (traced on 2026-12-08).
     private const uint ListAppearing = 0;
     private const uint ListShown = 1;
     private const uint ChangingPocketState = 2;
@@ -59,24 +46,18 @@ internal static class BagScreen
     /// </summary>
     public static BagView? Find(IMemory memory, AddressTable addresses)
     {
-        var manager = new byte[ManagerLength];
         var context = new byte[ContextLength];
-        if (!MainRam.TryReadPointer(memory, addresses.ScreenData, out var controller)
-            || !MainRam.TryReadPointer(memory, addresses.FieldSystem, out var field)
-            || !MainRam.TryReadPointer(memory, field + ProcessManagerOffset, out var processes)
-            || !MainRam.TryReadPointer(memory, processes + ChildOffset, out var child)
-            || !memory.TryReadBytes(child + ManagerOffset, manager)
-            || LittleEndian.UInt32(manager, DataOffset) != controller
-            || LittleEndian.UInt32(manager, ExecStateOffset) != Running
-            || !MainRam.TryReadPointer(memory, controller + ContextOffset, out var bagContext)
-            || LittleEndian.UInt32(manager, ArgumentsOffset) != bagContext
+        if (OverworldApplication.Find(memory, addresses) is not { } application
+            || !MainRam.TryReadPointer(memory, application.Data + ContextOffset, out var bagContext)
+            || application.Arguments != bagContext
             || !memory.TryReadBytes(bagContext, context)
             || context[ModeOffset] != StartMenuMode)
         {
             return null;
         }
 
-        var state = LittleEndian.UInt32(manager, ProcStateOffset);
+        var controller = application.Data;
+        var state = application.State;
         if (state == Closing || context[CurrentPocketOffset] >= PocketCount)
         {
             return null;

@@ -123,8 +123,30 @@ None.
   of a lone `PartyMenuBank`: the entry's number needed a place in the version's table too (magic-address).
 - `NameOf` moved with the heading to `PokemonHeading`; the experience bar uses it from there.
 - The glossary already had "team screen"; only "status condition" changed.
+- The review renamed every new `Party…` type and file to `Team…`, against §2 and §3 (user, finding 2). Comments
+  still quote the decompilation's `PartyMenu`.
+- `OverworldApplication` reads the application run over the overworld, for the Bag and the team screen (finding 1).
+- The fake of the team screen isn't an `IMenuGame`, against §5: no scenario used it (finding 9).
 
 ## 10. Review
+
+No hard finding in the project's review. The user chose on each one.
+
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| 1 | generic-standards | judgement | `TeamScreen.cs` | The application over the overworld was read twice, here and for the Bag | Fixed: `OverworldApplication` |
+| 2 | generic-standards | hard | `Party*.cs` | Names say "party", which the glossary avoids | Fixed: `Team…` |
+| 3 | generic-standards | judgement | `TeamSentence.cs` | Condition to message mapped twice | Kept: the game numbers the two differently |
+| 4 | generic-standards | judgement | `TeamGame.cs` | A property only re-exposed a constant | Fixed |
+| 5 | generic-standards | judgement | `FakeOptions.cs` | Missing blank line | Fixed with 6 |
+| 6 | standards-core | judgement | `FakeOptions.cs` | Two reasons to change: options and `String` layout | Fixed: `FakeStrings` |
+| 7 | standards-core | judgement | `PokemonHeading.cs` | The readers' gender type in the wording file | Fixed: `PokemonGender.cs` |
+| 8 | standards-core | judgement | `TeamScreen.cs` | Unreadable members are silence | Kept: as the other screens |
+| 9 | standards-core | judgement | `Menus.cs` | `IMenuGame` members no scenario reaches | Fixed: removed |
+| 10 | spec | judgement | `TeamTests.cs` | The gender symbol has only a unit test | Kept: the sentence's part is ST-23's, with its scenarios |
+| 11 | spec | judgement | `party.feature` | The scenario of T didn't say it interrupts | Fixed |
+| 12 | spec | judgement | `GameSpeech.cs` | Nothing tested D3 | Fixed: `LeavingTheScreenDoesntCutTheStartMenusOption` |
+| 13 | generic-spec | judgement | `TeamScreen.cs` | Silent after giving an item until a key; T doesn't repeat the screen's messages | Noted in ST-53 |
 
 ## 11. Retro
 
