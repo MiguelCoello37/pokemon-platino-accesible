@@ -1,6 +1,6 @@
 ---
 id: ST-58
-state: pending
+state: ready
 scenarios: tests/features/contest-data.feature
 ---
 # ST-58 — Hear the contest condition of a Pokémon

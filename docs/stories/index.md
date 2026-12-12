@@ -54,7 +54,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-48](st-48-shop-items.md) — Hear a shop's menu and the items on sale | functional | implemented |
 | [ST-49](st-49-shop-buy.md) — Buy in a shop, hearing how many and for how much | functional | ready |
 | [ST-50](st-50-shop-sell.md) — Sell to a shop from the Bag | functional | ready |
-| [ST-58](st-58-summary-condition.md) — Hear the contest condition of a Pokémon | functional | pending |
+| [ST-58](st-58-summary-condition.md) — Hear the contest condition of a Pokémon | functional | ready |
 | [ST-59](st-59-summary-contest-moves.md) — Hear the contest moves of a Pokémon | functional | pending |
 | [ST-60](st-60-summary-ribbons.md) — Hear the ribbons of a Pokémon | functional | pending |
 | [ST-51](st-51-battle-experience.md) — Hear how much experience my Pokémon has toward its next level | functional | in progress |
