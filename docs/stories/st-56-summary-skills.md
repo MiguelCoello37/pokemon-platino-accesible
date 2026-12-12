@@ -1,6 +1,6 @@
 ---
 id: ST-56
-state: pending
+state: ready
 scenarios: tests/features/summary.feature
 ---
 # ST-56 — Hear the stats and the ability of a Pokémon
