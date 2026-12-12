@@ -17,4 +17,5 @@ is corrected here, with the date.
 | [decompilation.md](decompilation.md) | The local copy of pret/pokeplatinum: where it is and where to find each kind of data in it. |
 | [map-objects.md](map-objects.md) | The map objects manager: where each person and thing is in memory, and its record. |
 | [shop-menu.md](shop-menu.md) | The shop that sells items for money: where it is in memory, its states, its list, and the items' prices in the ROM. |
+| [party-screen.md](party-screen.md) | The team screen: where it is in memory, its states, its cursor and each member's data. |
 | [nvda-speaking.md](nvda-speaking.md) | When NVDA says it is speaking, measured against what is heard. |
