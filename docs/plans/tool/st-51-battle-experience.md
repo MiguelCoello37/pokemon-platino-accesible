@@ -21,6 +21,7 @@ further, as the others don't: NVDA doesn't echo an "E".
 
 - atdd: ok — what the key does is in the core's scenarios; the key is checked by ear (criterion 9)
 - core-puro: n/a — in the core's plan
+- solid: ok — the binding table gains one entry; nothing else changes
 - adaptadores-finos: ok — a key with its modifiers becomes a call
 - lenguaje-del-dominio: ok — the glossary's "shortcut" names Shift+E (core's step 6)
 - fallos-esperados-sin-excepciones: n/a — nothing new can fail here
