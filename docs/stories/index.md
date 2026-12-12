@@ -57,7 +57,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-58](st-58-summary-condition.md) — Hear the contest condition of a Pokémon | functional | ready |
 | [ST-59](st-59-summary-contest-moves.md) — Hear the contest moves of a Pokémon | functional | ready |
 | [ST-60](st-60-summary-ribbons.md) — Hear the ribbons of a Pokémon | functional | ready |
-| [ST-51](st-51-battle-experience.md) — Hear how much experience my Pokémon has toward its next level | functional | in progress |
+| [ST-51](st-51-battle-experience.md) — Hear how much experience my Pokémon has toward its next level | functional | implemented |
 | [ST-11](st-11-boy-or-girl.md) — Hear whether the boy or the girl is selected | functional | pending |
 | [ST-12](st-12-write-a-name.md) — Write a name on the game's keyboard | functional | pending |
 | [ST-13](st-13-main-menu.md) — Hear the title screen and the main menu | functional | pending |

@@ -1,4 +1,3 @@
-@pending
 Feature: Experience of my Pokémon in battle
   With Shift+E the player hears how full the experience bar of their Pokémon is
   in a single battle, as a percentage, the same bar the game shows on screen.

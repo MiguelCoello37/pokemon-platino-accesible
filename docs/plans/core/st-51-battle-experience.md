@@ -166,7 +166,7 @@ By ear: criterion 9, in the [tool's plan](../tool/st-51-battle-experience.md#5-t
 - [x] 3 — The shared gauge rule (`Gauge`) out of `HpBar`, which keeps its tests green; `ExperienceBar` with its tests.
 - [x] 4 — The view's `ExperienceSteps` with the level up's rule, `BattlePokemonSentence.NameOf`, `ExperienceSpeech` and `GameSpeech`. The
   scenarios are green, and ST-23's and ST-24's still are.
-- [ ] 5 — The [tool's steps](../tool/st-51-battle-experience.md#6-steps).
+- [x] 5 — The [tool's steps](../tool/st-51-battle-experience.md#6-steps).
 - [x] 6 — The glossary's "shortcut" says Shift+E.
 
 They fit the 2 days.
@@ -234,8 +234,11 @@ further.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none; the user chose at review what Shift+E says on reaching level 100 and checked criterion 9 by ear.
+- Repeated questions: none.
+- Escaped: the plan didn't see the level up to 100, and left the level up's full bar with no scenario; the review found
+  both.
+- Gates: `scripts/check --no-pending`, the story's scenarios with `@pending` run on their own, and
+  `scripts\windows-checks.ps1` (end-to-end 21 of 21).
+- Friction: `scripts/check` with its default runs every story's `@pending` scenarios, so other stories' unbuilt ones show
+  as failures.

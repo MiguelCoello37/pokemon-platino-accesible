@@ -53,7 +53,7 @@ The end-to-end suite gets no scenario, since it presses no keys. It must stay gr
 
 - [x] 1 — The binding, with the core's step 4. The tool builds.
 - [x] 2 — `stack.md`: the checks of §5 in the "Hear your Pokémon in battle" section.
-- [ ] 3 — On Windows: `dotnet format` of the tool, the end-to-end suite green, the launcher built, and the checks
+- [x] 3 — On Windows: `dotnet format` of the tool, the end-to-end suite green, the launcher built, and the checks
   with the user.
 
 ## 7. Open questions

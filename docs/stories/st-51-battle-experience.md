@@ -1,6 +1,7 @@
 ---
 id: ST-51
-state: in progress
+state: implemented
+date: 2026-12-12
 plan: docs/plans/core/st-51-battle-experience.md, docs/plans/tool/st-51-battle-experience.md
 scenarios: tests/features/battle-experience.feature
 ---
