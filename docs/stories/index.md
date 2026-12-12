@@ -36,7 +36,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-36](st-36-map-items.md) — Find the Poké Balls on the ground of the map with J and L | functional | implemented |
 | [ST-37](st-37-obstacles.md) — Find the trees to cut and the rocks of the map with J and L | functional | implemented |
 | [ST-52](st-52-party-screen.md) — Hear the Pokémon of the team screen | functional | implemented |
-| [ST-53](st-53-party-pokemon-menu.md) — Hear the menu of a Pokémon of the team, and change their order | functional | pending |
+| [ST-53](st-53-party-pokemon-menu.md) — Hear the menu of a Pokémon of the team, and change their order | functional | ready |
 | [ST-54](st-54-summary-info.md) — Hear the information page of a Pokémon's data | functional | ready |
 | [ST-55](st-55-summary-memo.md) — Hear the trainer's notes of a Pokémon | functional | ready |
 | [ST-56](st-56-summary-skills.md) — Hear the stats and the ability of a Pokémon | functional | ready |
