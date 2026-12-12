@@ -1,6 +1,7 @@
 ---
 id: ST-61
 state: ready
+holder: tech-lead
 scenarios: tests/features/places.feature, tests/features/ways.feature
 plan: docs/plans/core/st-61-locked-doors.md
 ---
