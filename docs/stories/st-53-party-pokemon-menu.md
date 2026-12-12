@@ -2,6 +2,7 @@
 id: ST-53
 state: pending
 scenarios: tests/features/party.feature
+plan: docs/plans/core/st-53-party-pokemon-menu.md
 ---
 # ST-53 — Hear the menu of a Pokémon of the team, and change their order
 
@@ -23,9 +24,15 @@ item has its own menu to give or take it.
 
 1. When the menu of a Pokémon appears, the player hears the game's question and
    the selected option with its position, interrupting what was being spoken.
+   [DOUBT: the real menu is "Datos" first, then the field moves, then the change of order, the item and leaving
+   (traced 2026-12-12), not the order of the paragraph above. The positions in the scenarios are wrong: "Datos" is
+   1 of 4, not 2; a lone field move is 2 of 5, not 1. The scenarios also call the change of order "Cambiar"; the
+   game's word differs.]
 2. When the selection moves, the player hears only the new option. The field
    moves are options like the others. T says the selected option again.
 3. The menu of the item is heard in the same way.
+   [DOUBT: the game shows a question over this menu too, but the scenario expects only the option and its position,
+   with no question. Which is it?]
 4. When a menu closes and the team screen is back, the player hears the
    selected Pokémon again.
 5. When the player chooses to change the order, they hear what the game asks,
@@ -33,6 +40,9 @@ item has its own menu to give or take it.
    exchange, the Pokémon now selected is heard with its new position.
 6. What the game writes on the team screen after an action, such as having
    taken an item or a Pokémon holding none, is heard.
+   [DOUBT: what T says while that message is on screen. Today it says the selected Pokémon over it.]
+   [DOUBT: these messages are heard today, since the game writes them as any text box, so the scenario of taking an
+   item would pass before any code. Is the criterion to be only checked, or does it ask for more, such as T?]
 7. (no scenario: checked by ear, the game's text can't enter the repository) With the player's Spanish Platinum, the menu, the item's menu, taking an item and changing the order are heard.
 
 ## Scenario delta

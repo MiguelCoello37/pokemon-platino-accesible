@@ -46,3 +46,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-49-shop-buy](st-49-shop-buy.md) | [ST-49](../../stories/st-49-shop-buy.md) |
 | [st-51-battle-experience](st-51-battle-experience.md) | [ST-51](../../stories/st-51-battle-experience.md) |
 | [st-52-party-screen](st-52-party-screen.md) | [ST-52](../../stories/st-52-party-screen.md) |
+| [st-53-party-pokemon-menu](st-53-party-pokemon-menu.md) | [ST-53](../../stories/st-53-party-pokemon-menu.md) |

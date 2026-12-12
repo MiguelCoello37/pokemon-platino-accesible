@@ -22,7 +22,34 @@ It is an application run over the overworld, as the Bag is:
 | 0 | Fading in; the members are already loaded. |
 | 1 | Choosing. |
 | 2 | The menu of a Pokémon is open. |
+| 15 | The menu of its item is open. |
+| 17 | A message the screen wrote after an action is shown, until A or B. |
+| 28 | Choosing where to move a Pokémon. |
+| 29 | The two Pokémon are sliding; their members are swapped half way. |
 | 32, 33 | Fading out; then `execState` 3, and the child is gone. |
+
+## The menus
+
+Traced on 2026-12-12 from the team screen of the player's save, with a second trace of a Pokémon with a field move.
+
+| Offset of the application | What |
+|---|---|
+| 0x6A4 | A `String` (pointer) with the question or message last written: over each menu, and when moving. |
+| 0x6FC | The options of the open menu (`StringList`, pointer). |
+| 0x700 | The open `Menu` (pointer). |
+
+- The menu of a Pokémon is drawn in the window at application + 0x254; the item's, at + 0x234. Both are one column.
+- A closed menu leaves its pointer in place, over freed memory: the window and the options tell it apart.
+- The first frames of state 1 already hold the built menu; the frames between the two menus hold the first one with
+  its options freed.
+- Order: "Datos", then the field moves the Pokémon knows, then the change of order, the item (or the mail) and
+  leaving. With four or more the cursor wraps.
+- A field move's option carries format codes (its colour) around the name.
+- Moving: the question is written one frame before the state becomes 28; B goes back to state 1 with the cursor where
+  it was. Confirming goes through 29 to 1 with the cursor on the destination.
+- The item's messages are written by a text printer (slot 0), as any text box; `procState` becomes 17 one frame after
+  the text is loaded.
+- With the menu open, choosing "Datos" fades out (32, 33) to the summary screen, and back.
 
 ## The application
 
