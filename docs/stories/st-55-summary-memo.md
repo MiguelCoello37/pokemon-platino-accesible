@@ -1,6 +1,6 @@
 ---
 id: ST-55
-state: pending
+state: ready
 scenarios: tests/features/summary.feature
 ---
 # ST-55 — Hear the trainer's notes of a Pokémon
