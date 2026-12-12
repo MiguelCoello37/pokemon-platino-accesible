@@ -98,7 +98,16 @@ None.
 
 ## 9. Implementation
 
+- As designed. `LockedDoors` is public so the unit test reads its rows, as `ClosedDoors`; `Seen`
+  stays internal.
+- The step "below the locked door" draws open ground between the player and the door, so that G
+  has a way to find.
+- The end-to-end suite passed on this branch (21 of 21).
+
 ## 10. Review
+
+Over the diff from the branch point, by the developer's own session: no reviewer sub-agents, the
+change being one table and one call. No findings.
 
 ## 11. Retro
 

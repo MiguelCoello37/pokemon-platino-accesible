@@ -47,7 +47,6 @@ public static class ClosedDoors
 
         // Where the scripts leave a door out of use.
         [33] = new[] { (59, 712) }, // CANALAVE_CITY
-        [200] = new[] { (243, 650) }, // VALLEY_WINDWORKS_OUTSIDE
         [215] = new[] { (1, 5) }, // MT_CORONET_6F
         [217] = new[] { (17, 16) }, // MT_CORONET_1F_NORTH_ROOM_2
         [294] = new[] { (17, 1) }, // IRON_ISLAND_B3F
@@ -57,7 +56,6 @@ public static class ClosedDoors
         [340] = new[] { (305, 229), (306, 229) }, // ACUITY_LAKEFRONT
         [380] = new[] { (710, 670) }, // ROUTE_214
         [406] = new[] { (783, 339) }, // ROUTE_228
-        [450] = new[] { (652, 336) }, // SURVIVAL_AREA
     };
 
     public static bool Contains(uint map, int x, int z)

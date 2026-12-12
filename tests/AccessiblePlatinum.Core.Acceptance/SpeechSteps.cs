@@ -101,6 +101,9 @@ public sealed class SpeechSteps
     public void ThenThePlayerHasHeardTimes(string text, int times) =>
         Assert.That(_speech.Said.Count(s => s.Text == text), Is.EqualTo(times));
 
+    [Then("the player has heard {string} twice")]
+    public void ThenThePlayerHasHeardTwice(string text) => ThenThePlayerHasHeardTimes(text, 2);
+
     [Then("nothing interrupted {string}")]
     public void ThenNothingInterrupted(string text)
     {

@@ -57,6 +57,17 @@ public sealed class PlacesTests
         Assert.That(closed, Is.EqualTo(41));
     }
 
+    [Test]
+    public void EachLockedDoorIsMovedOntoADoorOfItsBuilding()
+    {
+        var missing = LockedDoors.All
+            .Where(locked => !EveryDoor().Any(d => d.Data.Number == locked.Map && d.Door.Destination == locked.Destination
+                && d.Door.X == locked.Door.X && d.Door.Z == locked.Door.Z))
+            .ToList();
+
+        Assert.That(missing, Is.Empty);
+    }
+
     // ST-46, criterion 6: no place seen from outside is left with the generic name.
     [Test]
     public void EveryPlaceSeenFromOutsideHasItsReviewedName()

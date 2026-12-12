@@ -47,7 +47,7 @@ internal sealed class OverworldView
     /// <summary>The game being played, as the overworld keeps it: the rival's name and the player's gender.</summary>
     public SavedGame SavedGame { get; }
 
-    /// <summary>The map's doors, in the order the game keeps them; null when they can't be read.</summary>
+    /// <summary>The map's doors, where their buildings' doors are, in the order the game keeps them; null when they can't be read.</summary>
     public IReadOnlyList<Door>? ReadDoors()
     {
         var doors = new List<Door>();
@@ -60,7 +60,7 @@ internal sealed class OverworldView
             }
 
             var tile = new Tile(LittleEndian.UInt16(bytes, DoorXOffset), LittleEndian.UInt16(bytes, DoorZOffset));
-            doors.Add(new Door(tile, LittleEndian.UInt16(bytes, DoorDestinationOffset)));
+            doors.Add(LockedDoors.Seen(Map, new Door(tile, LittleEndian.UInt16(bytes, DoorDestinationOffset))));
         }
 
         return doors;

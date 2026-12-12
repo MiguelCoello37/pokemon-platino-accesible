@@ -99,6 +99,17 @@ public sealed class PlacesSteps
         ["second"] = ("VEILSTONE_CITY", new() { ["a Pokémon Center"] = "SANDGEM_TOWN_POKECENTER_1F", ["a Poké Mart"] = "SANDGEM_TOWN_MART", ["a house"] = "SANDGEM_TOWN_HOUSE" }),
     };
 
+    // The buildings whose doors the game keeps locked for a while: their map, their own door and where the
+    // scripts keep it meanwhile (pret/pokeplatinum, commit 79f40c4, the maps' scripts.s and events.json).
+    private static readonly Dictionary<string, (string Map, (int X, int Z) Door, (int X, int Z) Locked)> LockedBuildings = new()
+    {
+        ["the Valley Windworks"] = ("VALLEY_WINDWORKS_OUTSIDE", (243, 654), (243, 650)),
+        ["the inn of Canalave City"] = ("CANALAVE_CITY", (58, 713), (59, 712)),
+        ["the battleground of the Survival Area"] = ("SURVIVAL_AREA", (652, 338), (652, 336)),
+    };
+
+    private readonly DrawnMap _drawn;
+    private (int Index, GameDoor Door) _locked;
     private readonly PlacesGame _places;
     private readonly SaveData _save;
     private readonly FakeSpeech _speech;
@@ -107,8 +118,9 @@ public sealed class PlacesSteps
     private ((string Name, int Number) Map, IReadOnlyList<GameDoor> Doors) _firstMap;
     private List<string> _wentThrough = new();
 
-    public PlacesSteps(PlacesGame places, SaveData save, FakeSpeech speech, ToolSession tool)
+    public PlacesSteps(PlacesGame places, SaveData save, FakeSpeech speech, ToolSession tool, DrawnMap drawn)
     {
+        _drawn = drawn;
         _places = places;
         _save = save;
         _speech = speech;
@@ -158,6 +170,28 @@ public sealed class PlacesSteps
         var mart = GameDoors.Maps["JUBILIFE_CITY_MART"].Number;
         _places.MoveDoor(_firstMap.Doors.ToList().FindIndex(door => door.Destination == mart), 59, 712);
     }
+
+    // The ground between the player and the door is open, so that G finds a way.
+    [Given(@"^the player is (\d+) steps? below the locked door of (the Valley Windworks|the inn of Canalave City|the battleground of the Survival Area)$")]
+    public void GivenThePlayerIsBelowALockedDoor(int steps, string building)
+    {
+        var (map, door, locked) = LockedBuildings[building];
+        var doors = GameDoors.Maps[map].Doors;
+        var index = doors.ToList().FindIndex(each => (each.X, each.Z) == door);
+        _locked = (index, doors[index]);
+        _map = map;
+
+        var drawing = "D" + string.Concat(Enumerable.Repeat("\n.", steps - 1)) + "\n@";
+        _drawn.Show(drawing, GameDoors.Maps[map].Number, (0, steps), (door.X, door.Z + steps));
+        _places.Show(
+            GameDoors.Maps[map].Number,
+            doors.Select((each, i) => i == index ? each with { X = locked.X, Z = locked.Z } : each).ToList(),
+            door.X,
+            door.Z + steps);
+    }
+
+    [When("the door is opened")]
+    public void WhenTheDoorIsOpened() => _places.MoveDoor(_locked.Index, _locked.Door.X, _locked.Door.Z);
 
     // J, K, L and G are requests of the player, with no frame in between, as T and C.
     [Given(@"^the player presses ((?:Shift\+)?[JKLG])$")]
