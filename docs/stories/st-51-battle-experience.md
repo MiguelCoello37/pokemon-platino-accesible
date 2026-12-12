@@ -1,6 +1,6 @@
 ---
 id: ST-51
-state: in progress
+state: ready
 plan: docs/plans/core/st-51-battle-experience.md, docs/plans/tool/st-51-battle-experience.md
 scenarios: tests/features/battle-experience.feature
 ---
