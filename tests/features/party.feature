@@ -65,7 +65,6 @@ Feature: Team screen
     Then the player has heard "Turtwig, nivel 5, macho, 17 de 23 PS, 1 de 2" 1 time
 
   # ST-53: AC 1
-  @pending
   Scenario: The menu of a Pokémon is heard with the game's question
     Given the team screen appears with the first Pokémon selected
     When the menu of the Pokémon appears under "¿Qué hacer con Turtwig?" with "Datos" selected
@@ -73,7 +72,6 @@ Feature: Team screen
     And "¿Qué hacer con Turtwig? Datos, 1 de 4" interrupts what was being spoken
 
   # ST-53: AC 2
-  @pending
   Scenario: Moving in the menu of a Pokémon says the new option
     Given the menu of the first Pokémon appears with "Datos" selected
     When the player presses down and the menu of the Pokémon selects "Mover"
@@ -83,7 +81,6 @@ Feature: Team screen
     Then the player has heard "Mover, 2 de 4" 2 times
 
   # ST-53: AC 2
-  @pending
   Scenario: A field move is an option of the menu of a Pokémon
     Given the first Pokémon knows the field move "Corte"
     And the menu of the first Pokémon appears with "Datos" selected
@@ -91,14 +88,12 @@ Feature: Team screen
     Then the last thing the player hears is "Corte, 2 de 5"
 
   # ST-53: AC 3
-  @pending
   Scenario: The menu of the item of a Pokémon is heard with its question
     Given the menu of the first Pokémon appears with "Objeto" selected
     When the menu of the item appears under "¿Qué hacer con el objeto?" with "Dar" selected
     Then the last thing the player hears is "¿Qué hacer con el objeto? Dar, 1 de 3"
 
   # ST-53: AC 2
-  @pending
   Scenario: Pressing past the end of the menu of the item says the same option again
     Given the menu of the item of the first Pokémon appears with "Dar" selected
     When the player presses up and the menu of the item stays on "Dar"
@@ -106,7 +101,6 @@ Feature: Team screen
     And "Dar, 1 de 3" interrupts what was being spoken
 
   # ST-53: AC 4
-  @pending
   Scenario: Leaving the menu of a Pokémon says the Pokémon again
     Given the menu of the first Pokémon appears with "Datos" selected
     When the menu of the Pokémon closes
@@ -114,7 +108,6 @@ Feature: Team screen
     And the player has heard "Turtwig, nivel 5, macho, 17 de 23 PS, 1 de 2" 2 times
 
   # ST-53: AC 5
-  @pending
   Scenario: Changing the order says what is asked and each Pokémon
     Given the menu of the first Pokémon appears with "Mover" selected
     When the player chooses to change the order and the game asks "¿Adónde?"
@@ -125,7 +118,6 @@ Feature: Team screen
     Then the last thing the player hears is "Turtwig, nivel 5, macho, 17 de 23 PS, 2 de 2"
 
   # ST-53: AC 4, 6
-  @pending
   Scenario: T says again what the game writes after taking an item
     Given the menu of the item of the first Pokémon appears with "Quitar" selected
     When the player takes the item and the team screen says "Has guardado la Baya."

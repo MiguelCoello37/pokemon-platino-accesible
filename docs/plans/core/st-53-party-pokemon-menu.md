@@ -88,11 +88,11 @@ the message, and changing the order.
 
 ## 6. Steps
 
-- [ ] 1 — `TeamGame` and `TeamSteps`; ST-53's scenarios red because nothing is heard.
-- [ ] 2 — The mode, the question and the menu in `TeamScreen`; ST-52's scenarios stay green.
-- [ ] 3 — `MessageId.Asked`, `TeamSentence` and `TeamSpeech`: the menus and moving.
-- [ ] 4 — T outside choosing, menus and moving.
-- [ ] 5 — `TeamTests`, and the check by ear with the user.
+- [x] 1 — `TeamGame` and `TeamSteps`; ST-53's scenarios red because nothing is heard.
+- [x] 2 — The mode, the question and the menu in `TeamScreen`; ST-52's scenarios stay green.
+- [x] 3 — `MessageId.Asked`, `TeamSentence` and `TeamSpeech`: the menus and moving.
+- [x] 4 — T outside choosing, menus and moving.
+- [x] 5 — `TeamTests`, and the check by ear with the user.
 
 They fit the 2 days.
 
@@ -112,7 +112,24 @@ They fit the 2 days.
 
 ## 9. Implementation
 
+- The menu of four options or more that wraps is told by `TeamScreenView.MenuWraps`; the press past an end reuses
+  `ListSpeech.PressedPastAnEdge`.
+- A trace with the tool on the player's save, with speech, heard the menu, a field move and its refusal, T, the change
+  of order, the item's menu and the message of a Pokémon holding none.
+
+- Criterion 7 was checked by ear by the user on 2026-12-12: it passes.
+
 ## 10. Review
+
+No correctness finding.
+
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| 1 | standards-core | hard | `docs/glossary/` | "field move" had no term | Fixed: `field-move.md` |
+| 2 | standards-core | judgement | `TeamGame.cs` | The fake changed state in the frame the message was loaded | Fixed: one frame later |
+| 3 | generic-spec | judgement | `party.feature` | Scenarios still `@pending` | Fixed in the close commit |
+| 4 | generic-standards | judgement | `TeamTests.cs` | Nothing tested T while moving | Fixed: `TWhileMovingSaysThePokemon` |
+| 5 | generic-standards | judgement | `party-screen.md` | The states table left out 3, 23 and 25 | Fixed |
 
 ## 11. Retro
 
@@ -126,3 +143,9 @@ They fit the 2 days.
 - Friction: none.
 
 ### Delivery
+
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: none after the reviews.
+- Gates: `scripts/check`, `scripts\windows-checks.ps1` (the focus test fails when run from the session, on `main` too).
+- Friction: the story's `@pending` run also runs other pending stories' scenarios; filtering by feature avoids it.

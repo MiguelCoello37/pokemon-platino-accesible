@@ -72,5 +72,6 @@ create its file and add its row here.
 | [revision](revision.md) | The number in the ROM's header that tells apart corrected releases with the same game code; a new revision can move addresses, so it counts as a different ROM version. | version (ambiguous with ROM version), patch |
 | [address table](address-table.md) | Where things live in one ROM version's memory, and the numbers the game gives them there, one entry for each thing a story needs to read; empty until a story adds its entry. | memory map, offsets, pointers |
 | [save state](save-state.md) | A file in which the emulator keeps the running game at one moment, to resume from there; the end-to-end suite starts from one. Not the game's own save. | snapshot, savegame, save |
+| [field move](field-move.md) | A move a Pokémon knows that can be used outside a battle; an option of its menu on the team screen. | HM move, overworld move |
 | [team screen](team-screen.md) | The screen the start menu's "Pokémon" opens, with up to six Pokémon and a button to leave. | party screen, party menu |
 | [Pokémon data](pokemon-data.md) | The pages the game opens with "Datos" about one Pokémon: information, trainer's notes, stats, moves and, later, contests and ribbons. | summary, status screen, card |

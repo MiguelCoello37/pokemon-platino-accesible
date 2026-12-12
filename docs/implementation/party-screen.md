@@ -24,6 +24,7 @@ It is an application run over the overworld, as the Bag is:
 | 2 | The menu of a Pokémon is open. |
 | 15 | The menu of its item is open. |
 | 17 | A message the screen wrote after an action is shown, until A or B. |
+| 3, 23, 25 | Other messages the screen writes, such as after a field move is refused (3). |
 | 28 | Choosing where to move a Pokémon. |
 | 29 | The two Pokémon are sliding; their members are swapped half way. |
 | 32, 33 | Fading out; then `execState` 3, and the child is gone. |

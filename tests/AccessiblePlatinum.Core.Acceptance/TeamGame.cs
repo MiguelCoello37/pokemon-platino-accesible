@@ -176,6 +176,8 @@ public sealed class TeamGame
         Frame(_state);
         _frames.ReleaseButtons();
         _textBox.OpenNewTextBox(TextBoxGame.Page(message), written: 1);
+        // The screen's state changes a frame after the text is loaded.
+        Frame(_state);
         Frame(state);
         _textBox.FinishWriting();
         _textBox.EndPrinterKeepingTheBox();

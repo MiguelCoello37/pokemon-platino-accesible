@@ -198,6 +198,18 @@ public sealed class TeamTests
         Assert.That(_speech.Said.Last(), Is.EqualTo(("Datos, 1 de 4", true)));
     }
 
+    [Test]
+    public void TWhileMovingSaysThePokemon()
+    {
+        _team.Appear(0);
+        _team.OpenMenu(Question, "Mover");
+        _team.ChooseToMove("¿Adónde?");
+
+        _tool.Press(Shortcut.RepeatPage, held: false);
+
+        Assert.That(_speech.Said.Last(), Is.EqualTo((Turtwig, true)));
+    }
+
     [TestCase(3u, TestName = "TSaysTheRefusalOfAFieldMove")]
     [TestCase(23u, TestName = "TSaysAnotherMessageOfTheScreen")]
     public void TOverAMessageSaysThePage(uint state)
