@@ -18,7 +18,7 @@ a story through the product owner.
 | The team screen in a battle, to change Pokémon, and the data opened from there. | [ST-52](../stories/st-52-party-screen.md) |
 | The team screen when using, giving or teaching something from the Bag. | [ST-52](../stories/st-52-party-screen.md) |
 | The data of a Pokémon opened from the PC. | [ST-54](../stories/st-54-summary-info.md) |
-| Choosing which move to forget to learn another. | [ST-57](../stories/st-57-summary-moves.md) |
+| Choosing which move to forget to learn another, outside a battle (in a battle: ST-62). | [ST-57](../stories/st-57-summary-moves.md) |
 | Feeding Poffins, which shows how the condition changes. | [ST-58](../stories/st-58-summary-condition.md) |
 | Giving an item from the team screen: the Bag it opens, and hearing the team screen on the way back. | [ST-53](../stories/st-53-party-pokemon-menu.md) |
 | The Yes/No the team screen asks when taking or reading mail. | [ST-53](../stories/st-53-party-pokemon-menu.md) |
