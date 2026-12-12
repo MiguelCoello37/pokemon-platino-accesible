@@ -160,10 +160,19 @@ Feature: Shops
 
   # ST-49: AC 7
   @pending
-  Scenario: T repeats the clerk's question and then the quantity
-    Given the clerk asks "¿Cuántas quieres?" for "Tila"
+  Scenario: T repeats the clerk's question and then what the quantity screen shows
+    Given the Bag holds 5 of "Tila"
+    And the clerk asks "¿Cuántas quieres?" for "Tila"
     When the player presses T
-    Then the player hears "1, 200 pokédólares" after "¿Cuántas quieres?"
+    Then the player hears "En la mochila: 5. 1, 200 pokédólares" after "¿Cuántas quieres?"
+
+  # ST-49: AC 7
+  @pending
+  Scenario: T repeats what the clerk answered
+    Given the list of items on sale appears with "Tila" selected
+    And the clerk ends a purchase saying "Aquí tienes, gracias"
+    When the player presses T
+    Then the last thing the player hears is "Aquí tienes, gracias"
 
   # ST-50: AC 1
   @pending

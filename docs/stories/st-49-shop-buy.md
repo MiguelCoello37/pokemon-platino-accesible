@@ -15,9 +15,12 @@ Depends on ST-48.
 
 Choosing an item on sale, the clerk asks how many. The screen shows how many of
 it are in the Bag, the quantity and the total price. Up and down change the
-quantity by one and left and right by ten, within what the money allows. Then
-the clerk asks to confirm with Yes or No (`overlay007/shop_menu.c` in
-`pret/pokeplatinum`).
+quantity by one and go round: up from the most the money allows, never over 99,
+is one, and down from one is the most. Left and right change it by ten and stop
+at the ends. Then the clerk asks to confirm with Yes or No. When the player
+can't pay for one, or the Bag has no room for that many, the clerk says so
+instead. After what the clerk answers, A or B goes back to the list
+(`overlay007/shop_menu.c` in `pret/pokeplatinum`).
 
 ## Gherkin
 
@@ -40,11 +43,16 @@ the clerk asks to confirm with Yes or No (`overlay007/shop_menu.c` in
    player hears the selected entry, without the money.
 6. N says the money the player has while choosing the quantity and confirming,
    and after buying it says what is left.
-7. While choosing the quantity or confirming, T repeats the clerk's question and
-   then the quantity with its total, or the selected answer.
+7. While choosing the quantity, T repeats the clerk's question and then how many
+   are in the Bag, the quantity and the total, as in criterion 1. While
+   confirming, it repeats the question and then the selected answer. While the
+   clerk answers how the purchase ended, it repeats what the clerk said.
 8. (no scenario: checked by ear, the game's text can't enter the repository)
     With the player's Spanish Platinum, in a Poké Mart, this is heard: buying
     one item and several, refusing, cancelling, and an item they can't pay for.
+
+**Supersedes:** criterion 7 of [ST-48](st-48-shop-items.md), on what T says
+while the player is buying
 
 ## Scenario delta
 
@@ -55,7 +63,8 @@ the clerk asks to confirm with Yes or No (`overlay007/shop_menu.c` in
 - + tests/features/shop.feature: What the clerk says on each ending of a purchase is heard whole
 - + tests/features/shop.feature: Back in the list after the quantity the entry is heard without the money
 - + tests/features/shop.feature: N says the money left after buying
-- + tests/features/shop.feature: T repeats the clerk's question and then the quantity
+- + tests/features/shop.feature: T repeats the clerk's question and then what the quantity screen shows
+- + tests/features/shop.feature: T repeats what the clerk answered
 
 ## Out of scope
 
@@ -63,8 +72,12 @@ the clerk asks to confirm with Yes or No (`overlay007/shop_menu.c` in
 
 ## Retro
 
-- Corrections: none; the user chose the short form of the quantity.
+- Corrections: none; the user chose the short form of the quantity. Refined
+  again on 2026-12-12: the user chose that T repeats what is in the Bag too, and
+  what the clerk answered.
 - Repeated questions: none.
-- Escaped: none.
+- Escaped: the first refinement left T unsaid while the clerk answers, where the
+  list is still behind and ST-48 would have T say a description not on screen;
+  and it didn't say that the quantity goes round.
 - Gates: `scripts/sanchin check`.
 - Friction: none.
