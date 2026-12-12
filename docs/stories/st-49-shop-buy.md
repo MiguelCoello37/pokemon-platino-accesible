@@ -3,6 +3,7 @@ id: ST-49
 state: ready
 holder: tech-lead
 scenarios: tests/features/shop.feature
+plan: docs/plans/core/st-49-shop-buy.md
 ---
 # ST-49 — Buy in a shop, hearing how many and for how much
 
@@ -21,6 +22,8 @@ at the ends. Then the clerk asks to confirm with Yes or No. When the player
 can't pay for one, or the Bag has no room for that many, the clerk says so
 instead. After what the clerk answers, A or B goes back to the list
 (`overlay007/shop_menu.c` in `pret/pokeplatinum`).
+
+**Plan:** [core](../plans/core/st-49-shop-buy.md)
 
 ## Gherkin
 

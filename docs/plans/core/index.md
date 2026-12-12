@@ -43,4 +43,5 @@ core, or the project's CI; one plan per story, named after it.
 | [st-47-people-of-sinnoh](st-47-people-of-sinnoh.md) | [ST-47](../../stories/st-47-people-of-sinnoh.md) |
 | [st-46-places-of-sinnoh](st-46-places-of-sinnoh.md) | [ST-46](../../stories/st-46-places-of-sinnoh.md) |
 | [st-48-shop-items](st-48-shop-items.md) | [ST-48](../../stories/st-48-shop-items.md) |
+| [st-49-shop-buy](st-49-shop-buy.md) | [ST-49](../../stories/st-49-shop-buy.md) |
 | [st-51-battle-experience](st-51-battle-experience.md) | [ST-51](../../stories/st-51-battle-experience.md) |
