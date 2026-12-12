@@ -2,6 +2,7 @@
 id: ST-52
 state: planned
 scenarios: tests/features/party.feature
+plan: docs/plans/core/st-52-party-screen.md
 ---
 # ST-52 — Hear the Pokémon of the team screen
 
