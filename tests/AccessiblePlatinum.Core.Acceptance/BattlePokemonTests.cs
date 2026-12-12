@@ -53,6 +53,46 @@ public sealed class BattlePokemonTests
         Assert.That(PressH(), Is.EqualTo("Brasa, nivel 5, macho, 13 por ciento"));
     }
 
+    // A level up (ST-51, criterion 3): the box already holds the next level's experience and the screen the full bar.
+    [TestCase(7)]
+    [TestCase(3)]
+    public void TheBarIsFullWhileALevelUpIsShown(int step)
+    {
+        StartTheExperienceBar(command: 38);
+        _battle.RunTheExperienceTask(step, partySlot: 0);
+
+        Assert.That(PressShiftE(), Is.EqualTo("Hojas, experiencia 100 por ciento"));
+    }
+
+    [TestCase(7, 1, 38, TestName = "A level up of a Pokémon that isn't out leaves the bar current")]
+    [TestCase(1, 0, 38, TestName = "Before the active Pokémon gets its experience the bar is current")]
+    [TestCase(7, 0, 25, TestName = "Once the gauge is drawn the bar is the box's")]
+    public void OutsideALevelUpTheBarIsTheBoxs(int step, int partySlot, int command)
+    {
+        StartTheExperienceBar((byte)command);
+        _battle.RunTheExperienceTask(step, partySlot);
+
+        Assert.That(PressShiftE(), Is.EqualTo("Hojas, experiencia 50 por ciento"));
+    }
+
+    [Test]
+    public void ARefreshWithNoTaskLeavesTheBarCurrent()
+    {
+        StartTheExperienceBar(command: 38);
+
+        Assert.That(PressShiftE(), Is.EqualTo("Hojas, experiencia 50 por ciento"));
+    }
+
+    [Test]
+    public void ATaskThatCantBeReadIsUnreadableMemory()
+    {
+        StartTheExperienceBar(command: 38);
+        _battle.RunTheExperienceTask(step: 7, partySlot: 0);
+        _battle.ForgetTheExperienceTask();
+
+        Assert.That(PressShiftE(), Is.EqualTo("No puedo leer la memoria del juego"));
+    }
+
     // The player's box has the caught mark set, as on the user's ROM; a wild battle would let it through (plan core/st-23, section 1).
     [Test]
     public void ThePlayersPokemonIsNeverHeardAsCaught()
@@ -83,6 +123,20 @@ public sealed class BattlePokemonTests
 
     private void Start(int pixels) =>
         _battle.Start(BattlePokemonGame.Kind.Trainer, new[] { new BattlePokemonGame.Shown("Brasa", 5, "male", pixels, "none") });
+
+    // The player's bar half full, and the box with the gauge's last command.
+    private void StartTheExperienceBar(byte command)
+    {
+        _battle.StartWithThePlayersSide(new[] { BattlePokemonGame.DefaultPlayer });
+        _battle.SetExperience(BattlePokemonGame.DefaultPlayer.Name, 48);
+        _battle.SetCommand(BattlePokemonGame.DefaultPlayer.Name, command, partySlot: 0);
+    }
+
+    private string PressShiftE()
+    {
+        _tool.Press(Shortcut.PlayerExperience, held: false);
+        return _tool.Speech.Said.Last().Text;
+    }
 
     private string PressH()
     {

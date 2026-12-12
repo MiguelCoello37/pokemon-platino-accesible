@@ -58,6 +58,8 @@ public sealed class GameSession
     /// interrupting; with none, says it isn't the moment.</item>
     /// <item><see cref="Shortcut.PlayerPokemon"/> says the player's Pokémon in battle, the player's own first,
     /// interrupting; with none, says it isn't the moment.</item>
+    /// <item><see cref="Shortcut.PlayerExperience"/> says how full the experience bar of the player's Pokémon is,
+    /// interrupting; with no bar on screen, says it isn't the moment.</item>
     /// </list>
     /// </summary>
     public void Press(Shortcut shortcut, bool held)
@@ -81,6 +83,7 @@ public sealed class GameSession
             Shortcut.OpposingPokemon => _speech.OpposingPokemon(),
             Shortcut.PlayerPokemon => _speech.PlayerPokemon(),
             Shortcut.Money => _speech.Money(),
+            Shortcut.PlayerExperience => _speech.PlayerExperience(),
             _ => throw new System.ArgumentOutOfRangeException(nameof(shortcut), shortcut, "Not a shortcut"),
         };
         if (!spoken)

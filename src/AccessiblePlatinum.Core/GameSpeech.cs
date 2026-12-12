@@ -24,6 +24,7 @@ internal sealed class GameSpeech
     private readonly PointSpeech _places;
     private readonly BattlePokemonSpeech _opposing;
     private readonly BattlePokemonSpeech _player;
+    private readonly ExperienceSpeech _experience;
 
     public GameSpeech(IMemory memory, IRom rom, RomVersion version, ISpeech speech, ITouchScreen touchScreen, string touchKey, string language)
     {
@@ -38,6 +39,7 @@ internal sealed class GameSpeech
         _places = new PointSpeech(memory, addresses, new SpeciesWords(words, version.Rom.SpeciesNamesBank), speech, language, new WayOfMap(rom, version.Rom.LandDataFile));
         _opposing = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Opposing);
         _player = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Player);
+        _experience = new ExperienceSpeech(memory, addresses, speech, language);
         _presses = new NewPresses(memory, addresses);
         _startMenu = new StartMenuSpeech(memory, addresses, speech, language);
         _textBoxes = new TextBoxSpeech(memory, addresses, speech);
@@ -142,4 +144,7 @@ internal sealed class GameSpeech
 
     /// <summary>Says the player's Pokémon with Shift+H; nothing after a frame (ST-23).</summary>
     public bool PlayerPokemon() => _player.Press();
+
+    /// <summary>Says the experience bar of the player's Pokémon with Shift+E; nothing after a frame (ST-51).</summary>
+    public bool PlayerExperience() => _experience.Press();
 }

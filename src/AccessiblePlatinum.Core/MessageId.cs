@@ -163,4 +163,8 @@ public enum MessageId
 
     /// <summary>Arguments: an item on sale, its price.</summary>
     ItemOnSale,
+
+    /// <summary>Arguments: the percentage of the experience bar.</summary>
+    ExperiencePercent,
+    MaximumLevel,
 }

@@ -30,8 +30,7 @@ internal sealed class BattlePokemonSentence
             name = name.Take(name.Length - 1).ToArray();
         }
 
-        var spoken = GameText.Speech(name, 0, name.Length).Trim();
-        if (spoken.Length == 0)
+        if (Spoken(name) is not { } spoken)
         {
             return null;
         }
@@ -44,7 +43,7 @@ internal sealed class BattlePokemonSentence
 
         parts.Add(pokemon.Side == BattleSide.Player
             ? Messages.Text(MessageId.HpOf, _language, pokemon.Hp, pokemon.MaximumHp)
-            : Messages.Text(MessageId.Percent, _language, Percent(pokemon.FilledPixels)));
+            : Messages.Text(MessageId.Percent, _language, Gauge.Percent(pokemon.FilledPixels, HpBar.Pixels)));
         if (Condition(pokemon.Condition) is { } condition)
         {
             parts.Add(Messages.Text(condition, _language));
@@ -58,8 +57,14 @@ internal sealed class BattlePokemonSentence
         return parts.Aggregate((first, second) => Messages.Text(MessageId.Joined, _language, first, second));
     }
 
-    // The filled part of the bar, rounded to the nearest whole number, half up.
-    private static int Percent(int pixels) => ((pixels * 100) + (HpBar.Pixels / 2)) / HpBar.Pixels;
+    /// <summary>The name as the box shows it, gender symbol and all; null when it says nothing.</summary>
+    public string? NameOf(BattlePokemonView pokemon) => Spoken(pokemon.Name);
+
+    private static string? Spoken(ushort[] name)
+    {
+        var spoken = GameText.Speech(name, 0, name.Length).Trim();
+        return spoken.Length == 0 ? null : spoken;
+    }
 
     private static MessageId? Condition(BoxCondition condition) => condition switch
     {

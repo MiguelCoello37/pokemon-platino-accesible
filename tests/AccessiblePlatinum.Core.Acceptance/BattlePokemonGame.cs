@@ -33,6 +33,15 @@ public sealed class BattlePokemonGame
     // Under the bar's length the HP drawn are 256ths.
     private const int Fraction = 256;
 
+    // The experience bar's steps, and so the experience a box's level takes, so the steps are the experience it has.
+    private const int ExperienceMaximum = 96;
+
+    // The experience task: the context's pointer to it, and in it its step and the party slot it gives experience to.
+    private const uint TaskPointerOffset = 0x178;
+    private const uint TaskLength = 0x50;
+    private const uint TaskStepOffset = 0x28;
+    private const uint TaskSlotOffset = 0x48;
+
     private readonly FakeMemory _memory;
     private readonly BattleSystem _battle;
     private readonly List<Box> _boxes = new();
@@ -40,11 +49,14 @@ public sealed class BattlePokemonGame
     private bool _partner;
     private string? _own;
     private string? _left;
+    private readonly uint _taskAddress;
+    private (int Step, int PartySlot)? _task;
 
     public BattlePokemonGame(FakeMemory memory, BattleSystem battle)
     {
         _memory = memory;
         _battle = battle;
+        _taskAddress = memory.Allocate(TaskLength);
     }
 
     public enum Kind
@@ -63,6 +75,7 @@ public sealed class BattlePokemonGame
         var isDouble = opposing.Count == 2;
         _battle.Type = (kind == Kind.Trainer ? BattleSystem.Trainer : 0) | (isDouble ? BattleSystem.Double : 0) | (kind == Kind.Safari ? BattleSystem.Safari : 0);
         _boxes.Clear();
+        _task = null;
 
         // The battlers' order is the game's, not the screen's: in a double battle the right one comes first.
         if (isDouble)
@@ -99,6 +112,7 @@ public sealed class BattlePokemonGame
     public void StartWithThePlayersSide(IReadOnlyList<Shown> side)
     {
         _boxes.Clear();
+        _task = null;
         if (_double)
         {
             _battle.Type = BattleSystem.Trainer | BattleSystem.Double | (_partner ? BattleSystem.Partner : 0);
@@ -178,6 +192,50 @@ public sealed class BattlePokemonGame
         Write();
     }
 
+    public void SetExperience(string name, int steps)
+    {
+        var box = Named(name);
+        box.Experience = steps;
+        box.ExperienceTemp = 0;
+        Write();
+    }
+
+    /// <summary>The frame the game sets before the first draw of a gain: the box keeps the old experience and the gain in `expReward`.</summary>
+    public void WorkOutAGain(string name, int stepsAfter)
+    {
+        var box = Named(name);
+        box.ExperienceReward = box.Experience - stepsAfter;
+        box.ExperienceTemp = int.MinValue;
+        Write();
+    }
+
+    public void ReachTheMaximumLevel(string name)
+    {
+        var box = Named(name);
+        box.Level = 100;
+        box.Experience = 0;
+        box.MaximumExperience = 0;
+        Write();
+    }
+
+    /// <summary>For the unit tests: the box's last command, its party slot, and the experience task running, if any.</summary>
+    public void SetCommand(string name, byte command, byte partySlot)
+    {
+        var box = Named(name);
+        box.Command = command;
+        box.PartySlot = partySlot;
+        Write();
+    }
+
+    public void RunTheExperienceTask(int step, int partySlot)
+    {
+        _task = (step, partySlot);
+        Write();
+    }
+
+    /// <summary>For the unit tests: the context points to a task whose memory can't be read.</summary>
+    public void ForgetTheExperienceTask() => _memory.Forget(_taskAddress + TaskStepOffset);
+
     public void FaintAndLeave(string name)
     {
         var box = Named(name);
@@ -210,6 +268,14 @@ public sealed class BattlePokemonGame
     private void Write()
     {
         _memory.Fill(_battle.ContextAddress + BattleSystem.BattleMonsOffset, BattleSystem.Battlers * BattleSystem.BattleMonLength);
+        _memory.WriteUInt32(_battle.ContextAddress + TaskPointerOffset, _task is null ? 0 : _taskAddress);
+        if (_task is { } task)
+        {
+            _memory.Fill(_taskAddress, TaskLength);
+            _memory.WriteUInt32(_taskAddress + TaskStepOffset, (uint)task.Step);
+            _memory.WriteUInt32(_taskAddress + TaskSlotOffset, (uint)task.PartySlot);
+        }
+
         for (var battler = 0; battler < BattleSystem.Battlers; battler++)
         {
             _memory.WriteUInt32(_battle.Address + 0x34 + (4 * (uint)battler), battler < _boxes.Count ? _battle.BattlerAddress(battler) : 0);
@@ -230,11 +296,17 @@ public sealed class BattlePokemonGame
         _memory.Write(address, (byte)(box.Moving ? 1 : 2));
         _memory.WriteUInt32(address + 0x0C, _battle.Address);
         _memory.Write(address + 0x25, box.Type);
+        _memory.Write(address + 0x26, box.PartySlot);
         _memory.WriteUInt32(address + 0x28, (uint)box.Hp);
         _memory.WriteUInt32(address + 0x2C, (uint)box.MaximumHp);
         _memory.WriteUInt32(address + 0x30, (uint)box.Damage);
         _memory.WriteUInt32(address + 0x34, (uint)box.HpDrawn);
+        _memory.WriteUInt32(address + 0x38, (uint)box.Experience);
+        _memory.WriteUInt32(address + 0x3C, (uint)box.MaximumExperience);
+        _memory.WriteUInt32(address + 0x40, (uint)box.ExperienceReward);
+        _memory.WriteUInt32(address + 0x44, (uint)box.ExperienceTemp);
         _memory.Write(address + 0x48, (byte)box.Level);
+        _memory.Write(address + 0x4C, box.Command);
         _memory.Write(address + 0x49, box.Gender switch { "male" => 0, "female" => 1, _ => 2 });
         _memory.Write(address + 0x4A, box.Condition switch
         {
@@ -278,7 +350,20 @@ public sealed class BattlePokemonGame
 
         public string Name { get; }
 
-        public int Level { get; }
+        public int Level { get; set; }
+
+        public int Experience { get; set; }
+
+        public int MaximumExperience { get; set; } = ExperienceMaximum;
+
+        // Stale, as the game leaves it after a gain; the command is the gauge's draw, the one at rest.
+        public int ExperienceReward { get; set; } = -7;
+
+        public int ExperienceTemp { get; set; }
+
+        public byte Command { get; set; } = 25;
+
+        public byte PartySlot { get; set; }
 
         public string Gender { get; }
 

@@ -49,6 +49,13 @@ public sealed class MessagesTests
     public void AnEmptySlotInEnglish() =>
         Assert.That(Messages.Text(MessageId.EmptyMoveSlot, "en"), Is.EqualTo("Empty"));
 
+    [Test]
+    public void TheExperienceBarInEnglish()
+    {
+        Assert.That(Messages.Text(MessageId.ExperiencePercent, "en", 67), Is.EqualTo("experience 67 percent"));
+        Assert.That(Messages.Text(MessageId.MaximumLevel, "en"), Is.EqualTo("maximum level"));
+    }
+
     // The scenarios hear the opposing Pokémon in Spanish; this is one whole sentence's messages in English.
     [Test]
     public void AnOpposingPokemonInEnglish()

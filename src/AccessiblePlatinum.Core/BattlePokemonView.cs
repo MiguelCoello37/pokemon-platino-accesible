@@ -12,7 +12,8 @@ internal sealed class BattlePokemonView
         int hp,
         int maximumHp,
         BoxCondition condition,
-        bool caught)
+        bool caught,
+        int? experienceSteps)
     {
         Side = side;
         Name = name;
@@ -23,6 +24,7 @@ internal sealed class BattlePokemonView
         MaximumHp = maximumHp;
         Condition = condition;
         Caught = caught;
+        ExperienceSteps = experienceSteps;
     }
 
     public BattleSide Side { get; }
@@ -46,6 +48,9 @@ internal sealed class BattlePokemonView
 
     /// <summary>Whether the box shows the small Poké Ball of a species already caught.</summary>
     public bool Caught { get; }
+
+    /// <summary>The experience bar's filled steps, from 0 to <see cref="ExperienceBar.Steps"/>; null where the game shows no bar.</summary>
+    public int? ExperienceSteps { get; }
 }
 
 /// <summary>The gender a box shows, numbered as the game keeps it.</summary>

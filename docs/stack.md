@@ -287,6 +287,15 @@ Since ST-23 Shift+H says the player's Pokémon in battle as its box on the top s
 
 The end-to-end suite has no scenario for it: it presses no keys.
 
+Since ST-51 Shift+E says how full the experience bar of the player's Pokémon is, in a single battle. With the same keys:
+
+1. The save state in slot 5 (F5), Shift+E: "Turtwig, experiencia N por ciento", N matching the bar on screen, with no letter heard. Held, once.
+2. Win the battle: the new percentage once the game shows the new bar, and a value between the two while it moves. In a level up, while its message and stat lists are shown, 100.
+3. H and Shift+H say what they did. E alone, Ctrl+Shift+E, Ctrl+E and Alt+E: nothing. Shift+E in another program: nothing.
+4. With the Bag and the Pokémon screen open from the battle: the same.
+5. After the battle, in the overworld: "Ahora no".
+6. Once with NVDA closed (SAPI): 1.
+
 ### Hear a shop
 
 Since ST-48 the clerk's menu of a [shop](glossary/shop.md) and its list of items on sale are heard, with each price and the money; T says the selected item's description and N the money. From the launcher, with NVDA, and the save state in slot 1 (F1), in front of a Poké Mart's counter. BizHawk's default keys for the game: the arrows, X for A, and Z for B:

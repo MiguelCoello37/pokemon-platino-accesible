@@ -92,6 +92,44 @@ public sealed class BattlePokemonSteps
     public void GivenASafariBattle() =>
         _battle.Start(BattlePokemonGame.Kind.Safari, new[] { new BattlePokemonGame.Shown("Pico", 20, "female", BattlePokemonGame.BarPixels, "none") });
 
+    [Given("a single battle where the experience bar of {string} is filled {int} of 96 steps")]
+    [Given("a single battle where the experience bar of {string}, a nickname, is filled {int} of 96 steps")]
+    public void GivenASingleBattleWithAnExperienceBar(string name, int filled)
+    {
+        _battle.StartWithThePlayersSide(new[] { BattlePokemonGame.DefaultPlayer with { Name = name } });
+        _battle.SetExperience(name, filled);
+    }
+
+    [Given("the game has worked out an experience that will leave the bar of {string} filled {int} steps, and still shows {int}")]
+    public void GivenTheGameHasWorkedOutAGain(string name, int stepsAfter, int _) => _battle.WorkOutAGain(name, stepsAfter);
+
+    [Given("the game shows the bar of {string} filled {int} of 96 steps")]
+    public void GivenTheGameShowsTheExperience(string name, int filled) => _battle.SetExperience(name, filled);
+
+    [Given("a single battle where {string} is at level 100 and the game shows its experience bar empty")]
+    public void GivenASingleBattleAtTheMaximumLevel(string name)
+    {
+        _battle.StartWithThePlayersSide(new[] { BattlePokemonGame.DefaultPlayer with { Name = name } });
+        _battle.ReachTheMaximumLevel(name);
+    }
+
+    [Given("a double battle where the player's Pokémon is {string}")]
+    public void GivenADoubleBattleWithThePlayersPokemon(string name)
+    {
+        _battle.ExpectADoubleBattle(partner: false);
+        _battle.StartWithThePlayersSide(new[] { BattlePokemonGame.DefaultPlayer with { Name = name }, BattlePokemonGame.DefaultPlayer with { Name = "Bolita" } });
+    }
+
+    [Given("a battle where no Pokémon of the player's has come out yet")]
+    public void GivenNoPokemonOfThePlayersHasComeOut() => _battle.StartBeforeThePlayersPokemonComesOut();
+
+    [Given("the player presses Shift+E")]
+    [When("the player presses Shift+E")]
+    public void WhenThePlayerPressesShiftE() => Press(Shortcut.PlayerExperience, held: false);
+
+    [When("the player holds Shift+E")]
+    public void WhenThePlayerHoldsShiftE() => Hold(Shortcut.PlayerExperience);
+
     [Given("the player is in the overworld, with no battle")]
     public void GivenThePlayerIsInTheOverworld()
     {

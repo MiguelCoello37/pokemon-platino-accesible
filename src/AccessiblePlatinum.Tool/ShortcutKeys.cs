@@ -41,6 +41,7 @@ internal sealed class ShortcutKeys : IMessageFilter, IDisposable
         [Keys.G] = Shortcut.Way,
         [Keys.H] = Shortcut.OpposingPokemon,
         [Keys.Shift | Keys.H] = Shortcut.PlayerPokemon,
+        [Keys.Shift | Keys.E] = Shortcut.PlayerExperience,
         [Keys.N] = Shortcut.Money,
     };
 
