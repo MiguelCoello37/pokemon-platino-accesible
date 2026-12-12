@@ -48,7 +48,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-48](st-48-shop-items.md) — Hear a shop's menu and the items on sale | functional | in progress |
 | [ST-49](st-49-shop-buy.md) — Buy in a shop, hearing how many and for how much | functional | ready |
 | [ST-50](st-50-shop-sell.md) — Sell to a shop from the Bag | functional | ready |
-| [ST-51](st-51-battle-experience.md) — Hear how much experience my Pokémon has toward its next level | functional | pending |
+| [ST-51](st-51-battle-experience.md) — Hear how much experience my Pokémon has toward its next level | functional | ready |
 | [ST-11](st-11-boy-or-girl.md) — Hear whether the boy or the girl is selected | functional | pending |
 | [ST-12](st-12-write-a-name.md) — Write a name on the game's keyboard | functional | pending |
 | [ST-13](st-13-main-menu.md) — Hear the title screen and the main menu | functional | pending |

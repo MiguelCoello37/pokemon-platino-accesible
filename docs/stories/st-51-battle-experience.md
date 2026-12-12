@@ -1,6 +1,6 @@
 ---
 id: ST-51
-state: pending
+state: ready
 scenarios: tests/features/battle-experience.feature
 ---
 # ST-51 — Hear how much experience my Pokémon has toward its next level
