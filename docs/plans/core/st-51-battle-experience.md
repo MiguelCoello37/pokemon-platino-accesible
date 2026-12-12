@@ -85,6 +85,7 @@ the others. The tool binds Shift+E to it.
 
 - atdd: ok — the story's scenarios first, red for the right reason; `ExperienceBarTests` are pure logic with many cases
 - core-puro: ok — only `IMemory`
+- solid: ok — the bar's rule and the boxes each have one reason to change
 - adaptadores-finos: n/a — in the tool's plan
 - lenguaje-del-dominio: ok — "player", "shortcut" and "experience bar" use the glossary's words; the entry for
   "shortcut" names Shift+E (step 6)
