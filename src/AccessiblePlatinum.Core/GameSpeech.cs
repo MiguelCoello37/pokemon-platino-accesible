@@ -10,6 +10,7 @@ internal sealed class GameSpeech
     private readonly TeamSpeech _team;
     private readonly StartMenuSpeech _startMenu;
     private readonly MovesMenuSpeech _movesMenu;
+    private readonly ForgetMoveSpeech _forgetMove;
     private readonly ActionsMenuSpeech _actionsMenu;
     private readonly BagSpeech _bag;
     private readonly ShopSpeech _shop;
@@ -31,7 +32,11 @@ internal sealed class GameSpeech
     {
         var addresses = version.Addresses;
         var words = new RomWords(rom, version.Rom.TextsFile);
-        _movesMenu = new MovesMenuSpeech(memory, addresses, new MoveWords(rom, version.Rom, words), speech, language);
+        var moveWords = new MoveWords(rom, version.Rom, words);
+        _movesMenu = new MovesMenuSpeech(memory, addresses, moveWords, speech, language);
+        var forgetMoveWords = new ForgetMoveWords(version.Rom.ForgetMoveTexts, words);
+        _forgetMove = new ForgetMoveSpeech(memory, addresses, new ForgetMoveSentence(moveWords, forgetMoveWords, language),
+            forgetMoveWords, moveWords, speech, language);
         _actionsMenu = new ActionsMenuSpeech(memory, addresses, new ActionWords(words, version.Rom.BattleTexts), speech, language);
         var itemWords = new ItemWords(words, version.Rom.ItemTexts);
         _bag = new BagSpeech(memory, addresses, itemWords, speech, language);
@@ -75,6 +80,7 @@ internal sealed class GameSpeech
         var spoken = _team.AfterFrame(pressed);
         spoken &= _startMenu.AfterFrame();
         spoken &= _movesMenu.AfterFrame();
+        spoken &= _forgetMove.AfterFrame();
         // Before the actions menu: the question goes before its option (plan core/st-22, section 2).
         spoken &= _question.AfterFrame();
         // Before the actions menu and the text boxes: a gauge that appears with a text is heard first (plan core/st-41, D3).
@@ -139,8 +145,11 @@ internal sealed class GameSpeech
     /// <summary>Says the money with N, where the screen shows it (ST-48).</summary>
     public bool Money() => _shop.Money();
 
-    /// <summary>Selects a place of the map with J, K or L, and says it; T never says one (ST-19, criterion 6).</summary>
-    public bool Place(Direction direction) => _places.Press(direction);
+    /// <summary>
+    /// J, K or L: on a sheet of the forget-move screen, a datum of the move (ST-62); otherwise selects a place of the
+    /// map and says it. T never says either (ST-19, criterion 6).
+    /// </summary>
+    public bool Place(Direction direction) => _forgetMove.OnSheet ? _forgetMove.Press(direction) : _places.Press(direction);
 
     /// <summary>Says the way to the selected place with G (ST-43).</summary>
     public bool Way() => _places.PressWay();

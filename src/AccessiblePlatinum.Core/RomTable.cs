@@ -7,8 +7,10 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 public sealed class RomTable
 {
-    public RomTable(int textsFile, int moveDataFile, int moveNamesBank, int typeNamesBank, int speciesNamesBank, BattleTexts battleTexts, ItemTexts itemTexts, int landDataFile, int itemDataFile, TeamTexts teamTexts)
+    public RomTable(int textsFile, int moveDataFile, int moveNamesBank, int typeNamesBank, int speciesNamesBank, BattleTexts battleTexts, ItemTexts itemTexts, int landDataFile, int itemDataFile, TeamTexts teamTexts, int moveDescriptionsBank, ForgetMoveTexts forgetMoveTexts)
     {
+        MoveDescriptionsBank = moveDescriptionsBank;
+        ForgetMoveTexts = forgetMoveTexts;
         ItemTexts = itemTexts;
         TeamTexts = teamTexts;
         LandDataFile = landDataFile;
@@ -36,6 +38,9 @@ public sealed class RomTable
     /// <summary>The bank of the moves' names, by move number.</summary>
     public int MoveNamesBank { get; }
 
+    /// <summary>The bank of the moves' descriptions, by move number.</summary>
+    public int MoveDescriptionsBank { get; }
+
     /// <summary>The bank of the types' names, by type.</summary>
     public int TypeNamesBank { get; }
 
@@ -47,6 +52,9 @@ public sealed class RomTable
 
     /// <summary>The items' descriptions and the Bag's words.</summary>
     public ItemTexts ItemTexts { get; }
+
+    /// <summary>The forget-move screen's words.</summary>
+    public ForgetMoveTexts ForgetMoveTexts { get; }
 
     /// <summary>The team screen's words.</summary>
     public TeamTexts TeamTexts { get; }

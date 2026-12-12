@@ -22,8 +22,8 @@ public sealed class MessagesTests
     [TestCaseSource(nameof(EveryMessageInEveryLanguage))]
     public void TheTextHasNoPlaceholderLeft(MessageId message, string language)
     {
-        // Four arguments are the most any message takes; one placeholder too many throws.
-        var text = Messages.Text(message, language, "first", "second", "third", "fourth");
+        // Seven arguments are the most any message takes; one placeholder too many throws.
+        var text = Messages.Text(message, language, "first", "second", "third", "fourth", "fifth", "sixth", "seventh");
 
         Assert.That(text, Is.Not.Empty);
         Assert.That(text, Does.Not.Contain("{"));
@@ -48,6 +48,16 @@ public sealed class MessagesTests
     [Test]
     public void AnEmptySlotInEnglish() =>
         Assert.That(Messages.Text(MessageId.EmptyMoveSlot, "en"), Is.EqualTo("Empty"));
+
+    // The forget-move screen's messages (ST-62), heard in Spanish by the scenarios.
+    [TestCase(MessageId.NewMove, "New: 5")]
+    [TestCase(MessageId.MovePp, "5 of 9 PP")]
+    [TestCase(MessageId.MovePower, "power 5")]
+    [TestCase(MessageId.MoveAccuracy, "accuracy 5")]
+    [TestCase(MessageId.NoPower, "no power")]
+    [TestCase(MessageId.NoAccuracy, "no accuracy")]
+    public void AForgetMoveMessageInEnglish(MessageId message, string text) =>
+        Assert.That(Messages.Text(message, "en", 5, 9), Is.EqualTo(text));
 
     [Test]
     public void TheExperienceBarInEnglish()

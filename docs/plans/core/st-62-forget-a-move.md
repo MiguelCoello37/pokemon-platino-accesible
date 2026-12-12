@@ -115,12 +115,12 @@ questions opens the screen afresh, to hear the silence until the first key.
 
 ## 6. Steps
 
-- [ ] 1 — `ForgetMoveGame`, the fake words and the steps; `@pending` off; red because nothing is said.
-- [ ] 2 — `MainTasks`, `ForgetMoveScreen` and the view, with the address.
-- [ ] 3 — `ForgetMoveTexts`, `MoveWords`' description and data, `ForgetMoveWords`.
-- [ ] 4 — The messages, `ForgetMoveSentence` and `ForgetMoveSpeech`: the list, the sheet, the buttons, the warning
+- [x] 1 — `ForgetMoveGame`, the fake words and the steps; `@pending` off; red because nothing is said.
+- [x] 2 — `MainTasks`, `ForgetMoveScreen` and the view, with the address.
+- [x] 3 — `ForgetMoveTexts`, `MoveWords`' description and data, `ForgetMoveWords`.
+- [x] 4 — The messages, `ForgetMoveSentence` and `ForgetMoveSpeech`: the list, the sheet, the buttons, the warning
   and closing.
-- [ ] 5 — `DataCursor` and J, K and L in `GameSpeech`; the NUnit tests.
+- [x] 5 — `DataCursor` and J, K and L in `GameSpeech`; the NUnit tests.
 - [ ] 6 — A "Forget a move" section of checks in the stack docs; on Windows, build the launcher and the end-to-end
   suite, copy the new files to the user's install, and check by ear.
 
@@ -147,6 +147,14 @@ None.
 - **D6** — After the HM warning, J, K and L still say the sheet's data, though the screen has blanked some.
 
 ## 9. Implementation
+
+Followed the design. Differences:
+
+- The first option said of the screen never interrupts, also when the key that shows a hidden cursor brings it
+  (section 2 says a cursor that appears interrupts; section 5 and D4 say this one doesn't).
+- What a move's data holds is a `MoveData` value with its `MoveClass`, beside `MoveWords`.
+- `Forget` silences only when something of the screen was said, so closing it never cuts the question alone.
+- The step "the button to go back says" is the moves menu's, now writing to both fakes.
 
 ## 10. Review
 

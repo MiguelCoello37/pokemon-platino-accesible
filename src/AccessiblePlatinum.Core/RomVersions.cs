@@ -13,13 +13,14 @@ public static class RomVersions
         // buttons are at gSystem (0x021BF87C) + 0x48, found through its printTaskMgr. The screen's data is at gSystem + 0x04
         // (include/system.h), and on 2026-12-07 a trace of the user's game found Rowan's lists through it (plan core/st-09, section 1).
         // sFieldSystem is at 0x021C09DC, found on 2026-12-08 by tracing the user's game with the Bag open (plan core/st-27, section 1).
+        // The main task manager is at gSystem + 0x18 (include/system.h), traced on 2026-12-13 (docs/implementation/forget-move-screen.md).
         // Rowan's screen is heap 82 (include/constants/heap.h); it waits for the touch on the Poké Ball in state 48, one more than the decompilation's 47: a trace of the
         // user's game on 2026-12-07 found it in the seven waits and nowhere else (plan core/st-10, section 1).
         [("CPUS", 0)] = new RomVersion(
             MessageId.GamePlatinum,
             MessageId.LanguageSpanish,
             "es",
-            new AddressTable(textPrinterSlots: 0x021C06E0, pressedButtons: 0x021BF8C4, screenData: 0x021BF880, rowanHeap: 82, pokeBallWaitState: 48, fieldSystem: 0x021C09DC),
+            new AddressTable(textPrinterSlots: 0x021C06E0, pressedButtons: 0x021BF8C4, screenData: 0x021BF880, rowanHeap: 82, pokeBallWaitState: 48, fieldSystem: 0x021C09DC, mainTaskManager: 0x021BF894),
             // Its cartridge's numbers were found on 2026-12-08 by a script over the user's ROM (plan core/st-20, section 1):
             // msgdata/pl_msg.narc is file 379 and poketool/waza/pl_waza_tbl.narc file 420; the banks decode right as src/message.c says.
             // The actions menu's words were read the same day in the same way (plan core/st-21, section 1).
@@ -40,7 +41,10 @@ public static class RomVersions
                 // Found in the user's ROM on 2026-12-11 (docs/implementation/shop-menu.md).
                 itemDataFile: 377,
                 // TEXT_BANK_PARTY_MENU and its button's word, from the decompilation (docs/implementation/party-screen.md).
-                teamTexts: new TeamTexts(bank: 453, leaveEntry: 1))),
+                teamTexts: new TeamTexts(bank: 453, leaveEntry: 1),
+                // The moves' descriptions and the forget-move screen's words (docs/implementation/forget-move-screen.md).
+                moveDescriptionsBank: 646,
+                forgetMoveTexts: new ForgetMoveTexts(bank: 3, physical: 54, status: 55, special: 56, confirm: 58, confirmNew: 59, hmWarning: 60))),
     };
 
     /// <summary>The supported version with this game code and revision; null when there is none.</summary>

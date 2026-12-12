@@ -181,3 +181,15 @@ Since ST-48 the clerk's menu of a [shop](../glossary/shop.md) and its list of it
 4. Z: silence, the clerk's message and the menu. N: nothing. Leave. N walking: nothing.
 
 The end-to-end suite has no scenario for it: it presses no keys.
+
+## Forget a move
+
+Since ST-62 the [forget-move screen](../glossary/forget-move-screen.md) of a battle is heard: the move selected in the list, the new one as "Nuevo", each sheet whole, and its data one by one with J, K and L. The words are read from the ROM the player loaded. From the launcher, with NVDA, and the save state in slot 1 (F1), Grotle wanting to learn Mordisco. BizHawk's default keys for the game: the arrows, X for A, and Z for B:
+
+1. The selected move. Down to the new one: "Nuevo: Mordisco, Siniestro, 25 de 25 PP". All around, and "Salir".
+2. X on one of the four: the whole sheet. Its two buttons. L, L, K and J: the data one by one. T: the question.
+3. Z: the move again. X on the new one: its sheet, beginning with "Nuevo".
+4. Z twice, and answer the two questions to open the screen again: nothing until a key is pressed, and then the move.
+5. Forgetting a move: what was being spoken of the screen stops.
+
+The end-to-end suite has no scenario for it: it presses no keys.

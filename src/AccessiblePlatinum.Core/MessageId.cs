@@ -174,4 +174,21 @@ public enum MessageId
 
     /// <summary>Arguments: the game's question, then what is selected of the menu under it.</summary>
     Asked,
+
+    /// <summary>Arguments: the sentence of the move the Pokémon wants to learn.</summary>
+    NewMove,
+
+    /// <summary>Arguments: a move's name, type, class, power, accuracy, PP and description.</summary>
+    MoveSheet,
+
+    /// <summary>Arguments: a move's PP left and maximum.</summary>
+    MovePp,
+
+    /// <summary>Arguments: a move's power.</summary>
+    MovePower,
+
+    /// <summary>Arguments: a move's accuracy.</summary>
+    MoveAccuracy,
+    NoPower,
+    NoAccuracy,
 }

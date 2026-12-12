@@ -1,0 +1,127 @@
+namespace AccessiblePlatinum.Core;
+
+/// <summary>
+/// Says the forget-move screen: the selected move of the list and its new option, the whole sheet, the sheet's
+/// buttons, the warning of an HM move, and its data one by one with J, K and L; stops it when the screen closes.
+/// Keeps what it last saw shown.
+/// </summary>
+internal sealed class ForgetMoveSpeech
+{
+    private readonly IMemory _memory;
+    private readonly AddressTable _addresses;
+    private readonly ForgetMoveSentence _sentence;
+    private readonly ForgetMoveWords _screenWords;
+    private readonly MoveWords _moveWords;
+    private readonly ISpeech _speech;
+    private readonly string _language;
+    private readonly DataCursor _data = new();
+
+    // Whether something of this screen has been said: before that, nothing of it cuts the question above.
+    private bool _heard;
+
+    // The last frame that showed the list or a sheet; a change between them shows neither.
+    private ForgetMoveView? _shown;
+    private bool _refusing;
+
+    public ForgetMoveSpeech(IMemory memory, AddressTable addresses, ForgetMoveSentence sentence, ForgetMoveWords screenWords,
+        MoveWords moveWords, ISpeech speech, string language)
+    {
+        _memory = memory;
+        _addresses = addresses;
+        _sentence = sentence;
+        _screenWords = screenWords;
+        _moveWords = moveWords;
+        _speech = speech;
+        _language = language;
+    }
+
+    /// <summary>A sheet is shown, so J, K and L go through its data.</summary>
+    public bool OnSheet => _shown?.Shown == ForgetMoveShown.Sheet;
+
+    /// <summary>Looks at the game after a frame. False when something couldn't be spoken.</summary>
+    public bool AfterFrame()
+    {
+        var view = ForgetMoveScreen.Find(_memory, _addresses);
+        if (view is null || view.Closing)
+        {
+            Forget();
+            return true;
+        }
+
+        var refused = view.Refusing && !_refusing;
+        _refusing = view.Refusing;
+        if (refused)
+        {
+            return Say(_screenWords.HmWarning(), interrupt: true);
+        }
+
+        if (view.Shown == ForgetMoveShown.Neither)
+        {
+            return true;
+        }
+
+        var previous = _shown;
+        _shown = view;
+        return view.Shown == ForgetMoveShown.List ? SayList(view, previous) : SaySheet(view, previous);
+    }
+
+    /// <summary>The player pressed J, K or L on a sheet: says a datum of it, interrupting. False when it couldn't be spoken.</summary>
+    public bool Press(Direction direction) =>
+        Say(_sentence.SheetData(_shown!) is { } data ? _data.Move(direction, data) : null, interrupt: true);
+
+    private bool SayList(ForgetMoveView view, ForgetMoveView? previous)
+    {
+        var appeared = previous?.Shown != ForgetMoveShown.List;
+        if (view.Option is not { } option || (!appeared && option == previous!.Option))
+        {
+            return true;
+        }
+
+        if (option == ForgetMoveView.ContestPosition)
+        {
+            return true;
+        }
+
+        var words = option == ForgetMoveView.GoBackPosition ? _moveWords.GoBack() : _sentence.Option(view, option);
+        // The first option of the screen doesn't cut the question, whether it appears with the screen or with the cursor.
+        return Say(words, interrupt: _heard);
+    }
+
+    private bool SaySheet(ForgetMoveView view, ForgetMoveView? previous)
+    {
+        if (previous?.Shown != ForgetMoveShown.Sheet || previous.Slot != view.Slot)
+        {
+            _data.Reset();
+            return Say(_sentence.Sheet(view), interrupt: true);
+        }
+
+        if (view.Option == previous.Option)
+        {
+            return true;
+        }
+
+        return view.Option switch
+        {
+            ForgetMoveView.SheetConfirmPosition => Say(_screenWords.Confirm(view.Slot == ForgetMoveView.NewMoveSlot), interrupt: true),
+            ForgetMoveView.SheetGoBackPosition => Say(_moveWords.GoBack(), interrupt: true),
+            _ => true,
+        };
+    }
+
+    private void Forget()
+    {
+        if (_heard)
+        {
+            _speech.Silence();
+        }
+        _shown = null;
+        _refusing = false;
+        _heard = false;
+    }
+
+    private bool Say(string? words, bool interrupt)
+    {
+        _heard = true;
+        return _speech.Speak(words ?? Messages.Text(MessageId.MemoryUnreadable, _language), interrupt);
+    }
+}

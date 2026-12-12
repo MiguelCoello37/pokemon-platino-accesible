@@ -7,7 +7,7 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 public sealed class AddressTable
 {
-    public AddressTable(uint textPrinterSlots, uint pressedButtons, uint screenData, uint rowanHeap, uint pokeBallWaitState, uint fieldSystem)
+    public AddressTable(uint textPrinterSlots, uint pressedButtons, uint screenData, uint rowanHeap, uint pokeBallWaitState, uint fieldSystem, uint mainTaskManager)
     {
         TextPrinterSlots = textPrinterSlots;
         PressedButtons = pressedButtons;
@@ -15,6 +15,7 @@ public sealed class AddressTable
         RowanHeap = rowanHeap;
         PokeBallWaitState = pokeBallWaitState;
         FieldSystem = fieldSystem;
+        MainTaskManager = mainTaskManager;
     }
 
     /// <summary>
@@ -51,4 +52,10 @@ public sealed class AddressTable
     /// which leads to the screens run over the overworld, such as the Bag (plan core/st-27, section 1).
     /// </summary>
     public uint FieldSystem { get; }
+
+    /// <summary>
+    /// The pointer to the game's main task manager (`gSystem.mainTaskMgr`), whose tasks hold some screens
+    /// (docs/implementation/forget-move-screen.md).
+    /// </summary>
+    public uint MainTaskManager { get; }
 }
