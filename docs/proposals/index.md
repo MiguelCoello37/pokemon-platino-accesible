@@ -20,3 +20,5 @@ a story through the product owner.
 | The data of a Pokémon opened from the PC. | [ST-54](../stories/st-54-summary-info.md) |
 | Choosing which move to forget to learn another. | [ST-57](../stories/st-57-summary-moves.md) |
 | Feeding Poffins, which shows how the condition changes. | [ST-58](../stories/st-58-summary-condition.md) |
+| Giving an item from the team screen: the Bag it opens, and hearing the team screen on the way back. | [ST-53](../stories/st-53-party-pokemon-menu.md) |
+| The Yes/No the team screen asks when taking or reading mail. | [ST-53](../stories/st-53-party-pokemon-menu.md) |
