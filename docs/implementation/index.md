@@ -10,6 +10,7 @@ is corrected here, with the date.
 | Note | What it holds |
 |---|---|
 | [bizhawk-config.md](bizhawk-config.md) | BizHawk 2.11.1's `config.ini`: how BizHawk reads and writes it, and the settings the project writes. |
+| [battle-health-box.md](battle-health-box.md) | The battle box's experience fields, and when memory runs ahead of the bar on screen. |
 | [bizhawk-memory.md](bizhawk-memory.md) | The memory domains BizHawk gives for a DS game, the cartridge among them. |
 | [bizhawk-window.md](bizhawk-window.md) | BizHawk's main window: its size with each layout, its menus and dialogs, and how a script sees them, drives them or runs BizHawk hidden. |
 | [conversation-option-lists.md](conversation-option-lists.md) | A conversation's option lists in memory: the field menu manager, its `Menu` in columns, and how it closes. |

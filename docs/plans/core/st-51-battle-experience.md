@@ -41,7 +41,10 @@ Read in `pret/pokeplatinum` (commit `79f40c4`: `include/battle/healthbox.h`, `sr
 
 ### In the user's ROM
 
-Not traced. The developer traces it first (step 1).
+Traced on 2026-12-12 ([notes](../../implementation/battle-health-box.md)): the fields are where the table says, and
+the steps at rest and while filling follow the rule above. **Except in a level up:** while the message and the stat
+lists are shown, the box already holds the new level's `curExp` and `maxExp` (25 of 57 in the trace), and the bar on
+screen is still the full one. §2 would say 44 percent there, against criterion 3.
 
 ## 2. Design
 
@@ -130,7 +133,7 @@ By ear: criterion 9, in the [tool's plan](../tool/st-51-battle-experience.md#5-t
 
 ## 6. Steps
 
-- [ ] 1 — Trace the box in the user's ROM (hidden BizHawk, slot 5): bytes 0x38 to 0x47 at rest, and while the bar
+- [x] 1 — Trace the box in the user's ROM (hidden BizHawk, slot 5): bytes 0x38 to 0x47 at rest, and while the bar
   moves after the first win. If they aren't where §1 says, stop and fix this plan.
 - [ ] 2 — `Shortcut.PlayerExperience`, the two messages, the fake's experience, the steps for Shift+E. The scenarios
   are red because Shift+E says nothing.
@@ -144,7 +147,11 @@ They fit the 2 days.
 
 ## 7. Open questions
 
-None.
+- **The level up** (developer, 2026-12-12). From the box's refresh until the gauge task that follows, memory runs
+  ahead of the screen (§1). The user chose that Shift+E says **what the screen shows** (100 percent) there. What tells
+  that window from the box at rest? Seen in it: `state` 0 (100 after a gain, 2 at the battle's start) and, by the
+  source, `command` (0x4C) is the refresh of the HP gauge, which the game also sends when the bar is current. Neither
+  is shown to be enough on its own.
 
 ## 8. Decisions
 
