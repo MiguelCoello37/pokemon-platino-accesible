@@ -1,7 +1,6 @@
 ---
 id: ST-49
 state: ready
-holder: product-owner
 scenarios: tests/features/shop.feature
 ---
 # ST-49 — Buy in a shop, hearing how many and for how much
