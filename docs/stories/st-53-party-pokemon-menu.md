@@ -1,6 +1,6 @@
 ---
 id: ST-53
-state: planned
+state: in progress
 scenarios: tests/features/party.feature
 plan: docs/plans/core/st-53-party-pokemon-menu.md
 ---
