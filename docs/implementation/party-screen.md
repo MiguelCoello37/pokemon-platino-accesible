@@ -46,5 +46,5 @@ The status icon is `PokemonSummaryScreen_StatusIconAnimIdx`: 1 paralyzed, 2 froz
 6 fainted, 7 none.
 
 The screen's messages ("Elige un Pokémon.") are printed at once (`TEXT_SPEED_NO_TRANSFER`), with no text printer.
-The button's word is in the ROM's message bank 453 (`TEXT_BANK_PARTY_MENU`), entry 1 (from the decompilation, not
-read from the Spanish ROM yet).
+The button's word is in the ROM's message bank 453 (`TEXT_BANK_PARTY_MENU`), entry 1 (from the decompilation; heard
+right from the Spanish ROM on 2026-12-12).

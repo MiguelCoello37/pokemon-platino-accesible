@@ -98,9 +98,9 @@ each Pokémon, the button, T, and leaving (the start menu's option is heard agai
 
 - [x] 1 — `PartyGame` and `PartySteps`; ST-52's scenarios run and are red because nothing of the screen is heard.
 - [x] 2 — `PokemonHeading` and `PokemonGender`, with the battle's tests green.
-- [ ] 3 — `PartyScreen` and its views, the messages, `PartySentence`, `PartySpeech` and `GameSpeech`: every ST-52
+- [x] 3 — `PartyScreen` and its views, the messages, `PartySentence`, `PartySpeech` and `GameSpeech`: every ST-52
   scenario green, without `@pending`.
-- [ ] 4 — `PartyTests`, `stack.md` (the check of §5), the glossary's "status condition" (the team screen shows it, and
+- [x] 4 — `PartyTests`, `stack.md` (the check of §5), the glossary's "status condition" (the team screen shows it, and
   fainted), and the check by ear with the user.
 
 They fit the 2 days.
@@ -126,6 +126,7 @@ None.
 - The review renamed every new `Party…` type and file to `Team…`, against §2 and §3 (user, finding 2). Comments
   still quote the decompilation's `PartyMenu`.
 - `OverworldApplication` reads the application run over the overworld, for the Bag and the team screen (finding 1).
+- The button's word, bank 453 entry 1, was confirmed by ear with the Spanish ROM (criterion 8).
 - The fake of the team screen isn't an `IMenuGame`, against §5: no scenario used it (finding 9).
 
 ## 10. Review
@@ -159,3 +160,11 @@ No hard finding in the project's review. The user chose on each one.
 - Friction: none.
 
 ### Delivery
+
+- Corrections: the user chose at review to rename the new `Party…` names to `Team…`, against the plan, and checked
+  criterion 8 by ear with nothing wrong.
+- Repeated questions: none.
+- Escaped: the plan kept the game's `Party` for names the glossary says to avoid, and didn't see that the Bag's reader
+  of the application over the overworld would be copied; the review found both.
+- Gates: `dotnet test`, the story's scenarios with `@pending` run on their own, `scripts/sanchin git-hook pre-push`.
+- Friction: none.

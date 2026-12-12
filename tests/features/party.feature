@@ -12,7 +12,6 @@ Feature: Team screen
       | Starly  | 3     | female | 14 | 14     |
 
   # ST-52: AC 1
-  @pending
   Scenario: The team screen says the selected Pokémon with its data and position
     When the team screen appears with the first Pokémon selected
     Then the last thing the player hears is "Turtwig, nivel 5, macho, 17 de 23 PS, 1 de 2"
@@ -20,28 +19,24 @@ Feature: Team screen
     Then the player has heard "Turtwig, nivel 5, macho, 17 de 23 PS, 1 de 2" 1 time
 
   # ST-52: AC 2
-  @pending
   Scenario: A status condition and a held item are heard after the HP
     Given the first Pokémon is poisoned and holds an item
     When the team screen appears with the first Pokémon selected
     Then the last thing the player hears is "Turtwig, nivel 5, macho, 17 de 23 PS, envenenado, lleva objeto, 1 de 2"
 
   # ST-52: AC 2
-  @pending
   Scenario: A fainted Pokémon of the team is heard as fainted
     Given the first Pokémon has fainted
     When the team screen appears with the first Pokémon selected
     Then the last thing the player hears is "Turtwig, nivel 5, macho, 0 de 23 PS, debilitado, 1 de 2"
 
   # ST-52: AC 3
-  @pending
   Scenario: An egg of the team is heard as an egg
     Given the second Pokémon is an egg
     When the team screen appears with the second Pokémon selected
     Then the last thing the player hears is "Huevo, 2 de 2"
 
   # ST-52: AC 4
-  @pending
   Scenario: Moving in the team screen says only the new Pokémon
     Given the team screen appears with the first Pokémon selected
     When the player presses right and the team screen selects the second Pokémon
@@ -49,14 +44,12 @@ Feature: Team screen
     And "Starly, nivel 3, hembra, 14 de 14 PS, 2 de 2" interrupts what was being spoken
 
   # ST-52: AC 5
-  @pending
   Scenario: The button that leaves the team screen is heard by its word
     Given the team screen appears with the second Pokémon selected
     When the player presses down and the team screen selects the button "Salir"
     Then the last thing the player hears is "Salir"
 
   # ST-52: AC 6
-  @pending
   Scenario: T says the selected Pokémon of the team again
     Given the team screen appears with the first Pokémon selected
     When the player presses T
@@ -64,7 +57,6 @@ Feature: Team screen
     And the repetition of "Turtwig, nivel 5, macho, 17 de 23 PS, 1 de 2" interrupts what was being spoken
 
   # ST-52: AC 7
-  @pending
   Scenario: Closing the team screen stops it being spoken
     Given the team screen appears with the first Pokémon selected
     When the team screen closes

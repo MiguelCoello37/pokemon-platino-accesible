@@ -1,6 +1,7 @@
 ---
 id: ST-52
-state: in progress
+state: implemented
+date: 2026-12-12
 scenarios: tests/features/party.feature
 plan: docs/plans/core/st-52-party-screen.md
 ---
