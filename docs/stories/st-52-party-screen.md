@@ -1,6 +1,6 @@
 ---
 id: ST-52
-state: pending
+state: ready
 scenarios: tests/features/party.feature
 ---
 # ST-52 — Hear the Pokémon of the team screen
