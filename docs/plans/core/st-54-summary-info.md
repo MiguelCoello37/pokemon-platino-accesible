@@ -119,7 +119,7 @@ By ear, criterion 8: the save state in slot 1, which opens on a Pokémon's infor
 - [x] 3 — The ROM table, `PokemonDataWords` and the item's name.
 - [x] 4 — The messages and `PokemonDataSentence`, with `PokemonHeading`'s parts apart.
 - [x] 5 — `PokemonDataSpeech`, T and J, K and L in `GameSpeech`; the NUnit tests.
-- [ ] 6 — A "Pokémon data" section of checks in the stack docs; on Windows, build the launcher and the
+- [x] 6 — A "Pokémon data" section of checks in the stack docs; on Windows, build the launcher and the
   end-to-end suite, copy the new files to the user's install, and check by ear.
 
 They fit the 2 days.
@@ -142,7 +142,7 @@ They fit the 2 days.
 - The closing scenario ended expecting the team entry after L; off the map L says "Ahora no", as on every such
   screen, so the scenario now hears that (asked of the user, 2026-12-13).
 - `@pending` comes off at close, not in step 1.
-- By ear (criterion 8): pending the user.
+- By ear (criterion 8): heard by the user on 2026-12-13, all well.
 
 ## 10. Review
 
@@ -177,3 +177,11 @@ The project review found nothing else.
 - Friction: `scripts/sanchin claim` from the main checkout needs `--as tech-lead`.
 
 ### Delivery
+
+- Corrections: none to the code. The closing scenario expected silence after L on the team screen, which says
+  "Ahora no" there as on any screen off the map; the user kept that.
+- Repeated questions: none.
+- Escaped: none.
+- Gates: `dotnet test`, `dotnet format`, `scripts/sanchin check`, `scripts/windows-checks.ps1` (21/21), by ear.
+- Friction: another session was using BizHawk for ST-63; its queued messages arrive only between its turns, so
+  the Windows checks waited for BizHawk to be free. ST-54 merges first and ST-63 rebases on it.

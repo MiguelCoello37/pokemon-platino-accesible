@@ -11,13 +11,11 @@ Feature: Pokémon data
       | Starly  | 3     | female | 14 | 14     |
 
   # ST-54: AC 1
-  @pending
   Scenario: The information page is heard whole when the data appear
     When the player opens the data of the first Pokémon
     Then the last thing the player hears is "Info. Turtwig, nivel 5, macho, Poké Ball, objeto: Baya Aranja. N.º 387, especie: Turtwig, tipo: planta, entrenador original: Lucas, número ID 01234, puntos de experiencia 135, para el siguiente nivel 44"
 
   # ST-54: AC 2
-  @pending
   Scenario: The marks of a Pokémon are heard
     Given the first Pokémon is shiny and has had the Pokérus
     When the player opens the data of the first Pokémon
@@ -25,14 +23,12 @@ Feature: Pokémon data
     And what the player hears includes "Pokérus curado"
 
   # ST-54: AC 3
-  @pending
   Scenario: T says the whole page of data again
     Given the player opens the data of the first Pokémon
     When the player presses T
     Then the player has heard the information page 2 times
 
   # ST-54: AC 4
-  @pending
   Scenario: J, K and L go through the data of the page
     Given the player opens the data of the first Pokémon
     When the player presses L
@@ -46,28 +42,24 @@ Feature: Pokémon data
     Then the last thing the player hears is "Turtwig"
 
   # ST-54: AC 4
-  @pending
   Scenario: J from the start of a page says its last datum
     Given the player opens the data of the first Pokémon
     When the player presses J
     Then the player hears "para el siguiente nivel 44"
 
   # ST-54: AC 5
-  @pending
   Scenario: Changing page says the new page's title
     Given the player opens the data of the first Pokémon
     When the player presses right and the data show the page of the trainer's notes
     Then what the player hears includes "Notas del entrenador"
 
   # ST-54: AC 6
-  @pending
   Scenario: Changing Pokémon says the same page of the new one
     Given the player opens the data of the first Pokémon
     When the player presses down and the data show the second Pokémon
     Then what the player hears includes "Starly, nivel 3, hembra"
 
   # ST-54: AC 7
-  @pending
   Scenario: Closing the data goes back to the team screen
     Given the player opens the data of the first Pokémon
     Then the player has heard the information page 1 time
