@@ -67,7 +67,8 @@ public sealed class PlacesGame
     private const uint TaskOffset = 0x10;
     private const uint AvatarOffset = 0x3C;
     private const uint AvatarStateOffset = 0x1C;
-    private const uint AvatarLength = 0x40;
+    // As long as the other structures: a battle's reader takes the word at 0x3C for a battler and reads its box there.
+    private const uint AvatarLength = 0x1000;
     private const uint SomeTask = 0x02001000;
 
     private bool _onBridge;
