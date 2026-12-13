@@ -1,7 +1,6 @@
 ---
 id: ST-63
-state: ready
-holder: tech-lead
+state: planned
 scenarios: tests/features/walk.feature
 plan: docs/plans/core/st-63-walk-to-selected.md
 ---
