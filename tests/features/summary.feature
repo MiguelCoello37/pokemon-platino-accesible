@@ -14,7 +14,7 @@ Feature: Pokémon data
   @pending
   Scenario: The information page is heard whole when the data appear
     When the player opens the data of the first Pokémon
-    Then the last thing the player hears is "Info. Turtwig, nivel 5, macho, Poké Ball, objeto: Baya Aranja. N.º 387, especie: Turtwig, tipo: planta, entrenador: Lucas, número ID 01234, puntos de experiencia 135, para el siguiente nivel 44"
+    Then the last thing the player hears is "Info. Turtwig, nivel 5, macho, Poké Ball, objeto: Baya Aranja. N.º 387, especie: Turtwig, tipo: planta, entrenador original: Lucas, número ID 01234, puntos de experiencia 135, para el siguiente nivel 44"
 
   # ST-54: AC 2
   @pending
@@ -70,6 +70,7 @@ Feature: Pokémon data
   @pending
   Scenario: Closing the data goes back to the team screen
     Given the player opens the data of the first Pokémon
+    Then the player has heard the information page 1 time
     When the player closes the data
     Then the last thing the player hears is "Turtwig, nivel 5, macho, 17 de 23 PS, 1 de 2"
     When the player presses L

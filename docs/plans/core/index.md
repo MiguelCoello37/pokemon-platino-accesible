@@ -49,3 +49,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-53-party-pokemon-menu](st-53-party-pokemon-menu.md) | [ST-53](../../stories/st-53-party-pokemon-menu.md) |
 | [st-61-locked-doors](st-61-locked-doors.md) | [ST-61](../../stories/st-61-locked-doors.md) |
 | [st-62-forget-a-move](st-62-forget-a-move.md) | [ST-62](../../stories/st-62-forget-a-move.md) |
+| [st-54-summary-info](st-54-summary-info.md) | [ST-54](../../stories/st-54-summary-info.md) |

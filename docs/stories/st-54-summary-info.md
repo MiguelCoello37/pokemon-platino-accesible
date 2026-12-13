@@ -29,8 +29,9 @@ experience and what is left to the next level
    one go, the ones beside the page first: name, level, gender, status condition,
    ball, item held; then the page's, each with its label: "Info. Turtwig, nivel 5,
    macho, Poké Ball, objeto: Baya Aranja. N.º 387, especie: Turtwig, tipo: planta,
-   entrenador: Lucas, número ID 01234, puntos de experiencia 135, para el siguiente
-   nivel 44". The labels are the game's words.
+   entrenador original: Lucas, número ID 01234, puntos de experiencia 135, para el
+   siguiente nivel 44". The title, the types and the item are the game's words; the
+   labels are said in full, not as the screen abbreviates them.
 2. The marks the screen shows are heard after the item: "variocolor", the
    Pokérus, cured or not, and the player's own markings.
 3. T says the whole page again, interrupting what was being spoken.

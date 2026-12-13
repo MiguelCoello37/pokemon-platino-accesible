@@ -18,5 +18,6 @@ is corrected here, with the date.
 | [forget-move-screen.md](forget-move-screen.md) | The screen that asks which move to forget: the game's task list that leads to it, its states, cursor, words and the moves' data. |
 | [map-objects.md](map-objects.md) | The map objects manager: where each person and thing is in memory, and its record. |
 | [shop-menu.md](shop-menu.md) | The shop that sells items for money: where it is in memory, its states, its list, and the items' prices in the ROM. |
+| [pokemon-data-screen.md](pokemon-data-screen.md) | The pages of a Pokémon's data: where they are in memory, their fields, states and words. |
 | [party-screen.md](party-screen.md) | The team screen: where it is in memory, its states, its cursor and each member's data. |
 | [nvda-speaking.md](nvda-speaking.md) | When NVDA says it is speaking, measured against what is heard. |
