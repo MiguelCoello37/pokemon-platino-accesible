@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace AccessiblePlatinum.Core;
 
@@ -31,6 +32,10 @@ internal static class MapObjects
     private const uint HiddenBit = 0x200;
     // MAP_OBJ_STATUS_ON_ELEVATED_BRIDGE (include/constants/map_object.h).
     private const uint OnBridgeBit = 0x10000000;
+
+    /// <summary>The player's own object among them; null when it isn't there.</summary>
+    public static MapObjectRecord? Player(IReadOnlyList<MapObjectRecord> objects) =>
+        objects.Where(each => each.InUse && each.LocalId == PlayerLocalId).Cast<MapObjectRecord?>().FirstOrDefault();
 
     /// <summary>The objects, in the order the game keeps them, the free ones too; null when they can't be read.</summary>
     public static IReadOnlyList<MapObjectRecord>? Read(IMemory memory, uint manager)

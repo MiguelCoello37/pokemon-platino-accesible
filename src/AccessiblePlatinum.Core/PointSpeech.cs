@@ -130,7 +130,10 @@ internal sealed class PointSpeech
             return Say(Messages.Text(_category.Empty, _language));
         }
 
-        if (!_ways.TryFind(view, selected, out var way) || selected.Name(view, _language) is not { } name)
+        if (!_ways.TryFind(view, selected, out var way)
+            || selected.Name(view.SavedGame, _language) is not { } name
+            || view.ReadMapObjects() is not { } objects
+            || MapObjects.Player(objects) is not { } player)
         {
             return Say(Messages.Text(MessageId.MemoryUnreadable, _language));
         }
@@ -141,12 +144,12 @@ internal sealed class PointSpeech
             return Say(Messages.Text(MessageId.NoWay, _language));
         }
 
-        if (way.Count == 0)
+        if (Walking.IsAtEnd(selected, way, player.Facing))
         {
             return Say(Messages.Text(MessageId.WayHere, _language));
         }
 
-        _walking.Start(selected.Key, read => PointsOfMap.Read(read, _people, _numbers), view);
+        _walking.Start(selected.Key, read => PointsOfMap.Read(read, _people, _numbers), view.Map, view.Player);
         return Say(Messages.Text(MessageId.WalkingTo, _language, name));
     }
 

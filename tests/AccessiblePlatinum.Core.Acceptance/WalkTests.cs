@@ -191,6 +191,59 @@ public sealed class WalkTests
         Assert.That(_places.PlayerObject, Is.Not.EqualTo(held));
     }
 
+    [Test]
+    public void SomethingThatTakesTheCharacterOnTheLastStepEndsTheWalkSayingNothing()
+    {
+        // A way onto a tile of the floor: the connection, one step short of which the game starts a battle.
+        _map.Show("C..@", GameDoors.Maps["TWINLEAF_TOWN"].Number, (0, 0), (113, 863));
+        var (x, z) = _map.TileOf('C');
+        _places.StandAt(x + 3, z);
+
+        PressShiftG();
+        _walking.WalkSteps(2);
+        _walking.Frames(12);
+        _places.Busy = true;
+        _walking.Frames(3);
+        PressShiftG();
+
+        Assert.That(Heard.Last(), Is.EqualTo("Ahora no"));
+        _places.GoTo(_inside, System.Array.Empty<GameDoor>(), 5, 5);
+        _walking.Frames(3);
+        Assert.That(Heard, Does.Not.Contain("Has llegado").And.Not.Contain("Parado"));
+    }
+
+    [Test]
+    public void ShiftGWhileADoorOpensSaysNotNow()
+    {
+        Show("D\n.\n@");
+
+        PressShiftG();
+        while (!_places.Busy)
+        {
+            _walking.Frame();
+        }
+
+        _walking.Frames(2);
+        PressShiftG();
+        Assert.That(Heard.Last(), Is.EqualTo("Ahora no"));
+        _walking.WalkToTheEnd();
+
+        Assert.That(Heard.Last(), Is.EqualTo("Has llegado"));
+    }
+
+    [Test]
+    public void NextToSomeoneAndFacingThemIsHere()
+    {
+        Show(".G.\n.@.");
+        _places.PlayerFacing = 0;
+        _walking.Frames(1);
+
+        PressShiftG();
+        _walking.WalkToTheEnd();
+
+        Assert.That(Heard.Last(), Is.EqualTo("Aquí"));
+    }
+
     private IEnumerable<string> Heard => _tool.Speech.Said.Select(said => said.Text);
 
     // The drawing on a map with no connections, its player the "@".

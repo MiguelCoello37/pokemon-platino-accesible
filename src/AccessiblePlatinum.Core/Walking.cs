@@ -35,7 +35,7 @@ internal sealed class Walking
     private Phase _phase;
     private PointKey _key;
     private Func<OverworldView, IReadOnlyList<IPointOfInterest>?> _points = _ => null;
-    private Dictionary<int, ushort[]?> _cells = new();
+    private LandCells _cells = new();
     private uint _map;
     private Tile _location;
     private Tile _tile;
@@ -45,8 +45,11 @@ internal sealed class Walking
     private IPointOfInterest? _point;
     private IReadOnlyList<Stretch> _way = Array.Empty<Stretch>();
 
-    // Whether the next push takes the character to the goal: into its door, out of its warp or across its connection.
-    private bool _lastPush;
+    // Whether one step is left: a map that changes during it is the goal's (a connection's tile is on the next map).
+    private bool _lastStep;
+
+    // Whether the push under way goes into a door or out of a warp, so the game taking the character is the way's end.
+    private bool _entering;
 
     public Walking(IMemory memory, AddressTable addresses, IPad pad, WayOfMap ways, ISpeech speech, string language)
     {
@@ -58,23 +61,29 @@ internal sealed class Walking
         _language = language;
     }
 
-    public bool UnderWay => _phase is Phase.Going or Phase.Passing;
+    /// <summary>Whether a walk holds the D-pad: once the character goes through a door, there is nothing left to stop.</summary>
+    public bool UnderWay => _phase == Phase.Going;
+
+    /// <summary>Whether a character looking this way, with this way left, is already where a walk to the point ends.</summary>
+    public static bool IsAtEnd(IPointOfInterest point, IReadOnlyList<Stretch> way, int facing) =>
+        way.Count == 0 || (point.WalkEnd == WalkEnd.Facing && OneStepLeft(way) && facing == way[0].Heading.Facing());
 
     /// <summary>Walks to the point with this key from the next frame on, among the points `points` reads each time.</summary>
-    public void Start(PointKey key, Func<OverworldView, IReadOnlyList<IPointOfInterest>?> points, OverworldView view)
+    public void Start(PointKey key, Func<OverworldView, IReadOnlyList<IPointOfInterest>?> points, uint map, Tile player)
     {
         // The pad may still be held empty by a walk the player has just stopped.
         _pad.Release();
         _phase = Phase.Going;
         _key = key;
         _points = points;
-        _cells = new Dictionary<int, ushort[]?>();
-        _map = view.Map;
-        _location = view.Player;
+        _cells = new LandCells();
+        _map = map;
+        _location = player;
         _still = 0;
         _point = null;
         _seen = Array.Empty<MapObjectRecord>();
-        _lastPush = false;
+        _lastStep = false;
+        _entering = false;
     }
 
     /// <summary>The player stops the walk where the character is, interrupting. False when it couldn't be spoken.</summary>
@@ -110,7 +119,7 @@ internal sealed class Walking
 
         if (view is null || view.Busy)
         {
-            if (_lastPush)
+            if (_entering)
             {
                 _phase = Phase.Passing;
                 _pad.Release();
@@ -126,7 +135,7 @@ internal sealed class Walking
         // Another map, or a save state loaded: the walk was of somewhere else. A connection's goal is on the next map.
         if (view.Map != _map || view.Player.StepsFrom(_location) > 1)
         {
-            var arrived = view.Map != _map && _lastPush;
+            var arrived = view.Map != _map && _lastStep;
             End();
             return !arrived || Say(MessageId.Arrived, interrupt: false);
         }
@@ -183,7 +192,7 @@ internal sealed class Walking
             return Unreadable();
         }
 
-        if (objects.Where(each => each.InUse && each.LocalId == MapObjects.PlayerLocalId).Cast<MapObjectRecord?>().FirstOrDefault() is not { } player)
+        if (MapObjects.Player(objects) is not { } player)
         {
             return Unreadable();
         }
@@ -195,7 +204,7 @@ internal sealed class Walking
         _facing = player.Facing;
 
         var others = objects.Where(each => each.LocalId != MapObjects.PlayerLocalId).ToList();
-        if (_point is null || moved || !Same(others, _seen))
+        if (_point is null || moved || !StandWhereTheyStood(others, _seen))
         {
             _seen = others;
             if (_points(view) is not { } points)
@@ -225,24 +234,24 @@ internal sealed class Walking
         return Push(view, _point);
     }
 
-    // What the pad holds for the way as it is now, or the end of the walk.
     private bool Push(OverworldView view, IPointOfInterest point)
     {
-        var oneStepLeft = _way.Count == 1 && _way[0].Steps == 1;
         Heading heading;
-        if (point.Faced)
+        if (_way.Count > 0)
         {
-            if (_way.Count == 0 || (oneStepLeft && _facing == _way[0].Heading.Facing()))
+            if (IsAtEnd(point, _way, _facing))
             {
                 return Arrive();
             }
 
-            _lastPush = false;
+            _lastStep = OneStepLeft(_way);
+            _entering = _lastStep && point.WalkEnd == WalkEnd.Through;
             heading = _way[0].Heading;
         }
-        else if (_way.Count == 0)
+        else
         {
-            if (!_ways.TryReadWarpPush(view, _tile, _cells, out var push))
+            Heading? push = null;
+            if (point.WalkEnd != WalkEnd.Facing && !_ways.TryReadWarpPush(view, _tile, _cells, out push))
             {
                 return Unreadable();
             }
@@ -252,13 +261,9 @@ internal sealed class Walking
                 return Arrive();
             }
 
-            _lastPush = true;
+            _lastStep = true;
+            _entering = true;
             heading = leaving;
-        }
-        else
-        {
-            _lastPush = oneStepLeft;
-            heading = _way[0].Heading;
         }
 
         if (_still >= MostStillFrames)
@@ -270,8 +275,10 @@ internal sealed class Walking
         return true;
     }
 
-    // Only what makes the way another one: who stands where. The way someone looks doesn't.
-    private static bool Same(IReadOnlyList<MapObjectRecord> now, IReadOnlyList<MapObjectRecord> before) =>
+    private static bool OneStepLeft(IReadOnlyList<Stretch> way) => way.Count == 1 && way[0].Steps == 1;
+
+    // Only who stands where makes the way another one; the way someone looks doesn't.
+    private static bool StandWhereTheyStood(IReadOnlyList<MapObjectRecord> now, IReadOnlyList<MapObjectRecord> before) =>
         now.Count == before.Count && now.Zip(before, (a, b) => a.InUse == b.InUse && a.Hidden == b.Hidden && a.Tile == b.Tile).All(same => same);
 
     private bool Arrive()

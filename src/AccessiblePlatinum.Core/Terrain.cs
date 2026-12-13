@@ -6,6 +6,11 @@ namespace AccessiblePlatinum.Core;
 /// <summary>Where a walker is: its tile and, where a bridge crosses it, whether up on the bridge or underneath.</summary>
 internal readonly record struct Spot(Tile Tile, bool OnBridge);
 
+/// <summary>The tiles of each cell of the map matrix read so far, by cell; null where it has no land.</summary>
+internal sealed class LandCells : Dictionary<int, ushort[]?>
+{
+}
+
 /// <summary>
 /// The walls, water and bridges of the map matrix the player is on: which steps the ground allows. Each cell's
 /// land is read once, and only when a step reaches it.
@@ -64,9 +69,9 @@ internal sealed class Terrain
     private readonly int _file;
     private readonly int _width;
     private readonly int _height;
-    private readonly Dictionary<int, ushort[]?> _cells;
+    private readonly LandCells _cells;
 
-    private Terrain(OverworldView view, IRom rom, int file, int width, int height, Dictionary<int, ushort[]?> cells)
+    private Terrain(OverworldView view, IRom rom, int file, int width, int height, LandCells cells)
     {
         _cells = cells;
         _view = view;
@@ -80,7 +85,7 @@ internal sealed class Terrain
     public bool Unreadable { get; private set; }
 
     /// <summary>Null when the map matrix can't be read. `cells` keeps the land read, for another frame of the same map.</summary>
-    public static Terrain? Of(OverworldView view, IRom rom, int landDataFile, Dictionary<int, ushort[]?> cells) =>
+    public static Terrain? Of(OverworldView view, IRom rom, int landDataFile, LandCells cells) =>
         view.ReadMatrixSize() is { } size ? new Terrain(view, rom, landDataFile, size.Width, size.Height, cells) : null;
 
     /// <summary>The direction the warp on a tile has to be pushed in to lead out; null where there is none.</summary>

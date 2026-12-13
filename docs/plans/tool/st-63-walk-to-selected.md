@@ -80,6 +80,8 @@ and by ear (criterion 11).
 
 ## 10. Review
 
+No findings on the tool beyond a name (`_overridden`), listed in the core plan's review.
+
 ## 11. Retro
 
 ### Planning

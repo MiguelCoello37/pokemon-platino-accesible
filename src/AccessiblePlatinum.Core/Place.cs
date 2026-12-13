@@ -47,9 +47,9 @@ internal sealed class Place : IPointOfInterest
 
     public bool ReachedAcrossCounter => false;
 
-    public bool Faced => false;
+    public WalkEnd WalkEnd => Key.Kind == PointKind.Door ? WalkEnd.Through : WalkEnd.On;
 
-    string? IPointOfInterest.Name(OverworldView view, string language) => new PlaceSentence(language).Name(this, view.SavedGame);
+    string? IPointOfInterest.Name(SavedGame savedGame, string language) => new PlaceSentence(language).Name(this, savedGame);
 
     /// <summary>The tile of the place the player reaches first from where they stand; the first of equals.</summary>
     public Tile NearestTile(Tile player) => _tiles.OrderBy(tile => tile.StepsFrom(player)).First();

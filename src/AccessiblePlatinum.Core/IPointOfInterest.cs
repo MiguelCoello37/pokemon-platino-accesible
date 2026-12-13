@@ -2,6 +2,14 @@ using System.Collections.Generic;
 
 namespace AccessiblePlatinum.Core;
 
+/// <summary>How a walk to a point ends: standing on it, going through it, or next to it and facing it.</summary>
+internal enum WalkEnd
+{
+    On,
+    Through,
+    Facing,
+}
+
 /// <summary>
 /// What J, K and L go through on a map: a place, a connection or a person (glossary: point of
 /// interest). Each one says where it is and how it is heard; the selection, the order and the
@@ -20,11 +28,11 @@ internal interface IPointOfInterest
     /// <summary>Whether it is also talked to from across a counter.</summary>
     bool ReachedAcrossCounter { get; }
 
-    /// <summary>Whether a walk ends next to it and facing it, rather than on it.</summary>
-    bool Faced { get; }
+    /// <summary>How a walk to it ends.</summary>
+    WalkEnd WalkEnd { get; }
 
     /// <summary>Its name alone, numbered when the map repeats it; null when what it needs can't be read.</summary>
-    string? Name(OverworldView view, string language);
+    string? Name(SavedGame savedGame, string language);
 
     /// <summary>The whole sentence; null when what its name needs can't be read.</summary>
     string? Say(OverworldView view, string language);

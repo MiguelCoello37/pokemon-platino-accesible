@@ -19,7 +19,7 @@ internal sealed class BizHawkPad : IPad
 
     private bool _holding;
     private Heading? _direction;
-    private bool _set;
+    private bool _overridden;
 
     public bool PlayerHoldsDirection { get; private set; }
 
@@ -51,13 +51,13 @@ internal sealed class BizHawkPad : IPad
         overrides.SetButton(Right, _direction == Heading.Right);
         overrides.SetButton(RunButton, _direction is not null);
         controller.Overrides(overrides);
-        _set = true;
+        _overridden = true;
     }
 
     /// <summary>Called after each frame: takes its overrides out, so the next one's input is the player's alone. The touch's stay.</summary>
     public void AfterFrame(InputManager input)
     {
-        if (!_set)
+        if (!_overridden)
         {
             return;
         }
@@ -68,6 +68,6 @@ internal sealed class BizHawkPad : IPad
         overrides.UnSet(Left);
         overrides.UnSet(Right);
         overrides.UnSet(RunButton);
-        _set = false;
+        _overridden = false;
     }
 }

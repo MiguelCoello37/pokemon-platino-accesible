@@ -194,6 +194,18 @@ New ids: `WalkingTo` ("Walking to {0}" / "Caminando hasta {0}"), `Arrived` ("You
 
 ## 10. Review
 
+| Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|
+| generic-spec | hard | `Walking.cs` | A battle or event one step short of a floor goal was taken for a door: the walk stayed under way and could say "Has llegado". | Fixed: only a door or a warp push passes through (`WalkEnd`). |
+| generic-spec | judgement | `Walking.cs` | Shift+G while a door opens said "Parado" and the character still went in. | Fixed: "Ahora no", and "Has llegado" is heard. |
+| generic-spec | hard | `PointSpeech.cs` | Next to a person or Poké Ball and facing it, it said "Caminando hasta" instead of "Aquí". | Fixed. |
+| generic-spec | judgement | `Walking.cs` | A save state one tile away on the same map doesn't end the walk. | Kept: the design tells a load by a jump of more than one tile. |
+| generic-standards | hard (solid, I) | `Walking.cs`, `IPointOfInterest.cs` | `Start` and `Name` took the whole `OverworldView`. | Fixed. |
+| generic-standards | judgement | `Terrain.cs`, `WayOfMap.cs`, `Walking.cs`, `BizHawkPad.cs` | The land cache as a raw dictionary; vague names; comments saying what. | Fixed: `LandCells`, names, comments. |
+| generic-standards | judgement | `WalkingGame.cs`, `WalkSteps.cs` | The fakes repeat the facing numbers and the step. | Kept: the suite writes the game's numbers on its own. |
+| standards-core | judgement | `IPointOfInterest.cs`, `Place.cs` | A flag plus a test of the point's kind would need editing for a new way of ending. | Fixed with the first finding: each point says its `WalkEnd`. |
+| spec | judgement | `WalkSteps.cs` | "the walk has not pressed A" passes by itself. | Kept: `IPad` has no A. |
+
 ## 11. Retro
 
 ### Planning

@@ -20,10 +20,10 @@ internal sealed class WayOfMap
 
     /// <summary>The way from where the player is; see the other overload.</summary>
     public bool TryFind(OverworldView view, IPointOfInterest point, out IReadOnlyList<Stretch>? way) =>
-        TryFind(view, view.Player, point, new Dictionary<int, ushort[]?>(), out way);
+        TryFind(view, view.Player, point, new LandCells(), out way);
 
     /// <summary>The direction the warp on a tile is pushed out of; false when the terrain can't be read.</summary>
-    public bool TryReadWarpPush(OverworldView view, Tile tile, Dictionary<int, ushort[]?> cells, out Heading? push)
+    public bool TryReadWarpPush(OverworldView view, Tile tile, LandCells cells, out Heading? push)
     {
         var terrain = Terrain.Of(view, _rom, _landDataFile, cells);
         push = terrain?.WarpPush(tile);
@@ -34,7 +34,7 @@ internal sealed class WayOfMap
     /// False when the map's memory or the cartridge can't be read. Otherwise `way` is the stretches to say,
     /// empty where the player already is at its end, and null with no walking way.
     /// </summary>
-    public bool TryFind(OverworldView view, Tile from, IPointOfInterest point, Dictionary<int, ushort[]?> cells, out IReadOnlyList<Stretch>? way)
+    public bool TryFind(OverworldView view, Tile from, IPointOfInterest point, LandCells cells, out IReadOnlyList<Stretch>? way)
     {
         way = null;
         if (Terrain.Of(view, _rom, _landDataFile, cells) is not { } terrain

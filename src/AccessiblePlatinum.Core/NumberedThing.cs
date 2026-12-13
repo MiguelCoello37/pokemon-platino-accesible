@@ -26,16 +26,16 @@ internal sealed class NumberedThing : IPointOfInterest
 
     public bool ReachedAcrossCounter => false;
 
-    public bool Faced => true;
+    public WalkEnd WalkEnd => WalkEnd.Facing;
 
     public Tile NearestTile(Tile player) => _tile;
 
-    public string? Name(OverworldView view, string language)
+    public string? Name(SavedGame savedGame, string language)
     {
         var name = Messages.Text(_name, language);
         return _number is { } number ? Messages.Text(MessageId.PlaceNumbered, language, name, number) : name;
     }
 
     public string? Say(OverworldView view, string language) =>
-        Name(view, language) is { } name ? Messages.Text(MessageId.Joined, language, name, Steps.To(_tile, view.Player, language)) : null;
+        Name(view.SavedGame, language) is { } name ? Messages.Text(MessageId.Joined, language, name, Steps.To(_tile, view.Player, language)) : null;
 }

@@ -119,7 +119,7 @@ public sealed class WalkingGame
             return;
         }
 
-        if (_places.PlayerFacing != (int)Facing(heading))
+        if (_places.PlayerFacing != Facing(heading))
         {
             _places.PlayerFacing = Facing(heading);
             _turning = TurnFrames;
@@ -208,7 +208,7 @@ public sealed class WalkingGame
         _ => (x, z + 1),
     };
 
-    // 0 up, 1 down, 2 left, 3 right, as the map objects keep it.
+    // The suite's own copy of the numbers the map objects keep, so a wrong one in the core doesn't hide.
     private static int Facing(Heading heading) => heading switch
     {
         Heading.Up => 0,
