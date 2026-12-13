@@ -1,6 +1,6 @@
 ---
 id: ST-63
-state: planned
+state: in progress
 scenarios: tests/features/walk.feature
 plan: docs/plans/core/st-63-walk-to-selected.md
 ---
