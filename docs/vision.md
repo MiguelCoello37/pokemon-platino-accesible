@@ -40,6 +40,8 @@ The game is made accessible incrementally, each step playable on its own:
    because a sighted player finds them with a short walk, and walking blind
    to find out whether there is something is not the same game. What the
    screen never shows, such as hidden items, stays out.
+   An aid may also move the character for the player, such as walking them to
+   what they selected, only when they ask for it and can stop it.
 3. **The original ROM stays intact.** The project never modifies or
    distributes the game; the player brings their own legal copy.
 4. **Brief and under the player's control.** Speech is short, can be
