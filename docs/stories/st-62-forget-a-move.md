@@ -1,6 +1,7 @@
 ---
 id: ST-62
-state: in progress
+state: implemented
+date: 2026-12-13
 scenarios: tests/features/forget-move.feature
 plan: docs/plans/core/st-62-forget-a-move.md
 ---

@@ -18,7 +18,6 @@ Feature: Forgetting a move
     And the button that confirms says "Fuera" for a known move and "No, gracias" for the new one
 
   # ST-62: AC 1
-  @pending
   Scenario: The selected move is heard after the question
     Given the player is still hearing the page "¿Cuál se olvida?"
     When the list of moves to forget appears with "top left" selected
@@ -28,13 +27,11 @@ Feature: Forgetting a move
     And the player has heard "Soplido, Viento, 35 de 35 PP" 1 time
 
   # ST-62: AC 2
-  @pending
   Scenario: The move to learn is heard as new
     When the list of moves to forget appears with "new" selected
     Then the last thing the player hears is "Nuevo: Chispa, Trueno, 25 de 25 PP"
 
   # ST-62: AC 3
-  @pending
   Scenario Outline: Moving in the list of moves to forget says the new option at once
     Given the list of moves to forget appears with "<from>" selected
     And the player is still hearing "<before>"
@@ -48,7 +45,6 @@ Feature: Forgetting a move
       | new         | Nuevo: Chispa, Trueno, 25 de 25 PP | right | go back | Volver                        |
 
   # ST-62: AC 3
-  @pending
   Scenario: A press at the edge of the list says nothing
     Given the list of moves to forget appears with "top left" selected
     And the player is still hearing "Soplido, Viento, 35 de 35 PP"
@@ -57,7 +53,6 @@ Feature: Forgetting a move
     And nothing interrupted "Soplido, Viento, 35 de 35 PP"
 
   # ST-62: AC 4
-  @pending
   Scenario: A sheet is heard with everything the move does
     Given the list of moves to forget appears with "top right" selected
     And the player is still hearing "Pisotón, Barro, 12 de 40 PP"
@@ -65,19 +60,16 @@ Feature: Forgetting a move
     Then "Pisotón, Barro, físico, potencia 65, precisión 90, 12 de 40 PP, Pisa con ganas." interrupts "Pisotón, Barro, 12 de 40 PP"
 
   # ST-62: AC 4
-  @pending
   Scenario: The sheet of the new move is heard as new
     When the player opens the sheet of "new"
     Then the last thing the player hears is "Nuevo: Chispa, Trueno, físico, potencia 55, precisión 95, 25 de 25 PP, Suelta chispas."
 
   # ST-62: AC 4
-  @pending
   Scenario: A move with no power and no accuracy
     When the player opens the sheet of "bottom left"
     Then the last thing the player hears is "Siesta, Nube, estado, sin potencia, sin precisión, 10 de 10 PP, Se duerme."
 
   # ST-62: AC 5
-  @pending
   Scenario Outline: Moving on a sheet says the button reached
     Given the player has opened the sheet of "<move>"
     When the player moves to the button to go back and then to the button that confirms
@@ -89,7 +81,6 @@ Feature: Forgetting a move
       | new      | No, gracias |
 
   # ST-62: AC 6
-  @pending
   Scenario: J, K and L go through the sheet data by data
     Given the player has opened the sheet of "top left"
     When the player presses K
@@ -104,7 +95,6 @@ Feature: Forgetting a move
     Then the last thing the player hears is "Soplido"
 
   # ST-62: AC 7
-  @pending
   Scenario Outline: T says the question, not the move
     Given <screen>
     And the player is still hearing "<before>"
@@ -117,21 +107,18 @@ Feature: Forgetting a move
       | the player has opened the sheet of "top left"              | Soplido, Viento, especial, potencia 40, precisión 100, 35 de 35 PP, Sopla muy fuerte. |
 
   # ST-62: AC 8
-  @pending
   Scenario: An HM move says it can't be forgotten
     Given the player has opened the sheet of "bottom right"
     When the player confirms and the game warns "Eso no se olvida."
     Then the last thing the player hears is "Eso no se olvida."
 
   # ST-62: AC 9
-  @pending
   Scenario: Going back from a sheet says the move again
     Given the player has opened the sheet of "top right"
     When the player goes back to the list of moves to forget
     Then the last thing the player hears is "Pisotón, Barro, 12 de 40 PP"
 
   # ST-62: AC 9
-  @pending
   Scenario: Closing the screen stops it being spoken
     Given the player has opened the sheet of "top left"
     When the forget-move screen closes

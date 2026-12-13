@@ -50,7 +50,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-46](st-46-places-of-sinnoh.md) — Hear the places of the whole game by their names | functional | implemented |
 | [ST-47](st-47-people-of-sinnoh.md) — Hear who the people of the whole game are | functional | implemented |
 | [ST-61](st-61-locked-doors.md) — Find the buildings whose doors are still locked | functional | implemented |
-| [ST-62](st-62-forget-a-move.md) — Hear the moves when a Pokémon learns a new one in a battle | functional | in progress |
+| [ST-62](st-62-forget-a-move.md) — Hear the moves when a Pokémon learns a new one in a battle | functional | implemented |
 | [ST-44](st-44-way-down-ledges.md) — The way G says jumps down ledges, and says when | functional | ready |
 | [ST-45](st-45-way-through-obstacles.md) — The way G says cuts trees and breaks rocks, and says when | functional | ready |
 | [ST-48](st-48-shop-items.md) — Hear a shop's menu and the items on sale | functional | implemented |

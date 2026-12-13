@@ -121,7 +121,7 @@ questions opens the screen afresh, to hear the silence until the first key.
 - [x] 4 — The messages, `ForgetMoveSentence` and `ForgetMoveSpeech`: the list, the sheet, the buttons, the warning
   and closing.
 - [x] 5 — `DataCursor` and J, K and L in `GameSpeech`; the NUnit tests.
-- [ ] 6 — A "Forget a move" section of checks in the stack docs; on Windows, build the launcher and the end-to-end
+- [x] 6 — A "Forget a move" section of checks in the stack docs; on Windows, build the launcher and the end-to-end
   suite, copy the new files to the user's install, and check by ear.
 
 They fit the 2 days.
@@ -181,3 +181,11 @@ Followed the design. Differences:
 - Friction: the first hidden run's memory write was ignored by a command pattern without digits, and cost a run.
 
 ### Delivery
+
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: none; checked by ear on 2026-12-13 (criterion 10), with no change asked.
+- Gates: the local gates, `scripts/windows-checks.ps1` (end-to-end 21 of 21) and both reviews.
+- Friction: plan step 1 said "`@pending` off" while the process takes the tag off at the close; the reviews read the
+  tags left on as a defect. `ACCESSIBLE_PLATINUM_RUN_PENDING=1` over the whole suite also runs other stories' pending
+  scenarios, so it takes a filter.
