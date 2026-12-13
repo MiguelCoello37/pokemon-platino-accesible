@@ -3,6 +3,7 @@ id: ST-63
 state: ready
 holder: tech-lead
 scenarios: tests/features/walk.feature
+plan: docs/plans/core/st-63-walk-to-selected.md
 ---
 # ST-63 — Walk to what J and L have selected with Shift+G
 
@@ -13,6 +14,9 @@ by the way G says, so that I get to a door, a person or a Poké Ball without
 keying in every stretch myself.
 
 Depends on ST-43.
+
+**Plans:** [core](../plans/core/st-63-walk-to-selected.md) ·
+[tool](../plans/tool/st-63-walk-to-selected.md)
 
 The [walk](../glossary/walk.md) is an aid that acts for the player, which the
 vision allows only when the player asks for it (principle 2).
