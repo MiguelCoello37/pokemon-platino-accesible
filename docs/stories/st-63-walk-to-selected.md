@@ -1,6 +1,6 @@
 ---
 id: ST-63
-state: pending
+state: ready
 scenarios: tests/features/walk.feature
 ---
 # ST-63 — Walk to what J and L have selected with Shift+G

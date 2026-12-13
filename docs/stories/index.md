@@ -51,7 +51,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-47](st-47-people-of-sinnoh.md) — Hear who the people of the whole game are | functional | implemented |
 | [ST-61](st-61-locked-doors.md) — Find the buildings whose doors are still locked | functional | implemented |
 | [ST-62](st-62-forget-a-move.md) — Hear the moves when a Pokémon learns a new one in a battle | functional | implemented |
-| [ST-63](st-63-walk-to-selected.md) — Walk to what J and L have selected with Shift+G | functional | pending |
+| [ST-63](st-63-walk-to-selected.md) — Walk to what J and L have selected with Shift+G | functional | ready |
 | [ST-65](st-65-walk-on-the-bike.md) — Shift+G walks to what is selected while on the bike | functional | pending |
 | [ST-44](st-44-way-down-ledges.md) — The way G says jumps down ledges, and says when | functional | ready |
 | [ST-45](st-45-way-through-obstacles.md) — The way G says cuts trees and breaks rocks, and says when | functional | ready |
