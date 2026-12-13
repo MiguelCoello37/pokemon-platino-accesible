@@ -30,7 +30,11 @@ internal sealed class Person : IPointOfInterest
 
     public bool ReachedAcrossCounter => true;
 
+    public bool Faced => true;
+
     public Tile NearestTile(Tile player) => _tile;
+
+    public string? Name(OverworldView view, string language) => _sentence.NameOf(_call, _number, view.SavedGame, language);
 
     public string? Say(OverworldView view, string language) => _sentence.Of(_call, _number, _tile, _facing, view.SavedGame, view.Player, language);
 }

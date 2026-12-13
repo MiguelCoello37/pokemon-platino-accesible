@@ -5,7 +5,7 @@ namespace AccessiblePlatinum.Core;
 
 /// <summary>
 /// The selected place of the map, among the places of the current category, and what
-/// J, K and L, Shift+J, K and L, and G, do with them (ST-19, ST-25, ST-26, ST-43). Keeps the map it saw in the
+/// J, K and L, Shift+J, K and L, G and Shift+G, do with them (ST-19, ST-25, ST-26, ST-43, ST-63). Keeps the map it saw in the
 /// last frame of the overworld.
 /// </summary>
 internal sealed class PointSpeech
@@ -16,13 +16,15 @@ internal sealed class PointSpeech
     private readonly string _language;
     private readonly PersonSentence _people;
     private readonly WayOfMap _ways;
+    private readonly Walking _walking;
     private readonly VisitNumbers _numbers = new();
     private uint? _map;
     private PointKey? _selected;
     private Category _category = Category.All;
 
-    public PointSpeech(IMemory memory, AddressTable addresses, SpeciesWords species, ISpeech speech, string language, WayOfMap ways)
+    public PointSpeech(IMemory memory, AddressTable addresses, SpeciesWords species, ISpeech speech, string language, WayOfMap ways, Walking walking)
     {
+        _walking = walking;
         _ways = ways;
         _memory = memory;
         _addresses = addresses;
@@ -87,13 +89,11 @@ internal sealed class PointSpeech
             return Say(refusal);
         }
 
-        var places = InOrder(all, view.Player);
-        if (places.Count == 0)
+        if (SelectedOrNearest(all, view.Player) is not { } selected)
         {
             return Say(Messages.Text(_category.Empty, _language));
         }
 
-        var selected = places.FirstOrDefault(place => place.Key == _selected) ?? places[0];
         if (!_ways.TryFind(view, selected, out var way))
         {
             return Say(Messages.Text(MessageId.MemoryUnreadable, _language));
@@ -101,6 +101,60 @@ internal sealed class PointSpeech
 
         _selected = selected.Key;
         return Say(WaySentence.Of(way, _language));
+    }
+
+    /// <summary>
+    /// The player pressed Shift+G with no walk under way: walks to the selected place, selecting the nearest when none
+    /// is, and says where to, interrupting; or says why it doesn't walk. False when it couldn't be spoken.
+    /// </summary>
+    public bool PressWalk()
+    {
+        if (!TryReadMap(out var view, out var all, out var refusal))
+        {
+            return Say(refusal);
+        }
+
+        var onFoot = view.ReadOnFoot();
+        if (view.Busy || onFoot == false)
+        {
+            return Say(Messages.Text(MessageId.NotNow, _language));
+        }
+
+        if (onFoot is null)
+        {
+            return Say(Messages.Text(MessageId.MemoryUnreadable, _language));
+        }
+
+        if (SelectedOrNearest(all, view.Player) is not { } selected)
+        {
+            return Say(Messages.Text(_category.Empty, _language));
+        }
+
+        if (!_ways.TryFind(view, selected, out var way) || selected.Name(view, _language) is not { } name)
+        {
+            return Say(Messages.Text(MessageId.MemoryUnreadable, _language));
+        }
+
+        _selected = selected.Key;
+        if (way is null)
+        {
+            return Say(Messages.Text(MessageId.NoWay, _language));
+        }
+
+        if (way.Count == 0)
+        {
+            return Say(Messages.Text(MessageId.WayHere, _language));
+        }
+
+        _walking.Start(selected.Key, read => PointsOfMap.Read(read, _people, _numbers), view);
+        return Say(Messages.Text(MessageId.WalkingTo, _language, name));
+    }
+
+    // Null when the current category has no place on the map.
+    private IPointOfInterest? SelectedOrNearest(IReadOnlyList<IPointOfInterest> all, Tile player)
+    {
+        var places = InOrder(all, player);
+        return places.FirstOrDefault(place => place.Key == _selected) ?? places.FirstOrDefault();
     }
 
     /// <summary>

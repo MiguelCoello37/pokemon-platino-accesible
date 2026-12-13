@@ -24,6 +24,7 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
     private readonly FocusHandOver _handOver;
     private readonly ShortcutKeys _shortcutKeys;
     private BizHawkTouchScreen _touchScreen = new();
+    private BizHawkPad _pad = new();
     private GameSession? _session;
 
     private readonly TextBox _lastMessage = new()
@@ -56,16 +57,18 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
         var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         // A touch left over from another game is lost with it.
         _touchScreen = new BizHawkTouchScreen();
-        _session = GameSession.Start(new BizHawkMemory(MemoryApi!), new BizHawkRom(MemoryApi!), _spoken, _touchScreen, ShortcutKeys.TouchScreenKey.ToString(), language);
+        // A walk under way goes with its game: a new pad holds nothing.
+        _pad = new BizHawkPad();
+        _session = GameSession.Start(new BizHawkMemory(MemoryApi!), new BizHawkRom(MemoryApi!), _spoken, _touchScreen, _pad, ShortcutKeys.TouchScreenKey.ToString(), language);
         _lastMessage.Text = _session.WindowText;
         _handOver.Arm();
     }
 
-    /// <summary>Called by BizHawk before each frame, just after it clears its input overrides: the touch goes in there (plan tool/st-10, section 1).</summary>
-    protected override void UpdateBefore() => _touchScreen.BeforeFrame(InputManager);
+    /// <summary>Called by BizHawk before each frame, just after it clears its input overrides: the touch and the walk's D-pad go in there (plan tool/st-10, section 1, and tool/st-63).</summary>
+    protected override void UpdateBefore() => BeforeFrame();
 
     /// <summary>Called instead of <see cref="UpdateBefore"/> while BizHawk runs in turbo.</summary>
-    protected override void FastUpdateBefore() => _touchScreen.BeforeFrame(InputManager);
+    protected override void FastUpdateBefore() => BeforeFrame();
 
     /// <summary>Called by BizHawk after each frame, after a rewind and after loading a state.</summary>
     protected override void UpdateAfter() => AfterFrame();
@@ -73,8 +76,16 @@ public sealed class AccessiblePlatinumTool : ToolFormBase, IExternalToolForm
     /// <summary>Called instead of <see cref="UpdateAfter"/> while BizHawk runs in turbo: pages are said then too (plan tool/st-07, D1).</summary>
     protected override void FastUpdateAfter() => AfterFrame();
 
+    private void BeforeFrame()
+    {
+        _pad.BeforeFrame(InputManager);
+        _touchScreen.BeforeFrame(InputManager);
+    }
+
     private void AfterFrame()
     {
+        // Before the session looks at the game, so what it holds next starts from the player's input alone.
+        _pad.AfterFrame(InputManager);
         if (_session is null)
         {
             return;

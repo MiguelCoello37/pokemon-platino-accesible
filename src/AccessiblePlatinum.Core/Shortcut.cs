@@ -41,4 +41,7 @@ public enum Shortcut
 
     /// <summary>Say how full the experience bar of the player's Pokémon in battle is.</summary>
     PlayerExperience,
+
+    /// <summary>Walk to the selected place by the way, selecting the nearest when none is; with a walk under way, stop it.</summary>
+    Walk,
 }

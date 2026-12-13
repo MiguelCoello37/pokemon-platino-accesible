@@ -1,0 +1,219 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace AccessiblePlatinum.Core.Acceptance;
+
+/// <summary>
+/// The character as the game moves it with the D-pad, frame by frame over the drawn map (plan core/st-63, section 1):
+/// its map object takes a tile as the step starts and the location follows 2 frames later; a step from another facing
+/// turns first; pushing into a door, or out of an exit mat, sets the overworld's task and changes the map later.
+/// </summary>
+public sealed class WalkingGame
+{
+    private const int WalkFrames = 16;
+    private const int RunFrames = 8;
+    private const int TurnFrames = 6;
+    private const int LocationLag = 2;
+    private const int FramesToEnter = 36;
+    private const int MostFrames = 2000;
+    private const int SettlingFrames = 10;
+
+    // Behaviours of the drawing's characters that can be walked on; "X" is an exit mat, pushed down to leave.
+    private const string Floor = ".@,CX";
+    private const string Doors = "DMd";
+
+    private readonly PlacesGame _places;
+    private readonly DrawnMap _map;
+    private readonly FakePad _pad;
+    private readonly GameFrames _frames;
+    private int _stepFrames;
+    private int _stepLength;
+    private int _turning;
+    private int _entering;
+    private uint _destination;
+
+    public WalkingGame(PlacesGame places, DrawnMap map, FakePad pad, GameFrames frames)
+    {
+        _places = places;
+        _map = map;
+        _pad = pad;
+        _frames = frames;
+    }
+
+    public bool HasRunningShoes { get; set; }
+
+    /// <summary>A door that doesn't open: pushing into it sets the task, which ends on the same map.</summary>
+    public bool DoorsLocked { get; set; }
+
+    /// <summary>Something the walker doesn't see holds the character where it is.</summary>
+    public bool Stuck { get; set; }
+
+    /// <summary>The map the connection drawn with "C" leads to; the character crosses to it on that tile.</summary>
+    public int? BeyondTheConnection { get; set; }
+
+    /// <summary>The headings of the steps taken, in order.</summary>
+    public List<Heading> Steps { get; } = new();
+
+    public List<bool> Ran { get; } = new();
+
+    /// <summary>One frame: the game moves the character by what the D-pad holds, and the tool looks at it.</summary>
+    public void Frame()
+    {
+        Advance();
+        _frames.Frame();
+    }
+
+    /// <summary>Frames until the walk has let the D-pad go and the game has finished what it started.</summary>
+    public void WalkToTheEnd()
+    {
+        Frames(SettlingFrames);
+        for (var frame = 0; _pad.Holding || _stepLength > 0 || _entering > 0; frame++)
+        {
+            NUnit.Framework.Assert.That(frame, NUnit.Framework.Is.LessThan(MostFrames), "the walk doesn't end");
+            Frame();
+        }
+
+        Frames(SettlingFrames);
+    }
+
+    /// <summary>Frames until the character has started this many steps.</summary>
+    public void WalkSteps(int steps)
+    {
+        for (var frame = 0; Steps.Count < steps; frame++)
+        {
+            NUnit.Framework.Assert.That(frame, NUnit.Framework.Is.LessThan(MostFrames), $"the character has taken {Steps.Count} steps");
+            Frame();
+        }
+    }
+
+    public void Frames(int count)
+    {
+        for (var frame = 0; frame < count; frame++)
+        {
+            Frame();
+        }
+    }
+
+    private void Advance()
+    {
+        if (_entering > 0)
+        {
+            Enter();
+        }
+        else if (_stepLength > 0)
+        {
+            Step();
+        }
+        else if (_places.InOverworld && !_places.Busy && !Stuck && _pad.GameDirection is { } heading)
+        {
+            Move(heading);
+        }
+    }
+
+    private void Move(Heading heading)
+    {
+        if (_turning > 0)
+        {
+            _turning--;
+            return;
+        }
+
+        if (_places.PlayerFacing != (int)Facing(heading))
+        {
+            _places.PlayerFacing = Facing(heading);
+            _turning = TurnFrames;
+            return;
+        }
+
+        var from = _places.PlayerObject;
+        var (x, z) = Next(from.X, from.Z, heading);
+        var here = _map.At(from.X, from.Z);
+        var there = _map.At(x, z);
+        if (here == 'X' && heading == Heading.Down)
+        {
+            StartEntering();
+        }
+        else if (there is { } door && Doors.Contains(door))
+        {
+            StartEntering();
+            _destination = _map.DoorAt(x, z);
+            Steps.Add(heading);
+        }
+        else if (there is { } floor && Floor.Contains(floor) && !_places.Occupied(x, z))
+        {
+            _places.PlayerObject = (x, z);
+            _stepLength = _pad.Holding && HasRunningShoes ? RunFrames : WalkFrames;
+            _stepFrames = 0;
+            Steps.Add(heading);
+            Ran.Add(_stepLength == RunFrames);
+        }
+    }
+
+    private void Step()
+    {
+        _stepFrames++;
+        if (_stepFrames == LocationLag)
+        {
+            var (x, z) = _places.PlayerObject;
+            if (BeyondTheConnection is { } map && _map.At(x, z) == 'C')
+            {
+                _places.CrossTo(map, x, z);
+            }
+            else
+            {
+                _places.MoveLocation(x, z);
+            }
+        }
+
+        if (_stepFrames >= _stepLength)
+        {
+            _stepLength = 0;
+        }
+    }
+
+    private void StartEntering()
+    {
+        _entering = FramesToEnter;
+        _places.Busy = true;
+        var (x, z) = _places.PlayerObject;
+        if (_map.At(x, z) == 'X')
+        {
+            _destination = _map.DoorAt(x, z);
+        }
+    }
+
+    private void Enter()
+    {
+        if (--_entering > 0)
+        {
+            return;
+        }
+
+        if (DoorsLocked)
+        {
+            _places.Busy = false;
+        }
+        else
+        {
+            _places.GoTo((int)_destination, Array.Empty<GameDoor>(), 5, 5);
+        }
+    }
+
+    private static (int X, int Z) Next(int x, int z, Heading heading) => heading switch
+    {
+        Heading.Left => (x - 1, z),
+        Heading.Right => (x + 1, z),
+        Heading.Up => (x, z - 1),
+        _ => (x, z + 1),
+    };
+
+    // 0 up, 1 down, 2 left, 3 right, as the map objects keep it.
+    private static int Facing(Heading heading) => heading switch
+    {
+        Heading.Up => 0,
+        Heading.Down => 1,
+        Heading.Left => 2,
+        _ => 3,
+    };
+}

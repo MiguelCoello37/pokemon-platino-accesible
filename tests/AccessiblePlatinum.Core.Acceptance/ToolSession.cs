@@ -10,8 +10,9 @@ public sealed class ToolSession
     // The touch key's name the tool gives, as the scenarios hear it in the prompt.
     private const string TouchKey = "C";
 
-    public ToolSession(FakeMemory memory, FakeRom rom, FakeSpeech speech, FakeTouchScreen touchScreen, DisplayLanguage language)
+    public ToolSession(FakeMemory memory, FakeRom rom, FakeSpeech speech, FakeTouchScreen touchScreen, FakePad pad, DisplayLanguage language)
     {
+        Pad = pad;
         Memory = memory;
         Rom = rom;
         Speech = speech;
@@ -29,6 +30,8 @@ public sealed class ToolSession
 
     public DisplayLanguage Language { get; }
 
+    public FakePad Pad { get; }
+
     public GameSession? Game { get; private set; }
 
     /// <summary>What the tool's window shows, as the real tool shows it after every frame and press: empty before the tool starts.</summary>
@@ -42,12 +45,12 @@ public sealed class ToolSession
     {
         var memory = new FakeMemory();
         memory.WriteRomHeader("CPUS", 0);
-        return new ToolSession(memory, new FakeRom(), new FakeSpeech(), new FakeTouchScreen(), new DisplayLanguage { Code = "es" });
+        return new ToolSession(memory, new FakeRom(), new FakeSpeech(), new FakeTouchScreen(), new FakePad(), new DisplayLanguage { Code = "es" });
     }
 
     public GameSession Start()
     {
-        Game = GameSession.Start(Memory, Rom, Speech, TouchScreen, TouchKey, Language.Code);
+        Game = GameSession.Start(Memory, Rom, Speech, TouchScreen, Pad, TouchKey, Language.Code);
         MessagesAtStart = Speech.Said.Count;
         return Game;
     }

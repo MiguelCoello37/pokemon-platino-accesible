@@ -17,6 +17,8 @@ public sealed class DrawnMap
     private const int NoLand = 0xFFFF;
     private const ushort Wall = 0x8000;
 
+    private readonly Dictionary<(int X, int Z), char> _drawn = new();
+
     // The looks of who the drawing places: graphicsID of generated/object_events_gfx.txt.
     private const int Girl = 6;
     private const int Nurse = 26;
@@ -38,6 +40,8 @@ public sealed class DrawnMap
         ['D'] = Wall | 0x69,
         ['M'] = Wall | 0x69,
         ['d'] = Wall | 0x69,
+        // An exit mat: a warp entrance pushed out of to the south.
+        ['X'] = 0x65,
         ['='] = Wall | 0x80,
         ['E'] = 0x70,
         ['H'] = 0x71,
@@ -51,6 +55,7 @@ public sealed class DrawnMap
         ['D'] = "JUBILIFE_CITY_POKECENTER_1F",
         ['M'] = "JUBILIFE_CITY_MART",
         ['d'] = "JUBILIFE_CITY_SOUTH_HOUSE_1F",
+        ['X'] = "JUBILIFE_CITY_POKECENTER_1F",
     };
 
     private readonly PlacesGame _places;
@@ -65,6 +70,15 @@ public sealed class DrawnMap
     /// <summary>The tile of the connection the drawing marks with "C".</summary>
     public (int X, int Z) Connection { get; private set; }
 
+    /// <summary>The character the drawing has on a tile; null past the drawing.</summary>
+    public char? At(int x, int z) => _drawn.TryGetValue((x, z), out var found) ? found : null;
+
+    /// <summary>The map the door or exit mat on a tile leads to.</summary>
+    public uint DoorAt(int x, int z) => (uint)GameDoors.Maps[Buildings[_drawn[(x, z)]]].Number;
+
+    /// <summary>The tile of the only character of the drawing that is this one.</summary>
+    public (int X, int Z) TileOf(char character) => _drawn.Single(each => each.Value == character).Key;
+
     /// <summary>
     /// Shows the drawing on `map`, with the character at (column, row) on tile (x, z). `extra` gives the terrain
     /// of the characters a test adds. The matrix is `matrixSize` cells on each side.
@@ -75,6 +89,12 @@ public sealed class DrawnMap
         var drawn = (from row in Enumerable.Range(0, rows.Length)
                      from column in Enumerable.Range(0, rows[row].Length)
                      select (Character: rows[row][column], X: tile.X - at.Column + column, Z: tile.Z - at.Row + row)).ToList();
+
+        _drawn.Clear();
+        foreach (var each in drawn)
+        {
+            _drawn[(each.X, each.Z)] = each.Character;
+        }
 
         var lands = new Dictionary<int, ushort[]>();
         foreach (var each in drawn)

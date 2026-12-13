@@ -20,6 +20,12 @@ internal interface IPointOfInterest
     /// <summary>Whether it is also talked to from across a counter.</summary>
     bool ReachedAcrossCounter { get; }
 
+    /// <summary>Whether a walk ends next to it and facing it, rather than on it.</summary>
+    bool Faced { get; }
+
+    /// <summary>Its name alone, numbered when the map repeats it; null when what it needs can't be read.</summary>
+    string? Name(OverworldView view, string language);
+
     /// <summary>The whole sentence; null when what its name needs can't be read.</summary>
     string? Say(OverworldView view, string language);
 }

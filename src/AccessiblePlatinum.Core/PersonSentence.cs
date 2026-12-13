@@ -16,18 +16,24 @@ internal sealed class PersonSentence
     /// <summary>The whole sentence; null when what the name needs, the rival's name or the species', can't be read.</summary>
     public string? Of(PersonCall call, int? number, Tile tile, int facing, SavedGame savedGame, Tile player, string language)
     {
-        if (Name(call, savedGame, language) is not { } name)
+        if (NameOf(call, number, savedGame, language) is not { } numbered)
         {
             return null;
         }
 
-        var numbered = number is { } n ? Messages.Text(MessageId.PlaceNumbered, language, name, n) : name;
         var steps = Steps.To(tile, player, language);
         var way = Looking(facing, language);
         return Messages.Text(MessageId.Joined, language, numbered, way is null ? steps : Messages.Text(MessageId.Joined, language, steps, way));
     }
 
-    private string? Name(PersonCall call, SavedGame savedGame, string language) => call.Kind switch
+    /// <summary>The name, numbered when the map repeats it; null when what it needs can't be read.</summary>
+    public string? NameOf(PersonCall call, int? number, SavedGame savedGame, string language)
+    {
+        var name = Called(call, savedGame, language);
+        return name is not null && number is { } n ? Messages.Text(MessageId.PlaceNumbered, language, name, n) : name;
+    }
+
+    private string? Called(PersonCall call, SavedGame savedGame, string language) => call.Kind switch
     {
         LooksKind.Pokemon => _species.Name(call.Species),
         LooksKind.Rival => savedGame.ReadRivalName() is { } rival ? GameText.Speech(rival, 0, rival.Length) : null,

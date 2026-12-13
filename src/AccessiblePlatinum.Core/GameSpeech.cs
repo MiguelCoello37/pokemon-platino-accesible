@@ -25,11 +25,12 @@ internal sealed class GameSpeech
     private readonly ListSpeech _conversationList;
     private readonly PokeBallWait _pokeBall;
     private readonly PointSpeech _places;
+    private readonly Walking _walking;
     private readonly BattlePokemonSpeech _opposing;
     private readonly BattlePokemonSpeech _player;
     private readonly ExperienceSpeech _experience;
 
-    public GameSpeech(IMemory memory, IRom rom, RomVersion version, ISpeech speech, ITouchScreen touchScreen, string touchKey, string language)
+    public GameSpeech(IMemory memory, IRom rom, RomVersion version, ISpeech speech, ITouchScreen touchScreen, IPad pad, string touchKey, string language)
     {
         var addresses = version.Addresses;
         var words = new RomWords(rom, version.Rom.TextsFile);
@@ -45,7 +46,9 @@ internal sealed class GameSpeech
         _bag = new BagSpeech(memory, addresses, itemWords, speech, language);
         _shop = new ShopSpeech(memory, addresses, new ShopSentence(new ItemPrices(rom, version.Rom.ItemDataFile), language), itemWords, speech, language);
         _clerkMenu = new ListSpeech(() => ShopScreen.Find(memory, addresses)?.ClerkMenu, speech, language);
-        _places = new PointSpeech(memory, addresses, new SpeciesWords(words, version.Rom.SpeciesNamesBank), speech, language, new WayOfMap(rom, version.Rom.LandDataFile));
+        var ways = new WayOfMap(rom, version.Rom.LandDataFile);
+        _walking = new Walking(memory, addresses, pad, ways, speech, language);
+        _places = new PointSpeech(memory, addresses, new SpeciesWords(words, version.Rom.SpeciesNamesBank), speech, language, ways, _walking);
         _opposing = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Opposing);
         _player = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Player);
         _experience = new ExperienceSpeech(memory, addresses, speech, language);
@@ -103,6 +106,7 @@ internal sealed class GameSpeech
         spoken &= _conversationList.AfterFrame(pressed);
         spoken &= _clerkMenu.AfterFrame(pressed);
         _places.AfterFrame();
+        spoken &= _walking.AfterFrame();
         return _pokeBall.AfterFrame() && spoken;
     }
 
@@ -171,6 +175,9 @@ internal sealed class GameSpeech
 
     /// <summary>Says the way to the selected place with G (ST-43).</summary>
     public bool Way() => _places.PressWay();
+
+    /// <summary>Shift+G: stops the walk under way, or walks to the selected place (ST-63).</summary>
+    public bool Walk() => _walking.UnderWay ? _walking.Stop() : _places.PressWalk();
 
     /// <summary>Changes or says the category of the places with Shift+J, K or L (ST-26); T never says one.</summary>
     public bool Category(Direction direction) => _places.PressCategory(direction);

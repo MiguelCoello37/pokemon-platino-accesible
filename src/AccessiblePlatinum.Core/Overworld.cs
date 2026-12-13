@@ -11,13 +11,16 @@ namespace AccessiblePlatinum.Core;
 internal static class Overworld
 {
     // FieldSystem: the saved game, the map's events, the location, the map matrix and the map objects manager (pointers; the
-    // last two, plan core/st-25, section 1, and core/st-35, section 1).
+    // last two, plan core/st-25, section 1, and core/st-35, section 1); the running task and the player's avatar
+    // (plan core/st-63, section 1: include/field/field_system.h).
     private const uint SaveDataOffset = 0x0C;
     private const int MapHeaderDataOffset = 0x14 - (int)SaveDataOffset;
     private const int LocationOffset = 0x1C - (int)SaveDataOffset;
     private const int MapMatrixOffset = 0x2C - (int)SaveDataOffset;
     private const int MapObjectManagerOffset = 0x38 - (int)SaveDataOffset;
-    private const int FieldSystemPointersLength = 0x3C - (int)SaveDataOffset;
+    private const int TaskOffset = 0x10 - (int)SaveDataOffset;
+    private const int AvatarOffset = 0x3C - (int)SaveDataOffset;
+    private const int FieldSystemPointersLength = 0x40 - (int)SaveDataOffset;
 
     // Location: the map and the player's tile (4 bytes each).
     private const int MapOffset = 0x00;
@@ -90,7 +93,9 @@ internal static class Overworld
                 found.Count,
                 LittleEndian.UInt32(pointers, MapMatrixOffset),
                 mapObjects,
-                new SavedGame(memory, saveData));
+                new SavedGame(memory, saveData),
+                LittleEndian.UInt32(pointers, TaskOffset) != 0,
+                LittleEndian.UInt32(pointers, AvatarOffset));
         }
 
         return true;

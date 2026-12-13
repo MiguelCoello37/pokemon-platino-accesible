@@ -47,6 +47,10 @@ internal sealed class Place : IPointOfInterest
 
     public bool ReachedAcrossCounter => false;
 
+    public bool Faced => false;
+
+    string? IPointOfInterest.Name(OverworldView view, string language) => new PlaceSentence(language).Name(this, view.SavedGame);
+
     /// <summary>The tile of the place the player reaches first from where they stand; the first of equals.</summary>
     public Tile NearestTile(Tile player) => _tiles.OrderBy(tile => tile.StepsFrom(player)).First();
 

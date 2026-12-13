@@ -62,6 +62,14 @@ public sealed class PlacesGame
     private const uint OtherStructureLength = 0x1000;
     private const uint MapMatrixLength = 0x2000;
 
+    // FieldSystem: the running task at 0x10 and the player's avatar at 0x3C, whose state is at 0x1C: 0 on foot, 1 on the
+    // bike (plan core/st-63, section 1). Any value but 0 is a task.
+    private const uint TaskOffset = 0x10;
+    private const uint AvatarOffset = 0x3C;
+    private const uint AvatarStateOffset = 0x1C;
+    private const uint AvatarLength = 0x40;
+    private const uint SomeTask = 0x02001000;
+
     private bool _onBridge;
     private readonly FakeMemory _memory;
     private readonly uint _mapHeaderDataAddress;
@@ -71,6 +79,10 @@ public sealed class PlacesGame
     private readonly uint _mapMatrixAddress;
     private readonly uint _managerAddress;
     private readonly uint _objectsAddress;
+    private readonly uint _avatarAddress;
+    private (int X, int Z)? _playerObject;
+    private bool _busy;
+    private int _avatarState;
     private readonly List<FakeObject> _objects = new();
     private readonly FieldSystem _field;
     private readonly SaveData _save;
@@ -93,6 +105,7 @@ public sealed class PlacesGame
         _mapMatrixAddress = memory.Allocate(MapMatrixLength);
         _managerAddress = memory.Allocate(ManagerLength);
         _objectsAddress = memory.Allocate(ObjectLength * ObjectRoom);
+        _avatarAddress = memory.Allocate(AvatarLength);
         _mapMatrix = _mapMatrixAddress;
         _field = field;
         _save = save;
@@ -107,6 +120,63 @@ public sealed class PlacesGame
 
     public int Z { get; private set; }
 
+    public int Map => _map;
+
+    /// <summary>The tile of the player's map object: the location's, unless a step is taking it ahead.</summary>
+    public (int X, int Z) PlayerObject
+    {
+        get => _playerObject ?? (X, Z);
+        set => _playerObject = value;
+    }
+
+    /// <summary>The way the player's object looks: 0 up, 1 down, 2 left, 3 right.</summary>
+    public int PlayerFacing { get; set; } = 1;
+
+    /// <summary>0 on foot, 1 on the bike.</summary>
+    public int AvatarState
+    {
+        get => _avatarState;
+        set
+        {
+            _avatarState = value;
+            _memory.WriteUInt32(_avatarAddress + AvatarStateOffset, (uint)value);
+        }
+    }
+
+    /// <summary>Whether the overworld runs a task: a conversation, the start menu, a door.</summary>
+    public bool Busy
+    {
+        get => _busy;
+        set
+        {
+            _busy = value;
+            _memory.WriteUInt32(_field.Address + TaskOffset, value ? SomeTask : 0);
+        }
+    }
+
+    public bool Occupied(int x, int z) => _objects.Any(each => each.InUse && each.Shown && each.X == x && each.Z == z);
+
+    /// <summary>Where an object stands now.</summary>
+    public (int X, int Z) ObjectTile(int id) => _objects.Where(each => each.LocalId == id).Select(each => (each.X, each.Z)).Single();
+
+    /// <summary>The location catches up with the player's object; no frame passes.</summary>
+    public void MoveLocation(int x, int z)
+    {
+        X = x;
+        Z = z;
+    }
+
+    /// <summary>A step into the next map over a connection, the location and the map changing together.</summary>
+    public void CrossTo(int map, int x, int z)
+    {
+        _objects.Clear();
+        _map = map;
+        _doors = Array.Empty<GameDoor>();
+        X = x;
+        Z = z;
+        WriteEvents();
+    }
+
     /// <summary>The player stands on `map` at (x, z): the overworld runs it, and a frame passes.</summary>
     public void Show(int map, IReadOnlyList<GameDoor> doors, int x, int z)
     {
@@ -116,6 +186,8 @@ public sealed class PlacesGame
         Z = z;
         _objects.Clear();
         _memory.Fill(_field.Address, ScreenLength);
+        Busy = false;
+        _playerObject = null;
 
         RunningScreen.Show(_memory, _field.Address);
         _inOverworld = true;
@@ -213,6 +285,7 @@ public sealed class PlacesGame
 
     public void StandAt(int x, int z)
     {
+        _playerObject = null;
         X = x;
         Z = z;
         _frames.Frame();
@@ -274,6 +347,8 @@ public sealed class PlacesGame
         _memory.WriteUInt32(_field.Address + 0x1C, _locationAddress);
         _memory.WriteUInt32(_field.Address + 0x2C, _mapMatrix);
         _memory.WriteUInt32(_field.Address + 0x38, _managerAddress);
+        _memory.WriteUInt32(_field.Address + AvatarOffset, _avatarAddress);
+        _memory.WriteUInt32(_avatarAddress + AvatarStateOffset, (uint)AvatarState);
         WriteObjects();
         _memory.WriteUInt32(_locationAddress + 0x00, (uint)_map);
         _memory.WriteUInt32(_locationAddress + 0x04, 0xFFFFFFFF);
@@ -340,7 +415,8 @@ public sealed class PlacesGame
     {
         _memory.WriteUInt32(_managerAddress + 0x04, ObjectRoom);
         _memory.WriteUInt32(_managerAddress + 0x124, _objectsAddress);
-        WriteObject(0, StatusInUse | (_onBridge ? StatusOnBridge : 0), PlayerLocalId, 1, 0, 0, X, Z, X, Z);
+        var (playerX, playerZ) = PlayerObject;
+        WriteObject(0, StatusInUse | (_onBridge ? StatusOnBridge : 0), PlayerLocalId, 1, 0, PlayerFacing, X, Z, playerX, playerZ);
         for (var slot = 1; slot < ObjectRoom; slot++)
         {
             if (slot - 1 < _objects.Count)

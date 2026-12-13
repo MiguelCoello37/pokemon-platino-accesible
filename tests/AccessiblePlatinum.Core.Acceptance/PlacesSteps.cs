@@ -408,6 +408,7 @@ public sealed class PlacesSteps
             "K" => Shortcut.SelectedPlace,
             "L" => Shortcut.NextPlace,
             "G" => Shortcut.Way,
+            "Shift+G" => Shortcut.Walk,
             "Shift+J" => Shortcut.PreviousCategory,
             "Shift+K" => Shortcut.CurrentCategory,
             "Shift+L" => Shortcut.NextCategory,

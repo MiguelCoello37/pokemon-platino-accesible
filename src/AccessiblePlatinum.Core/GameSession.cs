@@ -24,12 +24,12 @@ public sealed class GameSession
     /// With a version that isn't supported, the session says nothing more.
     /// `touchKey` is the name of the touch shortcut's key, which the prompt says.
     /// </summary>
-    public static GameSession Start(IMemory memory, IRom rom, ISpeech speech, ITouchScreen touchScreen, string touchKey, string displayLanguage)
+    public static GameSession Start(IMemory memory, IRom rom, ISpeech speech, ITouchScreen touchScreen, IPad pad, string touchKey, string displayLanguage)
     {
         var start = Startup.Run(memory, speech, displayLanguage);
         var gameSpeech = start.Version is null
             ? null
-            : new GameSpeech(memory, rom, start.Version, speech, touchScreen, touchKey, start.Language);
+            : new GameSpeech(memory, rom, start.Version, speech, touchScreen, pad, touchKey, start.Language);
         return new GameSession(start, gameSpeech);
     }
 
@@ -51,6 +51,8 @@ public sealed class GameSession
     /// elsewhere outside the overworld they say it isn't the moment.</item>
     /// <item><see cref="Shortcut.Way"/> says the walking way to the selected place, selecting the nearest
     /// when none is, interrupting; outside the overworld it says it isn't the moment.</item>
+    /// <item><see cref="Shortcut.Walk"/> walks to the selected place by that way, saying where to, and with a walk under
+    /// way stops it; with a task of the game's, outside the overworld or not on foot, it says it isn't the moment.</item>
     /// <item><see cref="Shortcut.PreviousCategory"/> and <see cref="Shortcut.NextCategory"/> change the category the
     /// places go through, and <see cref="Shortcut.CurrentCategory"/> keeps it; the three say it with its count,
     /// interrupting; outside the overworld they change nothing and say it isn't the moment.</item>
@@ -85,6 +87,7 @@ public sealed class GameSession
             Shortcut.PlayerPokemon => _speech.PlayerPokemon(),
             Shortcut.Money => _speech.Money(),
             Shortcut.PlayerExperience => _speech.PlayerExperience(),
+            Shortcut.Walk => _speech.Walk(),
             _ => throw new System.ArgumentOutOfRangeException(nameof(shortcut), shortcut, "Not a shortcut"),
         };
         if (!spoken)

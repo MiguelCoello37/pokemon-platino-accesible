@@ -18,14 +18,26 @@ internal sealed class WayOfMap
         _landDataFile = landDataFile;
     }
 
+    /// <summary>The way from where the player is; see the other overload.</summary>
+    public bool TryFind(OverworldView view, IPointOfInterest point, out IReadOnlyList<Stretch>? way) =>
+        TryFind(view, view.Player, point, new Dictionary<int, ushort[]?>(), out way);
+
+    /// <summary>The direction the warp on a tile is pushed out of; false when the terrain can't be read.</summary>
+    public bool TryReadWarpPush(OverworldView view, Tile tile, Dictionary<int, ushort[]?> cells, out Heading? push)
+    {
+        var terrain = Terrain.Of(view, _rom, _landDataFile, cells);
+        push = terrain?.WarpPush(tile);
+        return terrain is { Unreadable: false };
+    }
+
     /// <summary>
     /// False when the map's memory or the cartridge can't be read. Otherwise `way` is the stretches to say,
     /// empty where the player already is at its end, and null with no walking way.
     /// </summary>
-    public bool TryFind(OverworldView view, IPointOfInterest point, out IReadOnlyList<Stretch>? way)
+    public bool TryFind(OverworldView view, Tile from, IPointOfInterest point, Dictionary<int, ushort[]?> cells, out IReadOnlyList<Stretch>? way)
     {
         way = null;
-        if (Terrain.Of(view, _rom, _landDataFile) is not { } terrain
+        if (Terrain.Of(view, _rom, _landDataFile, cells) is not { } terrain
             || view.ReadMapObjects() is not { } objects
             || Blocked(view, objects) is not { } blocked)
         {
@@ -34,7 +46,7 @@ internal sealed class WayOfMap
 
         var onBridge = objects.Any(each => each.InUse && each.LocalId == MapObjects.PlayerLocalId && each.OnBridge);
         way = WayFinder.Find(
-            new Spot(view.Player, onBridge),
+            new Spot(from, onBridge),
             Ends(point, terrain),
             (from, heading) => blocked.Contains(from.Tile.Step(heading)) ? null : terrain.Step(from, heading),
             (from, heading) => terrain.KeepsLevel(from, from.Tile.Step(heading)));

@@ -34,6 +34,21 @@ internal sealed class Terrain
     private static readonly HashSet<int> BridgesOverWater = new() { 0x73, 0x78, 0x7C };
     private const int Counter = 0x80;
 
+    // Warps that lead out only when pushed one way from their tile: entrances, warp tiles and stairs. North entrances,
+    // escalators and warp panels lead out on being stepped on (src/overlay005/field_control.c,
+    // Field_CheckMapTransition and Field_CheckTransition).
+    private static readonly Dictionary<int, Heading> WarpPushes = new()
+    {
+        [0x5E] = Heading.Right,
+        [0x5F] = Heading.Left,
+        [0x62] = Heading.Right,
+        [0x63] = Heading.Left,
+        [0x65] = Heading.Down,
+        [0x6C] = Heading.Right,
+        [0x6D] = Heading.Left,
+        [0x6F] = Heading.Down,
+    };
+
     // The behaviours a step can't cross in a heading, whether it leaves their tile that way or enters it
     // from there (src/map_object_move.c, sub_02064004).
     private static readonly Dictionary<Heading, int[]> Blocking = new()
@@ -49,10 +64,11 @@ internal sealed class Terrain
     private readonly int _file;
     private readonly int _width;
     private readonly int _height;
-    private readonly Dictionary<int, ushort[]?> _cells = new();
+    private readonly Dictionary<int, ushort[]?> _cells;
 
-    private Terrain(OverworldView view, IRom rom, int file, int width, int height)
+    private Terrain(OverworldView view, IRom rom, int file, int width, int height, Dictionary<int, ushort[]?> cells)
     {
+        _cells = cells;
         _view = view;
         _rom = rom;
         _file = file;
@@ -63,9 +79,13 @@ internal sealed class Terrain
     /// <summary>True once a cell's land couldn't be read: what the terrain answered after it isn't to be trusted.</summary>
     public bool Unreadable { get; private set; }
 
-    /// <summary>Null when the map matrix can't be read.</summary>
-    public static Terrain? Of(OverworldView view, IRom rom, int landDataFile) =>
-        view.ReadMatrixSize() is { } size ? new Terrain(view, rom, landDataFile, size.Width, size.Height) : null;
+    /// <summary>Null when the map matrix can't be read. `cells` keeps the land read, for another frame of the same map.</summary>
+    public static Terrain? Of(OverworldView view, IRom rom, int landDataFile, Dictionary<int, ushort[]?> cells) =>
+        view.ReadMatrixSize() is { } size ? new Terrain(view, rom, landDataFile, size.Width, size.Height, cells) : null;
+
+    /// <summary>The direction the warp on a tile has to be pushed in to lead out; null where there is none.</summary>
+    public Heading? WarpPush(Tile tile) =>
+        Read(tile) is { } found && WarpPushes.TryGetValue(found & BehaviourMask, out var heading) ? heading : null;
 
     /// <summary>Where a step in a heading takes the walker; null when the ground doesn't let them take it.</summary>
     public Spot? Step(Spot from, Heading heading)

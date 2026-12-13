@@ -6,7 +6,7 @@ namespace AccessiblePlatinum.Core;
 /// A direction a step takes on the map. In the order that breaks a tie between two ways of the same
 /// length and the same stretches: sideways first, as J and L say the steps (plan core/st-43, D6).
 /// </summary>
-internal enum Heading
+public enum Heading
 {
     Left,
     Right,
@@ -16,6 +16,15 @@ internal enum Heading
 
 internal static class Headings
 {
+    /// <summary>The heading as a map object keeps the way it looks (include/constants/map_object.h).</summary>
+    public static int Facing(this Heading heading) => heading switch
+    {
+        Heading.Up => 0,
+        Heading.Down => 1,
+        Heading.Left => 2,
+        _ => 3,
+    };
+
     public static readonly IReadOnlyList<Heading> All = new[] { Heading.Left, Heading.Right, Heading.Up, Heading.Down };
 
     public static Tile Step(this Tile tile, Heading heading) => heading switch

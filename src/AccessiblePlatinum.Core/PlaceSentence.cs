@@ -20,9 +20,10 @@ internal sealed class PlaceSentence
             ? Messages.Text(MessageId.Joined, _language, name, Steps.To(tile, view.Player, _language))
             : null;
 
-    // The mailboxes' names come from the saved game.
-    private string? Name(Place place, SavedGame savedGame)
+    /// <summary>The place's name, numbered when the map repeats it; null when the saved game a mailbox's name needs can't be read.</summary>
+    public string? Name(Place place, SavedGame savedGame)
     {
+        // The mailboxes' names come from the saved game.
         string? name = place.Name.Name switch
         {
             PlaceNameId.RivalsHouse => savedGame.ReadRivalName() is { } rival

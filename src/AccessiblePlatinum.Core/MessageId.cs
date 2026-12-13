@@ -233,4 +233,13 @@ public enum MessageId
     MarkHeart,
     MarkStar,
     MarkDiamond,
+
+    /// <summary>Shift+G starts a walk (ST-63). Argument: the name of what it walks to.</summary>
+    WalkingTo,
+
+    /// <summary>The walk reached its end (ST-63).</summary>
+    Arrived,
+
+    /// <summary>The player stopped the walk (ST-63).</summary>
+    Stopped,
 }

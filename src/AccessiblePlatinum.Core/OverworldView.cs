@@ -22,14 +22,23 @@ internal sealed class OverworldView
     private const uint LandOffset = 0xA92;
     private const uint LandSize = 2;
 
+    // PlayerAvatar: its state, 0 on foot, 1 on the bike, 2 surfing (include/player_avatar.h and
+    // include/constants/player_avatar.h).
+    private const uint AvatarStateOffset = 0x1C;
+    private const int AvatarStateSize = 4;
+    private const uint OnFootState = 0;
+
     private readonly IMemory _memory;
     private readonly uint _doors;
     private readonly int _doorCount;
     private readonly uint _mapMatrix;
     private readonly uint _mapObjects;
+    private readonly uint _avatar;
 
-    public OverworldView(IMemory memory, uint map, Tile player, uint doors, int doorCount, uint mapMatrix, uint mapObjects, SavedGame savedGame)
+    public OverworldView(IMemory memory, uint map, Tile player, uint doors, int doorCount, uint mapMatrix, uint mapObjects, SavedGame savedGame, bool busy, uint avatar)
     {
+        Busy = busy;
+        _avatar = avatar;
         _memory = memory;
         Map = map;
         Player = player;
@@ -43,6 +52,18 @@ internal sealed class OverworldView
     public uint Map { get; }
 
     public Tile Player { get; }
+
+    /// <summary>Whether the overworld runs a task, which takes the character from the player: a conversation, a menu, a door, an event.</summary>
+    public bool Busy { get; }
+
+    /// <summary>Whether the player walks, rather than ride or surf; null when it can't be read.</summary>
+    public bool? ReadOnFoot()
+    {
+        var state = new byte[AvatarStateSize];
+        return MainRam.Contains(_avatar) && _memory.TryReadBytes(_avatar + AvatarStateOffset, state)
+            ? LittleEndian.UInt32(state, 0) == OnFootState
+            : null;
+    }
 
     /// <summary>The game being played, as the overworld keeps it: the rival's name and the player's gender.</summary>
     public SavedGame SavedGame { get; }
