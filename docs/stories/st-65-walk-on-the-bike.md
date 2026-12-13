@@ -1,6 +1,6 @@
 ---
 id: ST-65
-state: pending
+state: ready
 scenarios: tests/features/walk.feature
 ---
 # ST-65 — Shift+G walks to what is selected while on the bike
