@@ -1,6 +1,6 @@
 ---
 id: ST-64
-state: pending
+state: ready
 scenarios: tests/features/walk.feature
 ---
 # ST-64 — The walk jumps ledges, cuts trees and breaks rocks
