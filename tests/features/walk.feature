@@ -10,7 +10,6 @@ Feature: Walk
     And the tool has started
 
   # ST-63: AC 1, 3
-  @pending
   Scenario: Shift+G says where it walks and takes the way of G
     Given the map is:
       """
@@ -26,7 +25,6 @@ Feature: Walk
     And the character has gone 2 right, 3 down, 2 left, 1 up
 
   # ST-63: AC 2
-  @pending
   Scenario: The character runs with the running shoes
     Given the map is:
       """
@@ -42,7 +40,6 @@ Feature: Walk
     Then the character has run all the way
 
   # ST-63: AC 2
-  @pending
   Scenario: Without the running shoes the character walks
     Given the map is:
       """
@@ -57,7 +54,6 @@ Feature: Walk
     Then the character has walked all the way
 
   # ST-63: AC 3
-  @pending
   Scenario: A walk to a door goes through it
     Given the map is:
       """
@@ -72,7 +68,6 @@ Feature: Walk
     And the player has heard "Has llegado"
 
   # ST-63: AC 4
-  @pending
   Scenario: A walk to a person ends facing them, without pressing A
     Given the map is:
       """
@@ -89,7 +84,6 @@ Feature: Walk
     And the last thing the player hears is "Has llegado"
 
   # ST-63: AC 5
-  @pending
   Scenario: A direction stops the walk
     Given the map is:
       """
@@ -106,7 +100,6 @@ Feature: Walk
     And the last thing the player hears is "Parado"
 
   # ST-63: AC 5
-  @pending
   Scenario: Shift+G again stops the walk
     Given the map is:
       """
@@ -123,7 +116,6 @@ Feature: Walk
     And the last thing the player hears is "Parado"
 
   # ST-63: AC 6
-  @pending
   Scenario Outline: The game taking the character ends the walk
     Given the map is:
       """
@@ -148,7 +140,6 @@ Feature: Walk
       | the start menu |
 
   # ST-63: AC 7
-  @pending
   Scenario: Someone in the way is walked round
     Given the map is:
       """
@@ -165,7 +156,6 @@ Feature: Walk
     And the player has not heard "No hay camino"
 
   # ST-63: AC 7
-  @pending
   Scenario: A way closed during the walk stops it
     Given the map is:
       """
@@ -181,7 +171,6 @@ Feature: Walk
     Then the last thing the player hears is "No hay camino"
 
   # ST-63: AC 8
-  @pending
   Scenario: With nothing selected, the walk goes to the nearest
     Given the map is:
       """
@@ -194,7 +183,6 @@ Feature: Walk
     Then the player has heard, in this order, "Caminando hasta Centro Pokémon" and "Has llegado"
 
   # ST-63: AC 8
-  @pending
   Scenario Outline: Shift+G with nowhere to walk
     Given the map is <map>
     When the player presses Shift+G
@@ -208,7 +196,6 @@ Feature: Walk
       | one with nothing on it           | No hay lugares |
 
   # ST-63: AC 9
-  @pending
   Scenario Outline: Shift+G says not now
     Given the map is:
       """
@@ -230,7 +217,6 @@ Feature: Walk
       | the bike       |
 
   # ST-63: AC 10
-  @pending
   Scenario: Other shortcuts don't change the walk
     Given the map is:
       """

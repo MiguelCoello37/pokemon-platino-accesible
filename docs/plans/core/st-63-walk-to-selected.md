@@ -191,6 +191,8 @@ New ids: `WalkingTo` ("Walking to {0}" / "Caminando hasta {0}"), `Arrived` ("You
   across the counter to the nurse and out by the exit mat, and a boy, ending next to him. A walk to a
   Poké Ball (slot 2) was ended, silently, by a double battle on the way; no other Poké Ball in the slots had a
   way (criterion 6 seen; the faced arrival seen on people only).
+- By ear (criterion 11): heard by the user on 2026-12-14, all well, a direction and Shift+G stopping the walk too.
+- `@pending` comes off at close, not in step 1.
 
 ## 10. Review
 
@@ -218,8 +220,9 @@ New ids: `WalkingTo` ("Walking to {0}" / "Caminando hasta {0}"), `Arrived` ("You
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none from the user. The reviews found three defects, fixed with a test each.
+- Repeated questions: none.
+- Escaped: none.
+- Gates: `dotnet test`, `dotnet format`, `scripts/sanchin check`, `scripts/windows-checks.ps1` (21/21), by ear.
+- Friction: ST-54 was delivered at the same time and shares BizHawk and the user's install, so this story waited
+  for it to merge and rebased on it; one conflict, both adding messages at the end of `MessageId`.

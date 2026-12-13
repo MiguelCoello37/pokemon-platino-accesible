@@ -61,7 +61,7 @@ and by ear (criterion 11).
   (section 9).
 - [x] Bind Shift+G.
 - [x] End-to-end suite green on Windows.
-- [ ] Criterion 11 by ear, by the user, with the new DLLs copied into their install: also a direction and
+- [x] Criterion 11 by ear, by the user, with the new DLLs copied into their install: also a direction and
   Shift+G stopping the walk.
 
 ## 7. Open questions
@@ -76,7 +76,8 @@ and by ear (criterion 11).
 - The hidden runs of the core plan's section 9 walked through `BizHawkPad`: what it holds moves and runs the
   character. The player's own key couldn't be tried there (only a hand or the host's input gives one), so it
   is part of the check by ear.
-- End-to-end suite on Windows, 2026-12-13: 21 of 21.
+- End-to-end suite on Windows, 2026-12-13, rebased on ST-54: 21 of 21.
+- By ear (criterion 11): heard by the user on 2026-12-14, all well.
 
 ## 10. Review
 
