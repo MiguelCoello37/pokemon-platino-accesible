@@ -57,10 +57,10 @@ and by ear (criterion 11).
 
 ## 6. Steps
 
-- [ ] `BizHawkPad`, wired; in BizHawk, a direction pressed while it holds is seen as the player's, the game
-  doesn't get it, and after `Release` it does.
-- [ ] Bind Shift+G.
-- [ ] End-to-end suite green on Windows.
+- [x] `BizHawkPad`, wired. In BizHawk, a direction pressed while it holds: checked by ear with criterion 11
+  (section 9).
+- [x] Bind Shift+G.
+- [x] End-to-end suite green on Windows.
 - [ ] Criterion 11 by ear, by the user, with the new DLLs copied into their install: also a direction and
   Shift+G stopping the walk.
 
@@ -72,6 +72,11 @@ and by ear (criterion 11).
   bindings: the player's directions are BizHawk's own, gamepad or keys, whatever they are bound to.
 
 ## 9. Implementation
+
+- The hidden runs of the core plan's section 9 walked through `BizHawkPad`: what it holds moves and runs the
+  character. The player's own key couldn't be tried there (only a hand or the host's input gives one), so it
+  is part of the check by ear.
+- End-to-end suite on Windows, 2026-12-13: 21 of 21.
 
 ## 10. Review
 

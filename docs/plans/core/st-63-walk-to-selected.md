@@ -149,15 +149,15 @@ New ids: `WalkingTo` ("Walking to {0}" / "Caminando hasta {0}"), `Arrived` ("You
 
 ## 6. Steps
 
-- [ ] `IPad`, `Shortcut.Walk`, `OverworldView.Busy`/`OnFoot`; the fake pad and the walking fake game.
-- [ ] `Name` and faced on the points; the pick shared by G and Shift+G; "Ahora no", "Aquí", "No hay camino",
+- [x] `IPad`, `Shortcut.Walk`, `OverworldView.Busy`/`OnFoot`; the fake pad and the walking fake game.
+- [x] `Name` and faced on the points; the pick shared by G and Shift+G; "Ahora no", "Aquí", "No hay camino",
   nothing in the category.
-- [ ] `Walking`: straight and turning walks on open floor, arrival on a tile, "Caminando hasta", "Has llegado".
-- [ ] Doors, warp pushes, faced points and the counter.
-- [ ] Stopping by direction and by Shift+G; the game taking the character; loads and map changes.
-- [ ] Working the way out again, no way mid-walk, the 60 frames; `WalkTests`; `@pending` off at the close.
-- [ ] On the user's game, hidden, from copies of the save states: the core walks over the real memory to a door,
-  a person, a Poké Ball and an exit mat.
+- [x] `Walking`: straight and turning walks on open floor, arrival on a tile, "Caminando hasta", "Has llegado".
+- [x] Doors, warp pushes, faced points and the counter.
+- [x] Stopping by direction and by Shift+G; the game taking the character; loads and map changes.
+- [x] Working the way out again, no way mid-walk, the 60 frames; `WalkTests`; `@pending` off at the close.
+- [x] On the user's game, hidden, from copies of the save states: the core walks over the real memory to a door,
+  a person, a Poké Ball and an exit mat (the Poké Ball walk not to its end: section 9).
 
 ## 7. Open questions
 
@@ -179,6 +179,18 @@ New ids: `WalkingTo` ("Walking to {0}" / "Caminando hasta {0}"), `Arrived` ("You
 - **D8** — Surfing answers "Ahora no", as the bike does (the user, 2026-12-13; surfing is out of the story).
 
 ## 9. Implementation
+
+- `OverworldView.ReadOnFoot()` reads the avatar only when Shift+G asks, and can say it couldn't.
+- `Walking.Start` is given the reader of the map's points by `PointSpeech`, which keeps the numbers of the
+  visit; `Walking` holds neither.
+- The way is worked out again when the player's object or any other object moves (a turn alone doesn't count): a target only
+  moves as an object. `WayOfMap.TryReadWarpPush` answers which way a warp is pushed.
+- The two plans were done in one session, one after the other, without sub-agents.
+- Hidden BizHawk, 2026-12-13, a throwaway copy of the tool that pressed the shortcuts itself and kept the
+  speech in a file, over copies of the save states: the Pokémon Center of Floaroma Town and through its door,
+  across the counter to the nurse and out by the exit mat, and a boy, ending next to him. A walk to a
+  Poké Ball (slot 2) was ended, silently, by a double battle on the way; no other Poké Ball in the slots had a
+  way (criterion 6 seen; the faced arrival seen on people only).
 
 ## 10. Review
 
