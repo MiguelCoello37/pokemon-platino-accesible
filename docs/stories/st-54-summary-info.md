@@ -2,6 +2,7 @@
 id: ST-54
 state: planned
 scenarios: tests/features/summary.feature
+plan: docs/plans/core/st-54-summary-info.md
 ---
 # ST-54 — Hear the information page of a Pokémon's data
 
@@ -10,6 +11,8 @@ scenarios: tests/features/summary.feature
 As a player, I want to hear the first page of a Pokémon's data, whole or one datum at a time, so that I know what a Pokémon of mine is.
 
 Depends on ST-53.
+
+**Plans:** [core](../plans/core/st-54-summary-info.md)
 
 "Datos" opens the data of a Pokémon in pages, changed with left and right; up
 and down change Pokémon. Every page shows beside it the name, the level, the
