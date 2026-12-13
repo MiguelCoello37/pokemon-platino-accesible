@@ -191,4 +191,46 @@ public enum MessageId
     MoveAccuracy,
     NoPower,
     NoAccuracy,
+
+    /// <summary>Arguments: a page's title, the data beside it and the page's own data.</summary>
+    DataPage,
+
+    /// <summary>Arguments: the species' name.</summary>
+    Species,
+
+    /// <summary>Arguments: the one type.</summary>
+    TypeOne,
+
+    /// <summary>Arguments: the two types.</summary>
+    TypeTwo,
+
+    /// <summary>Arguments: the item held, or the game's word for none.</summary>
+    Item,
+
+    /// <summary>Arguments: the Pokédex number, or the game's word for none.</summary>
+    DexNumber,
+
+    /// <summary>Arguments: the original trainer's name.</summary>
+    OriginalTrainer,
+
+    /// <summary>Arguments: the ID number.</summary>
+    TrainerId,
+
+    /// <summary>Arguments: the experience points.</summary>
+    ExperiencePoints,
+
+    /// <summary>Arguments: the experience left to the next level.</summary>
+    ToNextLevel,
+    Shiny,
+    Pokerus,
+    PokerusCured,
+
+    /// <summary>Arguments: the player's marks.</summary>
+    Markings,
+    MarkCircle,
+    MarkTriangle,
+    MarkSquare,
+    MarkHeart,
+    MarkStar,
+    MarkDiamond,
 }

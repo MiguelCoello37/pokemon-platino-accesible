@@ -1,0 +1,154 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace AccessiblePlatinum.Core;
+
+/// <summary>
+/// How a page of a Pokémon's data is said (ST-54): its title, the data shown beside every page and the page's own,
+/// each as a list, so they can also be gone through one by one. A page no story covers yet has no data.
+/// </summary>
+internal sealed class PokemonDataSentence
+{
+    private const int LastLevel = 100;
+    private const int IdDigits = 0x10000;
+
+    private static readonly MessageId[] Marks =
+    {
+        MessageId.MarkCircle, MessageId.MarkTriangle, MessageId.MarkSquare,
+        MessageId.MarkHeart, MessageId.MarkStar, MessageId.MarkDiamond,
+    };
+
+    private readonly PokemonDataWords _words;
+    private readonly string _language;
+
+    public PokemonDataSentence(PokemonDataWords words, string language)
+    {
+        _words = words;
+        _language = language;
+    }
+
+    /// <summary>The whole page; the title alone when it has no data.</summary>
+    public string Page(PokemonDataView view)
+    {
+        if (_words.Title(view.Page) is not { } title)
+        {
+            return Unreadable;
+        }
+
+        if (view.Page != PokemonDataPage.Information)
+        {
+            return title;
+        }
+
+        return Beside(view.Pokemon) is { } beside && Information(view) is { } own
+            ? Say(MessageId.DataPage, title, Join(beside), Join(own))
+            : Unreadable;
+    }
+
+    /// <summary>The page's data one by one; empty when it has none, and null when they can't be read.</summary>
+    public IReadOnlyList<string>? Data(PokemonDataView view)
+    {
+        if (view.Page != PokemonDataPage.Information)
+        {
+            return new string[0];
+        }
+
+        return Beside(view.Pokemon) is { } beside && Information(view) is { } own ? beside.Concat(own).ToList() : null;
+    }
+
+    private string Unreadable => Say(MessageId.MemoryUnreadable);
+
+    private List<string>? Beside(PokemonDataFields pokemon)
+    {
+        if (pokemon.Nickname is not { } name
+            || PokemonHeading.Parts(name, pokemon.Level, pokemon.Gender, _language) is not { } data
+            || _words.Item(pokemon.Ball) is not { } ball
+            || (pokemon.HeldItem == 0 ? _words.NoItem() : _words.Item(pokemon.HeldItem)) is not { } item)
+        {
+            return null;
+        }
+
+        var beside = data.ToList();
+        if (TeamSentence.Condition(pokemon.Condition) is { } condition)
+        {
+            beside.Add(Say(condition));
+        }
+
+        beside.Add(ball);
+        beside.Add(Say(MessageId.Item, item));
+        if (pokemon.IsShiny)
+        {
+            beside.Add(Say(MessageId.Shiny));
+        }
+
+        if (pokemon.Pokerus != PokerusState.None)
+        {
+            beside.Add(Say(pokemon.Pokerus == PokerusState.Cured ? MessageId.PokerusCured : MessageId.Pokerus));
+        }
+
+        var marks = Marks.Where((_, bit) => (pokemon.Markings & (1 << bit)) != 0).Select(mark => Say(mark)).ToList();
+        if (marks.Count > 0)
+        {
+            beside.Add(Say(MessageId.Markings, Join(marks)));
+        }
+
+        return beside;
+    }
+
+    private List<string>? Information(PokemonDataView view)
+    {
+        var pokemon = view.Pokemon;
+        if (Number(view) is not { } number
+            || pokemon.SpeciesName is not { } speciesName
+            || PokemonHeading.NameOf(speciesName) is not { } species
+            || _words.Type(pokemon.TypeOne) is not { } first
+            || pokemon.TrainerName is not { } trainerName
+            || PokemonHeading.NameOf(trainerName) is not { } trainer)
+        {
+            return null;
+        }
+
+        string type;
+        if (pokemon.TypeTwo == pokemon.TypeOne)
+        {
+            type = Say(MessageId.TypeOne, first);
+        }
+        else if (_words.Type(pokemon.TypeTwo) is { } second)
+        {
+            type = Say(MessageId.TypeTwo, first, second);
+        }
+        else
+        {
+            return null;
+        }
+
+        var toNext = pokemon.Level >= LastLevel ? 0 : pokemon.NextLevelExperience - pokemon.Experience;
+        return new List<string>
+        {
+            number,
+            Say(MessageId.Species, species),
+            type,
+            Say(MessageId.OriginalTrainer, trainer),
+            Say(MessageId.TrainerId, (pokemon.TrainerId % IdDigits).ToString("D5")),
+            Say(MessageId.ExperiencePoints, pokemon.Experience),
+            Say(MessageId.ToNextLevel, toNext),
+        };
+    }
+
+    // As the screen shows it: 3 digits, or the game's word for a species without a number.
+    private string? Number(PokemonDataView view)
+    {
+        var species = view.Pokemon.Species;
+        var number = view.NationalPokedex ? species : _words.SinnohNumber(species);
+        return number switch
+        {
+            null => null,
+            0 => _words.UnknownNumber() is { } unknown ? Say(MessageId.DexNumber, unknown) : null,
+            { } known => Say(MessageId.DexNumber, known.ToString("D3")),
+        };
+    }
+
+    private string Say(MessageId id, params object[] arguments) => Messages.Text(id, _language, arguments);
+
+    private string Join(IEnumerable<string> data) => data.Aggregate((first, second) => Say(MessageId.Joined, first, second));
+}

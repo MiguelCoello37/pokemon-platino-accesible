@@ -74,7 +74,7 @@ Feature: Pokémon data
     When the player closes the data
     Then the last thing the player hears is "Turtwig, nivel 5, macho, 17 de 23 PS, 1 de 2"
     When the player presses L
-    Then the last thing the player hears is "Turtwig, nivel 5, macho, 17 de 23 PS, 1 de 2"
+    Then the last thing the player hears is "Ahora no"
 
   # ST-55: AC 1
   @pending

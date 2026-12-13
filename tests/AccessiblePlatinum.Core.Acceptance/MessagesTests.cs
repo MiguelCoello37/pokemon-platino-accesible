@@ -49,6 +49,30 @@ public sealed class MessagesTests
     public void AnEmptySlotInEnglish() =>
         Assert.That(Messages.Text(MessageId.EmptyMoveSlot, "en"), Is.EqualTo("Empty"));
 
+    // The data screen's messages (ST-54), heard in Spanish by the scenarios.
+    [TestCase(MessageId.DataPage, "5. 9. 7")]
+    [TestCase(MessageId.Species, "species: 5")]
+    [TestCase(MessageId.TypeOne, "type: 5")]
+    [TestCase(MessageId.TypeTwo, "type: 5 and 9")]
+    [TestCase(MessageId.Item, "item: 5")]
+    [TestCase(MessageId.DexNumber, "No. 5")]
+    [TestCase(MessageId.OriginalTrainer, "original trainer: 5")]
+    [TestCase(MessageId.TrainerId, "ID number 5")]
+    [TestCase(MessageId.ExperiencePoints, "experience points 5")]
+    [TestCase(MessageId.ToNextLevel, "to the next level 5")]
+    [TestCase(MessageId.Shiny, "shiny")]
+    [TestCase(MessageId.Pokerus, "Pokérus")]
+    [TestCase(MessageId.PokerusCured, "Pokérus cured")]
+    [TestCase(MessageId.Markings, "markings: 5")]
+    [TestCase(MessageId.MarkCircle, "circle")]
+    [TestCase(MessageId.MarkTriangle, "triangle")]
+    [TestCase(MessageId.MarkSquare, "square")]
+    [TestCase(MessageId.MarkHeart, "heart")]
+    [TestCase(MessageId.MarkStar, "star")]
+    [TestCase(MessageId.MarkDiamond, "diamond")]
+    public void ADataMessageInEnglish(MessageId message, string text) =>
+        Assert.That(Messages.Text(message, "en", 5, 9, 7), Is.EqualTo(text));
+
     // The forget-move screen's messages (ST-62), heard in Spanish by the scenarios.
     [TestCase(MessageId.NewMove, "New: 5")]
     [TestCase(MessageId.MovePp, "5 of 9 PP")]

@@ -26,6 +26,10 @@ public sealed class SpeechSteps
         Assert.That(_speech.Said.Select(s => s.Text), Does.Contain(text));
     }
 
+    [Then("what the player hears includes {string}")]
+    public void ThenWhatThePlayerHearsIncludes(string part) =>
+        Assert.That(_speech.Said.Select(said => said.Text), Has.Some.Contains(part));
+
     [Then("the player doesn't hear {string}")]
     public void ThenThePlayerDoesntHear(string text)
     {

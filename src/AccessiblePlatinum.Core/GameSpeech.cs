@@ -7,6 +7,7 @@ namespace AccessiblePlatinum.Core;
 internal sealed class GameSpeech
 {
     private readonly NewPresses _presses;
+    private readonly PokemonDataSpeech _pokemonData;
     private readonly TeamSpeech _team;
     private readonly StartMenuSpeech _startMenu;
     private readonly MovesMenuSpeech _movesMenu;
@@ -38,6 +39,8 @@ internal sealed class GameSpeech
         _forgetMove = new ForgetMoveSpeech(memory, addresses, new ForgetMoveSentence(moveWords, forgetMoveWords, language),
             forgetMoveWords, moveWords, speech, language);
         _actionsMenu = new ActionsMenuSpeech(memory, addresses, new ActionWords(words, version.Rom.BattleTexts), speech, language);
+        var pokemonDataWords = new PokemonDataWords(rom, words, version.Rom.PokemonDataTexts, version.Rom.ItemTexts, version.Rom.TypeNamesBank);
+        _pokemonData = new PokemonDataSpeech(memory, addresses, new PokemonDataSentence(pokemonDataWords, language), speech, language);
         var itemWords = new ItemWords(words, version.Rom.ItemTexts);
         _bag = new BagSpeech(memory, addresses, itemWords, speech, language);
         _shop = new ShopSpeech(memory, addresses, new ShopSentence(new ItemPrices(rom, version.Rom.ItemDataFile), language), itemWords, speech, language);
@@ -76,8 +79,10 @@ internal sealed class GameSpeech
 
         var pressed = _presses.AfterFrame();
         var meaning = _battlePresses.AfterFrame(pressed);
+        // Before the team screen: it comes back once the data are gone, so stopping them never cuts its entry (plan core/st-54, section 2).
+        var spoken = _pokemonData.AfterFrame();
         // Before the start menu: closing the team screen never cuts the option that follows (plan core/st-52, D3).
-        var spoken = _team.AfterFrame(pressed);
+        spoken &= _team.AfterFrame(pressed);
         spoken &= _startMenu.AfterFrame();
         spoken &= _movesMenu.AfterFrame();
         spoken &= _forgetMove.AfterFrame();
@@ -102,7 +107,7 @@ internal sealed class GameSpeech
     }
 
     /// <summary>
-    /// Says again what is on screen: with the team screen, its selected entry or menu option, or over a message of the screen its page (ST-52, ST-53); with the start menu, its option alone,
+    /// Says again what is on screen: with a Pokémon's data, the whole page (ST-54); with the team screen, its selected entry or menu option, or over a message of the screen its page (ST-52, ST-53); with the start menu, its option alone,
     /// interrupting, even over a page left under it (plan core/st-17, D3); otherwise
     /// the page, interrupting, then the selected option and the prompt; with the Bag's list, the description of
     /// its selected entry, interrupting (ST-27); with a shop's list of items on sale, the
@@ -111,6 +116,11 @@ internal sealed class GameSpeech
     /// </summary>
     public bool Repeat()
     {
+        if (_pokemonData.OnScreen)
+        {
+            return _pokemonData.Repeat();
+        }
+
         if (_team.OnScreen)
         {
             return _team.Repeat();
@@ -146,10 +156,18 @@ internal sealed class GameSpeech
     public bool Money() => _shop.Money();
 
     /// <summary>
-    /// J, K or L: on a sheet of the forget-move screen, a datum of the move (ST-62); otherwise selects a place of the
+    /// J, K or L: with a Pokémon's data on screen, a datum of the page (ST-54); on a sheet of the forget-move screen, a datum of the move (ST-62); otherwise selects a place of the
     /// map and says it. T never says either (ST-19, criterion 6).
     /// </summary>
-    public bool Place(Direction direction) => _forgetMove.OnSheet ? _forgetMove.Press(direction) : _places.Press(direction);
+    public bool Place(Direction direction)
+    {
+        if (_pokemonData.OnScreen)
+        {
+            return _pokemonData.Press(direction);
+        }
+
+        return _forgetMove.OnSheet ? _forgetMove.Press(direction) : _places.Press(direction);
+    }
 
     /// <summary>Says the way to the selected place with G (ST-43).</summary>
     public bool Way() => _places.PressWay();

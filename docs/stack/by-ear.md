@@ -193,3 +193,15 @@ Since ST-62 the [forget-move screen](../glossary/forget-move-screen.md) of a bat
 5. Forgetting a move: what was being spoken of the screen stops.
 
 The end-to-end suite has no scenario for it: it presses no keys.
+
+## Pokémon data
+
+Since ST-54 the information page of a Pokémon's data is heard whole, and one datum at a time with J, K and L. From the launcher, with NVDA, and the save state in slot 1 (F1), on a Pokémon's information page. BizHawk's default keys for the game: the arrows, and Z for B:
+
+1. The page: its title, the name, level, gender, ball and item, and then the number, species, types, trainer, ID and experience.
+2. T: the whole page again. L, L, K and J: one datum at a time, going round.
+3. Right: the next page's title alone. Left: the information page again.
+4. Down: the same page of the next Pokémon.
+5. Z: what was being spoken stops and the team screen's selected Pokémon is heard. T, J, K and L say nothing of the data.
+
+The end-to-end suite has no scenario for it: it presses no keys.

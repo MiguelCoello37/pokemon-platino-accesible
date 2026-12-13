@@ -112,13 +112,13 @@ By ear, criterion 8: the save state in slot 1, which opens on a Pokémon's infor
 
 ## 6. Steps
 
-- [ ] 1 — `PokemonDataGame`, the fake words and the steps; `@pending` off the ST-54 scenarios; red because
+- [x] 1 — `PokemonDataGame`, the fake words and the steps; `@pending` off the ST-54 scenarios; red because
   nothing is said.
-- [ ] 2 — `PokemonDataScreen` and the view.
-- [ ] 3 — The ROM table, `PokemonDataWords` and the item's name.
-- [ ] 4 — The messages and `PokemonDataSentence`, with `PokemonHeading`'s parts apart.
-- [ ] 5 — `PokemonDataSpeech`, T and J, K and L in `GameSpeech`; the NUnit tests.
-- [ ] 6 — A "Pokémon data" section of checks in the stack docs; on Windows, build the launcher and the
+- [x] 2 — `PokemonDataScreen` and the view.
+- [x] 3 — The ROM table, `PokemonDataWords` and the item's name.
+- [x] 4 — The messages and `PokemonDataSentence`, with `PokemonHeading`'s parts apart.
+- [x] 5 — `PokemonDataSpeech`, T and J, K and L in `GameSpeech`; the NUnit tests.
+- [x] 6 — A "Pokémon data" section of checks in the stack docs; on Windows, build the launcher and the
   end-to-end suite, copy the new files to the user's install, and check by ear.
 
 They fit the 2 days.
@@ -136,6 +136,12 @@ They fit the 2 days.
   fall through to the places of the map.
 
 ## 9. Implementation
+
+- `PokemonDataTexts` and `ItemTexts.NamesBank` joined the ROM table; `TeamSentence.Condition` is shared.
+- The closing scenario ended expecting the team entry after L; off the map L says "Ahora no", as on every such
+  screen, so the scenario now hears that (asked of the user, 2026-12-13).
+- `@pending` comes off at close, not in step 1.
+- By ear (criterion 8): pending the user.
 
 ## 10. Review
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 
 namespace AccessiblePlatinum.Core;
@@ -9,7 +10,11 @@ namespace AccessiblePlatinum.Core;
 internal static class PokemonHeading
 {
     /// <summary>The three together; null when the name says nothing.</summary>
-    public static string? Of(ushort[] name, int level, PokemonGender gender, string language)
+    public static string? Of(ushort[] name, int level, PokemonGender gender, string language) =>
+        Parts(name, level, gender, language)?.Aggregate((first, second) => Messages.Text(MessageId.Joined, language, first, second));
+
+    /// <summary>Each of the three apart, the gender only when it is shown; null when the name says nothing.</summary>
+    public static IReadOnlyList<string>? Parts(ushort[] name, int level, PokemonGender gender, string language)
     {
         // With no gender of its own the game shows the one in the name, as with a Nidoran without a nickname (plan core/st-24, D2).
         if (gender == PokemonGender.None && name.Length > 0 && name[name.Length - 1] is CharCodes.Male or CharCodes.Female)
@@ -23,10 +28,13 @@ internal static class PokemonHeading
             return null;
         }
 
-        var heading = Messages.Text(MessageId.Joined, language, spoken, Messages.Text(MessageId.Level, language, level));
-        return gender == PokemonGender.None
-            ? heading
-            : Messages.Text(MessageId.Joined, language, heading, Messages.Text(gender == PokemonGender.Male ? MessageId.Male : MessageId.Female, language));
+        var parts = new List<string> { spoken, Messages.Text(MessageId.Level, language, level) };
+        if (gender != PokemonGender.None)
+        {
+            parts.Add(Messages.Text(gender == PokemonGender.Male ? MessageId.Male : MessageId.Female, language));
+        }
+
+        return parts;
     }
 
     /// <summary>The name as the game shows it, gender symbol and all; null when it says nothing.</summary>

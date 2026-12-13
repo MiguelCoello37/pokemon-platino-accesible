@@ -1,0 +1,116 @@
+using System.Linq;
+
+namespace AccessiblePlatinum.Core;
+
+/// <summary>What the screen of a Pokémon's data shows: the page and whose it is.</summary>
+internal sealed class PokemonDataView
+{
+    public PokemonDataView(PokemonDataPage page, int shown, bool closing, bool nationalPokedex, PokemonDataFields pokemon)
+    {
+        Page = page;
+        Shown = shown;
+        Closing = closing;
+        NationalPokedex = nationalPokedex;
+        Pokemon = pokemon;
+    }
+
+    public PokemonDataPage Page { get; }
+
+    /// <summary>The Pokémon shown, by its place in the team from 0.</summary>
+    public int Shown { get; }
+
+    /// <summary>The data are fading out.</summary>
+    public bool Closing { get; }
+
+    public bool NationalPokedex { get; }
+
+    public PokemonDataFields Pokemon { get; }
+
+    public bool SameSubject(PokemonDataView other) => Page == other.Page && Shown == other.Shown;
+
+    /// <summary>Whether both read the same of the game: the same page of the same Pokémon, with the same fields.</summary>
+    public bool SameReading(PokemonDataView other) =>
+        SameSubject(other) && NationalPokedex == other.NationalPokedex && Pokemon.SameReading(other.Pokemon);
+}
+
+/// <summary>The pages of the data, numbered as the game numbers them.</summary>
+internal enum PokemonDataPage
+{
+    Information = 0,
+    TrainerNotes = 1,
+    Stats = 2,
+    Moves = 3,
+    Condition = 4,
+    ContestMoves = 5,
+    Ribbons = 6,
+    Leaving = 7,
+}
+
+internal enum PokerusState
+{
+    None = 0,
+    Infected = 1,
+    Cured = 2,
+}
+
+/// <summary>What the data hold of a Pokémon.</summary>
+internal sealed class PokemonDataFields
+{
+    private readonly byte[] _read;
+
+    public PokemonDataFields(byte[] read, ushort[]? speciesName, ushort[]? nickname, ushort[]? trainerName)
+    {
+        _read = read;
+        SpeciesName = speciesName;
+        Nickname = nickname;
+        TrainerName = trainerName;
+    }
+
+    /// <summary>The names, in the game's characters; null when they can't be read.</summary>
+    public ushort[]? SpeciesName { get; }
+
+    public ushort[]? Nickname { get; }
+
+    public ushort[]? TrainerName { get; }
+
+    public int Species { get; init; }
+
+    /// <summary>0 for none.</summary>
+    public int HeldItem { get; init; }
+
+    public int TypeOne { get; init; }
+
+    /// <summary>The same as the first for a Pokémon with one type.</summary>
+    public int TypeTwo { get; init; }
+
+    public int Level { get; init; }
+
+    public PokemonGender Gender { get; init; }
+
+    /// <summary>The ball, as its item number.</summary>
+    public int Ball { get; init; }
+
+    public uint TrainerId { get; init; }
+
+    public uint Experience { get; init; }
+
+    public uint LevelExperience { get; init; }
+
+    public uint NextLevelExperience { get; init; }
+
+    /// <summary>A bit per mark of the player's: circle, triangle, square, heart, star, diamond.</summary>
+    public int Markings { get; init; }
+
+    public TeamCondition Condition { get; init; }
+
+    public bool IsShiny { get; init; }
+
+    public PokerusState Pokerus { get; init; }
+
+    public bool SameReading(PokemonDataFields other) =>
+        _read.SequenceEqual(other._read)
+        && Same(SpeciesName, other.SpeciesName) && Same(Nickname, other.Nickname) && Same(TrainerName, other.TrainerName);
+
+    private static bool Same(ushort[]? first, ushort[]? second) =>
+        first is null || second is null ? first == second : first.SequenceEqual(second);
+}

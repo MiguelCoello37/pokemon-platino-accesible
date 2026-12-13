@@ -1,0 +1,51 @@
+namespace AccessiblePlatinum.Core;
+
+/// <summary>Where the words of a Pokémon's data are in a ROM version: its bank of the texts file and the file of Sinnoh's numbers.</summary>
+public sealed class PokemonDataTexts
+{
+    public PokemonDataTexts(int bank, int informationTitle, int notesTitle, int statsTitle, int conditionTitle, int movesTitle,
+        int contestMovesTitle, int ribbonsTitle, int leaveEntry, int noItemEntry, int unknownNumberEntry, int sinnohNumbersFile)
+    {
+        Bank = bank;
+        InformationTitle = informationTitle;
+        NotesTitle = notesTitle;
+        StatsTitle = statsTitle;
+        ConditionTitle = conditionTitle;
+        MovesTitle = movesTitle;
+        ContestMovesTitle = contestMovesTitle;
+        RibbonsTitle = ribbonsTitle;
+        LeaveEntry = leaveEntry;
+        NoItemEntry = noItemEntry;
+        UnknownNumberEntry = unknownNumberEntry;
+        SinnohNumbersFile = sinnohNumbersFile;
+    }
+
+    /// <summary>The data screen's own bank.</summary>
+    public int Bank { get; }
+
+    public int InformationTitle { get; }
+
+    public int NotesTitle { get; }
+
+    public int StatsTitle { get; }
+
+    public int ConditionTitle { get; }
+
+    public int MovesTitle { get; }
+
+    public int ContestMovesTitle { get; }
+
+    public int RibbonsTitle { get; }
+
+    /// <summary>The word of the page that leaves.</summary>
+    public int LeaveEntry { get; }
+
+    /// <summary>What the screen shows with no item held.</summary>
+    public int NoItemEntry { get; }
+
+    /// <summary>What the screen shows for a species without a Pokédex number.</summary>
+    public int UnknownNumberEntry { get; }
+
+    /// <summary>The file of Sinnoh's Pokédex numbers, `poketool/pl_pokezukan.narc`: its first member, 2 bytes per species.</summary>
+    public int SinnohNumbersFile { get; }
+}

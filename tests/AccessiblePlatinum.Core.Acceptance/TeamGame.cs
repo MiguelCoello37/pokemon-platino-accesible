@@ -86,6 +86,8 @@ public sealed class TeamGame
     public void Add(string name, int level, string gender, int hp, int maximumHp) =>
         _members.Add(new Member(name, level, GenderNumber(gender), hp, maximumHp));
 
+    public int Count => _members.Count;
+
     public Member this[int slot] => _members[slot];
 
     public void Poison(int slot) => _members[slot].Status = Poisoned;

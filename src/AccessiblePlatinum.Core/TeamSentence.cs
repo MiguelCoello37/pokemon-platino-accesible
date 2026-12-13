@@ -68,7 +68,7 @@ internal sealed class TeamSentence
 
     private string Join(string first, string second) => Messages.Text(MessageId.Joined, _language, first, second);
 
-    private static MessageId? Condition(TeamCondition condition) => condition switch
+    public static MessageId? Condition(TeamCondition condition) => condition switch
     {
         TeamCondition.Paralyzed => MessageId.Paralyzed,
         TeamCondition.Frozen => MessageId.Frozen,

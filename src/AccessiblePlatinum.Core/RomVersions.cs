@@ -35,7 +35,7 @@ public static class RomVersions
                 new BattleTexts(bank: 368, fight: 924, bag: 925, pokemon: 926, run: 927, actionsGoBack: 928, movesGoBack: 929, ball: 931, bait: 932, mud: 933),
                 // The Bag's texts were traced the same way on 2026-12-08: bank 391 holds the descriptions, by item;
                 // bank 7, entry 94, is what the Bag shows for the entry that closes it (plan core/st-27, section 1).
-                new ItemTexts(descriptionsBank: 391, bagBank: 7, closeBagEntry: 94),
+                new ItemTexts(descriptionsBank: 391, bagBank: 7, closeBagEntry: 94, namesBank: 392),
                 // Found in the user's ROM on 2026-12-10 (plan core/st-43, section 1).
                 landDataFile: 321,
                 // Found in the user's ROM on 2026-12-11 (docs/implementation/shop-menu.md).
@@ -44,7 +44,11 @@ public static class RomVersions
                 teamTexts: new TeamTexts(bank: 453, leaveEntry: 1),
                 // The moves' descriptions and the forget-move screen's words (docs/implementation/forget-move-screen.md).
                 moveDescriptionsBank: 646,
-                forgetMoveTexts: new ForgetMoveTexts(bank: 3, physical: 54, status: 55, special: 56, confirm: 58, confirmNew: 59, hmWarning: 60))),
+                forgetMoveTexts: new ForgetMoveTexts(bank: 3, physical: 54, status: 55, special: 56, confirm: 58, confirmNew: 59, hmWarning: 60),
+                // The data screen's words and Sinnoh's Pokédex numbers (docs/implementation/pokemon-data-screen.md); the titles
+                // of the pages and the words of the unknown number and of no item are entries of its bank.
+                new PokemonDataTexts(bank: 455, informationTitle: 7, notesTitle: 23, statsTitle: 109, conditionTitle: 126, movesTitle: 128,
+                    contestMovesTitle: 157, ribbonsTitle: 179, leaveEntry: 162, noItemEntry: 6, unknownNumberEntry: 22, sinnohNumbersFile: 387))),
     };
 
     /// <summary>The supported version with this game code and revision; null when there is none.</summary>
