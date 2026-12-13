@@ -43,7 +43,6 @@ internal static class PokemonDataScreen
     private const int GenderAndBallOffset = 0x13;
     private const int TrainerIdOffset = 0x14;
     private const int ExperienceOffset = 0x18;
-    private const int LevelExperienceOffset = 0x1C;
     private const int NextLevelExperienceOffset = 0x20;
     private const int MarkingsOffset = 0x4C;
     private const int StatusOffset = 0x50;
@@ -110,7 +109,6 @@ internal static class PokemonDataScreen
             Ball = genderAndBall >> BallShift,
             TrainerId = LittleEndian.UInt32(fields, TrainerIdOffset),
             Experience = experience,
-            LevelExperience = LittleEndian.UInt32(fields, LevelExperienceOffset),
             NextLevelExperience = LittleEndian.UInt32(fields, NextLevelExperienceOffset),
             Markings = fields[MarkingsOffset],
             Condition = Enum.IsDefined(typeof(TeamCondition), condition) ? (TeamCondition)condition : TeamCondition.None,

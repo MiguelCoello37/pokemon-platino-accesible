@@ -86,8 +86,9 @@ each in Spanish and English. The level, gender and status conditions exist.
 
 - **Markings, shiny, Pokérus, egg and a national Pokédex weren't traced**, only read from the decompilation: the
   save had none. A wrong bit shows as a mark that isn't on screen.
-- **A change of Pokémon is half written for a frame** (D1). A slower console frame could show a third step; then
-  the sentence is said twice, the second interrupting.
+- **A change of Pokémon is half written for a frame** (D1). If a slower console frame left it half written for
+  two, the old level and experience would be said and kept until the page or the Pokémon changed. Never seen;
+  accepted by the user (2026-12-13).
 - **The team screen's data address is reused** by this screen: the back pointer is what tells them apart.
 - **With the national Pokédex the number past 999** doesn't exist in Platinum, so 3 digits hold.
 
@@ -118,7 +119,7 @@ By ear, criterion 8: the save state in slot 1, which opens on a Pokémon's infor
 - [x] 3 — The ROM table, `PokemonDataWords` and the item's name.
 - [x] 4 — The messages and `PokemonDataSentence`, with `PokemonHeading`'s parts apart.
 - [x] 5 — `PokemonDataSpeech`, T and J, K and L in `GameSpeech`; the NUnit tests.
-- [x] 6 — A "Pokémon data" section of checks in the stack docs; on Windows, build the launcher and the
+- [ ] 6 — A "Pokémon data" section of checks in the stack docs; on Windows, build the launcher and the
   end-to-end suite, copy the new files to the user's install, and check by ear.
 
 They fit the 2 days.
@@ -144,6 +145,25 @@ They fit the 2 days.
 - By ear (criterion 8): pending the user.
 
 ## 10. Review
+
+| Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|
+| generic-spec | judgement | `PokemonDataSpeech.cs` | A change of Pokémon half written for two frames is said and never corrected. | Not fixed: accepted by the user as a risk (§4). |
+| generic-standards | hard | `PokemonDataSentence.cs` | `Number` took the whole view for two values (solid, I). | Fixed. |
+| generic-standards | hard | `PokemonDataWords.cs` | Took `ItemTexts` for one bank (solid, I). | Fixed: `ItemWords.Name`. |
+| generic-standards | judgement | `PokemonDataSpeech.cs` | J, K and L built the data twice. | Fixed. |
+| generic-standards | judgement | `PokemonDataScreen.cs` | The level's experience was read and never used. | Fixed: removed. |
+| generic-standards | judgement | `PokemonDataGame.cs` | `Species` named the size of a table. | Fixed. |
+| generic-standards | judgement | `PokemonDataSentence.cs` | A later page edits both checks of the information page. | Kept: the next page story splits them with a second case to shape it. |
+| generic-standards | judgement | `PokemonDataScreen.cs` | Offsets are in the reader, not the address table. | Kept: named and cited, as `TeamScreen` does. |
+| generic-standards | judgement | `PokemonDataScreen.cs` | An unreadable screen says nothing. | Kept: §2, as every screen reader. |
+| generic-standards | judgement | `PokemonDataTests.cs` | Audible behaviour pinned in NUnit. | Kept: §5, edge cases beside the scenarios. |
+| generic-standards | judgement | `PokemonDataSentence.cs` | `Join` repeats other sentences' join. | Kept: one line, as its siblings. |
+| generic-standards | judgement | `PokemonDataSentence.cs` | Inconsistent experience would give a huge number left. | Kept: only in the accepted case of §4. |
+| generic-spec | judgement | plan §6 | Step 6 was ticked with the check by ear pending. | Fixed. |
+| standards-core | judgement | `PokemonDataSentence.cs` | `IdDigits` named a range, not digits. | Fixed: `ShownIdRange`. |
+
+The project review found nothing else.
 
 ## 11. Retro
 

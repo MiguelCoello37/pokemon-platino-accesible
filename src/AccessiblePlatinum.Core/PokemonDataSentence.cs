@@ -10,7 +10,7 @@ namespace AccessiblePlatinum.Core;
 internal sealed class PokemonDataSentence
 {
     private const int LastLevel = 100;
-    private const int IdDigits = 0x10000;
+    private const int ShownIdRange = 0x10000;
 
     private static readonly MessageId[] Marks =
     {
@@ -98,7 +98,7 @@ internal sealed class PokemonDataSentence
     private List<string>? Information(PokemonDataView view)
     {
         var pokemon = view.Pokemon;
-        if (Number(view) is not { } number
+        if (Number(pokemon.Species, view.NationalPokedex) is not { } number
             || pokemon.SpeciesName is not { } speciesName
             || PokemonHeading.NameOf(speciesName) is not { } species
             || _words.Type(pokemon.TypeOne) is not { } first
@@ -129,17 +129,16 @@ internal sealed class PokemonDataSentence
             Say(MessageId.Species, species),
             type,
             Say(MessageId.OriginalTrainer, trainer),
-            Say(MessageId.TrainerId, (pokemon.TrainerId % IdDigits).ToString("D5")),
+            Say(MessageId.TrainerId, (pokemon.TrainerId % ShownIdRange).ToString("D5")),
             Say(MessageId.ExperiencePoints, pokemon.Experience),
             Say(MessageId.ToNextLevel, toNext),
         };
     }
 
     // As the screen shows it: 3 digits, or the game's word for a species without a number.
-    private string? Number(PokemonDataView view)
+    private string? Number(int species, bool nationalPokedex)
     {
-        var species = view.Pokemon.Species;
-        var number = view.NationalPokedex ? species : _words.SinnohNumber(species);
+        var number = nationalPokedex ? species : _words.SinnohNumber(species);
         return number switch
         {
             null => null,

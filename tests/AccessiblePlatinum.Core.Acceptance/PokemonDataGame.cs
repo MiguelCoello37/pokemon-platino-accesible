@@ -30,7 +30,7 @@ public sealed class PokemonDataGame
     private const int ItemNamesBank = 392;
     private const int TypeNamesBank = 624;
     private const int SinnohNumbersFile = 387;
-    private const int Species = 500;
+    private const int SpeciesCount = 500;
 
     private readonly FakeMemory _memory;
     private readonly FakeRom _rom;
@@ -150,7 +150,7 @@ public sealed class PokemonDataGame
         _rom.AddText(TextsFile, TypeNamesBank, 2, "volador");
         _rom.AddText(TextsFile, TypeNamesBank, 12, "planta");
 
-        var numbers = new byte[Species * 2];
+        var numbers = new byte[SpeciesCount * 2];
         foreach (var (species, number) in SinnohNumbers)
         {
             numbers[species * 2] = (byte)(number & 0xFF);

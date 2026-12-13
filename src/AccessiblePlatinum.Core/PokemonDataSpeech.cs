@@ -62,14 +62,18 @@ internal sealed class PokemonDataSpeech
     /// <summary>J, K or L: says a datum of the page, interrupting; nothing on a page without data. False when it couldn't be spoken.</summary>
     public bool Press(Direction direction)
     {
-        if (_said is null || _sentence.Data(_said) is { Count: 0 })
+        if (_said is null)
         {
             return true;
         }
 
-        var words = _sentence.Data(_said) is { } data
-            ? _data.Move(direction, data)
-            : Messages.Text(MessageId.MemoryUnreadable, _language);
+        var data = _sentence.Data(_said);
+        if (data is { Count: 0 })
+        {
+            return true;
+        }
+
+        var words = data is null ? Messages.Text(MessageId.MemoryUnreadable, _language) : _data.Move(direction, data);
         return _speech.Speak(words, interrupt: true);
     }
 }

@@ -94,8 +94,6 @@ internal sealed class PokemonDataFields
 
     public uint Experience { get; init; }
 
-    public uint LevelExperience { get; init; }
-
     public uint NextLevelExperience { get; init; }
 
     /// <summary>A bit per mark of the player's: circle, triangle, square, heart, star, diamond.</summary>

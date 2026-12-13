@@ -9,10 +9,10 @@ internal sealed class PokemonDataWords
     private readonly IRom _rom;
     private readonly RomWords _words;
     private readonly PokemonDataTexts _texts;
-    private readonly ItemTexts _items;
+    private readonly ItemWords _items;
     private readonly int _typeNamesBank;
 
-    public PokemonDataWords(IRom rom, RomWords words, PokemonDataTexts texts, ItemTexts items, int typeNamesBank)
+    public PokemonDataWords(IRom rom, RomWords words, PokemonDataTexts texts, ItemWords items, int typeNamesBank)
     {
         _rom = rom;
         _words = words;
@@ -37,7 +37,7 @@ internal sealed class PokemonDataWords
 
     public string? UnknownNumber() => _words.Text(_texts.Bank, _texts.UnknownNumberEntry);
 
-    public string? Item(int item) => _words.Text(_items.NamesBank, item);
+    public string? Item(int item) => _items.Name(item);
 
     public string? Type(int type) => _words.Text(_typeNamesBank, type);
 

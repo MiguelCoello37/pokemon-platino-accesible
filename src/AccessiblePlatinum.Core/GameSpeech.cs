@@ -39,9 +39,9 @@ internal sealed class GameSpeech
         _forgetMove = new ForgetMoveSpeech(memory, addresses, new ForgetMoveSentence(moveWords, forgetMoveWords, language),
             forgetMoveWords, moveWords, speech, language);
         _actionsMenu = new ActionsMenuSpeech(memory, addresses, new ActionWords(words, version.Rom.BattleTexts), speech, language);
-        var pokemonDataWords = new PokemonDataWords(rom, words, version.Rom.PokemonDataTexts, version.Rom.ItemTexts, version.Rom.TypeNamesBank);
-        _pokemonData = new PokemonDataSpeech(memory, addresses, new PokemonDataSentence(pokemonDataWords, language), speech, language);
         var itemWords = new ItemWords(words, version.Rom.ItemTexts);
+        var pokemonDataWords = new PokemonDataWords(rom, words, version.Rom.PokemonDataTexts, itemWords, version.Rom.TypeNamesBank);
+        _pokemonData = new PokemonDataSpeech(memory, addresses, new PokemonDataSentence(pokemonDataWords, language), speech, language);
         _bag = new BagSpeech(memory, addresses, itemWords, speech, language);
         _shop = new ShopSpeech(memory, addresses, new ShopSentence(new ItemPrices(rom, version.Rom.ItemDataFile), language), itemWords, speech, language);
         _clerkMenu = new ListSpeech(() => ShopScreen.Find(memory, addresses)?.ClerkMenu, speech, language);
