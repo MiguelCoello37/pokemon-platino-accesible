@@ -1,7 +1,6 @@
 ---
 id: ST-55
-state: ready
-holder: tech-lead
+state: planned
 scenarios: tests/features/summary.feature
 plan: docs/plans/core/st-55-summary-memo.md
 ---
