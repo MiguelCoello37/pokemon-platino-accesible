@@ -1,6 +1,6 @@
 ---
 id: ST-67
-state: pending
+state: ready
 scenarios: tests/features/summary.feature
 ---
 # ST-67 — Hear when and where a Pokémon was met
