@@ -1,6 +1,7 @@
 ---
 id: ST-55
 state: ready
+holder: tech-lead
 scenarios: tests/features/summary.feature
 ---
 # ST-55 — Hear the trainer's notes of a Pokémon
