@@ -48,7 +48,8 @@ public static class RomVersions
                 // The data screen's words and Sinnoh's Pokédex numbers (docs/implementation/pokemon-data-screen.md); the titles
                 // of the pages and the words of the unknown number and of no item are entries of its bank.
                 new PokemonDataTexts(bank: 455, informationTitle: 7, notesTitle: 23, statsTitle: 109, conditionTitle: 126, movesTitle: 128,
-                    contestMovesTitle: 157, ribbonsTitle: 179, leaveEntry: 162, noItemEntry: 6, unknownNumberEntry: 22, sinnohNumbersFile: 387))),
+                    contestMovesTitle: 157, ribbonsTitle: 179, leaveEntry: 162, noItemEntry: 6, unknownNumberEntry: 22, sinnohNumbersFile: 387,
+                    natureFirstEntry: 24, flavourFirstEntry: 0x41, noFlavourEntry: 0x46, characteristicFirstEntry: 0x47))),
     };
 
     /// <summary>The supported version with this game code and revision; null when there is none.</summary>

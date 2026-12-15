@@ -7,6 +7,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 public sealed class PokemonDataTests
 {
     private const string Unreadable = "No puedo leer la memoria del juego";
+    private const byte NotesPage = 1;
     private const byte MovesPage = 3;
     private const byte LeavingPage = 7;
 
@@ -151,6 +152,89 @@ public sealed class PokemonDataTests
         Assert.That(Last, Is.EqualTo(Unreadable));
         _tool.Press(Shortcut.NextPlace, held: false);
         Assert.That(Last, Is.EqualTo(Unreadable));
+    }
+
+    [Test]
+    public void APokemonOfASpecialEggHasNoFavouriteFlavour()
+    {
+        _data[0].Fateful = true;
+        _data[0].EggPlace = 5;
+
+        _data.Open(0);
+        _data.ChangePage(Pad.Right, NotesPage);
+
+        Assert.That(Last, Does.EndWith("Naturaleza alegre. Le gusta correr."));
+    }
+
+    [Test]
+    public void AFatefulPokemonThatWasNotAnEggStillHasIt()
+    {
+        _data[0].Fateful = true;
+
+        _data.Open(0);
+        _data.ChangePage(Pad.Right, NotesPage);
+
+        Assert.That(Last, Does.EndWith("Le gustan los dulces."));
+    }
+
+    [Test]
+    public void APokemonWithoutAFavouriteFlavourSaysSo()
+    {
+        _data[0].Flavour = PokemonDataGame.NoFlavour;
+
+        _data.Open(0);
+        _data.ChangePage(Pad.Right, NotesPage);
+
+        Assert.That(Last, Does.EndWith("Le gusta correr. No tiene gustos."));
+    }
+
+    [Test]
+    public void AnEggsNotesAreHeardAsTheirTitleAlone()
+    {
+        _data[0].IsEgg = true;
+        _data.Open(0);
+
+        _data.ChangePage(Pad.Right, NotesPage);
+
+        Assert.That(Last, Is.EqualTo("Notas del entrenador"));
+        var heard = _speech.Said.Count;
+        _tool.Press(Shortcut.NextPlace, held: false);
+        Assert.That(_speech.Said, Has.Count.EqualTo(heard));
+    }
+
+    [Test]
+    public void ANatureThatDoesNotExistHasNoSentence()
+    {
+        _data.Tamper = (memory, _, application) => memory.Write(application + 0x283, 30);
+        _data.Open(0);
+
+        _data.ChangePage(Pad.Right, NotesPage);
+
+        Assert.That(Last, Does.EndWith(". Le gusta correr. Le gustan los dulces."));
+        Assert.That(Last, Does.Not.Contain("Naturaleza"));
+    }
+
+    [Test]
+    public void NotesWhoseDataDoNotAddUpAreNotGuessed()
+    {
+        _data[0].CorruptBlocks = true;
+        _data.Open(0);
+
+        _data.ChangePage(Pad.Right, NotesPage);
+
+        Assert.That(Last, Is.EqualTo(Unreadable));
+        _tool.Press(Shortcut.NextPlace, held: false);
+        Assert.That(Last, Is.EqualTo(Unreadable));
+    }
+
+    [Test]
+    public void OtherPagesDoNotNeedThePokemonsBlocks()
+    {
+        _data[0].CorruptBlocks = true;
+
+        _data.Open(0);
+
+        Assert.That(Last, Does.StartWith("Info. Turtwig"));
     }
 
     private string Last => _speech.Said.Last().Text;

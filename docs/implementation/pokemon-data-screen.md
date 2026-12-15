@@ -36,13 +36,37 @@ so the address alone doesn't.
 | 0x264 | Original trainer's ID; the screen shows its low 2 bytes, 5 digits. |
 | 0x268, 0x26C, 0x270 | Experience: now, of this level, of the next (4 bytes each). |
 | 0x274 to 0x282 | HP, maximum HP, Attack, Defense, Sp. Atk, Sp. Def, Speed (2 bytes each); 0x282 the ability. |
+| 0x283 | Nature, 0 to 24 (the personality mod 25). |
 | 0x284 | Four moves (2 bytes each); 0x28C their PP, 0x290 maximum PP. |
+| 0x29B | Favourite flavour: 0 spicy, 1 dry, 2 sweet, 3 bitter, 4 sour, 5 none (traced: a nature 7 gave 4). |
 | 0x29C | Markings: a bit each for circle, triangle, square, heart, star, diamond. |
 | 0x2A0 | Bits 0 to 27 the status icon (as the team screen's; 0 is Pokérus), 28 egg, 29 shiny, 30 and 31 Pokérus (1 infected, 2 cured). |
 | 0x6A4 | The page (a byte): 0 information, 1 trainer's notes, 2 stats, 3 moves, 4 condition, 5 contest moves, 6 ribbons, 7 leaving. |
 
 The fields up to 0x282 and the moves matched what the screen showed for two Pokémon. Markings, shiny, Pokérus
 and egg weren't set in the trace: from the decompilation's layout.
+
+## The Pokémon's own data (ST-55)
+
+Traced on 2026-12-15, in the Spanish Platinum, from the copy of the save state in slot 1 on the trainer's notes page.
+
+- The arguments' first field (+0x00) points to the `Party`: two 4-byte numbers (6 and the count, 5 in the trace)
+  and then the Pokémon, **0xEC bytes each** (`Party` + 8 + 0xEC × slot). The screen's Pokémon is the one the
+  arguments name at +0x14.
+- The first 8 + 128 bytes of each Pokémon (`BoxPokemon`) are **encrypted in memory**: personality (4), flags
+  (2), checksum (2) at +6, and four blocks of 32 bytes. Decrypting: each 16-bit word of the 128 bytes is xored
+  with the high half of the next value of `seed × 0x41C64E6D + 0x6073` (32 bits), starting from the checksum as
+  seed; the blocks come shuffled, in the order number `((personality >> 13) & 31) mod 24` of the usual table
+  (ABCD, ABDC, ACBD, ACDB, ADBC, ADCB, BACD, … DCBA). The sum of the 64 decrypted 16-bit words equals the
+  checksum: it held for the five Pokémon of the trace and tells a wrong read.
+- Block B, at 0x10: the six IVs, 5 bits each from bit 0 (HP, Attack, Defense, Speed, Special Attack, Special
+  Defense), then bit 30 egg and 31 nickname. At 0x18 bit 0: fateful encounter. At 0x1C and 0x1E: egg place and
+  met place (Platinum).
+- The trace's first Pokémon (Grotle, personality 0x277A5AE2, IVs 7, 29, 10, 4, 14, 17) gives the nature 7 and the
+  flavour 4 the screen showed, and, by the game's rule, the characteristic of Attack, remainder 4. Its 136 bytes
+  are the test vector of `PartyPokemonBlocksTests`.
+- The text of each sentence is in bank 455: nature `24 + nature`; flavour `0x41` + flavour, `0x46` for none;
+  characteristic `0x47 + 5 × stat + IV mod 5`.
 
 ## States (`procState`)
 

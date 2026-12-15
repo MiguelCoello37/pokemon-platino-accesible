@@ -143,4 +143,8 @@ public sealed class MessagesTests
     [TestCase(MessageId.PartyGaugeWithCondition, "3 with a status condition")]
     public void ThePartyGaugeInEnglish(MessageId message, string heard) =>
         Assert.That(Messages.Text(message, "en", 3), Is.EqualTo(heard));
+
+    [Test]
+    public void SentencesThatEndInTheirOwnStopAreJoinedWithASpace() =>
+        Assert.That(Messages.Text(MessageId.StoppedSentences, "en", "Jolly nature.", "Likes to run."), Is.EqualTo("Jolly nature. Likes to run."));
 }

@@ -5,6 +5,9 @@ internal sealed class PokemonDataWords
 {
     private const int NumbersMember = 0;
     private const int NumberSize = 2;
+    private const int NatureCount = 25;
+    private const int FlavourCount = 5;
+    private const int CharacteristicsPerStat = 5;
 
     private readonly IRom _rom;
     private readonly RomWords _words;
@@ -32,6 +35,20 @@ internal sealed class PokemonDataWords
         PokemonDataPage.Ribbons => _texts.RibbonsTitle,
         _ => _texts.LeaveEntry,
     });
+
+    /// <summary>Whether a nature has a sentence: the game numbers them 0 to 24 and says nothing for any other.</summary>
+    public static bool HasNature(int nature) => nature is >= 0 and < NatureCount;
+
+    /// <summary>The sentence of a nature that has one; null when it cannot be read.</summary>
+    public string? Nature(int nature) => _words.Text(_texts.Bank, _texts.NatureFirstEntry + nature);
+
+    /// <summary>The sentence of the favourite flavour, 0 to 4, or of none, 5; null when it cannot be read.</summary>
+    public string? Flavour(int flavour) =>
+        _words.Text(_texts.Bank, flavour is >= 0 and < FlavourCount ? _texts.FlavourFirstEntry + flavour : _texts.NoFlavourEntry);
+
+    /// <summary>The sentence of a characteristic, from its stat and remainder; null when it cannot be read.</summary>
+    public string? Characteristic(int stat, int remainder) =>
+        _words.Text(_texts.Bank, _texts.CharacteristicFirstEntry + (stat * CharacteristicsPerStat) + remainder);
 
     public string? NoItem() => _words.Text(_texts.Bank, _texts.NoItemEntry);
 

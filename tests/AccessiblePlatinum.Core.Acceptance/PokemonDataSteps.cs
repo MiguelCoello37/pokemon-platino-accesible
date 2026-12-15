@@ -33,6 +33,16 @@ public sealed class PokemonDataSteps
     [When("the player presses right and the data show the page of the trainer's notes")]
     public void WhenThePlayerGoesToTheNotes() => _data.ChangePage(Pad.Right, NotesPage);
 
+    [When("the player presses right and the data show the trainer's notes")]
+    public void WhenThePlayerGoesToTheTrainersNotes() => _data.ChangePage(Pad.Right, NotesPage);
+
+    [Given("the data show the trainer's notes of the first Pokémon")]
+    public void GivenTheDataShowTheNotesOfTheFirst()
+    {
+        _data.Open(0);
+        _data.ChangePage(Pad.Right, NotesPage);
+    }
+
     [When("the player presses down and the data show the second Pokémon")]
     public void WhenThePlayerGoesToTheSecond() => _data.ChangePokemon(Pad.Down, 1);
 

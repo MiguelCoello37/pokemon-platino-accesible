@@ -4,7 +4,8 @@ namespace AccessiblePlatinum.Core;
 public sealed class PokemonDataTexts
 {
     public PokemonDataTexts(int bank, int informationTitle, int notesTitle, int statsTitle, int conditionTitle, int movesTitle,
-        int contestMovesTitle, int ribbonsTitle, int leaveEntry, int noItemEntry, int unknownNumberEntry, int sinnohNumbersFile)
+        int contestMovesTitle, int ribbonsTitle, int leaveEntry, int noItemEntry, int unknownNumberEntry, int sinnohNumbersFile,
+        int natureFirstEntry, int flavourFirstEntry, int noFlavourEntry, int characteristicFirstEntry)
     {
         Bank = bank;
         InformationTitle = informationTitle;
@@ -18,6 +19,10 @@ public sealed class PokemonDataTexts
         NoItemEntry = noItemEntry;
         UnknownNumberEntry = unknownNumberEntry;
         SinnohNumbersFile = sinnohNumbersFile;
+        NatureFirstEntry = natureFirstEntry;
+        FlavourFirstEntry = flavourFirstEntry;
+        NoFlavourEntry = noFlavourEntry;
+        CharacteristicFirstEntry = characteristicFirstEntry;
     }
 
     /// <summary>The data screen's own bank.</summary>
@@ -48,4 +53,16 @@ public sealed class PokemonDataTexts
 
     /// <summary>The file of Sinnoh's Pokédex numbers, `poketool/pl_pokezukan.narc`: its first member, 2 bytes per species.</summary>
     public int SinnohNumbersFile { get; }
+
+    /// <summary>The sentence of nature 0; the others follow it in the order of the natures.</summary>
+    public int NatureFirstEntry { get; }
+
+    /// <summary>The sentence of the favourite flavour 0 (spicy); the others follow it.</summary>
+    public int FlavourFirstEntry { get; }
+
+    /// <summary>The sentence of a Pokémon without a favourite flavour.</summary>
+    public int NoFlavourEntry { get; }
+
+    /// <summary>The characteristic of stat 0 with remainder 0; five per stat follow it, stat after stat.</summary>
+    public int CharacteristicFirstEntry { get; }
 }

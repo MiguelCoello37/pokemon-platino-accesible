@@ -37,6 +37,9 @@ public enum MessageId
     /// <summary>Arguments: two parts of what is said, in order: a place's name and its steps, the steps one way and the other, or a category's name and how many of the map's places it holds.</summary>
     Joined,
 
+    /// <summary>Arguments: two sentences that end in their own full stop, in order.</summary>
+    StoppedSentences,
+
     /// <summary>Arguments: a place's name, its number among the places of the map with that name.</summary>
     PlaceNumbered,
 

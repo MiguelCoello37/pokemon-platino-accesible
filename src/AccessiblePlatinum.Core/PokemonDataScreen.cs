@@ -21,6 +21,7 @@ internal static class PokemonDataScreen
     private const int CountOffset = 0x13;
     private const int ShownOffset = 0x14;
     private const int PokedexModeOffset = 0x1C;
+    private const int PartyOffset = 0x00;
     private const byte TeamPokemon = 1;
     private const byte NormalMode = 0;
 
@@ -46,6 +47,8 @@ internal static class PokemonDataScreen
     private const int NextLevelExperienceOffset = 0x20;
     private const int MarkingsOffset = 0x4C;
     private const int StatusOffset = 0x50;
+    private const int NatureOffset = 0x33;
+    private const int FavouriteFlavourOffset = 0x4B;
 
     private const int LevelMask = 0x7F;
     private const int HiddenGenderBit = 0x80;
@@ -54,6 +57,7 @@ internal static class PokemonDataScreen
     private const uint ConditionMask = 0x0FFFFFFF;
     private const uint ShinyBit = 1u << 29;
     private const int PokerusShift = 30;
+    private const uint EggBit = 1u << 28;
 
     /// <summary>
     /// The data of a team Pokémon; null when there are none, when they are open for something else, or when
@@ -82,7 +86,15 @@ internal static class PokemonDataScreen
             arguments[ShownOffset],
             screen.State is FadingOut or FadedOut,
             LittleEndian.UInt32(arguments, PokedexModeOffset) != 0,
-            ReadPokemon(memory, fields));
+            ReadPokemon(memory, fields),
+            page == (byte)PokemonDataPage.TrainerNotes ? ReadBlocks(memory, arguments) : null);
+    }
+
+    // The Pokémon's data are in the party the arguments point to; only the notes page needs them.
+    private static PokemonBlocks? ReadBlocks(IMemory memory, byte[] arguments)
+    {
+        var party = LittleEndian.UInt32(arguments, PartyOffset);
+        return MainRam.Contains(party) ? PartyPokemonBlocks.Read(memory, party, arguments[ShownOffset]) : null;
     }
 
     private static PokemonDataFields ReadPokemon(IMemory memory, byte[] fields)
@@ -114,6 +126,9 @@ internal static class PokemonDataScreen
             Condition = Enum.IsDefined(typeof(TeamCondition), condition) ? (TeamCondition)condition : TeamCondition.None,
             IsShiny = (status & ShinyBit) != 0,
             Pokerus = (PokerusState)(status >> PokerusShift),
+            Nature = fields[NatureOffset],
+            FavouriteFlavour = fields[FavouriteFlavourOffset],
+            IsEgg = (status & EggBit) != 0,
         };
     }
 

@@ -35,25 +35,38 @@ internal sealed class PokemonDataSentence
             return Unreadable;
         }
 
-        if (view.Page != PokemonDataPage.Information)
+        if (view.Page == PokemonDataPage.Information)
+        {
+            return Beside(view.Pokemon) is { } beside && Information(view) is { } own
+                ? Say(MessageId.DataPage, title, Join(beside), Join(own))
+                : Unreadable;
+        }
+
+        // An egg's notes are another story's (ST-66): until then, the title alone.
+        if (view.Page != PokemonDataPage.TrainerNotes || view.Pokemon.IsEgg)
         {
             return title;
         }
 
-        return Beside(view.Pokemon) is { } beside && Information(view) is { } own
-            ? Say(MessageId.DataPage, title, Join(beside), Join(own))
+        return Beside(view.Pokemon) is { } around && Notes(view) is { } notes
+            ? Say(MessageId.DataPage, title, Join(around), Stop(notes))
             : Unreadable;
     }
 
     /// <summary>The page's data one by one; empty when it has none, and null when they can't be read.</summary>
     public IReadOnlyList<string>? Data(PokemonDataView view)
     {
-        if (view.Page != PokemonDataPage.Information)
+        if (view.Page == PokemonDataPage.Information)
+        {
+            return Beside(view.Pokemon) is { } beside && Information(view) is { } own ? beside.Concat(own).ToList() : null;
+        }
+
+        if (view.Page != PokemonDataPage.TrainerNotes || view.Pokemon.IsEgg)
         {
             return new string[0];
         }
 
-        return Beside(view.Pokemon) is { } beside && Information(view) is { } own ? beside.Concat(own).ToList() : null;
+        return Beside(view.Pokemon) is { } around && Notes(view) is { } notes ? around.Concat(notes).ToList() : null;
     }
 
     private string Unreadable => Say(MessageId.MemoryUnreadable);
@@ -93,6 +106,47 @@ internal sealed class PokemonDataSentence
         }
 
         return beside;
+    }
+
+    // The game's order: the nature, the characteristic and the favourite flavour, which a Pokémon of a special egg doesn't have.
+    private List<string>? Notes(PokemonDataView view)
+    {
+        var pokemon = view.Pokemon;
+        if (view.Blocks is not { } blocks)
+        {
+            return null;
+        }
+
+        var notes = new List<string>();
+        if (PokemonDataWords.HasNature(pokemon.Nature))
+        {
+            if (_words.Nature(pokemon.Nature) is not { } nature)
+            {
+                return null;
+            }
+
+            notes.Add(nature);
+        }
+
+        var (stat, remainder) = Characteristic.Of(blocks.Personality, blocks.Ivs);
+        if (_words.Characteristic(stat, remainder) is not { } characteristic)
+        {
+            return null;
+        }
+
+        notes.Add(characteristic);
+        if (blocks.IsFateful && blocks.EggPlace != 0)
+        {
+            return notes;
+        }
+
+        if (_words.Flavour(pokemon.FavouriteFlavour) is not { } flavour)
+        {
+            return null;
+        }
+
+        notes.Add(flavour);
+        return notes;
     }
 
     private List<string>? Information(PokemonDataView view)
@@ -148,6 +202,8 @@ internal sealed class PokemonDataSentence
     }
 
     private string Say(MessageId id, params object[] arguments) => Messages.Text(id, _language, arguments);
+
+    private string Stop(IEnumerable<string> sentences) => sentences.Aggregate((first, second) => Say(MessageId.StoppedSentences, first, second));
 
     private string Join(IEnumerable<string> data) => data.Aggregate((first, second) => Say(MessageId.Joined, first, second));
 }

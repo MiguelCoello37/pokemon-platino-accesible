@@ -205,3 +205,13 @@ Since ST-54 the information page of a Pokémon's data is heard whole, and one da
 5. Z: what was being spoken stops and the team screen's selected Pokémon is heard. T, J, K and L say nothing of the data.
 
 The end-to-end suite has no scenario for it: it presses no keys.
+
+## Pokémon data: the trainer's notes
+
+Since ST-55 the page of the trainer's notes says, after its title and the data beside it, the sentence of the nature, the one of the characteristic and the one of the favourite flavour, and J, K and L go through them with the others. From the launcher, with NVDA, and the save state in slot 1 (F1), which is on that page:
+
+1. The page: its title, the name, level, gender, ball and item, and then three sentences, each ending in its own full stop: the nature, what the Pokémon is best at and the flavour it likes. Compare them with the screen, which shows the same three.
+2. T: the whole page again. J: the flavour. K and L: one sentence at a time, going round, the first of them the data beside the page.
+3. Down: the same page of the next Pokémon, with its own sentences. An egg says the title alone.
+
+The end-to-end suite has no scenario for it: it presses no keys.

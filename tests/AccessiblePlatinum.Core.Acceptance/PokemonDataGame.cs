@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace AccessiblePlatinum.Core.Acceptance;
 
@@ -32,6 +33,24 @@ public sealed class PokemonDataGame
     private const int SinnohNumbersFile = 387;
     private const int SpeciesCount = 500;
 
+    // The game's bank has these sentences (docs/implementation/pokemon-data-screen.md): nature 24 + n, flavour
+    // 0x41 + f, none 0x46, characteristic 0x47 + 5 × stat + remainder.
+    private const int NatureFirstEntry = 24;
+    private const int FlavourFirstEntry = 0x41;
+    private const int CharacteristicFirstEntry = 0x47;
+
+    // The natures and flavours the fakes use, as the game numbers them; the stats in the order of the IVs.
+    public const int JollyNature = 13;
+    public const int SweetFlavour = 2;
+    public const int NoFlavour = 5;
+    public const int Attack = 1;
+    public const int Speed = 3;
+    private const int NoFlavourEntry = 0x46;
+
+    private const uint PartyHeaderLength = 8;
+    private const uint PokemonLength = 0xEC;
+    private const int MaxTeam = 6;
+
     private readonly FakeMemory _memory;
     private readonly FakeRom _rom;
     private readonly GameFrames _frames;
@@ -41,6 +60,7 @@ public sealed class PokemonDataGame
     private readonly uint _managerAddress;
     private readonly uint _argumentsAddress;
     private readonly uint _applicationAddress;
+    private readonly uint _partyAddress;
     private readonly Dictionary<int, Datum> _data = new();
     private int _shown;
     private byte _page;
@@ -56,7 +76,12 @@ public sealed class PokemonDataGame
         _managerAddress = memory.Allocate(ManagerLength);
         _argumentsAddress = memory.Allocate(ArgumentsLength);
         _applicationAddress = memory.Allocate(ApplicationLength);
+        _partyAddress = memory.Allocate(PartyHeaderLength + (MaxTeam * PokemonLength));
     }
+
+    /// <summary>The words the fake game has for a characteristic; the scenarios hear the one of the Speed with remainder 0.</summary>
+    public static string CharacteristicText(int stat, int remainder) =>
+        stat == Speed && remainder == 0 ? "Le gusta correr." : $"Característica {stat} {remainder}.";
 
     /// <summary>0 while the Pokédex number is Sinnoh's.</summary>
     public uint PokedexMode { get; set; }
@@ -144,6 +169,21 @@ public sealed class PokemonDataGame
         _rom.AddText(TextsFile, DataBank, 157, "Movimientos de concurso");
         _rom.AddText(TextsFile, DataBank, 162, "Cerrar");
         _rom.AddText(TextsFile, DataBank, 179, "Cintas");
+        for (var nature = 0; nature < 25; nature++)
+        {
+            _rom.AddText(TextsFile, DataBank, NatureFirstEntry + nature, $"Naturaleza {nature}.");
+        }
+
+        _rom.AddText(TextsFile, DataBank, NatureFirstEntry + JollyNature, "Naturaleza alegre.");
+        _rom.AddText(TextsFile, DataBank, FlavourFirstEntry + SweetFlavour, "Le gustan los dulces.");
+        _rom.AddText(TextsFile, DataBank, NoFlavourEntry, "No tiene gustos.");
+        for (var stat = 0; stat < 6; stat++)
+        {
+            for (var remainder = 0; remainder < 5; remainder++)
+            {
+                _rom.AddText(TextsFile, DataBank, CharacteristicFirstEntry + (5 * stat) + remainder, CharacteristicText(stat, remainder));
+            }
+        }
         _rom.AddText(TextsFile, ItemNamesBank, 4, "Poké Ball");
         _rom.AddText(TextsFile, ItemNamesBank, 155, "Baya Aranja");
         _rom.AddText(TextsFile, TypeNamesBank, 0, "normal");
@@ -185,6 +225,8 @@ public sealed class PokemonDataGame
         _memory.Write(_argumentsAddress + 0x13, (byte)_team.Count);
         _memory.Write(_argumentsAddress + 0x14, (byte)_shown);
         _memory.WriteUInt32(_argumentsAddress + 0x1C, PokedexMode);
+        _memory.WriteUInt32(_argumentsAddress + 0x00, _partyAddress);
+        WriteParty();
 
         var member = _team[_shown];
         var datum = this[_shown];
@@ -207,11 +249,29 @@ public sealed class PokemonDataGame
         _memory.WriteUInt32(_applicationAddress + 0x268, level.Experience);
         _memory.WriteUInt32(_applicationAddress + 0x26C, level.LevelExperience);
         _memory.WriteUInt32(_applicationAddress + 0x270, level.NextLevelExperience);
+        _memory.Write(_applicationAddress + 0x283, (byte)(datum.Personality % 25));
+        _memory.Write(_applicationAddress + 0x29B, (byte)datum.Flavour);
         _memory.Write(_applicationAddress + 0x29C, datum.Markings);
         _memory.WriteUInt32(_applicationAddress + 0x2A0,
-            (uint)member.Status | (datum.Shiny ? 1u << 29 : 0) | (datum.Pokerus << 30));
+            (uint)member.Status | (datum.IsEgg ? 1u << 28 : 0) | (datum.Shiny ? 1u << 29 : 0) | (datum.Pokerus << 30));
         _memory.Write(_applicationAddress + 0x6A4, _page);
         Tamper?.Invoke(_memory, _argumentsAddress, _applicationAddress);
+    }
+
+    // The team as the game keeps it: two numbers and then the Pokémon, whose data are encrypted.
+    private void WriteParty()
+    {
+        _memory.WriteUInt32(_partyAddress, MaxTeam);
+        _memory.WriteUInt32(_partyAddress + 4, (uint)_team.Count);
+        for (var slot = 0; slot < _team.Count; slot++)
+        {
+            var bytes = this[slot].Encrypted();
+            var start = _partyAddress + PartyHeaderLength + (uint)(slot * PokemonLength);
+            for (var at = 0; at < bytes.Length; at++)
+            {
+                _memory.Write(start + (uint)at, bytes[at]);
+            }
+        }
     }
 
     /// <summary>What the data show of a Pokémon beyond what the team screen does.</summary>
@@ -247,14 +307,54 @@ public sealed class PokemonDataGame
         /// <summary>1 infected, 2 cured.</summary>
         public uint Pokerus { get; set; }
 
+        /// <summary>Its nature is this mod 25 and the characteristic starts from this mod 6.</summary>
+        public uint Personality { get; set; }
+
+        /// <summary>HP, Attack, Defense, Speed, Special Attack and Special Defense, 0 to 31.</summary>
+        public int[] Ivs { get; set; } = { 10, 10, 10, 10, 10, 10 };
+
+        /// <summary>The screen's favourite flavour: 0 to 4, 5 for none.</summary>
+        public int Flavour { get; set; } = SweetFlavour;
+
+        public bool IsEgg { get; set; }
+
+        public bool Fateful { get; set; }
+
+        /// <summary>The Pokémon's data are written with a checksum that doesn't add up, as when the game is changing them.</summary>
+        public bool CorruptBlocks { get; set; }
+
+        /// <summary>The Pokémon's bytes just as they are, for a real one: the fields above don't apply to its blocks.</summary>
+        public byte[]? Raw { get; set; }
+
+        /// <summary>The place an egg was got at; 0 when it wasn't one.</summary>
+        public int EggPlace { get; set; }
+
         internal uint? SpeciesNameAddress { get; set; }
 
         internal uint? NicknameAddress { get; set; }
 
         internal uint? TrainerAddress { get; set; }
 
+        /// <summary>The Pokémon as the game keeps its data: the blocks A to D, shuffled and encrypted.</summary>
+        internal byte[] Encrypted()
+        {
+            if (Raw is not null)
+            {
+                return Raw;
+            }
+
+            var blocks = new byte[4 * EncryptedPokemon.BlockLength];
+            BitConverter.GetBytes((ushort)Species).CopyTo(blocks, 0);
+            var ivs = Ivs.Select((iv, stat) => (uint)iv << (5 * stat)).Aggregate(0u, (all, one) => all | one) | (IsEgg ? 1u << 30 : 0);
+            BitConverter.GetBytes(ivs).CopyTo(blocks, EncryptedPokemon.BlockLength + 0x10);
+            blocks[EncryptedPokemon.BlockLength + 0x18] = (byte)(Fateful ? 1 : 0);
+            BitConverter.GetBytes((ushort)EggPlace).CopyTo(blocks, (3 * EncryptedPokemon.BlockLength) + 0x16);
+            return EncryptedPokemon.Write(Personality, blocks, CorruptBlocks ? (ushort)1 : null);
+        }
+
+        // 9063: the nature jolly and the characteristic that starts from the Speed.
         internal static Datum Of(string name) => name == "Turtwig"
-            ? new Datum { Species = 387, SpeciesName = name, TypeOne = 12, TypeTwo = 12, HeldItem = 155, Experience = 135, LevelExperience = 135, NextLevelExperience = 179 }
-            : new Datum { Species = 396, SpeciesName = name, TypeOne = 0, TypeTwo = 2, Experience = 30, LevelExperience = 27, NextLevelExperience = 64 };
+            ? new Datum { Species = 387, SpeciesName = name, TypeOne = 12, TypeTwo = 12, HeldItem = 155, Experience = 135, LevelExperience = 135, NextLevelExperience = 179, Personality = 9063, Ivs = new[] { 10, 10, 10, 20, 10, 10 } }
+            : new Datum { Species = 396, SpeciesName = name, TypeOne = 0, TypeTwo = 2, Experience = 30, LevelExperience = 27, NextLevelExperience = 64, Personality = 40 };
     }
 }

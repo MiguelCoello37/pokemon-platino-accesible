@@ -145,14 +145,14 @@ By ear, criterion 3: the save state in slot 1 and the notes of the first Pokémo
 
 ## 6. Steps
 
-- [ ] 1 — Trace on the hidden BizHawk: the party pointer and the Pokémon's bytes, the nature and flavour fields of
+- [x] 1 — Trace on the hidden BizHawk: the party pointer and the Pokémon's bytes, the nature and flavour fields of
   the screen; add them to the data screen note, and keep the Pokémon's bytes as the test vector. Scenarios run with
   `ACCESSIBLE_PLATINUM_RUN_PENDING=1`, red because the notes are silent.
-- [ ] 2 — `PartyPokemonBlocks` and its tests (the real vector, the checksum, the 24 orders).
-- [ ] 3 — `Characteristic` and its tests.
-- [ ] 4 — The ROM table, `PokemonDataWords`, the fields of the screen (`Nature`, `FavouriteFlavour`, `IsEgg`) and
+- [x] 2 — `PartyPokemonBlocks` and its tests (the real vector, the checksum, the 24 orders).
+- [x] 3 — `Characteristic` and its tests.
+- [x] 4 — The ROM table, `PokemonDataWords`, the fields of the screen (`Nature`, `FavouriteFlavour`, `IsEgg`) and
   the blocks in the view, only on the notes page.
-- [ ] 5 — `MessageId.Sentences`, `PokemonDataSentence.Notes` and the notes in `Page` and `Data`; `PokemonDataGame`
+- [x] 5 — `MessageId.Sentences`, `PokemonDataSentence.Notes` and the notes in `Page` and `Data`; `PokemonDataGame`
   and the steps; scenarios green; the NUnit cases of §5.
 - [ ] 6 — A "trainer's notes" section in the stack docs' checks; on Windows, build the launcher and the
   end-to-end suite, copy the new files to the user's install, and check by ear.
@@ -177,6 +177,25 @@ carries anything.
   `PartyPokemonBlocks`; this plan does not read its dates or places.
 
 ## 9. Implementation
+
+Deviations from the plan, none of them changing the design:
+
+- **The join is `MessageId.StoppedSentences`, not `Sentences`.** `Sentences` already exists (it adds a full stop
+  between two whole sentences: `"{0}. {1}"`); the notes' sentences carry their own stop, so the new one is `"{0} {1}"`.
+- **Egg place from block D, offset 0x16.** The plan said "block D" without the offset; the game's
+  `MON_DATA_EGG_LOCATION` is `EggLocation_DP` in block D, and block B's 0x1C only when D holds the fateful
+  place. Only "an egg place that isn't 0" matters here, which D's alone answers.
+- **A nature of 25 or more leaves its sentence out** and the page goes on with the rest (the plan's §2 and §4
+  said so, §5 said "unreadable"); a nature below 25 whose words can't be read is unreadable.
+- **No NUnit test of `Characteristic` or `PartyPokemonBlocks` apart from the tool.** The tests project can't see
+  the Core's internals (no `InternalsVisibleTo` in the project and none in the decisions), so `PokemonDataNotesTests`
+  tests them through what the player hears: the 30 characteristics, the tie rules, the 24 orders of the blocks and
+  the real Pokémon of step 1 (136 bytes of slot 1) with its changed-byte cases.
+- `PokemonBlocks` holds only blocks B and D: the two the notes read; ST-67 adds what it needs of D and C.
+- **The fake game** (`PokemonDataGame`) writes a party with each team Pokémon encrypted by the tests'
+  `EncryptedPokemon`, written from the note and not from the Core's code; every nature and characteristic has a
+  sentence in its ROM, the scenarios hear "alegre" and "Le gusta correr.".
+
 
 ## 10. Review
 

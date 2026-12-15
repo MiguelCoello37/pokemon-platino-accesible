@@ -5,13 +5,14 @@ namespace AccessiblePlatinum.Core;
 /// <summary>What the screen of a Pokémon's data shows: the page and whose it is.</summary>
 internal sealed class PokemonDataView
 {
-    public PokemonDataView(PokemonDataPage page, int shown, bool closing, bool nationalPokedex, PokemonDataFields pokemon)
+    public PokemonDataView(PokemonDataPage page, int shown, bool closing, bool nationalPokedex, PokemonDataFields pokemon, PokemonBlocks? blocks)
     {
         Page = page;
         Shown = shown;
         Closing = closing;
         NationalPokedex = nationalPokedex;
         Pokemon = pokemon;
+        Blocks = blocks;
     }
 
     public PokemonDataPage Page { get; }
@@ -26,11 +27,16 @@ internal sealed class PokemonDataView
 
     public PokemonDataFields Pokemon { get; }
 
+    /// <summary>The Pokémon's own data blocks, only read for the page that says them; null on the others and when they can't be read.</summary>
+    public PokemonBlocks? Blocks { get; }
+
     public bool SameSubject(PokemonDataView other) => Page == other.Page && Shown == other.Shown;
 
     /// <summary>Whether both read the same of the game: the same page of the same Pokémon, with the same fields.</summary>
     public bool SameReading(PokemonDataView other) =>
-        SameSubject(other) && NationalPokedex == other.NationalPokedex && Pokemon.SameReading(other.Pokemon);
+        SameSubject(other) && NationalPokedex == other.NationalPokedex && Pokemon.SameReading(other.Pokemon) && SameBlocks(other.Blocks);
+
+    private bool SameBlocks(PokemonBlocks? other) => Blocks is null || other is null ? Blocks == other : Blocks.SameAs(other);
 }
 
 /// <summary>The pages of the data, numbered as the game numbers them.</summary>
@@ -104,6 +110,14 @@ internal sealed class PokemonDataFields
     public bool IsShiny { get; init; }
 
     public PokerusState Pokerus { get; init; }
+
+    /// <summary>0 to 24; more means none.</summary>
+    public int Nature { get; init; }
+
+    /// <summary>0 spicy, 1 dry, 2 sweet, 3 bitter, 4 sour; 5 none.</summary>
+    public int FavouriteFlavour { get; init; }
+
+    public bool IsEgg { get; init; }
 
     public bool SameReading(PokemonDataFields other) =>
         _read.SequenceEqual(other._read)
