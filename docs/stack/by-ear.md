@@ -212,6 +212,6 @@ Since ST-55 the page of the trainer's notes says, after its title and the data b
 
 1. The page: its title, the name, level, gender, ball and item, and then three sentences, each ending in its own full stop: the nature, what the Pokémon is best at and the flavour it likes. Compare them with the screen, which shows the same three.
 2. T: the whole page again. J: the flavour. K and L: one sentence at a time, going round, the first of them the data beside the page.
-3. Down: the same page of the next Pokémon, with its own sentences. An egg says the title alone.
+3. Down: the same page of the next Pokémon, with its own sentences. An egg says the title alone, and a Pokémon of a special egg has no flavour sentence.
 
 The end-to-end suite has no scenario for it: it presses no keys.

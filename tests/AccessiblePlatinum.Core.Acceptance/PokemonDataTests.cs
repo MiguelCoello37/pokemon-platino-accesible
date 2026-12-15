@@ -205,7 +205,7 @@ public sealed class PokemonDataTests
     [Test]
     public void ANatureThatDoesNotExistHasNoSentence()
     {
-        _data.Tamper = (memory, _, application) => memory.Write(application + 0x283, 30);
+        _data[0].ShownNature = 30;
         _data.Open(0);
 
         _data.ChangePage(Pad.Right, NotesPage);

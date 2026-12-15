@@ -7,7 +7,6 @@ internal sealed class PokemonDataWords
     private const int NumberSize = 2;
     private const int NatureCount = 25;
     private const int FlavourCount = 5;
-    private const int CharacteristicsPerStat = 5;
 
     private readonly IRom _rom;
     private readonly RomWords _words;
@@ -47,8 +46,8 @@ internal sealed class PokemonDataWords
         _words.Text(_texts.Bank, flavour is >= 0 and < FlavourCount ? _texts.FlavourFirstEntry + flavour : _texts.NoFlavourEntry);
 
     /// <summary>The sentence of a characteristic, from its stat and remainder; null when it cannot be read.</summary>
-    public string? Characteristic(int stat, int remainder) =>
-        _words.Text(_texts.Bank, _texts.CharacteristicFirstEntry + (stat * CharacteristicsPerStat) + remainder);
+    public string? CharacteristicSentence(int stat, int remainder) =>
+        _words.Text(_texts.Bank, _texts.CharacteristicFirstEntry + (stat * Characteristic.SentencesPerStat) + remainder);
 
     public string? NoItem() => _words.Text(_texts.Bank, _texts.NoItemEntry);
 

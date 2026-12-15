@@ -49,6 +49,8 @@ public static class RomVersions
                 // of the pages and the words of the unknown number and of no item are entries of its bank.
                 new PokemonDataTexts(bank: 455, informationTitle: 7, notesTitle: 23, statsTitle: 109, conditionTitle: 126, movesTitle: 128,
                     contestMovesTitle: 157, ribbonsTitle: 179, leaveEntry: 162, noItemEntry: 6, unknownNumberEntry: 22, sinnohNumbersFile: 387,
+                    // The notes' sentences, in the data screen's bank: nature 24 + n, flavour 0x41 + f (0x46 for none) and
+                    // characteristic 0x47 + 5 × stat + remainder (unk_02092494.c; docs/implementation/pokemon-data-screen.md).
                     natureFirstEntry: 24, flavourFirstEntry: 0x41, noFlavourEntry: 0x46, characteristicFirstEntry: 0x47))),
     };
 

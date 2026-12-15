@@ -54,6 +54,9 @@ internal sealed class PokemonBlocks
     /// <summary>The place its egg was got at; 0 when it wasn't an egg.</summary>
     public int EggPlace => LittleEndian.UInt16(_blockD, EggPlaceOffset);
 
+    /// <summary>Whether the game shows a favourite flavour: a Pokémon of a special egg (fateful, with an egg place) has none.</summary>
+    public bool HasFavouriteFlavour => !(IsFateful && EggPlace != 0);
+
     public bool SameAs(PokemonBlocks other) =>
         Personality == other.Personality && _blockB.SequenceEqual(other._blockB) && _blockD.SequenceEqual(other._blockD);
 }

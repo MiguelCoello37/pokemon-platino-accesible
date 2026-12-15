@@ -249,7 +249,7 @@ public sealed class PokemonDataGame
         _memory.WriteUInt32(_applicationAddress + 0x268, level.Experience);
         _memory.WriteUInt32(_applicationAddress + 0x26C, level.LevelExperience);
         _memory.WriteUInt32(_applicationAddress + 0x270, level.NextLevelExperience);
-        _memory.Write(_applicationAddress + 0x283, (byte)(datum.Personality % 25));
+        _memory.Write(_applicationAddress + 0x283, (byte)(datum.ShownNature ?? (int)(datum.Personality % 25)));
         _memory.Write(_applicationAddress + 0x29B, (byte)datum.Flavour);
         _memory.Write(_applicationAddress + 0x29C, datum.Markings);
         _memory.WriteUInt32(_applicationAddress + 0x2A0,
@@ -312,6 +312,9 @@ public sealed class PokemonDataGame
 
         /// <summary>HP, Attack, Defense, Speed, Special Attack and Special Defense, 0 to 31.</summary>
         public int[] Ivs { get; set; } = { 10, 10, 10, 10, 10, 10 };
+
+        /// <summary>The nature the screen shows when it isn't the personality's, as for one that doesn't exist.</summary>
+        public int? ShownNature { get; set; }
 
         /// <summary>The screen's favourite flavour: 0 to 4, 5 for none.</summary>
         public int Flavour { get; set; } = SweetFlavour;

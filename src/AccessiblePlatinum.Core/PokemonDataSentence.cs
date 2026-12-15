@@ -129,13 +129,13 @@ internal sealed class PokemonDataSentence
         }
 
         var (stat, remainder) = Characteristic.Of(blocks.Personality, blocks.Ivs);
-        if (_words.Characteristic(stat, remainder) is not { } characteristic)
+        if (_words.CharacteristicSentence(stat, remainder) is not { } characteristic)
         {
             return null;
         }
 
         notes.Add(characteristic);
-        if (blocks.IsFateful && blocks.EggPlace != 0)
+        if (!blocks.HasFavouriteFlavour)
         {
             return notes;
         }

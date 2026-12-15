@@ -7,7 +7,8 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal static class Characteristic
 {
-    private const int RemainderBase = 5;
+    /// <summary>How many sentences each stat has: the remainder of its IV by this number picks one.</summary>
+    public const int SentencesPerStat = 5;
 
     /// <summary>The stat, 0 to 5 in the order of the IVs, and the remainder, 0 to 4.</summary>
     public static (int Stat, int Remainder) Of(uint personality, int[] ivs)
@@ -23,6 +24,6 @@ internal static class Characteristic
             }
         }
 
-        return (best, ivs[best] % RemainderBase);
+        return (best, ivs[best] % SentencesPerStat);
     }
 }

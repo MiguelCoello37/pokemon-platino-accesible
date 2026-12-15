@@ -6,7 +6,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// <summary>
 /// A team Pokémon's data as the game keeps them in memory: personality, checksum and the four blocks shuffled and
 /// encrypted (docs/implementation/pokemon-data-screen.md). Written from the note, apart from the Core's reader,
-/// and checked against a real Pokémon in PartyPokemonBlocksTests.
+/// and checked against a real Pokémon in PokemonDataNotesTests.
 /// </summary>
 public static class EncryptedPokemon
 {
