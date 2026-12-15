@@ -3,6 +3,7 @@ id: ST-55
 state: ready
 holder: tech-lead
 scenarios: tests/features/summary.feature
+plan: docs/plans/core/st-55-summary-memo.md
 ---
 # ST-55 — Hear the nature, characteristic and favourite flavour of a Pokémon
 
@@ -11,6 +12,8 @@ scenarios: tests/features/summary.feature
 As a player, I want to hear the nature, the characteristic and the favourite flavour of a Pokémon, so that I know how it is.
 
 Depends on ST-54.
+
+**Plans:** [core](../plans/core/st-55-summary-memo.md)
 
 The second page of the data, the trainer's notes, writes in sentences the nature
 of the Pokémon, its characteristic (what it is best at, for example "Le gusta

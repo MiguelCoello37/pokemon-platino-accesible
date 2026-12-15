@@ -55,3 +55,4 @@ Per-component indexes: [core](core/index.md), [tool](tool/index.md),
 | [st-61-locked-doors](core/st-61-locked-doors.md) | core | [ST-61](../stories/st-61-locked-doors.md) |
 | [st-62-forget-a-move](core/st-62-forget-a-move.md) | core | [ST-62](../stories/st-62-forget-a-move.md) |
 | [st-54-summary-info](core/st-54-summary-info.md) | core | [ST-54](../stories/st-54-summary-info.md) |
+| [st-55-summary-memo](core/st-55-summary-memo.md) | core | [ST-55](../stories/st-55-summary-memo.md) |
