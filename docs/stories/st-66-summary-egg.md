@@ -9,7 +9,7 @@ scenarios: tests/features/summary.feature
 
 As a player, I want to hear what an egg says, so that I know where I got it and how close it seems to hatching.
 
-Depends on ST-55.
+Depends on ST-55 and ST-67.
 
 An egg only has one page besides the one that leaves: it writes when and where it
 was got and how close it seems to hatching.

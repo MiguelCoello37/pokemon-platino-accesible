@@ -75,6 +75,7 @@ Feature: Pokémon data
     When the player presses right and the data show the trainer's notes
     Then what the player hears includes "Naturaleza alegre."
     And what the player hears includes "Le gusta correr."
+    And what the player hears includes "Le gustan los dulces."
 
   # ST-55: AC 2
   @pending
@@ -82,6 +83,42 @@ Feature: Pokémon data
     Given the data show the trainer's notes of the first Pokémon
     When the player presses J
     Then the player hears "Le gustan los dulces."
+
+  # ST-67: AC 1
+  @pending
+  Scenario: The sentence of when and where a Pokémon was caught is heard
+    Given the first Pokémon was caught on route 201 at level 5 on May 3rd 2009
+    When the player opens the data of the first Pokémon
+    And the player presses right and the data show the trainer's notes
+    Then what the player hears includes "Conocido el 3 de mayo de 2009 en la Ruta 201, nivel 5."
+
+  # ST-67: AC 2
+  @pending
+  Scenario: A Pokémon that hatched is heard with the day of its egg
+    Given the first Pokémon hatched in Jubilife City on June 10th 2009 from an egg got on May 3rd 2009 on route 201
+    When the player opens the data of the first Pokémon
+    And the player presses right and the data show the trainer's notes
+    Then what the player hears includes "Huevo recibido el 3 de mayo de 2009 en la Ruta 201."
+    And what the player hears includes "Nació el 10 de junio de 2009 en Ciudad Jubileo."
+
+  # ST-67: AC 3
+  @pending
+  Scenario: A Pokémon of another trainer is heard with its own sentence
+    Given the first Pokémon was traded and met on route 201 at level 5 on May 3rd 2009
+    When the player opens the data of the first Pokémon
+    And the player presses right and the data show the trainer's notes
+    Then what the player hears includes "Intercambiado, conocido el 3 de mayo de 2009 en la Ruta 201, nivel 5."
+
+  # ST-67: AC 4
+  @pending
+  Scenario: J, K and L go through the sentence of when and where
+    Given the data show the trainer's notes of the first Pokémon
+    When the player presses L
+    Then the player hears "Naturaleza alegre."
+    When the player presses L
+    Then the player hears "Conocido el 3 de mayo de 2009 en la Ruta 201, nivel 5."
+    When the player presses L
+    Then the player hears "Le gusta correr."
 
   # ST-66: AC 1
   @pending

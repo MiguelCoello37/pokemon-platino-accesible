@@ -4,25 +4,18 @@ state: pending
 holder: product-owner
 scenarios: tests/features/summary.feature
 ---
-# ST-55 — Hear the trainer's notes of a Pokémon
+# ST-55 — Hear the nature, characteristic and favourite flavour of a Pokémon
 
 [Docs](../index.md) · [Stories](index.md)
 
-As a player, I want to hear the trainer's notes of a Pokémon, so that I know its nature, where it comes from and how it was met.
+As a player, I want to hear the nature, the characteristic and the favourite flavour of a Pokémon, so that I know how it is.
 
 Depends on ST-54.
 
-The second page of the data writes, in sentences, the nature, when and where the
-Pokémon was met and at what level, its characteristic and the flavour it likes.
-An egg's notes are [ST-66](st-66-summary-egg.md).
-
-[DOUBT: probably more than one increment (tech lead, 2026-12-15). The screen keeps in memory only the nature and
-the favourite flavour; where, when and at what level the Pokémon was met lives in the Pokémon's own encrypted,
-shuffled structure, which nothing in the project decodes yet, and the game fills templates (dates, month and place
-names) and picks among 16 sentences for a non-egg by origin (caught, traded, hatched, event, fateful encounter...),
-plus a characteristic from the six IVs and the personality. Suggested split: one story for the nature, the
-characteristic and the flavour; another for when and where it was met, with the decoding. Which origins must be
-heard, and does the characteristic stay in this page's first story?]
+The second page of the data, the trainer's notes, writes in sentences the nature
+of the Pokémon, its characteristic (what it is best at, for example "Le gusta
+correr") and the flavour it likes. When and where it was met are
+[ST-67](st-67-summary-met.md), and an egg's notes are [ST-66](st-66-summary-egg.md).
 
 ## Gherkin
 
@@ -30,10 +23,11 @@ heard, and does the characteristic stay in this page's first story?]
 
 ## Acceptance criteria
 
-1. The page is heard with its title, the data beside it and every sentence the
-   game writes, in its order.
+1. The page is heard with its title, the data beside it and, in the game's
+   order, the sentence of the nature, the one of the characteristic and the one
+   of the favourite flavour.
 2. J, K and L go through it sentence by sentence; T says the whole page.
-3. (no scenario: checked by ear, the game's text can't enter the repository) With the player's Spanish Platinum, the notes of a Pokémon that has hatched or been caught are heard.
+3. (no scenario: checked by ear, the game's text can't enter the repository) With the player's Spanish Platinum, the nature, the characteristic and the flavour of a Pokémon are heard.
 
 ## Scenario delta
 
@@ -42,11 +36,12 @@ heard, and does the characteristic stay in this page's first story?]
 
 ## Out of scope
 
+- When, where and at what level it was met: [ST-67](st-67-summary-met.md).
 - An egg's notes: [ST-66](st-66-summary-egg.md).
 
 ## Retro
 
-- Corrections: the story was too big for one increment; the user split it and the egg became ST-66.
+- Corrections: the story was too big for one increment; the user split it and the egg became ST-66, then the tech lead found the encrypted data of when and where it was met and the user split that into ST-67.
 - Repeated questions: none.
 - Escaped: none.
 - Gates: `scripts/sanchin check`.
