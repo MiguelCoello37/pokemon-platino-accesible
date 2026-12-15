@@ -83,7 +83,7 @@ Feature: Pokémon data
     When the player presses J
     Then the player hears "Le gustan los dulces."
 
-  # ST-55: AC 3
+  # ST-66: AC 1
   @pending
   Scenario: An egg is heard with its notes and no level
     When the player opens the data of an egg

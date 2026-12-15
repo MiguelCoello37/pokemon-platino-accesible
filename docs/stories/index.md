@@ -38,7 +38,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-52](st-52-party-screen.md) — Hear the Pokémon of the team screen | functional | implemented |
 | [ST-53](st-53-party-pokemon-menu.md) — Hear the menu of a Pokémon of the team, and change their order | functional | implemented |
 | [ST-54](st-54-summary-info.md) — Hear the information page of a Pokémon's data | functional | implemented |
-| [ST-55](st-55-summary-memo.md) — Hear the trainer's notes of a Pokémon | functional | pending |
+| [ST-55](st-55-summary-memo.md) — Hear the trainer's notes of a Pokémon | functional | ready |
 | [ST-56](st-56-summary-skills.md) — Hear the stats and the ability of a Pokémon | functional | ready |
 | [ST-57](st-57-summary-moves.md) — Hear the moves of a Pokémon in its data | functional | ready |
 | [ST-38](st-38-signs.md) — Find the signs and mailboxes of the map with J and L | functional | ready |
@@ -62,6 +62,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-58](st-58-summary-condition.md) — Hear the contest condition of a Pokémon | functional | ready |
 | [ST-59](st-59-summary-contest-moves.md) — Hear the contest moves of a Pokémon | functional | ready |
 | [ST-60](st-60-summary-ribbons.md) — Hear the ribbons of a Pokémon | functional | ready |
+| [ST-66](st-66-summary-egg.md) — Hear how an egg is doing | functional | ready |
 | [ST-51](st-51-battle-experience.md) — Hear how much experience my Pokémon has toward its next level | functional | implemented |
 | [ST-11](st-11-boy-or-girl.md) — Hear whether the boy or the girl is selected | functional | pending |
 | [ST-12](st-12-write-a-name.md) — Write a name on the game's keyboard | functional | pending |
