@@ -238,8 +238,12 @@ Reviews of the commit on the branch, from the merge-base with `main`. Outcome co
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none from the user. The plan asked for NUnit tests of `Characteristic` and `PartyPokemonBlocks`
+  apart, but the tests project can't see the Core's internals; they went through what the player hears. The plan
+  also named a message id (`Sentences`) that already existed with another meaning.
+- Repeated questions: none.
+- Escaped: none.
+- Gates: `dotnet test`, `dotnet format`, `scripts/sanchin check`, `scripts/windows-checks.ps1` (21/21), by ear
+  (user, 2026-12-15).
+- Friction: the Core targets netstandard2.0, so no `Span`; `Characteristic` as a class and as a method of
+  `PokemonDataWords` collided; quoting through PowerShell, `wsl.exe` and Git Bash took scripts in the scratchpad.

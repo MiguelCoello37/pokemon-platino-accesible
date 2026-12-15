@@ -69,7 +69,6 @@ Feature: Pokémon data
     Then the last thing the player hears is "Ahora no"
 
   # ST-55: AC 1
-  @pending
   Scenario: The trainer's notes are heard sentence by sentence
     Given the player opens the data of the first Pokémon
     When the player presses right and the data show the trainer's notes
@@ -78,7 +77,6 @@ Feature: Pokémon data
     And what the player hears includes "Le gustan los dulces."
 
   # ST-55: AC 2
-  @pending
   Scenario: J, K and L go through the sentences of the notes
     Given the data show the trainer's notes of the first Pokémon
     When the player presses J

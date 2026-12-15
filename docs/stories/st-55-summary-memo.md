@@ -1,6 +1,7 @@
 ---
 id: ST-55
-state: in progress
+state: implemented
+date: 2026-12-15
 scenarios: tests/features/summary.feature
 plan: docs/plans/core/st-55-summary-memo.md
 ---
