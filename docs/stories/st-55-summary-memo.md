@@ -1,7 +1,6 @@
 ---
 id: ST-55
-state: pending
-holder: product-owner
+state: ready
 scenarios: tests/features/summary.feature
 ---
 # ST-55 — Hear the nature, characteristic and favourite flavour of a Pokémon
