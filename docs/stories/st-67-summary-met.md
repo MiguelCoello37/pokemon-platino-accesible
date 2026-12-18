@@ -1,6 +1,6 @@
 ---
 id: ST-67
-state: planned
+state: in progress
 scenarios: tests/features/summary.feature
 plan: docs/plans/core/st-67-summary-met.md
 ---
