@@ -1,0 +1,150 @@
+# Guía de uso
+
+[Docs](index.md)
+
+Pokémon Platino accesible te deja jugar a Pokémon Platino sin ver la
+pantalla: lo que el juego muestra se oye con tu lector de pantalla, y unas
+teclas propias te ayudan a moverte por el mapa. Oyes lo mismo que vería una
+persona que ve la pantalla, sin trucos ni información oculta.
+
+El proyecto está en desarrollo. Ya se puede jugar buena parte del juego,
+pero hay pantallas que todavía no se oyen; están en
+[Lo que todavía no se oye](#lo-que-todavía-no-se-oye).
+
+## Qué necesitas
+
+- **Windows 10 u 11.**
+- **Un lector de pantalla**: NVDA (mejor la versión 2026.3 o posterior),
+  JAWS u otro. Si no tienes ninguno abierto, habla la voz de Windows.
+- **Tu propia copia de Pokémon Platino en español**, en un fichero `.nds`.
+  El proyecto no la da ni la modifica: tienes que tener una copia legal.
+  Por ahora solo funciona la versión española del juego.
+- **BizHawk 2.11.1**, el emulador. Tiene que ser exactamente esa versión.
+- **Un teclado.**
+
+## Instalarlo
+
+1. Descarga el último `AccessiblePlatinum-<versión>.zip` de la página de
+   [versiones del proyecto](https://github.com/MiguelCoello37/pokemon-platino-accesible/releases).
+2. Antes de descomprimirlo, desbloquéalo: selecciona el zip en el
+   Explorador, pulsa Alt+Intro para abrir sus propiedades, marca la casilla
+   «Desbloquear» y acepta. Si no lo haces, Windows puede impedir que
+   BizHawk cargue la herramienta.
+3. Descomprímelo donde quieras, por ejemplo en Documentos. Queda una carpeta
+   `AccessiblePlatinum` con el lanzador (`AccessiblePlatinum.Launcher.exe`),
+   una carpeta `Tool` y una carpeta `BizHawk` vacía.
+4. Descarga `BizHawk-2.11.1-win-x64.zip` de la
+   [página de BizHawk 2.11.1](https://github.com/TASEmulators/BizHawk/releases/tag/2.11.1),
+   desbloquéalo igual que el otro y descomprime su contenido dentro de la
+   carpeta `BizHawk`. Comprueba que el fichero
+   `AccessiblePlatinum\BizHawk\EmuHawk.exe` existe: si queda dentro de otra
+   carpeta más (`BizHawk\BizHawk-2.11.1\EmuHawk.exe`), saca su contenido un
+   nivel hacia arriba.
+5. Si BizHawk no llega a abrirse, instala los requisitos que pide en su
+   página (el instalador de prerrequisitos de BizHawk) y vuelve a probar.
+
+## Jugar
+
+1. Abre `AccessiblePlatinum.Launcher.exe`. La primera vez Windows puede
+   avisar de que el programa no es conocido: elige «Más información» y
+   luego «Ejecutar de todas formas».
+2. El lanzador te pide la ROM en un cuadro de abrir fichero: elige tu
+   fichero `.nds`. Te la pide cada vez que lo abres.
+3. BizHawk se abre con el juego y oyes «Listo. Platino, español». La
+   ventana del juego queda delante y ya puedes jugar.
+
+El lanzador te avisa si falta BizHawk, si su versión no es la 2.11.1 o si
+no eliges ninguna ROM. Si BizHawk está abierto cuando la herramienta ha
+cambiado, te pide que lo cierres.
+
+Cada vez que lo abres, el lanzador pone el sonido del juego a la mitad, para
+que no tape la voz. Tu partida se guarda dentro de
+`AccessiblePlatinum\BizHawk\NDS\SaveRAM`: copia esa carpeta de vez en
+cuando para no perderla.
+
+## Las teclas del juego
+
+Son las de BizHawk tal como viene:
+
+| Tecla | Botón de la consola |
+|---|---|
+| Flechas | La cruceta |
+| X | A (aceptar, hablar, pasar el texto) |
+| Z | B (volver, cancelar) |
+| S | X (abre el menú) |
+
+Las demás teclas se ven y se cambian en BizHawk, en el menú *Config >
+Controllers*. BizHawk también guarda el momento exacto del juego en diez
+huecos: Mayúsculas+F1 a Mayúsculas+F10 guardan y F1 a F10 vuelven a él.
+
+## Las teclas del proyecto
+
+Funcionan con la ventana del juego delante.
+
+| Tecla | Qué hace |
+|---|---|
+| T | Repite lo que hay en pantalla: el texto, o la pregunta y la opción elegida. En una tienda, la descripción del objeto. |
+| C | Toca la pantalla táctil donde el juego lo pide, como la Poké Ball del profesor Rowan. Si no hay nada que tocar, dice «Nada que tocar». |
+| L, J | Recorren lo que hay en el mapa: L lo siguiente, más lejos; J lo anterior. Cada cosa se dice con los pasos hasta ella. |
+| K | Repite lo elegido con J y L, con los pasos desde donde estás ahora. |
+| Mayúsculas+L, Mayúsculas+J | Cambian lo que recorren J y L: todo, conexiones, lugares, personas, objetos, obstáculos… |
+| Mayúsculas+K | Dice qué estás recorriendo. |
+| G | Dice el camino, giro a giro, hasta lo elegido con J y L. |
+| Mayúsculas+G | Lleva a tu personaje andando hasta lo elegido. Una flecha o Mayúsculas+G otra vez lo paran. |
+| H | En un combate, dice el Pokémon rival: nombre, nivel, sexo, vida en porcentaje y estado. |
+| Mayúsculas+H | En un combate, dice tu Pokémon: nombre, nivel, sexo, vida y estado. |
+| Mayúsculas+E | En un combate, dice cuánta experiencia tiene tu Pokémon para el siguiente nivel. |
+| N | En una tienda, dice tu dinero. |
+
+En la pantalla de datos de un Pokémon, y al olvidar un movimiento, J, K y L
+recorren sus datos de uno en uno.
+
+Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
+
+## Lo que se oye
+
+- Los textos de las conversaciones, carteles y del profesor Rowan, página
+  a página, según aparecen.
+- Las listas de opciones de las conversaciones, y los Sí/No, con su
+  posición: «Info. controles, 1 de 3».
+- El menú que abre S, la Mochila y sus bolsillos,
+  y el equipo: cada Pokémon, su menú, cambiar el orden y su página de
+  información.
+- Los combates: lo que pasa, el menú de Luchar, Mochila, Pokémon y Huir,
+  los movimientos con su tipo y sus PP, las Poké Balls de cada equipo y la
+  pantalla para olvidar un movimiento.
+- Las tiendas: el menú del dependiente, los objetos con su precio y tu
+  dinero.
+- El mapa: los lugares, las salidas a otras rutas, las personas, los
+  objetos del suelo y los árboles y rocas, con J, K y L, y el camino hasta
+  ellos con G.
+
+## Lo que todavía no se oye
+
+- La pantalla de título y el menú de empezar o continuar partida.
+- El principio de una partida nueva: elegir chico o chica, escribir el
+  nombre en el teclado del juego, los textos a pantalla completa y el Sí/No
+  que se responde tocando la pantalla. Para empezar, pide ayuda a alguien
+  que vea o usa una partida ya empezada.
+- Comprar varias unidades en una tienda y vender.
+- El resto de páginas de los datos de un Pokémon (características,
+  estadísticas, movimientos, cintas…).
+- Carteles, buzones, bayas y muebles con J y L.
+- El camino de G todavía no salta bordillos ni corta árboles, y en los
+  puentes puede confundir lo que está encima con lo que está debajo.
+- La Pokédex, el PC y muchas otras pantallas.
+
+Lo que se va a hacer después está en la
+[lista de historias](stories/index.md).
+
+## Si algo falla
+
+- **No se oye nada al abrir el juego:** comprueba que desbloqueaste los dos
+  zip antes de descomprimirlos y que `EmuHawk.exe` está directamente en la
+  carpeta `BizHawk`.
+- **El juego no responde a las teclas:** pulsa Alt+Tab hasta la ventana
+  del juego; la ventana de la herramienta se queda abierta detrás.
+- **Se oye algo mal o falta algo:** cuéntalo en una
+  [incidencia nueva](https://github.com/MiguelCoello37/pokemon-platino-accesible/issues/new):
+  qué estabas haciendo, qué esperabas oír y qué oíste. Puedes escribir en
+  español.

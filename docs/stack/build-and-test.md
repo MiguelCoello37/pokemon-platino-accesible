@@ -20,6 +20,7 @@ short report:
 | `scripts\windows-checks.ps1 [-Checkout <worktree>]` | Windows | the launcher's build, the format gate of the tool, the launcher and the end-to-end suite, and the end-to-end suite; copies `e2e.local.json` into a worktree that lacks it |
 | `scripts/merge-story` | WSL, in a story's worktree | the merge of a closed story: rebase onto the remote `main` (a conflict in `docs/stories/index.md` keeps `main`'s rows), the gates, fast-forward and push of `main`, and the worktree removed |
 | `scripts\wait-ci.ps1 [-Sha <commit>]` | Windows | waits for GitHub's CI run of the remote `main`, or of that commit, and says whether it passed |
+| `scripts\release.ps1 -Version <x.y.z>` | Windows | the zip players download, in `build\` ([release.md](release.md)) |
 
 The tool, the launcher and the end-to-end suite build and run on Windows
 from the same repository; the tool's and the launcher's instructions
