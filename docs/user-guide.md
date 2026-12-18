@@ -112,7 +112,8 @@ now").
 - The option lists of conversations, and the Yes/No questions, with their
   position: "Info. controles, 1 de 3" ("Controls info, 1 of 3").
 - The menu S opens, the Bag and its pockets, and the team: each Pokémon,
-  its menu, changing the order and its information page.
+  its menu, changing the order, its information page and the trainer's
+  notes: nature, characteristic and favourite flavour.
 - Battles: what happens, the Fight, Bag, Pokémon and Run menu, the moves
   with their type and PP, each side's Poké Balls, and the screen to forget
   a move.
@@ -129,7 +130,8 @@ now").
   touching the screen. To begin, ask a sighted person for help or use a
   game already started.
 - Buying several units in a shop, and selling.
-- The other pages of a Pokémon's data (nature, stats, moves, ribbons…).
+- The other pages of a Pokémon's data (where it was met, stats, moves,
+  ribbons…).
 - Signs, mailboxes, berries and furniture with J and L.
 - G's way doesn't jump down ledges or cut trees yet, and on bridges it can
   mistake what is on top for what is underneath.

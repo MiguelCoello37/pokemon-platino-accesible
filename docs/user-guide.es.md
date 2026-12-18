@@ -109,7 +109,8 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   posición: «Info. controles, 1 de 3».
 - El menú que abre S, la Mochila y sus bolsillos,
   y el equipo: cada Pokémon, su menú, cambiar el orden y su página de
-  información.
+  información y las notas del entrenador: naturaleza, característica y
+  sabor favorito.
 - Los combates: lo que pasa, el menú de Luchar, Mochila, Pokémon y Huir,
   los movimientos con su tipo y sus PP, las Poké Balls de cada equipo y la
   pantalla para olvidar un movimiento.
@@ -127,7 +128,7 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   que se responde tocando la pantalla. Para empezar, pide ayuda a alguien
   que vea o usa una partida ya empezada.
 - Comprar varias unidades en una tienda y vender.
-- El resto de páginas de los datos de un Pokémon (características,
+- El resto de páginas de los datos de un Pokémon (dónde se conoció,
   estadísticas, movimientos, cintas…).
 - Carteles, buzones, bayas y muebles con J y L.
 - El camino de G todavía no salta bordillos ni corta árboles, y en los
