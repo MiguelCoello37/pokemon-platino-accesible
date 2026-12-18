@@ -52,3 +52,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-54-summary-info](st-54-summary-info.md) | [ST-54](../../stories/st-54-summary-info.md) |
 | [st-63-walk-to-selected](st-63-walk-to-selected.md) | [ST-63](../../stories/st-63-walk-to-selected.md) |
 | [st-55-summary-memo](st-55-summary-memo.md) | [ST-55](../../stories/st-55-summary-memo.md) |
+| [st-67-summary-met](st-67-summary-met.md) | [ST-67](../../stories/st-67-summary-met.md) |

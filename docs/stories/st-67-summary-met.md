@@ -12,6 +12,8 @@ As a player, I want to hear when and where a Pokémon was met and at what level,
 
 Depends on ST-55.
 
+**Plans:** [core](../plans/core/st-67-summary-met.md)
+
 The trainer's notes write one sentence between the nature and the characteristic:
 the day and place the Pokémon was caught and the level it had, or, if it hatched,
 the day and place of the egg and of the hatching. The game writes a different
