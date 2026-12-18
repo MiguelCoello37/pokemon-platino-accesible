@@ -2,6 +2,7 @@
 id: ST-67
 state: planned
 scenarios: tests/features/summary.feature
+plan: docs/plans/core/st-67-summary-met.md
 ---
 # ST-67 — Hear when and where a Pokémon was met
 
