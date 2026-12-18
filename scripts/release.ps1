@@ -28,22 +28,23 @@ if ($LASTEXITCODE -ne 0) { 'The launcher did not build.'; exit 1 }
 
 $bizHawk = New-Item -ItemType Directory (Join-Path $folder 'BizHawk')
 $utf8 = New-Object Text.UTF8Encoding $true
-[IO.File]::WriteAllText((Join-Path $bizHawk 'LEEME.txt'), @"
-Descomprime aqui el contenido de BizHawk-2.11.1-win-x64.zip, de
+[IO.File]::WriteAllText((Join-Path $bizHawk 'README.txt'), @"
+Extract here the contents of BizHawk-2.11.1-win-x64.zip, from
 https://github.com/TASEmulators/BizHawk/releases/tag/2.11.1
-de forma que EmuHawk.exe quede en esta misma carpeta.
+so that EmuHawk.exe is right in this folder.
 "@, $utf8)
-[IO.File]::WriteAllText((Join-Path $folder 'LEEME.txt'), @"
+[IO.File]::WriteAllText((Join-Path $folder 'README.txt'), @"
 Pokemon Platino accesible $Version
 
-Como instalarlo y jugar: https://github.com/MiguelCoello37/pokemon-platino-accesible/blob/main/docs/guia-de-uso.md
-El codigo fuente: https://github.com/MiguelCoello37/pokemon-platino-accesible
-Licencia: GNU GPL version 3, en la carpeta Licencias.
+How to install it and play: https://github.com/MiguelCoello37/pokemon-platino-accesible/blob/main/docs/user-guide.md
+In Spanish: https://github.com/MiguelCoello37/pokemon-platino-accesible/blob/main/docs/user-guide.es.md
+Source code: https://github.com/MiguelCoello37/pokemon-platino-accesible
+License: GNU GPL version 3, in the Licenses folder.
 "@, $utf8)
 
 # Every DLL that ships carries its license: the GPL beside the program, Tolk's
 # and NVDA's client's from third_party, Newtonsoft.Json's from its package.
-$licenses = New-Item -ItemType Directory (Join-Path $folder 'Licencias')
+$licenses = New-Item -ItemType Directory (Join-Path $folder 'Licenses')
 Copy-Item (Join-Path $repository 'LICENSE') (Join-Path $licenses 'LICENSE-AccessiblePlatinum.txt')
 Copy-Item (Join-Path $repository 'third_party\tolk\LICENSE.txt') (Join-Path $licenses 'LICENSE-Tolk.txt')
 Copy-Item (Join-Path $repository 'third_party\tolk\LICENSE-NVDA.txt') (Join-Path $licenses 'LICENSE-NVDA.txt')

@@ -1,6 +1,6 @@
 # Guía de uso
 
-[Docs](index.md)
+[Docs](index.md) · [English](user-guide.md)
 
 Pokémon Platino accesible te deja jugar a Pokémon Platino sin ver la
 pantalla: lo que el juego muestra se oye con tu lector de pantalla, y unas

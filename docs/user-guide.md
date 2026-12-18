@@ -1,0 +1,150 @@
+# User guide
+
+[Docs](index.md) · [Español](user-guide.es.md)
+
+Pokémon Platino accesible lets you play Pokémon Platinum without seeing the
+screen: what the game shows is spoken by your screen reader, and a few keys
+of the project's own help you find your way around the map. You hear what a
+sighted player sees, with no cheats and no hidden information.
+
+The project is still being built. A good part of the game can already be
+played, but some screens aren't heard yet; they are listed in
+[What isn't heard yet](#what-isnt-heard-yet).
+
+The game speaks in the language of your ROM, so what you hear, quoted below,
+is in Spanish.
+
+## What you need
+
+- **Windows 10 or 11.**
+- **A screen reader**: NVDA (version 2026.3 or later is best), JAWS or
+  another. With none running, the Windows voice speaks.
+- **Your own copy of the Spanish Pokémon Platinum**, as a `.nds` file. The
+  project neither provides nor modifies it: you need a legal copy. For now
+  only the Spanish version of the game works.
+- **BizHawk 2.11.1**, the emulator. It must be exactly that version.
+- **A keyboard.**
+
+## Installing it
+
+1. Download the latest `AccessiblePlatinum-<version>.zip` from the
+   project's [releases page](https://github.com/MiguelCoello37/pokemon-platino-accesible/releases).
+2. Before extracting it, unblock it: select the zip in File Explorer, press
+   Alt+Enter to open its properties, check "Unblock" and press OK. If you
+   don't, Windows may stop BizHawk from loading the tool.
+3. Extract it wherever you like, for example in Documents. You get an
+   `AccessiblePlatinum` folder with the launcher
+   (`AccessiblePlatinum.Launcher.exe`), a `Tool` folder and an empty
+   `BizHawk` folder.
+4. Download `BizHawk-2.11.1-win-x64.zip` from
+   [BizHawk's 2.11.1 page](https://github.com/TASEmulators/BizHawk/releases/tag/2.11.1),
+   unblock it the same way, and extract its contents into the `BizHawk`
+   folder. Check that the file `AccessiblePlatinum\BizHawk\EmuHawk.exe`
+   exists: if it ended up inside one more folder
+   (`BizHawk\BizHawk-2.11.1\EmuHawk.exe`), move its contents one level up.
+5. If BizHawk doesn't open, install the prerequisites its page asks for
+   (BizHawk's prerequisites installer) and try again.
+
+## Playing
+
+1. Open `AccessiblePlatinum.Launcher.exe`. The first time, Windows may warn
+   that the program is unrecognized: choose "More info" and then "Run
+   anyway".
+2. The launcher asks for the ROM in an open-file dialog: choose your `.nds`
+   file. It asks every time you open it.
+3. BizHawk opens with the game and you hear "Listo. Platino, español"
+   ("Ready. Platinum, Spanish"). The game's window comes to the front and
+   you can play.
+
+The launcher tells you if BizHawk is missing, if its version isn't 2.11.1,
+or if you didn't choose a ROM. If BizHawk is open when the tool has changed,
+it asks you to close it.
+
+Every time it starts, the launcher sets the game's sound to half volume, so
+that it doesn't drown the speech. Your saved game is kept in
+`AccessiblePlatinum\BizHawk\NDS\SaveRAM`: copy that folder now and then so
+you don't lose it.
+
+## The game's keys
+
+They are BizHawk's, as it comes:
+
+| Key | Console button |
+|---|---|
+| Arrows | The D-pad |
+| X | A (accept, talk, go on with the text) |
+| Z | B (back, cancel) |
+| S | X (opens the menu) |
+
+The other keys are shown and changed in BizHawk, in the *Config >
+Controllers* menu. BizHawk also keeps the exact moment of the game in ten
+slots: Shift+F1 to Shift+F10 save one, and F1 to F10 go back to it.
+
+## The project's keys
+
+They work with the game's window in front.
+
+| Key | What it does |
+|---|---|
+| T | Repeats what is on screen: the text, or the question and the selected option. In a shop, the item's description. |
+| C | Touches the touch screen where the game asks for it, such as Professor Rowan's Poké Ball. With nothing to touch, it says "Nada que tocar" ("Nothing to touch"). |
+| L, J | Go through what is on the map: L the next thing, further away; J the one before. Each is said with the steps to it. |
+| K | Says what J and L selected again, with the steps from where you are now. |
+| Shift+L, Shift+J | Change what J and L go through: everything, connections, places, people, objects, obstacles… |
+| Shift+K | Says what you are going through. |
+| G | Says the way, turn by turn, to what J and L selected. |
+| Shift+G | Walks your character to what J and L selected. An arrow, or Shift+G again, stops it. |
+| H | In a battle, says the opposing Pokémon: name, level, gender, HP as a percentage and status. |
+| Shift+H | In a battle, says your Pokémon: name, level, gender, HP and status. |
+| Shift+E | In a battle, says how much experience your Pokémon has toward its next level. |
+| N | In a shop, says your money. |
+
+On a Pokémon's data screen, and when forgetting a move, J, K and L go
+through its data one by one.
+
+When a key has nothing to say at that moment, you hear "Ahora no" ("Not
+now").
+
+## What is heard
+
+- The texts of conversations, signs and Professor Rowan, page by page, as
+  they appear.
+- The option lists of conversations, and the Yes/No questions, with their
+  position: "Info. controles, 1 de 3" ("Controls info, 1 of 3").
+- The menu S opens, the Bag and its pockets, and the team: each Pokémon,
+  its menu, changing the order and its information page.
+- Battles: what happens, the Fight, Bag, Pokémon and Run menu, the moves
+  with their type and PP, each side's Poké Balls, and the screen to forget
+  a move.
+- Shops: the clerk's menu, the items with their price, and your money.
+- The map: the places, the exits to other routes, the people, the objects
+  on the ground, and the trees and rocks, with J, K and L, and the way to
+  them with G.
+
+## What isn't heard yet
+
+- The title screen and the menu to start or continue a game.
+- The beginning of a new game: choosing boy or girl, writing the name on
+  the game's keyboard, the full-screen texts and the Yes/No answered by
+  touching the screen. To begin, ask a sighted person for help or use a
+  game already started.
+- Buying several units in a shop, and selling.
+- The other pages of a Pokémon's data (nature, stats, moves, ribbons…).
+- Signs, mailboxes, berries and furniture with J and L.
+- G's way doesn't jump down ledges or cut trees yet, and on bridges it can
+  mistake what is on top for what is underneath.
+- The Pokédex, the PC and many other screens.
+
+What comes next is in the [stories list](stories/index.md).
+
+## If something goes wrong
+
+- **Nothing is heard when the game opens:** check that you unblocked both
+  zips before extracting them, and that `EmuHawk.exe` is right inside the
+  `BizHawk` folder.
+- **The game doesn't react to the keys:** press Alt+Tab until the game's
+  window; the tool's window stays open behind it.
+- **Something is said wrong or missing:** tell us in a
+  [new issue](https://github.com/MiguelCoello37/pokemon-platino-accesible/issues/new):
+  what you were doing, what you expected to hear and what you heard. English
+  or Spanish are both fine.

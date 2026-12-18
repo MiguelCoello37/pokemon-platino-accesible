@@ -6,7 +6,7 @@ took it.
 | Document | What it contains | When to read it |
 |---|---|---|
 | [vision.md](vision.md) | Mission, users, the incremental path and the design principles. | Before writing or judging any story; when unsure whether a feature fits. |
-| [guia-de-uso.md](guia-de-uso.md) | The player's guide, in Spanish: installing, the keys, what is heard and what isn't yet. | When what the player hears or presses changes; it must stay true. |
+| [user-guide.md](user-guide.md) | The player's guide: installing, the keys, what is heard and what isn't yet. [user-guide.es.md](user-guide.es.md) is its Spanish copy. | When what the player hears or presses changes; both copies must stay true. |
 | [stack/index.md](stack/index.md) | Languages, emulator, speech output, test runner, layout, and how to build and test. | Before planning or writing code; when proposing gates. |
 | [glossary/index.md](glossary/index.md) | Domain terms and the synonyms to avoid. | When naming anything in a story, plan or code. |
 | [architecture/index.md](architecture/index.md) | The constitution: decision records, standards and design smells. | When planning a story or reviewing code against the rules in force. |

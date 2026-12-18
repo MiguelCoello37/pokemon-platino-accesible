@@ -1,27 +1,23 @@
 # Pokémon Platino accesible
 
-Juega a Pokémon Platino sin ver la pantalla. Lo que el juego muestra se oye
-con tu lector de pantalla (NVDA, JAWS o la voz de Windows), y unas teclas
-propias te dicen qué hay a tu alrededor y cómo llegar. Oyes lo mismo que ve
-quien mira la pantalla, sin trucos.
+[Español](README.es.md)
 
-Funciona en Windows con el emulador BizHawk y tu propia copia de Pokémon
-Platino en español. El proyecto no da ni modifica el juego.
+Play Pokémon Platinum without seeing the screen. What the game shows is
+spoken by your screen reader (NVDA, JAWS or the Windows voice), and a few
+keys of the project's own tell you what is around you and how to get there.
+You hear what a sighted player sees, with no cheats.
 
-- **Para jugar:** la [guía de uso](docs/guia-de-uso.md) y la última
-  [versión para descargar](https://github.com/MiguelCoello37/pokemon-platino-accesible/releases).
-- **Para avisar de un fallo o pedir algo:** abre una
-  [incidencia](https://github.com/MiguelCoello37/pokemon-platino-accesible/issues).
-- **Para colaborar:** la [guía de colaboración](CONTRIBUTING.md).
+It runs on Windows with the BizHawk emulator and your own copy of the
+Spanish Pokémon Platinum. The project neither provides nor modifies the
+game.
 
-## In English
-
-Pokémon Platinum made playable for blind players: a BizHawk external tool
-that reads the game's memory and speaks what is on screen through the
-running screen reader, plus navigation aids for the overworld. It needs
-Windows, BizHawk 2.11.1 and your own copy of the Spanish ROM. To contribute,
-read [CONTRIBUTING.md](CONTRIBUTING.md); the project's documents start at
-[docs/index.md](docs/index.md).
+- **To play:** the [user guide](docs/user-guide.md) and the latest
+  [release to download](https://github.com/MiguelCoello37/pokemon-platino-accesible/releases).
+- **To report a bug or ask for something:** open an
+  [issue](https://github.com/MiguelCoello37/pokemon-platino-accesible/issues),
+  in English or Spanish.
+- **To contribute:** the [contributing guide](CONTRIBUTING.md). The
+  project's documents start at [docs/index.md](docs/index.md).
 
 Licensed under the [GNU GPL, version 3](LICENSE). Pokémon is a trademark of
 Nintendo, Creatures and Game Freak; this project is not affiliated with
