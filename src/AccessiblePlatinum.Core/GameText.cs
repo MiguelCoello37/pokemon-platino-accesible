@@ -46,6 +46,12 @@ public static class GameText
         return text.ToString().Trim();
     }
 
+    /// <summary>Whether the code is one speech says as a space: a space or a line break.</summary>
+    internal static bool IsSpace(ushort code) => System.Array.IndexOf(Spaces, code) >= 0;
+
+    /// <summary>The letter, digit or sign a code stands for; false for any other code.</summary>
+    internal static bool TryLetter(ushort code, out char letter) => Table.TryGetValue(code, out letter);
+
     private static void AddSpace(StringBuilder text)
     {
         if (text.Length > 0 && text[text.Length - 1] != ' ')

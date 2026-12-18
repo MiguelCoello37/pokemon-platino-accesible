@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace AccessiblePlatinum.Core;
 
@@ -22,6 +23,10 @@ internal static class PokemonDataScreen
     private const int ShownOffset = 0x14;
     private const int PokedexModeOffset = 0x1C;
     private const int PartyOffset = 0x00;
+    private const int PlayerNameOffset = 0x08;
+    private const int PlayerIdOffset = 0x0C;
+    private const int PlayerGenderOffset = 0x10;
+    private const int PlayerNameCharacters = 8;
     private const byte TeamPokemon = 1;
     private const byte NormalMode = 0;
 
@@ -87,7 +92,25 @@ internal static class PokemonDataScreen
             screen.State is FadingOut or FadedOut,
             LittleEndian.UInt32(arguments, PokedexModeOffset) != 0,
             ReadPokemon(memory, fields),
-            page == (byte)PokemonDataPage.TrainerNotes ? ReadBlocks(memory, arguments) : null);
+            page == (byte)PokemonDataPage.TrainerNotes ? ReadBlocks(memory, arguments) : null,
+            page == (byte)PokemonDataPage.TrainerNotes ? ReadPlayer(memory, arguments) : null);
+    }
+
+    // The player is in the arguments: their name is a string of characters, with nothing around it, that the arguments point to.
+    private static PlayerTrainer? ReadPlayer(IMemory memory, byte[] arguments)
+    {
+        var name = new byte[PlayerNameCharacters * 2];
+        var address = LittleEndian.UInt32(arguments, PlayerNameOffset);
+        if (!MainRam.Contains(address) || !memory.TryReadBytes(address, name))
+        {
+            return null;
+        }
+
+        var characters = Enumerable.Range(0, PlayerNameCharacters)
+            .Select(at => LittleEndian.UInt16(name, 2 * at))
+            .TakeWhile(character => character != CharCodes.End)
+            .ToArray();
+        return new PlayerTrainer(LittleEndian.UInt32(arguments, PlayerIdOffset), arguments[PlayerGenderOffset], characters);
     }
 
     // The Pokémon's data are in the party the arguments point to; only the notes page needs them.

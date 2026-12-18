@@ -17,12 +17,12 @@ public sealed class PokemonDataNotesTests
     // The first Pokémon of the save state in slot 1, as the game kept it on 2026-12-15 (traced on a hidden BizHawk):
     // a Grotle with the personality 0x277A5AE2 and the IVs 7, 29, 10, 4, 14 and 17. It is the one check of the
     // decryption that doesn't repeat its code, which the fake's encryption does.
-    private const string RealPokemon =
+    internal const string RealPokemon =
         "e25a7a2700002b71c695dd612498de0a3c53a4bb5f4b9d41d80bab84e692a403ad3d5ad10e2ab7419f371862ae4ca41b5c74605e0f229dd3"
         + "517539f0b306405d0b5489679df6f4d42a91878a59d2b788edd340ac025d311a754fcafd8e521441238d8e020cb532bf142adfa3441d5210a"
         + "7b4bb136a569947bc6e13719d7efe241f220f949ae2f0ba";
 
-    private static readonly byte[] Real = Enumerable.Range(0, RealPokemon.Length / 2)
+    internal static readonly byte[] Real = Enumerable.Range(0, RealPokemon.Length / 2)
         .Select(at => Convert.ToByte(RealPokemon.Substring(at * 2, 2), 16))
         .ToArray();
 

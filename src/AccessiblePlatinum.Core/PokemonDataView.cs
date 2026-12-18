@@ -5,7 +5,8 @@ namespace AccessiblePlatinum.Core;
 /// <summary>What the screen of a Pokémon's data shows: the page and whose it is.</summary>
 internal sealed class PokemonDataView
 {
-    public PokemonDataView(PokemonDataPage page, int shown, bool closing, bool nationalPokedex, PokemonDataFields pokemon, PokemonBlocks? blocks)
+    public PokemonDataView(
+        PokemonDataPage page, int shown, bool closing, bool nationalPokedex, PokemonDataFields pokemon, PokemonBlocks? blocks, PlayerTrainer? player)
     {
         Page = page;
         Shown = shown;
@@ -13,6 +14,7 @@ internal sealed class PokemonDataView
         NationalPokedex = nationalPokedex;
         Pokemon = pokemon;
         Blocks = blocks;
+        Player = player;
     }
 
     public PokemonDataPage Page { get; }
@@ -30,13 +32,19 @@ internal sealed class PokemonDataView
     /// <summary>The Pokémon's own data blocks, only read for the page that says them; null on the others and when they can't be read.</summary>
     public PokemonBlocks? Blocks { get; }
 
+    /// <summary>The player, to tell which Pokémon they got themselves; read with the blocks, so null in the same cases.</summary>
+    public PlayerTrainer? Player { get; }
+
     public bool SameSubject(PokemonDataView other) => Page == other.Page && Shown == other.Shown;
 
     /// <summary>Whether both read the same of the game: the same page of the same Pokémon, with the same fields.</summary>
     public bool SameReading(PokemonDataView other) =>
-        SameSubject(other) && NationalPokedex == other.NationalPokedex && Pokemon.SameReading(other.Pokemon) && SameBlocks(other.Blocks);
+        SameSubject(other) && NationalPokedex == other.NationalPokedex && Pokemon.SameReading(other.Pokemon) && SameBlocks(other.Blocks)
+        && SamePlayer(other.Player);
 
     private bool SameBlocks(PokemonBlocks? other) => Blocks is null || other is null ? Blocks == other : Blocks.SameAs(other);
+
+    private bool SamePlayer(PlayerTrainer? other) => Player is null || other is null ? Player == other : Player.SameAs(other);
 }
 
 /// <summary>The pages of the data, numbered as the game numbers them.</summary>

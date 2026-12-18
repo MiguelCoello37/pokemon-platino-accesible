@@ -64,7 +64,8 @@ internal static class PartyPokemonBlocks
         var decrypted = new byte[BlockCount * PokemonBlocks.Length];
         Buffer.BlockCopy(words, 0, decrypted, 0, decrypted.Length);
         var order = Orders[(int)(((personality >> ShuffleShift) & ShuffleMask) % OrderCount)];
-        return new PokemonBlocks(personality, BlockOf('B', order, decrypted), BlockOf('D', order, decrypted));
+        return new PokemonBlocks(
+            personality, BlockOf('A', order, decrypted), BlockOf('B', order, decrypted), BlockOf('C', order, decrypted), BlockOf('D', order, decrypted));
     }
 
     private static byte[] BlockOf(char block, string order, byte[] decrypted)

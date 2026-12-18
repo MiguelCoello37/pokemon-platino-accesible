@@ -17,7 +17,7 @@ public sealed class FakeRom : IRom
     private const ushort BankSeed = 0x6A3B;
 
     private readonly SortedDictionary<int, byte[]> _files = new();
-    private readonly SortedDictionary<int, SortedDictionary<int, SortedDictionary<int, string>>> _texts = new();
+    private readonly SortedDictionary<int, SortedDictionary<int, SortedDictionary<int, IReadOnlyList<ushort>>>> _texts = new();
     private byte[]? _image;
 
     public bool Readable { get; set; } = true;
@@ -38,7 +38,10 @@ public sealed class FakeRom : IRom
     }
 
     /// <summary>Adds one text to a file made of texts, beside the others': a bank with none reads as one other text, an entry with none as empty.</summary>
-    public void AddText(int file, int bank, int entry, string text)
+    public void AddText(int file, int bank, int entry, string text) => AddCharacters(file, bank, entry, TextBoxGame.Page(text));
+
+    /// <summary>Like <see cref="AddText"/>, with the game's characters as they are, for a text with format codes in it.</summary>
+    public void AddCharacters(int file, int bank, int entry, IReadOnlyList<ushort> characters)
     {
         if (_files.ContainsKey(file))
         {
@@ -47,15 +50,15 @@ public sealed class FakeRom : IRom
 
         if (!_texts.TryGetValue(file, out var banks))
         {
-            _texts[file] = banks = new SortedDictionary<int, SortedDictionary<int, string>>();
+            _texts[file] = banks = new SortedDictionary<int, SortedDictionary<int, IReadOnlyList<ushort>>>();
         }
 
         if (!banks.TryGetValue(bank, out var entries))
         {
-            banks[bank] = entries = new SortedDictionary<int, string>();
+            banks[bank] = entries = new SortedDictionary<int, IReadOnlyList<ushort>>();
         }
 
-        entries[entry] = text;
+        entries[entry] = characters;
         _image = null;
     }
 
@@ -113,14 +116,17 @@ public sealed class FakeRom : IRom
     }
 
     /// <summary>A text bank with these entries, encrypted as the game's; a null entry is empty.</summary>
-    public static byte[] Bank(IReadOnlyList<string?> entries)
+    public static byte[] Bank(IReadOnlyList<string?> entries) =>
+        BankOf(entries.Select(entry => (IReadOnlyList<ushort>?)TextBoxGame.Page(entry ?? string.Empty)).ToList());
+
+    private static byte[] BankOf(IReadOnlyList<IReadOnlyList<ushort>?> entries)
     {
         var table = new List<byte>();
         var characters = new List<byte>();
         var first = 4 + (8 * entries.Count);
         for (var i = 0; i < entries.Count; i++)
         {
-            var text = TextBoxGame.Page(entries[i] ?? string.Empty).Append((ushort)0xFFFF).ToList();
+            var text = (entries[i] ?? new ushort[0]).Append((ushort)0xFFFF).ToList();
             var entrySeed = (uint)((BankSeed * 765 * (i + 1)) & 0xFFFF);
             entrySeed |= entrySeed << 16;
             table.AddRange(UInt32((first + characters.Count) ^ (int)entrySeed));
@@ -167,13 +173,13 @@ public sealed class FakeRom : IRom
         return image;
     }
 
-    private static byte[] TextArchive(SortedDictionary<int, SortedDictionary<int, string>> banks)
+    private static byte[] TextArchive(SortedDictionary<int, SortedDictionary<int, IReadOnlyList<ushort>>> banks)
     {
         var members = new byte[banks.Keys.Max() + 1][];
         for (var bank = 0; bank < members.Length; bank++)
         {
             members[bank] = banks.TryGetValue(bank, out var entries)
-                ? Bank(Enumerable.Range(0, entries.Keys.Max() + 1).Select(entry => entries.GetValueOrDefault(entry)).ToList())
+                ? BankOf(Enumerable.Range(0, entries.Keys.Max() + 1).Select(entry => entries.GetValueOrDefault(entry)).ToList())
                 : Bank(new string?[] { "Otro texto" });
         }
 

@@ -47,6 +47,26 @@ public sealed class PokemonDataGame
     public const int Speed = 3;
     private const int NoFlavourEntry = 0x46;
 
+    // The banks of the months and of the places' names, and the first of the 16 sentences of when and where
+    // (docs/implementation/pokemon-data-screen.md).
+    private const int MonthNamesBank = 414;
+    private const int LocationNamesBank = 433;
+    private const int EventNamesBank = 434;
+    private const int SpecialNamesBank = 435;
+    private const int MetFirstEntry = 49;
+    private const int OriginCount = 16;
+
+    // The places the fakes have, by their number in the game's data.
+    public const int Route201 = 3;
+    public const int JubilifeCity = 4;
+    public const int RealPokemonPlace = 16;
+    public const int FatefulPlace = 3002;
+    public const int TradePlace = 2001;
+    public const int PalParkPlace = 55;
+
+    public const ushort Break = 0xE000;
+    private const int PlayerNameRoom = 18;
+
     private const uint PartyHeaderLength = 8;
     private const uint PokemonLength = 0xEC;
     private const int MaxTeam = 6;
@@ -61,6 +81,7 @@ public sealed class PokemonDataGame
     private readonly uint _argumentsAddress;
     private readonly uint _applicationAddress;
     private readonly uint _partyAddress;
+    private readonly uint _playerNameAddress;
     private readonly Dictionary<int, Datum> _data = new();
     private int _shown;
     private byte _page;
@@ -77,7 +98,15 @@ public sealed class PokemonDataGame
         _argumentsAddress = memory.Allocate(ArgumentsLength);
         _applicationAddress = memory.Allocate(ApplicationLength);
         _partyAddress = memory.Allocate(PartyHeaderLength + (MaxTeam * PokemonLength));
+        _playerNameAddress = memory.Allocate(PlayerNameRoom);
     }
+
+    /// <summary>The player, as the screen's arguments hold them: the trainer ID, the gender and the name, with no `String` around it.</summary>
+    public string PlayerName { get; set; } = "Lucas";
+
+    public uint PlayerId { get; set; } = Datum.DefaultTrainerId;
+
+    public byte PlayerGender { get; set; }
 
     /// <summary>The words the fake game has for a characteristic; the scenarios hear the one of the Speed with remainder 0.</summary>
     public static string CharacteristicText(int stat, int remainder) =>
@@ -154,6 +183,10 @@ public sealed class PokemonDataGame
         _team.Appear(_shown);
     }
 
+    /// <summary>Replaces the game's sentence of an origin (0 to 15) once the data are open, which wrote them.</summary>
+    public void SetMetSentence(int origin, IReadOnlyList<ushort> characters) =>
+        _rom.AddCharacters(TextsFile, DataBank, MetFirstEntry + origin, characters);
+
     /// <summary>A frame with the screen as it is, for a test of what the scenarios don't show.</summary>
     public void Stay() => Frame(Choosing);
 
@@ -189,6 +222,7 @@ public sealed class PokemonDataGame
         _rom.AddText(TextsFile, TypeNamesBank, 0, "normal");
         _rom.AddText(TextsFile, TypeNamesBank, 2, "volador");
         _rom.AddText(TextsFile, TypeNamesBank, 12, "planta");
+        WriteMetWords();
 
         var numbers = new byte[SpeciesCount * 2];
         foreach (var (species, number) in SinnohNumbers)
@@ -199,6 +233,79 @@ public sealed class PokemonDataGame
 
         _rom.SetFile(SinnohNumbersFile, FakeRom.Archive(new[] { numbers }));
     }
+
+    /// <summary>
+    /// The sixteen sentences of when and where, the months and the places' names. The words are the fake's own, in the
+    /// shape the game's have (docs/implementation/pokemon-data-screen.md): a format code holds the index of a value,
+    /// 0 to 8 as `InitializePokemonMetInfoString` sets them: year, month, day, level and place of when it was met,
+    /// then year, month, day and place of its egg.
+    /// </summary>
+    private void WriteMetWords()
+    {
+        var months = new[] { "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre" };
+        for (var month = 0; month < months.Length; month++)
+        {
+            _rom.AddText(TextsFile, MonthNamesBank, month, months[month]);
+        }
+
+        _rom.AddText(TextsFile, LocationNamesBank, 0, "Lugar misterioso");
+        _rom.AddText(TextsFile, LocationNamesBank, Route201, "Ruta 201");
+        _rom.AddText(TextsFile, LocationNamesBank, JubilifeCity, "Ciudad Jubileo");
+        _rom.AddText(TextsFile, LocationNamesBank, RealPokemonPlace, "Lugar de prueba");
+        _rom.AddText(TextsFile, EventNamesBank, 2, "Lugar lejano");
+        _rom.AddText(TextsFile, EventNamesBank, 5, "Evento de prueba");
+        _rom.AddText(TextsFile, SpecialNamesBank, 1, "Intercambio");
+        _rom.AddText(TextsFile, SpecialNamesBank, 3, "Kanto");
+        _rom.AddText(TextsFile, SpecialNamesBank, 4, "Johto");
+        _rom.AddText(TextsFile, SpecialNamesBank, 5, "Hoenn");
+        _rom.AddText(TextsFile, SpecialNamesBank, 7, "Sinnoh");
+        _rom.AddText(TextsFile, SpecialNamesBank, 8, "Tierra lejana");
+        _rom.AddText(TextsFile, SpecialNamesBank, 12, "Lugar misterioso");
+
+        for (var origin = 0; origin < OriginCount; origin++)
+        {
+            _rom.AddCharacters(TextsFile, DataBank, MetFirstEntry + origin, MetSentence(origin));
+        }
+    }
+
+    // Caught, one from another trainer and a Pokémon that arrived put the date and the place in one line each; the
+    // last, from another game, has the shape of the game's own (a line ends in a value).
+    private static IReadOnlyList<ushort> MetSentence(int origin) => origin switch
+    {
+        0 => Met("Conocido"),
+        1 => Met("Intercambiado, conocido"),
+        2 => Met("Llegado"),
+        7 or 8 => Met($"Origen {origin}"),
+        15 => Template(
+            Value(0x0133, 2), " ", Value(0x014A, 1), " 20", Value(0x0133, 0), Break,
+            Value(0xFF00, 2, count: 1), Value(0x0104, 4), Value(0xFF00, 0, count: 1), Break,
+            "Llegado nivel ", Value(0x0134, 3), "."),
+        3 => Hatched(string.Empty),
+        _ => Hatched($"Origen {origin}. "),
+    };
+
+    private static IReadOnlyList<ushort> Met(string before) => Template(
+        before, " el ", Value(0x0133, 2), " de ", Value(0x014A, 1), " de 20", Value(0x0133, 0), " en la ", Value(0x0104, 4), Break,
+        "nivel ", Value(0x0134, 3), ".");
+
+    private static IReadOnlyList<ushort> Hatched(string before) => Template(
+        before, "Huevo recibido el ", Value(0x0133, 7), " de ", Value(0x014A, 6), " de 20", Value(0x0133, 5), " en la ", Value(0x0104, 8), ".", Break,
+        "Nació el ", Value(0x0133, 2), " de ", Value(0x014A, 1), " de 20", Value(0x0133, 0), " en ", Value(0x0104, 4), ".");
+
+    // A format code as the game writes it: the marker, its type, how many numbers follow and the number of the value.
+    public static ushort[] Value(ushort type, int index, int count = 2) => count == 1
+        ? new ushort[] { 0xFFFE, type, 1, (ushort)index }
+        : new ushort[] { 0xFFFE, type, 2, (ushort)index, 0 };
+
+    /// <summary>A text from its parts: words, format codes and the line break.</summary>
+    public static IReadOnlyList<ushort> Template(params object[] parts) => parts
+        .SelectMany(part => part switch
+        {
+            ushort[] code => code,
+            ushort one => new[] { one },
+            _ => TextBoxGame.Page((string)part).ToArray(),
+        })
+        .ToList();
 
     private void Frame(uint state, int? levelFrom = null)
     {
@@ -226,6 +333,10 @@ public sealed class PokemonDataGame
         _memory.Write(_argumentsAddress + 0x14, (byte)_shown);
         _memory.WriteUInt32(_argumentsAddress + 0x1C, PokedexMode);
         _memory.WriteUInt32(_argumentsAddress + 0x00, _partyAddress);
+        _memory.WriteUInt32(_argumentsAddress + 0x08, _playerNameAddress);
+        _memory.WriteUInt32(_argumentsAddress + 0x0C, PlayerId);
+        _memory.Write(_argumentsAddress + 0x10, PlayerGender);
+        WriteText(_playerNameAddress, PlayerName);
         WriteParty();
 
         var member = _team[_shown];
@@ -256,6 +367,16 @@ public sealed class PokemonDataGame
             (uint)member.Status | (datum.IsEgg ? 1u << 28 : 0) | (datum.Shiny ? 1u << 29 : 0) | (datum.Pokerus << 30));
         _memory.Write(_applicationAddress + 0x6A4, _page);
         Tamper?.Invoke(_memory, _argumentsAddress, _applicationAddress);
+    }
+
+    // A name as the game keeps a trainer's: its characters and the terminator, nothing around them.
+    private void WriteText(uint address, string name)
+    {
+        var characters = TextBoxGame.Page(name).Append((ushort)0xFFFF).ToList();
+        for (var at = 0; at < characters.Count; at++)
+        {
+            _memory.WriteUInt16(address + (uint)(2 * at), characters[at]);
+        }
     }
 
     // The team as the game keeps it: two numbers and then the Pokémon, whose data are encrypted.
@@ -291,8 +412,28 @@ public sealed class PokemonDataGame
 
         public string Trainer { get; set; } = "Lucas";
 
-        // The screen shows its low 2 bytes.
-        public uint TrainerId { get; set; } = 0x00070000 + 1234;
+        /// <summary>The trainer's ID, as the Pokémon's block A and the screen's fields hold it; the screen shows its low 2 bytes.</summary>
+        public const uint DefaultTrainerId = 0x00070000 + 1234;
+
+        public uint TrainerId { get; set; } = DefaultTrainerId;
+
+        public byte TrainerGender { get; set; }
+
+        /// <summary>The game it came from, as the game numbers them (12 is Platinum).</summary>
+        public byte OriginGame { get; set; } = 12;
+
+        public int MetLevel { get; set; } = 5;
+
+        /// <summary>When it was met, as year, month and day: the year as the game keeps it, since 2000.</summary>
+        public (int Year, int Month, int Day) MetDate { get; set; } = (9, 5, 3);
+
+        public int MetPlace { get; set; } = Route201;
+
+        /// <summary>The place block B keeps for a Pokémon of an event, whose block D holds the marker instead; 0 for none.</summary>
+        public int RealMetPlace { get; set; }
+
+        /// <summary>When its egg was got; zeros when it wasn't an egg.</summary>
+        public (int Year, int Month, int Day) EggDate { get; set; }
 
         public uint Experience { get; set; }
 
@@ -348,6 +489,16 @@ public sealed class PokemonDataGame
 
             var blocks = new byte[4 * EncryptedPokemon.BlockLength];
             BitConverter.GetBytes((ushort)Species).CopyTo(blocks, 0);
+            BitConverter.GetBytes(TrainerId).CopyTo(blocks, 4);
+            blocks[(2 * EncryptedPokemon.BlockLength) + 0x17] = OriginGame;
+            var blockD = 3 * EncryptedPokemon.BlockLength;
+            TextBoxGame.Page(Trainer).Append((ushort)0xFFFF).SelectMany(character => BitConverter.GetBytes(character)).ToArray()
+                .CopyTo(blocks, blockD);
+            new[] { EggDate.Year, EggDate.Month, EggDate.Day, MetDate.Year, MetDate.Month, MetDate.Day }
+                .Select(number => (byte)number).ToArray().CopyTo(blocks, blockD + 0x10);
+            BitConverter.GetBytes((ushort)MetPlace).CopyTo(blocks, blockD + 0x18);
+            BitConverter.GetBytes((ushort)RealMetPlace).CopyTo(blocks, EncryptedPokemon.BlockLength + 0x1E);
+            blocks[blockD + 0x1C] = (byte)(MetLevel | (TrainerGender << 7));
             var ivs = Ivs.Select((iv, stat) => (uint)iv << (5 * stat)).Aggregate(0u, (all, one) => all | one) | (IsEgg ? 1u << 30 : 0);
             BitConverter.GetBytes(ivs).CopyTo(blocks, EncryptedPokemon.BlockLength + 0x10);
             blocks[EncryptedPokemon.BlockLength + 0x18] = (byte)(Fateful ? 1 : 0);

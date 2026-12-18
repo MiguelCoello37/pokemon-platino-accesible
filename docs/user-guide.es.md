@@ -109,8 +109,9 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   posición: «Info. controles, 1 de 3».
 - El menú que abre S, la Mochila y sus bolsillos,
   y el equipo: cada Pokémon, su menú, cambiar el orden y su página de
-  información y las notas del entrenador: naturaleza, característica y
-  sabor favorito.
+  información y las notas del entrenador: naturaleza, cuándo y dónde lo
+  conociste (o cuándo y dónde nació, si salió de un huevo), característica
+  y sabor favorito.
 - Los combates: lo que pasa, el menú de Luchar, Mochila, Pokémon y Huir,
   los movimientos con su tipo y sus PP, las Poké Balls de cada equipo y la
   pantalla para olvidar un movimiento.

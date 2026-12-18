@@ -163,7 +163,7 @@ public sealed class PokemonDataTests
         _data.Open(0);
         _data.ChangePage(Pad.Right, NotesPage);
 
-        Assert.That(Last, Does.EndWith("Naturaleza alegre. Le gusta correr."));
+        Assert.That(Last, Does.StartWith("Notas del entrenador.").And.Contain("Naturaleza alegre.").And.EndWith("Le gusta correr."));
     }
 
     [Test]

@@ -19,11 +19,13 @@ internal sealed class PokemonDataSentence
     };
 
     private readonly PokemonDataWords _words;
+    private readonly MetWords _met;
     private readonly string _language;
 
-    public PokemonDataSentence(PokemonDataWords words, string language)
+    public PokemonDataSentence(PokemonDataWords words, MetWords met, string language)
     {
         _words = words;
+        _met = met;
         _language = language;
     }
 
@@ -108,11 +110,12 @@ internal sealed class PokemonDataSentence
         return beside;
     }
 
-    // The game's order: the nature, the characteristic and the favourite flavour, which a Pokémon of a special egg doesn't have.
+    // The game's order: the nature, when and where it was met, the characteristic and the favourite flavour, which a Pokémon
+    // of a special egg doesn't have.
     private List<string>? Notes(PokemonDataView view)
     {
         var pokemon = view.Pokemon;
-        if (view.Blocks is not { } blocks)
+        if (view.Blocks is not { } blocks || view.Player is not { } player)
         {
             return null;
         }
@@ -128,6 +131,12 @@ internal sealed class PokemonDataSentence
             notes.Add(nature);
         }
 
+        if (_met.Sentence(blocks, player) is not { } met)
+        {
+            return null;
+        }
+
+        notes.Add(met);
         var (stat, remainder) = Characteristic.Of(blocks.Personality, blocks.Ivs);
         if (_words.CharacteristicSentence(stat, remainder) is not { } characteristic)
         {

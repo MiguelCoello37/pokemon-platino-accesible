@@ -113,7 +113,8 @@ now").
   position: "Info. controles, 1 de 3" ("Controls info, 1 of 3").
 - The menu S opens, the Bag and its pockets, and the team: each Pokémon,
   its menu, changing the order, its information page and the trainer's
-  notes: nature, characteristic and favourite flavour.
+  notes: nature, when and where you met it (or where it hatched, if it came
+  from an egg), characteristic and favourite flavour.
 - Battles: what happens, the Fight, Bag, Pokémon and Run menu, the moves
   with their type and PP, each side's Poké Balls, and the screen to forget
   a move.

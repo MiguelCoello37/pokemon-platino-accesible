@@ -111,12 +111,14 @@ Feature: Pokémon data
   @pending
   Scenario: J, K and L go through the sentence of when and where
     Given the data show the trainer's notes of the first Pokémon
-    When the player presses L
-    Then the player hears "Naturaleza alegre."
-    When the player presses L
-    Then the player hears "Conocido el 3 de mayo de 2009 en la Ruta 201, nivel 5."
-    When the player presses L
+    When the player presses J
+    Then the player hears "Le gustan los dulces."
+    When the player presses J
     Then the player hears "Le gusta correr."
+    When the player presses J
+    Then the player hears "Conocido el 3 de mayo de 2009 en la Ruta 201, nivel 5."
+    When the player presses J
+    Then the player hears "Naturaleza alegre."
 
   # ST-66: AC 1
   @pending

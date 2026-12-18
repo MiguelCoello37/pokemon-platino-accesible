@@ -5,8 +5,9 @@ public sealed class PokemonDataTexts
 {
     public PokemonDataTexts(int bank, int informationTitle, int notesTitle, int statsTitle, int conditionTitle, int movesTitle,
         int contestMovesTitle, int ribbonsTitle, int leaveEntry, int noItemEntry, int unknownNumberEntry, int sinnohNumbersFile,
-        int natureFirstEntry, int flavourFirstEntry, int noFlavourEntry, int characteristicFirstEntry)
+        int natureFirstEntry, int flavourFirstEntry, int noFlavourEntry, int characteristicFirstEntry, MetTexts met)
     {
+        Met = met;
         Bank = bank;
         InformationTitle = informationTitle;
         NotesTitle = notesTitle;
@@ -24,6 +25,9 @@ public sealed class PokemonDataTexts
         NoFlavourEntry = noFlavourEntry;
         CharacteristicFirstEntry = characteristicFirstEntry;
     }
+
+    /// <summary>The words of when and where a Pokémon was met.</summary>
+    public MetTexts Met { get; }
 
     /// <summary>The data screen's own bank.</summary>
     public int Bank { get; }

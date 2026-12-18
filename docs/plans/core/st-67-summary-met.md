@@ -160,15 +160,15 @@ against the game's screen; the other origins the player has.
 
 ## 6. Steps
 
-- [ ] 1 — Trace on the hidden BizHawk: the bytes of bank 455's entries 49 to 64 and of the month and place banks,
+- [x] 1 — Trace on the hidden BizHawk: the bytes of bank 455's entries 49 to 64 and of the month and place banks,
   the player's fields in the arguments, and the dates and places of a Pokémon of the save state in slot 1 and of
   one that hatched if the save has it; write them in the data screen note and keep the Pokémon's bytes as the test
   vector. Scenarios run with `ACCESSIBLE_PLATINUM_RUN_PENDING=1`, red because the notes say no such sentence.
-- [ ] 2 — Blocks A and C and the new fields of `PokemonBlocks`; `IsPlayers` and the view's `Player`; tests with the
+- [x] 2 — Blocks A and C and the new fields of `PokemonBlocks`; `IsPlayers` and the view's `Player`; tests with the
   real vector.
-- [ ] 3 — `MetOrigin` and its tests.
-- [ ] 4 — `GameTemplate` and its tests.
-- [ ] 5 — The ROM table entries, `MetWords`, the sentence in `Notes`; `PokemonDataGame`, the steps and the scenarios
+- [x] 3 — `MetOrigin` and its tests.
+- [x] 4 — `GameTemplate` and its tests.
+- [x] 5 — The ROM table entries, `MetWords`, the sentence in `Notes`; `PokemonDataGame`, the steps and the scenarios
   green; the NUnit cases of §5.
 - [ ] 6 — The stack docs' checks and the user guide (what is heard on the notes page); on Windows, build the
   launcher and the end-to-end suite, copy the new files to the user's install, and check by ear.
@@ -194,6 +194,27 @@ codes of a template — is small and read in step 1 before it carries anything.
   the egg place of ST-55 (`HasFavouriteFlavour`).
 
 ## 9. Implementation
+
+Followed the plan; the deviations:
+
+- **Step 1 was a read of the RAM copy of 2026-12-15, not a new BizHawk run.** The 4 MiB of Main RAM of slot 1 on the
+  notes page were already on disk from ST-55, and the Pokémon's blocks, the arguments and the player's fields are all
+  in them; the texts came from the cartridge through `RomText` (a throwaway console, not committed). The save has no
+  Pokémon that hatched or was traded, so those origins are covered by the fake's data, from the decompilation's
+  layout. What was found is in the [data screen note](../../implementation/pokemon-data-screen.md).
+- **The player's name is not a `String`** (the plan's contract left it open): the arguments point to raw characters
+  ended by `0xFFFF`, so `PokemonDataScreen` reads them as such, 8 at most, and `PlayerTrainer` holds them.
+- **`MetTexts`** (bank and entry numbers of the months, places and the sixteen sentences) is a new class of the ROM
+  table, held by `PokemonDataTexts.Met`, instead of more arguments of its constructor.
+- **`MetWords` makes the whole sentence** (origin, values, template) and `PokemonDataSentence.Notes` only places it:
+  the plan said the same in other words.
+- **Scenario of AC 4 changed.** It pressed L from the start of the page and expected the nature, but the data beside
+  the page (name, ball, item) come first in the list, so L says "Turtwig". It now goes through the sentences with J
+  from the end, as the ST-55 scenario does, and still says the sentence stands between the nature and the
+  characteristic. The user was told at the close.
+- **The fake's sentences are the fake's own**, in the shape of the game's (codes of values, colour and line break),
+  because the game's text can't enter the repository; some of them break the line after a value, to test the comma.
+- **`ARealPokemon…` tests** use the same real Pokémon of ST-55 and add its place, date and level.
 
 ## 10. Review
 

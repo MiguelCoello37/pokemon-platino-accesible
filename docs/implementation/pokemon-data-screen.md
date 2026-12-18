@@ -89,3 +89,39 @@ Traced on 2026-12-15, in the Spanish Platinum, from the copy of the save state i
   Pokédex number. The labels in Spanish are abbreviated ("EO", "Ptos. Exp.", "Nv. siguien.").
 - Item names: bank 392, by item. Type names: bank 624, by type.
 - Sinnoh's Pokédex numbers: file 387 (`poketool/pl_pokezukan.narc`), member 0, 2 bytes per species; 0 for none.
+
+## When and where it was met (ST-67)
+
+Read on 2026-12-18 from the 4 MiB of Main RAM of the copy of slot 1 taken on 2026-12-15 (the trainer's notes page, a
+Grotle caught by the player), with the cartridge's texts read by `RomText`. The hatched and traded origins weren't
+in that save: their data are built by the tests from the decompilation's layout.
+
+- **The arguments (`PokemonSummary`)**: +0x08 the player's name (a pointer to raw characters ended by `0xFFFF`, no
+  `String` around it, 8 characters at most), +0x0C the player's trainer ID (4 bytes), +0x10 their gender. In the
+  trace they equalled the Pokémon's own block A (+0x04), block D's name and the gender bit of block D +0x1C, and
+  the game's `DoesMonOTMatchPlayer` is those three.
+- **Block A**: +0x04 the trainer's ID (4 bytes). **Block C**: +0x17 the game it came from (Sapphire 1, Ruby 2,
+  Emerald 3, FireRed 4, LeafGreen 5, HeartGold 7, SoulSilver 8, Diamond 10, Pearl 11, Platinum 12, GameCube 15).
+- **Block D**: +0x00 the trainer's name (16 bytes), +0x10 the egg's date and +0x13 the date it was met (year since
+  2000, month, day; one byte each), +0x16 the egg's place and +0x18 the met place (2 bytes each), +0x1C the level it
+  was met at (bits 0 to 6) and the trainer's gender (bit 7). In the trace: year 26, month 12, day 7, place 16, level
+  5, game 12, no egg.
+- **Places**: when block D holds 3002 (the marker of an event), the game reads the place from block B, +0x1C the egg's
+  and +0x1E the met place (`pokemon.c:1159-1175`).
+- **The sixteen sentences**: entries 49 to 64 of bank 455, the entry `49 + n` for the status n of
+  `DeterminePokemonStatus` (`unk_02092494.c`); the 16th is the one of a Pokémon that came from another game. The
+  statuses 16 to 20, an egg's, are entries 101 to 104 and not read (ST-66).
+- **A format code** is `0xFFFE`, a type, the number of parameters and the parameters. Every code of a value has the
+  type `0x01nn` and its first parameter is the number of the value: `0x0133` a number, `0x014A` a month's name,
+  `0x0104` a place's name (`0x0134` is the level, a number too). Colour codes are type `0xFF00` with one
+  parameter. The line break is `0xE000`, the full stop `0x01AE` and the slash `0x01B1`.
+- **The values**, as `InitializePokemonMetInfoString` sets them: 0 the year (two digits, zeros), 1 the month's name, 2
+  the day (no padding), 3 the level, 4 the place; 5 to 8 the same for the egg. The message writes the "20" before
+  the year. Spanish, as the trace read it: `day/month/20year`, a line break, the place, a line break, and the origin
+  ("Encontrado Nv. 5."): there is no comma where the game breaks the line, speech adds it (D1 of the plan).
+- **Names**: the months are bank 414 (12 entries, January is 0, "may."), the places' names bank 433 from the place's
+  number (0 is the mystery zone, taken from bank 435, entry 12), the special places 435 from 2000 and the events
+  434 from 3000; a number the bank has no entry for takes bank 434's entry 2 (`StringTemplate_SetMetLocationName`,
+  `string_template.c`). The banks are the lines of `generated/text_banks.txt` minus one.
+- **Another game's place** (status 15): the special place `2000 + n` with n 3 for FireRed and LeafGreen, 4 for HeartGold
+  and SoulSilver, 5 for Sapphire, Ruby and Emerald, 8 for the GameCube and 7 for the rest.
