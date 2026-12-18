@@ -22,5 +22,9 @@ internal sealed class PlayerTrainer
     /// <summary>In the game's characters, without the terminator.</summary>
     public ushort[] Name { get; }
 
+    /// <summary>The game's own comparison (`DoesMonOTMatchPlayer`, src/applications/pokemon_summary_screen/window.c): the trainer's ID, gender and name are the player's.</summary>
+    public bool Owns(PokemonBlocks pokemon) =>
+        pokemon.TrainerId == Id && pokemon.TrainerGender == Gender && pokemon.TrainerName.SequenceEqual(Name);
+
     public bool SameAs(PlayerTrainer other) => Id == other.Id && Gender == other.Gender && Name.SequenceEqual(other.Name);
 }

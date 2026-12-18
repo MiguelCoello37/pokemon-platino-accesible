@@ -12,26 +12,16 @@ internal sealed class MetWords
     private const int MetMonth = 1;
     private const int MetDay = 2;
     private const int MetLevel = 3;
-    private const int MetPlace = 4;
+    private const int MetLocation = 4;
     private const int EggYear = 5;
     private const int EggMonth = 6;
     private const int EggDay = 7;
-    private const int EggPlace = 8;
+    private const int EggLocation = 8;
     private const int ValueCount = 9;
 
-    // The year is two digits, from 2000, and the messages write the "20" before it; the others take the room they need.
-    private const int YearDigits = 100;
+    // The game keeps the year as two digits since 2000, and its messages write the "20" before it.
+    private const int YearModulus = 100;
     private const string YearFormat = "D2";
-
-    // The last of the sixteen: a Pokémon that came from another game, whose place is the name of that game.
-    private const int OtherGameOrigin = 15;
-
-    // The numbers of the places by their kind: the games' own from 1, the special ones from 2000 and the events' from 3000.
-    private const int SpecialPlaces = MetOrigin.OtherGamesFirstPlace;
-    private const int EventPlaces = 3000;
-
-    // The special place that names each game a Pokémon may come from (`SpecialMetLoc_GetId(1, n)`).
-    private const int SinnohGamesPlace = 7;
 
     private readonly IRom _rom;
     private readonly int _textsFile;
@@ -48,10 +38,10 @@ internal sealed class MetWords
         _texts = texts;
     }
 
-    /// <summary>The sentence of a Pokémon not hatched from an egg of the notes; null when anything it is made of can't be read.</summary>
+    /// <summary>The sentence of a Pokémon that isn't an egg; null when anything it is made of can't be read.</summary>
     public string? Sentence(PokemonBlocks blocks, PlayerTrainer player)
     {
-        var origin = MetOrigin.Of(blocks.IsPlayers(player), blocks.IsFateful, blocks.EggPlace, blocks.MetPlace);
+        var origin = MetOrigin.Of(player.Owns(blocks), blocks.IsFateful, blocks.EggLocation, blocks.MetLocation);
         if (RomText.Read(_rom, _textsFile, _dataBank, _texts.FirstSentenceEntry + origin) is not { } message
             || Values(blocks, origin) is not { } values)
         {
@@ -65,53 +55,45 @@ internal sealed class MetWords
     private string?[]? Values(PokemonBlocks blocks, int origin)
     {
         var values = new string?[ValueCount];
-        values[MetYear] = (blocks.MetYear % YearDigits).ToString(YearFormat);
+        values[MetYear] = Year(blocks.MetYear);
         values[MetDay] = blocks.MetDay.ToString();
         values[MetLevel] = blocks.MetLevel.ToString();
         values[MetMonth] = Month(blocks.MetMonth);
-        values[MetPlace] = origin == OtherGameOrigin ? Place(SpecialPlaces + GamePlace(blocks.OriginGame)) : Place(blocks.MetPlace);
-        if (values[MetMonth] is null || values[MetPlace] is null)
+        values[MetLocation] = Location(origin == MetOrigin.FromAnotherGame ? MetLocations.OfGame(blocks.OriginGame) : blocks.MetLocation);
+        if (values[MetMonth] is null || values[MetLocation] is null)
         {
             return null;
         }
 
-        if (blocks.EggPlace == 0)
+        if (blocks.EggLocation == 0)
         {
             return values;
         }
 
-        values[EggYear] = (blocks.EggYear % YearDigits).ToString(YearFormat);
+        values[EggYear] = Year(blocks.EggYear);
         values[EggDay] = blocks.EggDay.ToString();
         values[EggMonth] = Month(blocks.EggMonth);
-        values[EggPlace] = Place(blocks.EggPlace);
-        return values[EggMonth] is null || values[EggPlace] is null ? null : values;
+        values[EggLocation] = Location(blocks.EggLocation);
+        return values[EggMonth] is null || values[EggLocation] is null ? null : values;
     }
+
+    private static string Year(int year) => (year % YearModulus).ToString(YearFormat);
 
     // As the game does: a month out of 1 to 12 is January.
     private string? Month(int month) => _words.Text(_texts.MonthNamesBank, month is >= 1 and <= 12 ? month - 1 : 0);
 
-    // The special place whose name is the game a Pokémon came from, by the game's number (`InitializeAlternateMetInfoString`).
-    private static int GamePlace(int game) => game switch
+    // As `StringTemplate_SetMetLocationName` does: the place's number says which bank its name is in; the place 0 is the
+    // mystery zone, and a number the bank has no name for gets the game's own "far away" name.
+    private string? Location(int place)
     {
-        4 or 5 => 3,
-        7 or 8 => 4,
-        1 or 2 or 3 => 5,
-        15 => 8,
-        _ => SinnohGamesPlace,
-    };
-
-    // As `StringTemplate_SetMetLocationName` does: the place's number says which bank its name is in, and the mystery zone and
-    // a place the bank has no name for have the game's own.
-    private string? Place(int place)
-    {
-        var (bank, entry) = place < SpecialPlaces ? (_texts.LocationNamesBank, place)
-            : place < EventPlaces ? (_texts.SpecialNamesBank, place - SpecialPlaces)
-            : (_texts.EventNamesBank, place - EventPlaces);
         if (place == 0)
         {
             return _words.Text(_texts.SpecialNamesBank, _texts.MysteryZoneEntry);
         }
 
+        var (bank, entry) = place < MetLocations.OtherGamesFirst ? (_texts.LocationNamesBank, place)
+            : place < MetLocations.EventsFirst ? (_texts.SpecialNamesBank, place - MetLocations.OtherGamesFirst)
+            : (_texts.EventNamesBank, place - MetLocations.EventsFirst);
         return _words.Text(bank, entry) ?? _words.Text(_texts.EventNamesBank, _texts.UnknownEventEntry);
     }
 }

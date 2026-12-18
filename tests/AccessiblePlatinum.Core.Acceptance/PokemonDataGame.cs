@@ -59,10 +59,10 @@ public sealed class PokemonDataGame
     // The places the fakes have, by their number in the game's data.
     public const int Route201 = 3;
     public const int JubilifeCity = 4;
-    public const int RealPokemonPlace = 16;
-    public const int FatefulPlace = 3002;
-    public const int TradePlace = 2001;
-    public const int PalParkPlace = 55;
+    public const int RealPokemonLocation = 16;
+    public const int FatefulLocation = 3002;
+    public const int TradeLocation = 2001;
+    public const int PalParkLocation = 55;
 
     public const ushort Break = 0xE000;
     private const int PlayerNameRoom = 18;
@@ -251,7 +251,7 @@ public sealed class PokemonDataGame
         _rom.AddText(TextsFile, LocationNamesBank, 0, "Lugar misterioso");
         _rom.AddText(TextsFile, LocationNamesBank, Route201, "Ruta 201");
         _rom.AddText(TextsFile, LocationNamesBank, JubilifeCity, "Ciudad Jubileo");
-        _rom.AddText(TextsFile, LocationNamesBank, RealPokemonPlace, "Lugar de prueba");
+        _rom.AddText(TextsFile, LocationNamesBank, RealPokemonLocation, "Lugar de prueba");
         _rom.AddText(TextsFile, EventNamesBank, 2, "Lugar lejano");
         _rom.AddText(TextsFile, EventNamesBank, 5, "Evento de prueba");
         _rom.AddText(TextsFile, SpecialNamesBank, 1, "Intercambio");
@@ -427,10 +427,10 @@ public sealed class PokemonDataGame
         /// <summary>When it was met, as year, month and day: the year as the game keeps it, since 2000.</summary>
         public (int Year, int Month, int Day) MetDate { get; set; } = (9, 5, 3);
 
-        public int MetPlace { get; set; } = Route201;
+        public int MetLocation { get; set; } = Route201;
 
         /// <summary>The place block B keeps for a Pokémon of an event, whose block D holds the marker instead; 0 for none.</summary>
-        public int RealMetPlace { get; set; }
+        public int RealMetLocation { get; set; }
 
         /// <summary>When its egg was got; zeros when it wasn't an egg.</summary>
         public (int Year, int Month, int Day) EggDate { get; set; }
@@ -471,7 +471,7 @@ public sealed class PokemonDataGame
         public byte[]? Raw { get; set; }
 
         /// <summary>The place an egg was got at; 0 when it wasn't one.</summary>
-        public int EggPlace { get; set; }
+        public int EggLocation { get; set; }
 
         internal uint? SpeciesNameAddress { get; set; }
 
@@ -496,13 +496,13 @@ public sealed class PokemonDataGame
                 .CopyTo(blocks, blockD);
             new[] { EggDate.Year, EggDate.Month, EggDate.Day, MetDate.Year, MetDate.Month, MetDate.Day }
                 .Select(number => (byte)number).ToArray().CopyTo(blocks, blockD + 0x10);
-            BitConverter.GetBytes((ushort)MetPlace).CopyTo(blocks, blockD + 0x18);
-            BitConverter.GetBytes((ushort)RealMetPlace).CopyTo(blocks, EncryptedPokemon.BlockLength + 0x1E);
+            BitConverter.GetBytes((ushort)MetLocation).CopyTo(blocks, blockD + 0x18);
+            BitConverter.GetBytes((ushort)RealMetLocation).CopyTo(blocks, EncryptedPokemon.BlockLength + 0x1E);
             blocks[blockD + 0x1C] = (byte)(MetLevel | (TrainerGender << 7));
             var ivs = Ivs.Select((iv, stat) => (uint)iv << (5 * stat)).Aggregate(0u, (all, one) => all | one) | (IsEgg ? 1u << 30 : 0);
             BitConverter.GetBytes(ivs).CopyTo(blocks, EncryptedPokemon.BlockLength + 0x10);
             blocks[EncryptedPokemon.BlockLength + 0x18] = (byte)(Fateful ? 1 : 0);
-            BitConverter.GetBytes((ushort)EggPlace).CopyTo(blocks, (3 * EncryptedPokemon.BlockLength) + 0x16);
+            BitConverter.GetBytes((ushort)EggLocation).CopyTo(blocks, (3 * EncryptedPokemon.BlockLength) + 0x16);
             return EncryptedPokemon.Write(Personality, blocks, CorruptBlocks ? (ushort)1 : null);
         }
 

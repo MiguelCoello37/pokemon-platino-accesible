@@ -170,7 +170,7 @@ against the game's screen; the other origins the player has.
 - [x] 4 — `GameTemplate` and its tests.
 - [x] 5 — The ROM table entries, `MetWords`, the sentence in `Notes`; `PokemonDataGame`, the steps and the scenarios
   green; the NUnit cases of §5.
-- [ ] 6 — The stack docs' checks and the user guide (what is heard on the notes page); on Windows, build the
+- [x] 6 — The stack docs' checks and the user guide (what is heard on the notes page); on Windows, build the
   launcher and the end-to-end suite, copy the new files to the user's install, and check by ear.
 
 They fit the 2 days: ST-55 carried the project's first decryption in the same time, and what is new here — the
@@ -215,8 +215,47 @@ Followed the plan; the deviations:
 - **The fake's sentences are the fake's own**, in the shape of the game's (codes of values, colour and line break),
   because the game's text can't enter the repository; some of them break the line after a value, to test the comma.
 - **`ARealPokemon…` tests** use the same real Pokémon of ST-55 and add its place, date and level.
+- **After the review:**
+  - "place" became **met location** in the code and the glossary ([met location](../../glossary/met-location.md)),
+    since the glossary's "place" is something on a map; `MetLocations` holds every number of the game's kinds of
+    location and `PlayerTrainer.Owns` the comparison with the player.
+  - The tests of §5 are in one class, `PokemonDataMetTests`, not three; `GameText.IsSpace` and `TryLetter` were opened
+    to the template, and `PlayerTrainer.SameAs` was added so the view can tell two readings apart.
+  - **A location the bank has no name for is said as the game does** ("Lugar lejano", the entry of the events'
+    bank), not as unreadable; this is `StringTemplate_SetMetLocationName`'s own rule, so D4 does not apply to it.
+  - **If the sentence can't be read, only it says so** (the user, 2026-12-19: the rest of the notes are still
+    heard); the whole page is unreadable only when the blocks can't be read, as before.
+  - The scenario of AC 4 also presses L and K over the sentence.
+- **By ear (criterion 5), 2026-12-19:** the user heard the sentence of a Pokémon they caught on their Spanish
+  Platinum: "Funciona". The hatched and other origins were not in their save.
 
 ## 10. Review
+
+Decompilation check (`DeterminePokemonStatus`, `StringTemplate_SetMetLocationName`, month clamp, game places): no
+differences found. Findings, before any fix:
+
+| # | Source | Kind | Where | Finding | Proposed action |
+|---|---|---|---|---|---|
+| 1 | generic-standards | judgement | `MetWords.Sentence`, `PokemonDataSentence.Notes` | One unreadable part of the new sentence makes the whole notes page unreadable, nature and characteristic included | Ask the player; or fix |
+| 2 | spec | judgement | `MetWords.Place` | An unknown place says the game's "far away place" instead of failing, which plan §5 and D4 did not say | Record in §9 (it is the game's own rule) |
+| 3 | spec | judgement | `summary.feature` AC 4 | The rewritten scenario presses only J; K and L over the sentence aren't tested | Add a K step |
+| 4 | spec | judgement | story criterion 3 | Only "traded" has a scenario; event origins have NUnit cases only, as the scenario delta says | Accept |
+| 5 | standards-core | hard | `PokemonBlocks.cs`, `PokemonDataScreen.cs` offsets | magic-address: offsets are named but have no source beside them | Cite the structure and note page beside each |
+| 6 | standards-core | judgement | `MetOrigin.cs` | Origin numbers 0 to 15 are bare literals | Name them |
+| 7 | standards-core | judgement | `MetWords.GamePlace` | Game and place numbers unnamed | Name them |
+| 8 | standards-core | judgement | `MetOrigin.cs` comments | Two comments say what, not why | Name the constants, drop them |
+| 9 | standards-core | judgement | glossary | "place" means a map exit in the glossary; here it is where a Pokémon was met; new terms are not in it | Add the terms |
+| 10 | generic-standards | judgement | `PokemonBlocks.IsPlayers`, `PlayerTrainer.SameAs`, `PokemonBlocks` | The comparison lives in the blocks; the blocks do three jobs | Move the comparison to `PlayerTrainer` |
+| 11 | generic-standards | judgement | `PokemonBlocks.NameTerminator`, `ReadPlayer` | Two copies of the name loop and of the terminator | Share one |
+| 12 | generic-standards | judgement | `MetOrigin`, `MetWords`, `PokemonBlocks` | Place numbers 2000, 3000, 3001, 3002 are split over three files | One named type |
+| 13 | generic-standards | judgement | `MetWords.YearDigits` | Named as digits, used as a modulus | Rename |
+| 14 | generic-standards | judgement | tests | No case for the unknown-place fallback; K and L untested | Add cases |
+| 15 | spec | judgement | plan §9 | Unrecorded: `GameText.IsSpace`/`TryLetter`, `PlayerTrainer.SameAs`, tests in one class, the fallback of 2; §6 step 6 still open | Record |
+
+Outcome: 1 changed as the user chose (2026-12-19: only the sentence says it can't be read); 2, 15 recorded in §9;
+3 and 14 fixed (K and L added; the unknown-location case was already a test case); 4 accepted (event origins are
+NUnit cases, as the scenario delta says); 5, 6, 7, 8, 9, 10, 11, 12, 13 fixed, the user having asked for the internal
+ones to be decided without asking one by one.
 
 ## 11. Retro
 
@@ -229,3 +268,17 @@ Followed the plan; the deviations:
 - Escaped: none.
 - Gates: `scripts/sanchin check`.
 - Friction: the validator and `git` run from WSL, not from the Windows side of the shared path.
+
+### Delivery
+
+- Corrections: one from the user's rule on failure (the rest of the notes must still be heard if the new sentence can't
+  be read); the plan had left it as "unreadable", like the page.
+- Repeated questions: none.
+- Escaped: the scenario of AC 4 asked L from the start and expected the nature, which the list never says first; it
+  was found when the scenarios first ran, not by the review.
+- Reviews: the generic and project review of the core found 13 internal findings (names, a glossary clash, where
+  code lives, citations) and no difference with the decompilation; the spec review found no hard finding.
+- Gates: `scripts/check --no-pending`, `scripts/windows-checks.ps1` (21 end-to-end tests).
+- Friction: `scripts/check` runs the other stories' `@pending` scenarios by default, and its Berry failures looked like
+  mine; `--no-pending` is the gate. The Windows side of git can't read the worktree ("dubious ownership"): git runs
+  through WSL.

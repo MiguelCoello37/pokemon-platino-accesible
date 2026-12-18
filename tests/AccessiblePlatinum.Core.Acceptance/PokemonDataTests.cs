@@ -158,7 +158,7 @@ public sealed class PokemonDataTests
     public void APokemonOfASpecialEggHasNoFavouriteFlavour()
     {
         _data[0].Fateful = true;
-        _data[0].EggPlace = 5;
+        _data[0].EggLocation = 5;
 
         _data.Open(0);
         _data.ChangePage(Pad.Right, NotesPage);

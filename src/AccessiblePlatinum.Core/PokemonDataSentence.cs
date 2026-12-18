@@ -115,7 +115,7 @@ internal sealed class PokemonDataSentence
     private List<string>? Notes(PokemonDataView view)
     {
         var pokemon = view.Pokemon;
-        if (view.Blocks is not { } blocks || view.Player is not { } player)
+        if (view.Blocks is not { } blocks)
         {
             return null;
         }
@@ -131,12 +131,8 @@ internal sealed class PokemonDataSentence
             notes.Add(nature);
         }
 
-        if (_met.Sentence(blocks, player) is not { } met)
-        {
-            return null;
-        }
-
-        notes.Add(met);
+        // Only this sentence says it can't be read when it can't: the player asked to still hear the rest of the notes.
+        notes.Add(view.Player is { } player && _met.Sentence(blocks, player) is { } met ? met : Unreadable);
         var (stat, remainder) = Characteristic.Of(blocks.Personality, blocks.Ivs);
         if (_words.CharacteristicSentence(stat, remainder) is not { } characteristic)
         {

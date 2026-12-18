@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
@@ -45,4 +47,14 @@ internal static class GameString
 
         return characters;
     }
+
+    /// <summary>
+    /// A trainer's name as the game keeps it in a fixed room, with no `String` around it: up to `capacity` characters
+    /// from `offset`, ended by the terminator, which isn't part of it.
+    /// </summary>
+    public static ushort[] Name(byte[] bytes, int offset, int capacity) =>
+        Enumerable.Range(0, capacity)
+            .Select(at => LittleEndian.UInt16(bytes, offset + (CharacterSize * at)))
+            .TakeWhile(character => character != CharCodes.End)
+            .ToArray();
 }

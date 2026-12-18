@@ -106,7 +106,7 @@ public sealed class PokemonDataNotesTests
         _data[0].Personality = (uint)order << 13;
         _data[0].Ivs = new[] { 0, 0, 0, 20, 0, 0 };
         _data[0].Fateful = true;
-        _data[0].EggPlace = 321;
+        _data[0].EggLocation = 321;
 
         Assert.That(NotesOf(0), Does.EndWith("Le gusta correr."));
     }

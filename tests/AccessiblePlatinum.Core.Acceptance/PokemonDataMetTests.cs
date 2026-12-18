@@ -33,10 +33,10 @@ public sealed class PokemonDataMetTests
     // The origin from its conditions, as the game decides it, told apart by the words each sentence has in the fake.
     [TestCase(true, false, 0, 3, "Conocido el")]
     [TestCase(false, false, 0, 3, "Intercambiado, conocido el")]
-    [TestCase(true, false, 0, PokemonDataGame.TradePlace, "Llegado el")]
-    [TestCase(false, false, 0, PokemonDataGame.TradePlace, "Llegado el")]
-    [TestCase(true, false, 0, PokemonDataGame.PalParkPlace, "Llegado nivel")]
-    [TestCase(false, false, 0, PokemonDataGame.PalParkPlace, "Llegado nivel")]
+    [TestCase(true, false, 0, PokemonDataGame.TradeLocation, "Llegado el")]
+    [TestCase(false, false, 0, PokemonDataGame.TradeLocation, "Llegado el")]
+    [TestCase(true, false, 0, PokemonDataGame.PalParkLocation, "Llegado nivel")]
+    [TestCase(false, false, 0, PokemonDataGame.PalParkLocation, "Llegado nivel")]
     [TestCase(true, true, 0, 3, "Origen 7 el")]
     [TestCase(false, true, 0, 3, "Origen 8 el")]
     [TestCase(true, false, 3, 4, "Huevo recibido el")]
@@ -55,8 +55,8 @@ public sealed class PokemonDataMetTests
     public void TheSentenceIsTheOneTheGameChoosesForItsOrigin(bool own, bool fateful, int eggPlace, int metPlace, string heard)
     {
         _data[0].Fateful = fateful;
-        _data[0].EggPlace = eggPlace;
-        _data[0].MetPlace = metPlace;
+        _data[0].EggLocation = eggPlace;
+        _data[0].MetLocation = metPlace;
         if (!own)
         {
             _data[0].Trainer = "Otro";
@@ -100,7 +100,7 @@ public sealed class PokemonDataMetTests
     [TestCase(0, "Sinnoh")]
     public void APokemonFromAnotherGameSaysWhichInPlaceOfTheNameOfAPlace(int game, string heard)
     {
-        _data[0].MetPlace = PokemonDataGame.PalParkPlace;
+        _data[0].MetLocation = PokemonDataGame.PalParkLocation;
         _data[0].OriginGame = (byte)game;
 
         Assert.That(NotesOf(0), Does.Contain(Between($"3 mayo 2009, {heard}, Llegado nivel 5.")));
@@ -113,7 +113,7 @@ public sealed class PokemonDataMetTests
     [TestCase(99, "en la Lugar lejano, nivel 5.")]
     public void ThePlaceIsNamedFromTheBankItsNumberFallsIn(int place, string heard)
     {
-        _data[0].MetPlace = place;
+        _data[0].MetLocation = place;
 
         Assert.That(NotesOf(0), Does.Contain(heard));
     }
@@ -121,7 +121,7 @@ public sealed class PokemonDataMetTests
     [Test]
     public void APlaceOfASpecialBankIsNamedFromIt()
     {
-        _data[0].MetPlace = PokemonDataGame.TradePlace;
+        _data[0].MetLocation = PokemonDataGame.TradeLocation;
 
         Assert.That(NotesOf(0), Does.Contain("en la Intercambio, nivel 5."));
     }
@@ -130,8 +130,8 @@ public sealed class PokemonDataMetTests
     [Test]
     public void ThePlaceBehindTheMarkerOfAnEventIsTheOneHeard()
     {
-        _data[0].MetPlace = PokemonDataGame.FatefulPlace;
-        _data[0].RealMetPlace = PokemonDataGame.JubilifeCity;
+        _data[0].MetLocation = PokemonDataGame.FatefulLocation;
+        _data[0].RealMetLocation = PokemonDataGame.JubilifeCity;
 
         Assert.That(NotesOf(0), Does.Contain("en la Ciudad Jubileo, nivel 5."));
     }
@@ -164,17 +164,17 @@ public sealed class PokemonDataMetTests
     }
 
     [Test]
-    public void ASentenceTheCartridgeDoesNotHaveIsUnreadable()
+    public void ASentenceTheCartridgeDoesNotHaveIsTheOnlyOneUnreadable()
     {
-        Assert.That(NotesWith(origin: 0, PokemonDataGame.Template(string.Empty)), Is.EqualTo(Unreadable));
+        Assert.That(NotesWith(origin: 0, PokemonDataGame.Template(string.Empty)), Does.Contain(Between(Unreadable)));
     }
 
     [Test]
-    public void APlayerWhoseNameCannotBeReadMakesTheNotesUnreadable()
+    public void APlayerWhoseNameCannotBeReadMakesOnlyTheSentenceUnreadable()
     {
         _data.Tamper = (memory, arguments, _) => memory.WriteUInt32(arguments + 0x08, 0);
 
-        Assert.That(NotesOf(0), Is.EqualTo(Unreadable));
+        Assert.That(NotesOf(0), Does.Contain(Between(Unreadable)));
     }
 
     // The game's line break is a comma after a line that ends in a value: a date, a place.
