@@ -124,6 +124,8 @@ now").
 - Battles: what happens, the Fight, Bag, Pokémon and Run menu, the moves
   with their type and PP, each side's Poké Balls, and the screen to forget
   a move.
+- The PC's team window: each Pokémon of your team with its level, gender,
+  the item it holds and its position, and the button that leaves, "Volver".
 - Shops: the clerk's menu, the items with their price, and your money.
 - The map: the places, the exits to other routes, the people, the objects
   on the ground, and the trees and rocks, with J, K and L, and the way to
@@ -142,7 +144,8 @@ now").
 - Signs, mailboxes, berries and furniture with J and L.
 - G's way doesn't jump down ledges or cut trees yet, and on bridges it can
   mistake what is on top for what is underneath.
-- The Pokédex, the PC and many other screens.
+- The Pokédex, the PC's boxes and the menu of a Pokémon in the PC (A on it),
+  and many other screens.
 
 What comes next is in the [stories list](stories/index.md).
 

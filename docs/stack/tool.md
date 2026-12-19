@@ -43,6 +43,14 @@ BizHawk ignores the ones that aren't tools. Windows builds write to
 checkout. The second command is the format gate for the tool, which the
 WSL gate can't see.
 
+## Install a build in the player's own BizHawk (for a by-ear check)
+
+`scripts\install-tool.ps1 [-Checkout <worktree>]`, with EmuHawk closed: it builds the launcher, keeps the DLLs of
+`AccessiblePlatinum\BizHawk\ExternalTools` in a `previous-<date>` folder, copies the new ones and writes `installed.json`
+there (checkout, commit, date, hashes). If the DLLs are not the ones the last install recorded, another session or the
+launcher replaced them: it says from where and stops, unless `-Force`. *Why:* several sessions install builds for their
+own checks, and one overwrote another's (ST-56, ST-68).
+
 ## Open the tool
 
 1. Start `EmuHawk.exe` and open the ROM (*File > Open ROM*); the DS runs on

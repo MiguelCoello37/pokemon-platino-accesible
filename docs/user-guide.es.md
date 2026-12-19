@@ -121,6 +121,8 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
 - Los combates: lo que pasa, el menú de Luchar, Mochila, Pokémon y Huir,
   los movimientos con su tipo y sus PP, las Poké Balls de cada equipo y la
   pantalla para olvidar un movimiento.
+- La ventana del equipo del PC: cada Pokémon de tu equipo con su nivel, su
+  sexo, el objeto que lleva y su posición, y el botón para salir, «Volver».
 - Las tiendas: el menú del dependiente, los objetos con su precio y tu
   dinero.
 - El mapa: los lugares, las salidas a otras rutas, las personas, los
@@ -140,7 +142,8 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
 - Carteles, buzones, bayas y muebles con J y L.
 - El camino de G todavía no salta bordillos ni corta árboles, y en los
   puentes puede confundir lo que está encima con lo que está debajo.
-- La Pokédex, el PC y muchas otras pantallas.
+- La Pokédex, las cajas del PC y el menú de un Pokémon en el PC (A sobre
+  él), y muchas otras pantallas.
 
 Lo que se va a hacer después está en la
 [lista de historias](stories/index.md).
