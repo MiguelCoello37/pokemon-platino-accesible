@@ -40,8 +40,8 @@ Feature: Team in the PC
   # ST-68: AC 5
   Scenario: The button that leaves the team window is heard by its word
     Given the PC's team window appears with the second Pokémon selected
-    When the player presses down and the PC's team window selects the button "Salir"
-    Then the last thing the player hears is "Salir"
+    When the player presses down and the PC's team window selects the button "Volver"
+    Then the last thing the player hears is "Volver"
 
   # ST-68: AC 6
   Scenario: T says the selected Pokémon of the team window again

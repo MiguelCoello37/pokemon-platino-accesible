@@ -3,6 +3,7 @@ id: ST-68
 state: ready
 holder: tech-lead
 scenarios: tests/features/pc-party.feature
+plan: docs/plans/core/st-68-pc-party.md
 ---
 # ST-68 — Hear the team in the PC
 
@@ -11,6 +12,8 @@ scenarios: tests/features/pc-party.feature
 As a player, I want to hear each Pokémon of my team as I move through it in the PC, so that I know whom I carry and what they hold before I leave them in a box.
 
 Depends on ST-52.
+
+**Plans:** [core](../plans/core/st-68-pc-party.md)
 
 The PC's box screen opens a window with the team (up to six Pokémon in two
 columns) and a button to leave it, while the selected Pokémon's data shows

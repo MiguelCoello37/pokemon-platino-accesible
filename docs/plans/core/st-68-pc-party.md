@@ -1,0 +1,157 @@
+# Plan — the PC's team window says the selected Pokémon (ST-68)
+
+[Docs](../../index.md) · [Plans](../index.md)
+
+**Story:** [ST-68 — Hear the team in the PC](../../stories/st-68-pc-party.md)
+
+## 1. Current state
+
+- The PC's box screen is silent: no module finds it. It is an application like the Bag and the team screen
+  (`applications/pc_boxes`, `BoxApplicationManager` in `pret/pokeplatinum`), and no note of
+  [implementation](../../implementation/index.md) says where its data is in memory.
+- `OverworldApplication.Find` (`src/AccessiblePlatinum.Core/OverworldApplication.cs`) already follows the `FieldSystem` to
+  an application run over the overworld and gives its state, arguments and data; `BagScreen.Find` and `TeamScreen.Find`
+  (`src/AccessiblePlatinum.Core/TeamScreen.cs:56`) use it, and the team screen is known by structures that point to each
+  other (plan [st-52](st-52-party-screen.md), D1).
+- `TeamSpeech` (`src/AccessiblePlatinum.Core/TeamSpeech.cs:36`) says the entry when the screen appears and when the cursor
+  moves, silences when it goes, and `Repeat` answers T; `GameSpeech` runs each speech in order and asks them for T.
+- `TeamSentence.Entry` (`src/AccessiblePlatinum.Core/TeamSentence.cs:22`) joins `PokemonHeading` (name, level, gender), the
+  position (`ListOption`) and, for an egg, `Egg`; its `HoldsItem` says only "lleva objeto", never which: the team screen
+  doesn't show it. The PC's window shows it, and the player's own item words are read by `ItemWords`
+  (`src/AccessiblePlatinum.Core/ItemWords.cs`).
+- The window is the PC's `BoxPartyGraphics` (`party_graphics.c`): six icons at fixed places, two columns, and a slide in and
+  out (`BoxPartyGraphics_Open`, `_Close`, `hiddenRows`). The cursor is the PC's `BoxCursor`
+  (`cursorLocation`, `posInParty`; `include/applications/pc_boxes/defs.h`), and `posInParty` equal to six is the button
+  (`BoxApp_GetCursorPartyPosition(...) == MAX_PARTY_SIZE`, `application_manager.c:484`).
+- The button is a picture of the panel (`BoxPartyGraphics_DrawPanel`), not a message of the ROM: no bank holds its word.
+- `tests/features/pc-party.feature` exists, tagged `@pending`, with the seven scenarios; its steps ("the PC's team window
+  appears with the first Pokémon selected", "the first Pokémon holds the item …") have no definition yet.
+
+The gap: nothing finds the PC, knows its team window is open, nor reads its cursor and the selected Pokémon.
+
+## 2. Design
+
+No change to the contract with the tool: the screen is found each frame and T is already `Shortcut.RepeatPage`.
+
+### Reading
+
+- `PcScreen.Find(IMemory, AddressTable)` (new) returns a `PcTeamWindowView`, or null. It is the PC's team window when the
+  overworld's child application is the PC (its structures point to each other, as in ST-52 D1), the window is open and
+  has settled (not sliding), and the cursor is on a Pokémon of the team or on the button. Null in any other mode of the
+  PC, and in any frame the data can't be read.
+- `PcTeamWindowView`: the cursor (a place of the window, or the button), the number of Pokémon in the team and the
+  selected Pokémon: name characters (null when the `String` can't be read), level, `PokemonGender`, the held item's
+  number (0 for none) and whether it is an egg. Empty places are never a cursor: the game doesn't select them, and the
+  reader refuses a cursor past the team.
+- What each field is, and where, is found by a hidden trace of the real game before any code (step 1) and written in
+  `docs/implementation/pc-boxes.md`, as the team screen's note was. The selected Pokémon is read from what the PC itself
+  shows beside the window (D1).
+
+### What is said
+
+- `PcTeamSentence`: for a Pokémon, `PokemonHeading`, then its item and its position (`ListOption`), as the story's
+  sentences say; for an egg, `Egg` and the position; for the button, the word `PcTeamBack` with no position (D2). The item
+  is `NoItem` when it holds none and `HoldsItemNamed` with the item's name from `ItemWords` when it does; an unreadable
+  name or item is `MemoryUnreadable`.
+- `PcTeamSpeech`: says the entry, interrupting, when the window appears and when the cursor moves; silences when it goes;
+  `Repeat()` says it again, interrupting; `OnScreen`. It is `TeamSpeech`'s shape without the menus, and it is a module
+  of its own because the team screen's states (menus, moving) are another thing (D3).
+- `GameSpeech`: `PcTeamSpeech.AfterFrame` runs with the other screens' speech, and `Repeat` answers with it first.
+
+| New `MessageId` | es | en |
+|---|---|---|
+| `NoItem` | sin objeto | no item |
+| `HoldsItemNamed` | lleva {0} | holds {0} |
+| `PcTeamBack` | Volver | Back |
+
+## 3. Constitution checklist
+
+- atdd: ok — the story's seven scenarios, red first
+- core-puro: ok — only `IMemory`, `IRom` and `ISpeech`
+- adaptadores-finos: n/a — the tool and the launcher don't change
+- lenguaje-del-dominio: ok — "team window" as the story and the scenarios say; the reading module keeps the game's `Box`
+- fallos-esperados-sin-excepciones: ok — a window that can't be read is no window; a name or item that can't is `MemoryUnreadable`
+- solid: ok — new modules; `GameSpeech`, the composition point, and `Messages` are edited
+- god-module: ok — where the window is, what is said and when it speaks are separate
+- magic-address: ok — offsets, states and codes named and cited from the trace's note
+- literal-speech-text: ok — message ids; the Pokémon's name and the item's name are the game's, the button's word is ours (D2)
+
+## 4. Risks
+
+- **Nothing is known of the PC in memory.** The trace may show that the selected Pokémon isn't kept apart for the window
+  (the preview only exists for the Pokémon under the cursor of the boxes). Then the Pokémon is read from the team's
+  `Party` with `PartyPokemonBlocks`, which has no nickname or item yet; if that grows the steps past the 2 days, the
+  developer returns the story with the question rather than stretching it.
+- **The slide.** The window opens and closes by sliding; speaking at the first frame it is open, with the cursor
+  already on a Pokémon, is right, and the window going away silences at once.
+- **Other modes** of the PC (withdraw, moving items) show the same window: the story's scope is the box screen of the
+  deposit mode; the others stay silent until [proposals](../../proposals/index.md) pick them up.
+- **The button's word** is invented by us, "Volver" (the user's choice): checked by ear with the Spanish ROM against the
+  picture the player's screen shows.
+- **A Pokémon picked up** (the menu of a Pokémon, moving it) is out of scope; the cursor holding one may say its place:
+  nothing is promised there.
+
+## 5. Tests
+
+The seven scenarios of `tests/features/pc-party.feature`, `@pending` off at the end, with two new files:
+
+- `PcGame` — the `FieldSystem`, its child, the PC's structures, the window and its cursor, a team of the Background's two
+  Pokémon with their item and egg, and the names; plain numbers, as in the others.
+- `PcTeamSteps` — reusing the steps of speech, time and keys; they define the feature's own steps.
+
+NUnit, `PcTeamTests`: no window in another mode of the PC, while sliding, or with a cursor past the team; the item's
+number to its name; `MemoryUnreadable` for a name and for an item; a gender hidden; T interrupts (criterion 6); the new
+messages in English.
+
+By ear, criterion 8, from the launcher with NVDA, from a save with the PC open: each Pokémon, one with an item, an egg,
+the button, T, and leaving the window.
+
+## 6. Steps
+
+- [ ] 1 — Hidden trace of the real PC's box screen and its team window; write `docs/implementation/pc-boxes.md` (where,
+  states, cursor, the selected Pokémon).
+- [ ] 2 — `PcGame` and `PcTeamSteps`; the seven scenarios run and are red because nothing of the window is heard.
+- [ ] 3 — `PcScreen`, its views, the messages, `PcTeamSentence`, `PcTeamSpeech` and `GameSpeech`: every scenario green,
+  without `@pending`.
+- [ ] 4 — `PcTeamTests`, the check of §5 in `stack.md`, and the check by ear with the user.
+
+They fit the 2 days if step 1's trace finds the data apart; if it doesn't, see the first risk.
+
+## 7. Open questions
+
+None.
+
+## 8. Decisions
+
+- **D1** — The Pokémon is read from what the PC shows for the cursor, not from the team's `Party`: the story says the
+  screen shows the name, level, gender and item, and the party's blocks have no item or nickname read yet. Without that
+  data apart, the first risk applies.
+- **D2** — The button's word is `PcTeamBack`, "Volver" (user, 2026-12-19): it is a picture, so no ROM message can say it.
+- **D3** — The window has its own speech rather than a mode of `TeamSpeech`: they are different applications with
+  different states, and the team screen's speech is already about menus and moving.
+
+## 9. Implementation
+
+What changed against this plan while implementing, and why.
+
+## 10. Review
+
+Findings with source, kind, `file:line`, and what was done with each.
+
+## 11. Retro
+
+### Planning
+
+- Corrections: the user chose the button's word, "Volver".
+- Repeated questions: none.
+- Escaped: none.
+- Gates: `scripts/sanchin check`.
+- Friction: no trace of the PC existed; the plan's first step makes it.
+
+### Delivery
+
+- Corrections:
+- Repeated questions:
+- Escaped:
+- Gates:
+- Friction:
