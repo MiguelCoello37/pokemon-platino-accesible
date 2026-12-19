@@ -12,6 +12,7 @@ As a player, I want to hear the menu that opens when I choose a Pokémon of my t
 
 Depends on ST-68.
 
+[DOUBT: planning's hidden trace (2026-12-19, [pc-boxes.md](../implementation/pc-boxes.md)) found the story promises what the game doesn't do. Decided by the user, to be written into the story by the product owner: (1) withdraw mode has no team window to pick from, so the story covers deposit only and AC 1's "Sacar", the withdraw scenario and its mention in the first lines go (the menu of a box Pokémon stays for the boxes' story); (2) the game writes no "deposited" message: choosing "Dejar" opens a box selector under "¿Dejar en qué caja?", and the user chose to hear only that question (the boxes' names and moving between boxes are for the boxes' story), so AC 5 and the "What the PC writes after depositing" scenario must say that, and what the game does write is the release's "fue liberado" and "¡Adiós!" and the messages that stop an action; (3) the game's question under the menu is "{name} está seleccionado", not a question; criterion 1 says "if it asks one" and can stay. The marks' words (the pictures have none) are ours.]
 **Modes covered (user, 2026-12-19): deposit and withdraw only**, and only for a
 Pokémon of the team window. The PC's other modes (move Pokémon, move items,
 compare) and the menu of a Pokémon that lies in a box are not covered; they are

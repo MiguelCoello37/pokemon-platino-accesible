@@ -64,3 +64,40 @@ the Pokémon under the cursor (traced on each of the six):
   (`FUNC_BoxGraphics_ClosePartyPopup`) and the cursor goes back to the box (`cursorLocation` 0).
 - The button is a picture of the window (`BoxPartyGraphics_DrawPanel`): its word, "SALIR" in the Spanish game, is not
   in a message bank.
+
+## The menu of a Pokémon (traced 2026-12-19, ST-70 planning)
+
+A on a Pokémon of the team window opens a menu under a message; every offset is of the manager's data (the
+`BoxApplicationManager`, whose `BoxApplication` is at +0x00), frame by frame from the key in the Spanish Platinum with the
+save in deposit mode, plus a withdraw-mode run from the field's PC menu ("Sacar Pokémon"). The game's own code is
+`BoxAppMan_MonCursorMenuAction` and the menu `BoxMenu_*` of pret/pokeplatinum.
+
+| Offset | What |
+|---|---|
+| +0x74 | The menu's items: 8 entries of 4 bytes, each a `BoxMenuItem`; its label is entry `24 + item` of the text bank 18 (`pokemon_storage_system`) of the ROM. Deposit mode, traced: 39 (store, "Dejar"), 37 (summary, "Datos"), 41 (mark, "Marcar"), 42 (release, "Liberar"), 43 (cancel, "Salir"). |
+| +0x94 | The selected item's index (byte): changes on the same frame the game reads the key; the picture follows a frame or two later. Up from the first and down from the last wrap, only when the menu has three or more. |
+| +0x95 | How many items the menu has (byte): 5 here; 8 for marks; 2 for yes/no. |
+| +0x96 | The marks that are set, a bit for each (byte): bit 0 circle … bit 5 diamond. Toggled on the frame of A (traced: triangle 0 → 0x02 → 0). |
+| +0x97 | The kind of menu (byte): 1 the Pokémon's, 4 marks, 0 yes/no. It stays after the menu closes. |
+| +0x10c | The message on screen (`boxMessageID`, entry of the text bank 19, `box_messages`): 0 "{nickname} está seleccionado" (the question of the menu), 1 "Marca tu Pokémon", 2 "¿Liberas a este Pokémon?", 3 "{nickname} fue liberado", 19 "¿Dejar en qué caja?", 12 "¿Continuar operaciones?". Stays after it closes. |
+| +0x1ac | The action running: a function pointer, 0 when none. Menu of the Pokémon `0x021D22A5`, marks `0x021D2C5D`, release `0x021D37F9`, store `0x021D3495`, "¿Continuar operaciones?" `0x021D215D`. |
+| +0x1b4 | The action's state. Menu of the Pokémon: 0 fills it, 1 opens (a frame or two), **2 navigating**, 3 an item chosen, 4 closing; marks: 1 navigating until the pointer clears. |
+
+Timeline of the menu of the Pokémon (frames from the one where the key is set): +2 the action is registered, +4 the items are
+filled (the state is 1), +6 the state is 2 and the menu is on screen. B ends with the state 4 and the pointer cleared 2 frames
+later; the window's cursor (`0x0C`, `0x10`) never moves during it, so a cursor-only reader keeps "seeing" the window.
+
+- **Marks** (action 0x021D2C5D): 8 items: six marks (items 0x38 to 0x3d, drawn as pictures: no word in the ROM for them),
+  "Vale" (confirm, 0x2c: entry 68) and "Salir" (0x2d: entry 69). A on a mark toggles it in +0x96 and keeps the menu; Vale
+  or B ends it (the pointer clears about 2 frames after).
+- **Release**: the menu closes into a yes/no (action 0x021D37F9, items 54 and 55 = "Sí", "No" of the same bank; index starts
+  at 1, "No"; kind 0; message 2). No (or B) ends the action and the window is back with no message. Yes shows message 3
+  "{nickname} fue liberado" and waits for A or B, then message 4 "¡Adiós, {nickname}!" (the nickname comes from the
+  message's template, not from memory the core can find: the preview still holds the Pokémon until the window refreshes).
+- **Store** ("Dejar"): no menu and no message of "deposited" exist. The action (0x021D3495) opens a **box selector** under
+  message 19 "¿Dejar en qué caja?"; A on the box ends the action and the Pokémon leaves with no text; the window then
+  shows the next Pokémon in the same place.
+- Messages that block an action also come as `boxMessageID` (decompilation): 5 party full, 6 last Pokémon, 13 box full, 31 can't release an egg.
+- **Withdraw mode has no team window to choose from** (traced: A on the "Equipo" button shows "¿Cuál eliges?" and nothing opens;
+  decompilation `BoxAppMan_CursorOnPartyButtonInputHandler`): the party popup only opens by itself while a withdrawn Pokémon is
+  put in the team. The "Sacar" menu belongs to a Pokémon of a box.
