@@ -130,12 +130,12 @@ leaving.
 
 ## 6. Steps
 
-- [ ] 1 — `BattleSwitchGame` and `BattleSwitchSteps`; the scenarios run and are red because nothing is said.
-- [ ] 2 — `BattlePartyTask` out of `ForgetMoveScreen`, with its tests green.
-- [ ] 3 — `BattleSwitchScreen` and its view: the state, the cursor, the members, the nickname.
-- [ ] 4 — `MemberLine` out of `TeamSentence`, `MessageId.InBattle`, `BattleSwitchTexts`, `BattleSwitchWords` and
+- [x] 1 — `BattleSwitchGame` and `BattleSwitchSteps`; the scenarios run and are red because nothing is said.
+- [x] 2 — `BattlePartyTask` out of `ForgetMoveScreen`, with its tests green.
+- [x] 3 — `BattleSwitchScreen` and its view: the state, the cursor, the members, the nickname.
+- [x] 4 — `MemberLine` out of `TeamSentence`, `MessageId.InBattle`, `BattleSwitchTexts`, `BattleSwitchWords` and
   `BattleSwitchSentence`.
-- [ ] 5 — `BattleSwitchSpeech` and `GameSpeech`: every scenario green, without `@pending`.
+- [x] 5 — `BattleSwitchSpeech` and `GameSpeech`: every scenario green, without `@pending`.
 - [ ] 6 — `BattleSwitchTests`, the stack docs' check of §5, the glossary's "status condition" if it needs it, and the
   check by ear with the user.
 
@@ -156,6 +156,23 @@ None.
 - **D4** — The member line shared with the team screen is extracted, not copied: the two would drift, as ST-52's D2.
 
 ## 9. Implementation
+
+Built as the plan says; the deviations:
+
+- **The chosen Pokémon (+0x11) is not read.** The speech never needs it: the menu's buttons are the same for every
+  Pokémon, an egg's included, and the list's cursor is the position. `BattleSwitchView` holds the state, the cursor and
+  the members only.
+- **The members reuse `TeamMemberView`** (with no item), so `TeamSentence.MemberLine` is shared as it stands, and
+  `BattleSwitchMember` adds only whether it fights.
+- **`pokemonPartySlots` is read at the context's +0x2C**: at the `BattleParty`'s +0x2C it would be inside the first
+  member. Not traced; the by-ear check shows it (every Pokémon and the fighting one would be wrong otherwise).
+- **The list is the places up to the first with no Pokémon**, by `pokemonPartySlots`, so the count in "1 de 3" is the
+  team's size. A cursor past them, other than the button to go back, is no view.
+- **A message state includes 15** (the switch menu's own message, as the plan lists it) **and 16** (the clearing): the
+  menu coming back from any of them says its button.
+- **The fakes share the task list** in `BattlePartyTasks`, as the plan asks; `Slot` in `TeamSteps` gained "third",
+  and `SpeechSteps` gained the story's wording ("is heard", "is heard after", "what the player was hearing stops", "the
+  player hears nothing more").
 
 ## 10. Review
 

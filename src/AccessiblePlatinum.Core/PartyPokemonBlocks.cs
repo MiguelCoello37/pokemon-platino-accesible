@@ -34,13 +34,14 @@ internal static class PartyPokemonBlocks
     /// <summary>The blocks of the Pokémon in a slot of the party; null when they can't be read or their checksum doesn't add up.</summary>
     public static PokemonBlocks? Read(IMemory memory, uint party, int slot)
     {
-        var bytes = new byte[HeaderLength + (BlockCount * PokemonBlocks.Length)];
-        if (!memory.TryReadBytes(party + PartyHeaderLength + (uint)(slot * PokemonLength), bytes))
-        {
-            return null;
-        }
+        return Read(memory, party + PartyHeaderLength + (uint)(slot * PokemonLength));
+    }
 
-        return Decrypt(bytes);
+    /// <summary>The blocks of the Pokémon at an address; null when they can't be read or their checksum doesn't add up.</summary>
+    public static PokemonBlocks? Read(IMemory memory, uint address)
+    {
+        var bytes = new byte[HeaderLength + (BlockCount * PokemonBlocks.Length)];
+        return memory.TryReadBytes(address, bytes) ? Decrypt(bytes) : null;
     }
 
     /// <summary>The blocks of a Pokémon's bytes: its header and the four blocks as the game keeps them; null when the checksum doesn't add up.</summary>

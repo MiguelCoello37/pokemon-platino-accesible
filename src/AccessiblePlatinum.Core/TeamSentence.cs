@@ -45,7 +45,11 @@ internal sealed class TeamSentence
 
     private static string Read(ushort[] characters) => GameText.Speech(characters, 0, characters.Length);
 
-    private string? Of(TeamMemberView member)
+    /// <summary>
+    /// What both screens say of a member: its heading, HP and condition, or the word for an egg. Null when its
+    /// name can't be read. The screen of the team adds its item.
+    /// </summary>
+    public string? MemberLine(TeamMemberView member)
     {
         if (member.IsEgg)
         {
@@ -58,15 +62,15 @@ internal sealed class TeamSentence
         }
 
         var sentence = Join(heading, Messages.Text(MessageId.HpOf, _language, member.Hp, member.MaximumHp));
-        if (Condition(member.Condition) is { } condition)
-        {
-            sentence = Join(sentence, Messages.Text(condition, _language));
-        }
-
-        return member.HoldsItem ? Join(sentence, Messages.Text(MessageId.HoldsItem, _language)) : sentence;
+        return Condition(member.Condition) is { } condition ? Join(sentence, Messages.Text(condition, _language)) : sentence;
     }
 
-    private string Join(string first, string second) => Messages.Text(MessageId.Joined, _language, first, second);
+    public string Join(string first, string second) => Messages.Text(MessageId.Joined, _language, first, second);
+
+    private string? Of(TeamMemberView member) =>
+        MemberLine(member) is not { } line ? null
+        : member.HoldsItem && !member.IsEgg ? Join(line, Messages.Text(MessageId.HoldsItem, _language))
+        : line;
 
     public static MessageId? Condition(TeamCondition condition) => condition switch
     {

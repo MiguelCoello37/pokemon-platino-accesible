@@ -21,8 +21,6 @@ public sealed class ForgetMoveGame : IMenuGame
     public const int SheetConfirm = 0;
     public const int SheetGoBack = 2;
 
-    private const uint TaskManagerPointer = 0x021BF894;
-    private const int MaximumTasks = 160;
     private const int PartySlot = 2;
     private const byte LearningMode = 3;
     private const byte ListState = 19;
@@ -48,7 +46,7 @@ public sealed class ForgetMoveGame : IMenuGame
     private readonly GameFrames _frames;
     private readonly FakeSheetMove?[] _moves = new FakeSheetMove?[5];
     private readonly uint _manager;
-    private readonly uint[] _tasks = new uint[3];
+    private readonly uint[] _tasks;
     private readonly uint _party;
     private readonly uint _context;
     private readonly uint _cursor;
@@ -67,10 +65,7 @@ public sealed class ForgetMoveGame : IMenuGame
         _textBox = textBox;
         _frames = frames;
         _manager = memory.Allocate(0x40);
-        for (var i = 0; i < _tasks.Length; i++)
-        {
-            _tasks[i] = memory.Allocate(0x20);
-        }
+        _tasks = BattlePartyTasks.Allocate(memory);
 
         _party = memory.Allocate(0x2090);
         _context = memory.Allocate(0x40);
@@ -229,8 +224,7 @@ public sealed class ForgetMoveGame : IMenuGame
 
     private void WriteStructures()
     {
-        _memory.WriteUInt32(TaskManagerPointer, _manager);
-        _memory.WriteUInt16(_manager, MaximumTasks);
+        BattlePartyTasks.WriteManager(_memory, _manager);
 
         _memory.WriteUInt32(_party, _context);
         _memory.WriteUInt32(_party + 0x2088, _cursor);
@@ -247,23 +241,8 @@ public sealed class ForgetMoveGame : IMenuGame
         }
     }
 
-    // Two other tasks of the battle first: one with no argument, one whose argument isn't the screen's.
-    private void LinkTasks(bool withScreen)
-    {
-        var sentinel = _manager + 0x04;
-        var linked = withScreen ? _tasks : _tasks[..2];
-        var previous = sentinel;
-        foreach (var task in linked)
-        {
-            _memory.WriteUInt32(previous + 0x08, task);
-            previous = task;
-        }
-
-        _memory.WriteUInt32(previous + 0x08, sentinel);
-        _memory.WriteUInt32(_tasks[0] + 0x10, 0);
-        _memory.WriteUInt32(_tasks[1] + 0x10, _battle.ContextAddress);
-        _memory.WriteUInt32(_tasks[2] + 0x10, _party);
-    }
+    private void LinkTasks(bool withScreen) =>
+        BattlePartyTasks.Link(_memory, _manager, _tasks, _battle.ContextAddress, _party, withScreen);
 
     private void WriteWords()
     {

@@ -8,9 +8,8 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal static class ForgetMoveScreen
 {
-    // BattleParty: its context (a pointer); the party's Pokémon, by party slot, each with its four moves;
+    // BattleParty: the party's Pokémon, by party slot, each with its four moves;
     // the state, the one it is changing to and the screen; and its cursor (a pointer).
-    private const uint ContextOffset = 0x00;
     private const uint PokemonOffset = 0x04;
     private const uint PokemonLength = 0x50;
     private const uint MovesOffset = 0x30;
@@ -26,12 +25,10 @@ internal static class ForgetMoveScreen
     private const int PpMaximumOffset = 3;
 
     // BattlePartyContext.
-    private const uint BattleOffset = 0x08;
     private const uint PartySlotOffset = 0x11;
     private const uint MoveToLearnOffset = 0x24;
     private const uint ChosenSlotOffset = 0x34;
-    private const uint ModeOffset = 0x35;
-    private const byte LearningMoveMode = 3;
+    private static readonly byte[] LearningMode = [3];
 
     // The cursor: whether it shows, and its position.
     private const uint CursorOffset = 0x08;
@@ -47,23 +44,7 @@ internal static class ForgetMoveScreen
     /// <summary>The screen over the battle on screen; null when there is none or it can't be read.</summary>
     public static ForgetMoveView? Find(IMemory memory, AddressTable addresses)
     {
-        if (!MainRam.TryReadPointer(memory, addresses.ScreenData, out var battle))
-        {
-            return null;
-        }
-
-        foreach (var party in MainTasks.Arguments(memory, addresses))
-        {
-            if (MainRam.TryReadPointer(memory, party + ContextOffset, out var context)
-                && MainRam.TryReadPointer(memory, context + BattleOffset, out var owner)
-                && owner == battle
-                && memory.TryReadByte(context + ModeOffset, out var mode)
-                && mode == LearningMoveMode)
-            {
-                return Read(memory, party, context);
-            }
-        }
-        return null;
+        return BattlePartyTask.Find(memory, addresses, LearningMode) is { } found ? Read(memory, found.Party, found.Context) : null;
     }
 
     private static ForgetMoveView? Read(IMemory memory, uint party, uint context)

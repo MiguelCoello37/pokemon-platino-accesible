@@ -11,6 +11,7 @@ public sealed class SpeechSteps
     private readonly FakeSpeech _speech;
     private readonly ToolSession _tool;
     private readonly GameFrames _frames;
+    private int? _saidWhenStopped;
 
     public SpeechSteps(ToolSession tool, GameFrames frames)
     {
@@ -20,6 +21,7 @@ public sealed class SpeechSteps
     }
 
     [Then("the player hears {string}")]
+    [Then("{string} is heard")]
     public void ThenThePlayerHears(string text)
     {
         Assert.That(_speech.Said, Is.Not.Empty, "nothing was said");
@@ -116,6 +118,18 @@ public sealed class SpeechSteps
         Assert.That(_speech.SilencedAfter(heard), Is.False, $"\"{text}\" was stopped");
     }
 
+    [Then("what the player was hearing stops")]
+    public void ThenWhatThePlayerWasHearingStops()
+    {
+        Assert.That(_speech.Said, Is.Not.Empty, "nothing was said");
+        Assert.That(_speech.SilencedAfter(_speech.Said.Count - 1), Is.True, "it wasn't stopped");
+        _saidWhenStopped = _speech.Said.Count;
+    }
+
+    [Then("the player hears nothing more")]
+    public void ThenThePlayerHearsNothingMore() =>
+        Assert.That(_speech.Said, Has.Count.EqualTo(_saidWhenStopped ?? throw new System.InvalidOperationException("The scenario never said what stopped")));
+
     [Then("{string} stops being spoken")]
     public void ThenStopsBeingSpoken(string text)
     {
@@ -165,6 +179,7 @@ public sealed class SpeechSteps
 
     // After the last time the earlier text was said, and without cutting it.
     [Then("the player hears {string} after {string}")]
+    [Then("{string} is heard after {string}")]
     public void ThenThePlayerHearsAfter(string later, string earlier)
     {
         var first = _speech.Said.FindLastIndex(s => s.Text == earlier);

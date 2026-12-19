@@ -45,6 +45,8 @@ public static class RomVersions
                 // The moves' descriptions and the forget-move screen's words (docs/implementation/forget-move-screen.md).
                 moveDescriptionsBank: 646,
                 forgetMoveTexts: new ForgetMoveTexts(bank: 3, physical: 54, status: 55, special: 56, confirm: 58, confirmNew: 59, hmWarning: 60),
+                // The switch screen's question and buttons, in the same bank (docs/implementation/battle-switch-screen.md).
+                battleSwitchTexts: new BattleSwitchTexts(bank: 3, question: 6, change: 15, data: 18, moves: 19),
                 // The data screen's words and Sinnoh's Pokédex numbers (docs/implementation/pokemon-data-screen.md); the titles
                 // of the pages and the words of the unknown number and of no item are entries of its bank.
                 new PokemonDataTexts(bank: 455, informationTitle: 7, notesTitle: 23, statsTitle: 109, conditionTitle: 126, movesTitle: 128,

@@ -33,6 +33,9 @@ public sealed class TeamSteps
         _team[Slot(ordinal)].HeldItem = 149;
     }
 
+    [Given("the {word} Pokémon is poisoned")]
+    public void GivenIsPoisoned(string ordinal) => _team.Poison(Slot(ordinal));
+
     [Given("the {word} Pokémon has fainted")]
     public void GivenHasFainted(string ordinal) => _team.Faint(Slot(ordinal));
 
@@ -104,6 +107,7 @@ public sealed class TeamSteps
     {
         "first" => 0,
         "second" => 1,
+        "third" => 2,
         _ => throw new ArgumentException($"The test has no \"{ordinal}\" Pokémon"),
     };
 }

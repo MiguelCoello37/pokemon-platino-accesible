@@ -174,6 +174,7 @@ public enum MessageId
     Fainted,
     HoldsItem,
     Egg,
+    InBattle,
 
     /// <summary>The PC's team window: a Pokémon that holds nothing (ST-68).</summary>
     NoItem,

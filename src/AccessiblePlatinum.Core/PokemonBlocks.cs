@@ -26,6 +26,8 @@ internal sealed class PokemonBlocks
     private const int PlatinumMetLocationOffset = 0x1E;
 
     // Block C.
+    private const int NicknameOffset = 0x00;
+    private const int NicknameCharacters = 11;
     private const int OriginGameOffset = 0x17;
 
     // Block D.
@@ -91,6 +93,9 @@ internal sealed class PokemonBlocks
 
     /// <summary>The name of the trainer who got it, in the game's characters, without the terminator.</summary>
     public ushort[] TrainerName => GameString.Name(_blockD, TrainerNameOffset, TrainerNameCharacters);
+
+    /// <summary>Its name, the species' or the one the player gave it, in the game's characters, without the terminator.</summary>
+    public ushort[] Nickname => GameString.Name(_blockC, NicknameOffset, NicknameCharacters);
 
     /// <summary>The game it came from, as the game numbers them (12 is Platinum).</summary>
     public int OriginGame => _blockC[OriginGameOffset];

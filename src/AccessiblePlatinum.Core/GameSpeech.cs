@@ -13,6 +13,7 @@ internal sealed class GameSpeech
     private readonly StartMenuSpeech _startMenu;
     private readonly MovesMenuSpeech _movesMenu;
     private readonly ForgetMoveSpeech _forgetMove;
+    private readonly BattleSwitchSpeech _battleSwitch;
     private readonly ActionsMenuSpeech _actionsMenu;
     private readonly BagSpeech _bag;
     private readonly ShopSpeech _shop;
@@ -57,7 +58,10 @@ internal sealed class GameSpeech
         _experience = new ExperienceSpeech(memory, addresses, speech, language);
         _presses = new NewPresses(memory, addresses);
         _textBoxes = new TextBoxSpeech(memory, addresses, speech);
-        _team = new TeamSpeech(memory, addresses, new TeamSentence(words, version.Rom.TeamTexts, language), _textBoxes, speech);
+        var teamSentence = new TeamSentence(words, version.Rom.TeamTexts, language);
+        _team = new TeamSpeech(memory, addresses, teamSentence, _textBoxes, speech);
+        var switchWords = new BattleSwitchWords(version.Rom.BattleSwitchTexts, words, moveWords);
+        _battleSwitch = new BattleSwitchSpeech(memory, addresses, new BattleSwitchSentence(teamSentence, switchWords, language), _textBoxes, speech);
         _pcTeam = new PcTeamSpeech(memory, addresses, new PcTeamSentence(itemWords, language), speech);
         _startMenu = new StartMenuSpeech(memory, addresses, speech, language);
         _question = new BattleQuestion(memory, addresses, _textBoxes);
@@ -94,6 +98,8 @@ internal sealed class GameSpeech
         spoken &= _startMenu.AfterFrame();
         spoken &= _movesMenu.AfterFrame();
         spoken &= _forgetMove.AfterFrame();
+        // Before the text boxes: its messages are theirs, and its entry goes after the question it said itself (plan core/st-69, section 2).
+        spoken &= _battleSwitch.AfterFrame();
         // Before the actions menu: the question goes before its option (plan core/st-22, section 2).
         spoken &= _question.AfterFrame();
         // Before the actions menu and the text boxes: a gauge that appears with a text is heard first (plan core/st-41, D3).
@@ -116,7 +122,7 @@ internal sealed class GameSpeech
     }
 
     /// <summary>
-    /// Says again what is on screen: with a Pokémon's data, the whole page (ST-54); with the team screen, its selected entry or menu option, or over a message of the screen its page (ST-52, ST-53); with the PC's team window, its selected entry (ST-68); with the start menu, its option alone,
+    /// Says again what is on screen: with a Pokémon's data, the whole page (ST-54); with the battle's switch screen, its selected entry or button, or over a message its page (ST-69); with the team screen, its selected entry or menu option, or over a message of the screen its page (ST-52, ST-53); with the PC's team window, its selected entry (ST-68); with the start menu, its option alone,
     /// interrupting, even over a page left under it (plan core/st-17, D3); otherwise
     /// the page, interrupting, then the selected option and the prompt; with the Bag's list, the description of
     /// its selected entry, interrupting (ST-27); with a shop's list of items on sale, the
@@ -128,6 +134,11 @@ internal sealed class GameSpeech
         if (_pokemonData.OnScreen)
         {
             return _pokemonData.Repeat();
+        }
+
+        if (_battleSwitch.OnScreen)
+        {
+            return _battleSwitch.Repeat();
         }
 
         if (_team.OnScreen)
