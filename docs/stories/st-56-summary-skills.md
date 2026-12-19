@@ -1,6 +1,6 @@
 ---
 id: ST-56
-state: planned
+state: in progress
 scenarios: tests/features/summary.feature
 plan: docs/plans/core/st-56-summary-skills.md
 ---
