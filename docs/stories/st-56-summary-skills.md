@@ -3,6 +3,7 @@ id: ST-56
 state: ready
 holder: st-56-summary-skills
 scenarios: tests/features/summary.feature
+plan: docs/plans/core/st-56-summary-skills.md
 ---
 # ST-56 — Hear the stats and the ability of a Pokémon
 
@@ -11,6 +12,8 @@ scenarios: tests/features/summary.feature
 As a player, I want to hear the stats and the ability of a Pokémon, so that I decide whom to use.
 
 Depends on ST-54.
+
+**Plans:** [core](../plans/core/st-56-summary-skills.md)
 
 The third page of the data shows the HP left and maximum, Attack, Defense,
 Special Attack, Special Defense, Speed, and the ability with its description.
