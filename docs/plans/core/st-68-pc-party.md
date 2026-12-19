@@ -145,6 +145,10 @@ What changed against this plan while implementing, and why.
 - **The window's state isn't read** (the plan's "settled, not sliding"): the cursor in the window is enough, as the Risks
   say speaking at the first open frame is right. The Party's count (`Party` +0x04) tells how many Pokémon the team has.
 - The Pokémon is read from the preview as D1 planned (the trace found it apart): `docs/implementation/pc-boxes.md`.
+- **An entry is said when its sentence repeats in two frames** (found by ear, 2026-12-19): the preview lags the cursor by a
+  frame and holds a mix of two Pokémon in between ([pc-boxes.md](../../implementation/pc-boxes.md)). Saying at the first
+  frame gave the previous name with the new Pokémon's item. This replaces review finding 5's "check by ear"; `PcGame` has
+  `PreviewLag` and `PcTeamTests` a case for it.
 - The button's word on the player's screen is "SALIR"; ours is "Volver" (D2, the user's choice). To compare by ear.
 
 ## 10. Review
@@ -157,7 +161,7 @@ Findings with source, kind, `file:line`, and what was done with each.
 | 2 | spec | judgement | story AC 5 | "Heard with the word it shows": the screen says "SALIR", the tool says "Volver" (D2). | Reword AC 5 | fixed with 1 |
 | 3 | standards-core | hard | docs/glossary | "PC's team window" is a new term with no glossary entry. | Add the entry and its index row | fixed: glossary entry pc-team-window.md |
 | 4 | standards-core | hard | PcScreen.cs, PcTeamWindowView.cs, PcGame.cs | "place" and "location" are reserved or avoided by the glossary. | Rename to position | fixed: place → position, location → section |
-| 5 | generic-standards, spec | judgement | PcTeamSpeech.cs:42 | If the preview fills a frame after the cursor, the old Pokémon is said with the new position; the egg byte was never traced. | Check by ear (AC 8) | by ear (AC 8): moves, with the egg |
+| 5 | generic-standards, spec | judgement | PcTeamSpeech.cs:42 | If the preview fills a frame after the cursor, the old Pokémon is said with the new position; the egg byte was never traced. | Check by ear (AC 8) | fixed after the first by-ear check: said when the sentence repeats in two frames; the egg is still by ear |
 | 6 | generic-standards | judgement | PcTeamSpeech.cs:42 | The same position with another Pokémon or item is not said again. | Compare the sentence too | justified: the user chose to say it only when the cursor moves (2026-12-19); T repeats it |
 | 7 | generic-standards, standards-core | judgement | PcTeamSpeech.cs:29-37 | One frame that can't be read silences and re-announces; a read failure is silent, not `MemoryUnreadable`. | Decide explicitly | justified: as TeamSpeech and the other screens do; a frame that can't be read is no window, and only a name or item reaches MemoryUnreadable |
 | 8 | generic-standards | judgement | PcTeamSpeech.cs:42, PcTeamSentence.cs:32 | `MemoryUnreadable` counts as said and isn't retried. | Retry next frame | justified: as TeamSpeech; the sentence is the same on the next frame and T repeats it |

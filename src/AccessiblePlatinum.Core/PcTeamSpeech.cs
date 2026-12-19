@@ -2,7 +2,9 @@ namespace AccessiblePlatinum.Core;
 
 /// <summary>
 /// Says the PC's team window: the selected entry when the window appears and when the cursor moves, interrupting;
-/// it stops when the window goes, and T says the entry again (ST-68).
+/// it stops when the window goes, and T says the entry again (ST-68). The game fills the preview of the selected
+/// Pokémon in two steps after the cursor moves (traced on 2026-12-19: the item and species first, the level, gender
+/// and name a frame later), so an entry is said once its sentence is the same in two frames in a row.
 /// </summary>
 internal sealed class PcTeamSpeech
 {
@@ -11,6 +13,8 @@ internal sealed class PcTeamSpeech
     private readonly PcTeamSentence _sentence;
     private readonly ISpeech _speech;
     private PcTeamWindowView? _view;
+    private (int Position, string Sentence)? _seen;
+    private int? _spokenPosition;
 
     public PcTeamSpeech(IMemory memory, AddressTable addresses, PcTeamSentence sentence, ISpeech speech)
     {
@@ -35,10 +39,21 @@ internal sealed class PcTeamSpeech
                 _speech.Silence();
             }
 
+            _seen = null;
+            _spokenPosition = null;
             return true;
         }
 
-        return previous?.Position == _view.Position || _speech.Speak(_sentence.Entry(_view), interrupt: true);
+        var now = (_view.Position, Sentence: _sentence.Entry(_view));
+        var settled = _seen == now;
+        _seen = now;
+        if (!settled || _spokenPosition == now.Position)
+        {
+            return true;
+        }
+
+        _spokenPosition = now.Position;
+        return _speech.Speak(now.Sentence, interrupt: true);
     }
 
     /// <summary>Says again the selected entry, interrupting; with no window, nothing. False when it couldn't be spoken.</summary>

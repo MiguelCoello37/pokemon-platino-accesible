@@ -50,6 +50,10 @@ the Pokémon under the cursor (traced on each of the six):
 | +0x0F | Whether it is an egg (byte). From the decompilation; no egg was in the trace's team. |
 | +0x14 | The nickname, a pointer to a `String`; it reads with `GameString.Read`. |
 
+- **The preview is filled in two steps after the cursor moves** (traced frame by frame on 2026-12-19, moving right and down
+  from the first Pokémon): the first frame holds the new `posInParty`, the new Pokémon's pointer, species and item, with
+  the old level, gender and nickname; from the second frame on, everything is the new one's. Read at the first frame it gives
+  a mix, so the core says an entry once its sentence is the same in two frames.
 - On the button the preview keeps the last Pokémon: the button is told by `posInParty` 6, not by the preview.
 
 ## Leaving the window

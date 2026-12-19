@@ -42,6 +42,7 @@ public sealed class PcGame
     private readonly uint _boxesAddress;
     private readonly Dictionary<int, uint> _nicknames = new();
     private int _position;
+    private int _previewSlot;
     private byte _section = CursorInTeamWindow;
     private byte _mode;
 
@@ -83,7 +84,8 @@ public sealed class PcGame
         _frames.ReleaseButtons();
         _position = position;
         _section = CursorInTeamWindow;
-        Frame();
+        _previewSlot = SlotOf(position);
+        Settle();
     }
 
     /// <summary>A button goes down and the cursor is on `position` in the same frame.</summary>
@@ -92,7 +94,15 @@ public sealed class PcGame
         _frames.ReleaseButtons();
         _position = position;
         _frames.SetButtons(button, button, button);
-        Frame();
+        var old = _previewSlot;
+        for (var frame = 0; frame < PreviewLag; frame++)
+        {
+            _previewSlot = old;
+            Frame();
+        }
+
+        _previewSlot = SlotOf(position);
+        Settle();
     }
 
     /// <summary>The window slides out and the cursor is back in the box.</summary>
@@ -113,6 +123,18 @@ public sealed class PcGame
     internal uint ManagerAddress => _managerAddress;
 
     internal uint PartyAddress => _partyAddress;
+
+    /// <summary>How many frames the preview keeps the Pokémon of before after the cursor moves (the game fills it in steps).</summary>
+    public int PreviewLag { get; set; }
+
+    private int SlotOf(int position) => Math.Min(position, _team.Count - 1);
+
+    // The game has the preview filled a frame after the cursor moves; two frames show it settled.
+    private void Settle()
+    {
+        Frame();
+        Frame();
+    }
 
     private void Frame()
     {
@@ -154,7 +176,7 @@ public sealed class PcGame
         _memory.WriteUInt32(_applicationAddress + 0x118, _sessionAddress);
         _memory.WriteUInt32(_applicationAddress + 0x120, _boxesAddress);
         _memory.WriteUInt32(_applicationAddress + 0x124, _partyAddress);
-        WritePreview(Math.Min(_position, _team.Count - 1));
+        WritePreview(_previewSlot);
         Tamper?.Invoke(_memory);
     }
 

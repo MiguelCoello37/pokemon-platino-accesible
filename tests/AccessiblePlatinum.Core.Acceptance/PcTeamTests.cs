@@ -127,6 +127,31 @@ public sealed class PcTeamTests
         Assert.That(Heard("Huevo, 2 de 2"), Is.EqualTo(1));
     }
 
+    // Traced on 2026-12-19: the preview holds the previous Pokémon for a frame after the cursor moves.
+    [Test]
+    public void APreviewThatHasntBeenFilledYetIsNotSaid()
+    {
+        _pc.PreviewLag = 1;
+        _pc.Appear(0);
+
+        _pc.Press(Pad.Right, 1);
+
+        Assert.That(Heard("Starly, nivel 20, hembra, sin objeto, 2 de 2"), Is.EqualTo(0));
+        Assert.That(Heard("Turtwig, nivel 5, macho, sin objeto, 2 de 2"), Is.EqualTo(1));
+    }
+
+    [Test]
+    public void TheNewEntryIsSaidOnlyOnce()
+    {
+        _pc.PreviewLag = 1;
+        _pc.Appear(0);
+        _pc.Press(Pad.Right, 1);
+
+        _pc.Appear(1);
+
+        Assert.That(Heard("Turtwig, nivel 5, macho, sin objeto, 2 de 2"), Is.EqualTo(1));
+    }
+
     [Test]
     public void TInterrupts()
     {
