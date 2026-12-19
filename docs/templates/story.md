@@ -11,7 +11,12 @@ As a <user>, I want <capability>, so that <value>.
 
 <!-- SMART before it goes ready: one behaviour for one user (S); every criterion
      an observable outcome a scenario can pass or fail (M); buildable now, no doubt
-     left (A); the "so that" serves its narrative (R); fits one increment (T). -->
+     left (A); the "so that" serves its narrative (R); fits one increment (T).
+     A story about a screen of the game: before it goes ready, every state the
+     criteria name (each menu, message and way back) is seen in the player's game,
+     with the trace kit (docs/implementation/trace-kit.md), not only the save
+     state's picture, which shows the first one. ST-69 went ready twice with a
+     question the game doesn't have. -->
 
 ## Acceptance criteria
 
