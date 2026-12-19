@@ -9,7 +9,6 @@ Feature: Hearthome Gym
     And the tool has started
 
   # ST-71: AC 1
-  @pending
   Scenario Outline: The blue tile is a place of the room
     Given the player is in the <room> of the Hearthome Gym, with the blue tile 2 steps left and 3 steps up as the nearest place
     When the player presses L
@@ -21,7 +20,6 @@ Feature: Hearthome Gym
       | second trainer room |
 
   # ST-71: AC 1
-  @pending
   Scenario: The blue tile is where the game has put it this time
     Given the player is in the first trainer room of the Hearthome Gym, with the blue tile 2 steps left and 3 steps up as the nearest place
     And the player has pressed L
@@ -30,7 +28,6 @@ Feature: Hearthome Gym
     Then the last thing the player hears is "Baldosa azul, 4 a la derecha"
 
   # ST-71: AC 2
-  @pending
   Scenario Outline: Stepping on the blue tile says its mark
     Given the player is in the <room> of the Hearthome Gym, 1 step below the blue tile, whose mark is the <mark>
     When the player steps up onto the blue tile
@@ -48,7 +45,6 @@ Feature: Hearthome Gym
       | second trainer room | heart    | Baldosa azul: corazón     |
 
   # ST-71: AC 3
-  @pending
   Scenario Outline: On the blue tile, the keys say its mark
     Given the player is in the first trainer room of the Hearthome Gym, standing on the blue tile, whose mark is the triangle
     When the player presses <key>
@@ -61,7 +57,6 @@ Feature: Hearthome Gym
       | L   |
 
   # ST-71: AC 4
-  @pending
   Scenario Outline: Each red door is named by its mark
     Given the player is in the <room> of the Hearthome Gym, with the red door of the <mark> 3 steps up as the nearest place
     When the player presses L
@@ -79,7 +74,6 @@ Feature: Hearthome Gym
       | second trainer room | heart    | Puerta corazón, 3 arriba   |
 
   # ST-71: AC 4
-  @pending
   Scenario Outline: The door that leads on sounds like the others
     Given the player is in the first trainer room of the Hearthome Gym, where the door that leads on is the one of the <correct>
     When the player goes through all the places with L
@@ -94,7 +88,6 @@ Feature: Hearthome Gym
       | triangle |
 
   # ST-71: AC 5
-  @pending
   Scenario: G says the way to the blue tile
     Given the player is in the first trainer room of the Hearthome Gym, with the blue tile 2 steps left and 3 steps up and nothing in between
     And the player has selected the blue tile
@@ -102,7 +95,6 @@ Feature: Hearthome Gym
     Then the last thing the player hears is "2 a la izquierda, 3 arriba"
 
   # ST-71: AC 5
-  @pending
   Scenario: Shift+G walks to a red door
     Given the player is in the first trainer room of the Hearthome Gym, with the red door of the square 3 steps up and nothing in between
     And the player has selected the red door of the square

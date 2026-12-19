@@ -1,6 +1,7 @@
 ---
 id: ST-71
-state: in progress
+state: implemented
+date: 2026-12-19
 scenarios: tests/features/hearthome-gym.feature
 plan: docs/plans/core/st-71-hearthome-gym-doors.md
 ---
