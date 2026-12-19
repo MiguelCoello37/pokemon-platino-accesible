@@ -1,7 +1,6 @@
 ---
 id: ST-71
-state: ready
-holder: tech-lead
+state: planned
 scenarios: tests/features/hearthome-gym.feature
 plan: docs/plans/core/st-71-hearthome-gym-doors.md
 ---
