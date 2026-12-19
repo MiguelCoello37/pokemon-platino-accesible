@@ -36,7 +36,11 @@ can't be made the game writes why and returns to that menu
    without cutting it, the selected Pokémon: "Staravia, nivel 20, hembra, 13 de 56 PS, 1 de
    6" ("Staravia, level 20, female, 13 of 56 HP, 1 of 6"). The name, the gender
    and the HP are said as in [ST-52](st-52-party-screen.md). It is heard once
-   while nothing moves.
+   while nothing moves. [DOUBT: the scenario's Given "the player is still hearing
+   the page 'Elige un Pokémon.'" makes the question a text printer's page, which the
+   tool says by itself, so the scenario passes without the tool saying the question
+   and "nothing interrupted" it checks nothing new. Rewrite it so the game prints the
+   question at once and nothing says it but the tool.]
 2. A status condition is heard after the HP, and a Pokémon that is fighting
    now says so after that: "Staravia, nivel 20, hembra, 13 de 56 PS, envenenado,
    en combate, 1 de 6" ("..., poisoned, in battle, ..."). A fainted one is
