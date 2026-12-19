@@ -2,6 +2,7 @@
 id: ST-44
 state: planned
 scenarios: tests/features/ways.feature, tests/features/walk.feature
+plan: docs/plans/core/st-44-way-down-ledges.md
 ---
 # ST-44 — The way G says and the walk of Shift+G jump down ledges
 
