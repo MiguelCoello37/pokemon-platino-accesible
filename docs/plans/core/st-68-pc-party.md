@@ -113,7 +113,7 @@ the button, T, and leaving the window.
 - [x] 2 — `PcGame` and `PcTeamSteps`; the seven scenarios run and are red because nothing of the window is heard.
 - [x] 3 — `PcScreen`, its views, the messages, `PcTeamSentence`, `PcTeamSpeech` and `GameSpeech`: every scenario green,
   without `@pending`.
-- [ ] 4 — `PcTeamTests`, the check of §5 in `stack.md`, and the check by ear with the user.
+- [x] 4 — `PcTeamTests`, the check of §5 in `stack.md`, and the check by ear with the user.
 
 They fit the 2 days if step 1's trace finds the data apart; if it doesn't, see the first risk.
 
@@ -182,8 +182,9 @@ Findings with source, kind, `file:line`, and what was done with each.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: the user chose to read the window in every mode, to say an entry only when the cursor moves, and to rewrite the story; by ear, they found the mixed Pokémon (name of one, item of another).
+- Repeated questions: none.
+- Escaped: the lagging preview, found by ear after a generic-review finding that was left for the ear instead of being traced (finding 5).
+- Reviews: three, in parallel (generic, standards-core, spec): twelve findings, two hard on the glossary and two on the story's text, all fixed.
+- Gates: `scripts/sanchin check`, `scripts/check --no-pending`, `scripts\windows-checks.ps1` (21 end-to-end tests, before the last change).
+- Friction: no trace of the PC existed and the plan's mode assumption was wrong; the trace and a hidden run of BizHawk answered both. `GameSpeech` keeps growing one story at a time: for the architect.

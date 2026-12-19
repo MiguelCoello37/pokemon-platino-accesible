@@ -1,6 +1,7 @@
 ---
 id: ST-68
-state: in progress
+state: implemented
+date: 2026-12-19
 scenarios: tests/features/pc-party.feature
 plan: docs/plans/core/st-68-pc-party.md
 ---
@@ -66,8 +67,8 @@ The team window is heard in every mode (user, 2026-12-19).
 
 ## Retro
 
-- Corrections: the user chose to start with the team window only, and to hear everything it shows (name, level, gender, item).
+- Corrections: the user chose to start with the team window only, and to hear everything it shows (name, level, gender, item); in delivery, to read it in every mode, to say an entry only when the cursor moves, and to rewrite the story's text.
 - Repeated questions: none.
-- Escaped: none.
-- Gates: `scripts/sanchin check`.
-- Friction: none.
+- Escaped: the preview of the selected Pokémon lags the cursor by a frame, so the first by-ear check heard one Pokémon's name with another's item. The generic review had flagged it and it was left for the ear.
+- Gates: `scripts/sanchin check`, `scripts/check --no-pending`, `scripts\windows-checks.ps1`.
+- Friction: the story and plan assumed the window closes with B; in deposit mode it doesn't. The user, by ear, asked for the menu of a Pokémon (A on it), which the story leaves out.

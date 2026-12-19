@@ -1,4 +1,3 @@
-@pending
 Feature: Team in the PC
   The player hears each Pokémon of the team window of the PC's box screen. The
   game's sentences here are invented: its own text never enters the repository.
