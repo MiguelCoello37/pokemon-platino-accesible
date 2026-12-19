@@ -1,6 +1,7 @@
 ---
 id: ST-57
-state: in progress
+state: implemented
+date: 2026-12-19
 scenarios: tests/features/summary.feature
 plan: docs/plans/core/st-57-summary-moves.md
 ---

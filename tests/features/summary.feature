@@ -146,7 +146,6 @@ Feature: Pokémon data
     Then the player hears "Velocidad 8"
 
   # ST-57: AC 1, 2
-  @pending
   Scenario: The moves page is heard with each move's type and PP
     Given the player opens the data of the first Pokémon
     When the player presses right until the data show the moves
@@ -155,14 +154,12 @@ Feature: Pokémon data
     Then the player hears "Refugio, tipo agua, 40 de 40 PP"
 
   # ST-57: AC 3
-  @pending
   Scenario: A selected move is heard with what it does
     Given the data show the moves of the first Pokémon
     When the player presses A and the data select the move "Refugio"
     Then the last thing the player hears is "Refugio, tipo agua, estado, sin potencia, sin precisión, 40 de 40 PP. Sube la defensa."
 
   # ST-57: AC 4
-  @pending
   Scenario: Moving through the selected moves says each one
     Given the data show the move "Refugio" selected
     When the player presses up and the data select the move "Placaje"
@@ -172,14 +169,12 @@ Feature: Pokémon data
     Then the player hears "Placaje"
 
   # ST-57: AC 5
-  @pending
   Scenario: Marking a move says it is being moved
     Given the data show the move "Placaje" selected
     When the player marks it
     Then the last thing the player hears is "Moviendo Placaje"
 
   # ST-57: AC 5
-  @pending
   Scenario: Two moves that change places are heard in their new order
     Given the data show the move "Placaje" selected
     When the player marks it and changes its place with "Refugio"

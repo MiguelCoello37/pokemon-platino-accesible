@@ -136,7 +136,7 @@ NUnit (through what the player hears, as ST-55's):
 - [x] 4 — The screen: moves and `MoveSelection` in the fields and the view; `SameSubject` and `SameReading`.
 - [x] 5 — The words (`MoveCancelEntry`, `MovingMove`), `MovesPageSentence`, the branches of `PokemonDataSentence`; scenarios
   green and the NUnit cases of §5.
-- [ ] 6 — The player's guide in both languages (the moves page, selecting, marking), the stack docs' checks and the glossary if
+- [x] 6 — The player's guide in both languages (the moves page, selecting, marking), the stack docs' checks and the glossary if
   "marked" is new; on Windows build the launcher and run the end-to-end suite, copy the new files to the user's install, and
   check by ear (criterion 6).
 
@@ -205,8 +205,10 @@ They fit the 2 days: the words and the sentences exist from ST-62; the one unkno
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none from the user. The plan said the entry's place in bank 455 differed from the JSON's order; it is the
+  same (146) and the Spanish word is "Salir". The option says "tipo X" here and not in ST-62's, which the plan didn't see.
+- Repeated questions: none.
+- Escaped: none; the reviews found test gaps (T, J, K, empty places) and a god-module growth, fixed before the close.
+- Gates: `dotnet test`, `dotnet format`, `scripts/sanchin check`, `scripts/windows-checks.ps1` (21/21), by ear (user,
+  2026-12-19).
+- Friction: ST-56 built at the same time on the same screen; the new steps and fake went in their own files.
