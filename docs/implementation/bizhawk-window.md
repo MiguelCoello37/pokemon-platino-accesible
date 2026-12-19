@@ -73,7 +73,8 @@ and capture every 0.7 s until it is gone (ST-16).
 ## Running it hidden and silent
 
 To trace the real game without touching the user's desktop (planning of ST-07
-to ST-10 and ST-16), from PowerShell with P/Invoke:
+to ST-10 and ST-16), from PowerShell with P/Invoke. [The trace kit](trace-kit.md)
+does all of it:
 
 1. `CreateDesktop("ap-probe", …, 0x10000000)`.
 2. `CreateProcess` with `STARTUPINFO.lpDesktop = "ap-probe"` for

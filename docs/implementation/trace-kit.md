@@ -1,0 +1,64 @@
+# Tracing the real game: the kit
+
+[Docs](../index.md) · [Implementation notes](index.md)
+
+`scripts/trace/` runs the player's Spanish Platinum in a BizHawk that nobody sees
+or hears, plays a list of actions on it, and leaves pictures and main RAM dumps
+to read. It is how the screens of [ST-62](forget-move-screen.md) and
+[ST-69](battle-switch-screen.md) were traced; before it, each story rebuilt the
+same scripts in a temporary folder (2026-12-19).
+
+Ask the player first: it is hidden and silent, but it runs their BizHawk.
+
+## Running it
+
+From PowerShell on Windows:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File \\wsl.localhost\ubuntu\home\miguel\projects\pokemon-platino-accesible\scripts\trace\run.ps1 -Actions C:\path\actions.txt
+```
+
+- `-Work` is the folder it works in, `%TEMP%\ap-trace` by default: outside the
+  repository and without spaces, which break BizHawk's command line.
+- `-Rom` is the game; by default the `.nds` in the repository's root. It is
+  copied to `rom.nds` in the work folder.
+- `-TimeoutSeconds` stops BizHawk if the actions never end (240 by default).
+
+It copies the player's slots (`slot1.State` to `slot9.State`) and saved game
+into the work folder, so a run never touches them, and writes a `config.ini`
+from the player's own with the sound off, no speed limit, no update check and
+the saved game in the work folder
+([hidden and silent](bizhawk-window.md#running-it-hidden-and-silent)). What it
+leaves is in `out\`: `log.txt` (each action with the frame it ended on), the
+pictures and the dumps.
+
+## The actions
+
+One per line in a text file; blank lines and lines starting with `#` are skipped.
+
+| Action | What it does |
+|---|---|
+| `load slot3.State` | Loads a copied slot, then two frames. |
+| `wait 20` | Lets 20 frames pass. |
+| `press A [4]` | Holds a button 4 frames (or the number given), then two frames with nothing. Names as BizHawk's DS pad: `A`, `B`, `X`, `Y`, `Up`, `Down`, `Left`, `Right`, `L`, `R`, `Start`, `Select`. |
+| `touch 128 96 [4]` | Touches the touch screen at x, y for 4 frames, then two frames with nothing. |
+| `shot name` | `out\name.png`: both screens, the top one on the left. |
+| `dump name` | `out\name.bin`: the 4 MiB of main RAM, from `0x02000000`. |
+| `save name.State` | Saves the state in the work folder, to load it in a later run. |
+
+## Reading a dump
+
+`scripts/trace/ram.py`, from WSL (only Python's standard library):
+
+| Command | What it prints |
+|---|---|
+| `ram.py out/a.bin screen` | The running screen's data (`0x021BF880`): during a battle, the `BattleSystem`. |
+| `ram.py out/a.bin tasks` | The main task manager's tasks and their arguments: a screen drawn by a task over the battle, as the forget-move and switch screens, is one of them. |
+| `ram.py out/a.bin hex 0x022D40D8 32` | Bytes at an address. |
+| `ram.py out/a.bin find 0x022CE924` | Where a 32-bit value, such as a pointer, is stored: what points to a structure. |
+
+Its `Ram` class (`u16`, `u32`, `pointer`, `tasks`, `find`) can be imported by a
+throwaway script that reads one story's structures. Such scripts stay in the
+scratchpad; what they find goes into a note here.
+
+The addresses are the Spanish Platinum's, as the core's version table has them.

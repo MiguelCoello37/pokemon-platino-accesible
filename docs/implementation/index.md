@@ -21,6 +21,7 @@ is corrected here, with the date.
 | [map-objects.md](map-objects.md) | The map objects manager: where each person and thing is in memory, and its record. |
 | [shop-menu.md](shop-menu.md) | The shop that sells items for money: where it is in memory, its states, its list, and the items' prices in the ROM. |
 | [pokemon-data-screen.md](pokemon-data-screen.md) | The pages of a Pokémon's data: where they are in memory, their fields, states and words. |
+| [trace-kit.md](trace-kit.md) | `scripts/trace/`: running the player's game hidden and silent with a list of actions, and reading its RAM dumps. |
 | [pc-boxes.md](pc-boxes.md) | The PC's box screen: where it is in memory (not the running screen's data), its cursor, and the Pokémon its team window shows. |
 | [party-screen.md](party-screen.md) | The team screen: where it is in memory, its states, its cursor and each member's data. |
 | [nvda-speaking.md](nvda-speaking.md) | When NVDA says it is speaking, measured against what is heard. |
