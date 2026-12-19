@@ -12,16 +12,16 @@ Feature: Changing Pokémon in a battle
       | Turtwig | 25    | male   | 68 | 75     |
       | Shinx   | 14    | female | 37 | 37     |
     And the first Pokémon is fighting
-    And the battle asks "Elige un Pokémon."
     And the switch menu has no question and its buttons say "Cambiar", "Datos", "Movimientos" and "Volver"
 
   # ST-69: AC 1
-  Scenario: The switch screen says the selected Pokémon after the question
-    Given the player is still hearing the page "Elige un Pokémon."
-    When the switch screen appears with the first Pokémon selected
+  Scenario: The switch screen says the question and then the selected Pokémon
+    When the game prints "Elige un Pokémon." at once, with no text printer, and the switch screen appears with the first Pokémon selected
     And time passes and the player presses nothing
-    Then "Starly, nivel 20, hembra, 13 de 56 PS, en combate, 1 de 3" is heard after "Elige un Pokémon."
+    Then "Elige un Pokémon." is heard
+    And "Starly, nivel 20, hembra, 13 de 56 PS, en combate, 1 de 3" is heard after "Elige un Pokémon."
     And nothing interrupted "Elige un Pokémon."
+    And the player has heard "Elige un Pokémon." 1 time
     And the player has heard "Starly, nivel 20, hembra, 13 de 56 PS, en combate, 1 de 3" 1 time
 
   # ST-69: AC 2
