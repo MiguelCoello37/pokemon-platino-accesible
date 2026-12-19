@@ -2,9 +2,13 @@ using System.Collections.Generic;
 
 namespace AccessiblePlatinum.Core;
 
-/// <summary>What the switch screen shows: the list of Pokémon, the menu of the chosen one, a message, or nothing of these.</summary>
+/// <summary>
+/// What the switch screen shows: the list of Pokémon, the menu of the chosen one, a message, or nothing of these;
+/// or a frame that can't be read, which is neither the screen going away nor anything new on it.
+/// </summary>
 internal enum BattleSwitchShown
 {
+    Unreadable,
     Neither,
     List,
     Menu,

@@ -31,7 +31,11 @@ internal sealed class BattleSwitchSpeech
         _speech = speech;
     }
 
-    public bool OnScreen => _latest is not null;
+    // The question was said with the cursor hidden: the first entry waits behind it instead of cutting it.
+    private bool _entryFollowsQuestion;
+
+    /// <summary>The list, the menu or a message is shown, so T says it; between them it is the others' turn.</summary>
+    public bool OnScreen => _latest is { Shown: not BattleSwitchShown.Neither };
 
     /// <summary>Looks at the game after a frame. False when something couldn't be spoken.</summary>
     public bool AfterFrame()
@@ -43,9 +47,20 @@ internal sealed class BattleSwitchSpeech
             return true;
         }
 
+        if (view.Shown == BattleSwitchShown.Unreadable)
+        {
+            return true;
+        }
+
         _latest = view;
         if (view.Shown == BattleSwitchShown.Neither)
         {
+            // Another screen over the menu (the Pokémon's data or moves): its button is said again when the menu is back.
+            if (_shown?.Shown == BattleSwitchShown.Menu)
+            {
+                _shown = new BattleSwitchView(BattleSwitchShown.Menu, false, null, []);
+            }
+
             return true;
         }
 
@@ -75,6 +90,7 @@ internal sealed class BattleSwitchSpeech
         {
             // The first thing of the screen goes after the question without cutting it, and so does the entry.
             spoken = Say(_sentence.Question(), interrupt: false);
+            _entryFollowsQuestion = view.Cursor is null;
             return view.Cursor is { } first ? spoken & Say(_sentence.Entry(view, first), interrupt: false) : spoken;
         }
 
@@ -83,7 +99,9 @@ internal sealed class BattleSwitchSpeech
             return true;
         }
 
-        return Say(_sentence.Entry(view, position), interrupt: true);
+        var interrupt = !_entryFollowsQuestion;
+        _entryFollowsQuestion = false;
+        return Say(_sentence.Entry(view, position), interrupt);
     }
 
     private bool SayMenu(BattleSwitchView view, BattleSwitchView? previous)
@@ -106,6 +124,7 @@ internal sealed class BattleSwitchSpeech
         _shown = null;
         _latest = null;
         _heard = false;
+        _entryFollowsQuestion = false;
     }
 
     private bool Say(string words, bool interrupt)

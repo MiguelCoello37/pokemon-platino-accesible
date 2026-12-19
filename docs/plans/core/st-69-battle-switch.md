@@ -176,6 +176,28 @@ Built as the plan says; the deviations:
 
 ## 10. Review
 
+Two reviews over the first commit: the generic one and the project's. Each finding, with its source and outcome.
+
+- **generic-standards, project-standards** — a frame that can't be read cut the speech and said the question again.
+  *Fixed* (the user chose it): an unreadable frame is `Unreadable`, neither closing nor new; the menu no longer needs
+  the six Pokémon to be readable. Test: `AFrameThatCantBeReadNeitherStopsNorRepeatsAnything`.
+- **generic-standards** — T said nothing over the screens between the list and the menu. *Fixed*: `OnScreen` is only
+  the list, the menu or a message.
+- **generic-standards** — coming back from the data or moves of a Pokémon said nothing. *Fixed* (the user chose it):
+  the button is said again. Tests for it and for the menu's own message (state 15).
+- **generic-spec** — with the cursor hidden, the key that shows it could cut the question. *Fixed* (the user chose
+  it): the first entry waits behind it.
+- **project-standards** — the numbers weren't in the implementation note, and the `BattleParty` layout was written in
+  two modules. *Fixed*: the note's table (traced or not) and the layout in `BattlePartyTask`.
+- **project-standards** — the fake wrote the list's places as identity and the Background was the only guard of the
+  order. *Fixed*: `SetPlaces` and a test with the places permuted. The offset +0x2C stays guarded by the check by ear.
+- **project-spec** — the scenario of criterion 6 didn't say the name isn't said again; the egg's buttons were tagged
+  for criterion 6, not 7. *Fixed*.
+- **generic-standards** — bounds of the entry, and the Pokémon's pointer in main RAM. *Fixed*.
+- Not changed: a short party with holes in the list's places (the trace shows none; it stops at the first empty place).
+- Deviations the project review found missing: `TeamSentence.Join` is public for the extra "en combate"; the menu's cursor
+  accepts 0 to 3; state 15 is untraced.
+
 ## 11. Retro
 
 ### Planning

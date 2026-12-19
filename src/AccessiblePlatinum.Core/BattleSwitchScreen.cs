@@ -11,13 +11,11 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal static class BattleSwitchScreen
 {
-    // BattleParty: the party's Pokémon from +0x04, each of 0x50 bytes; the state, the one it is changing to and
-    // the screen; and its cursor (a pointer).
-    private const uint PokemonOffset = 0x04;
-    private const uint PokemonLength = 0x50;
-    private const uint StateOffset = 0x2078;
-    private const uint CursorPointerOffset = 0x2088;
-    private const int StateLength = 3;
+    private const uint PokemonOffset = BattlePartyTask.PokemonOffset;
+    private const uint PokemonLength = BattlePartyTask.PokemonLength;
+    private const uint StateOffset = BattlePartyTask.StateOffset;
+    private const uint CursorPointerOffset = BattlePartyTask.CursorPointerOffset;
+    private const int StateLength = BattlePartyTask.StateLength;
     private const int PartySize = 6;
 
     // A Pokémon of the party: its data (a pointer), species, HP, maximum, level and the byte of gender, status icon and egg.
@@ -40,8 +38,7 @@ internal static class BattleSwitchScreen
     private const uint PartySlotsOffset = 0x2C;
     private static readonly byte[] ChoosingModes = [0, 1];
 
-    // The cursor: whether it shows, and its position.
-    private const uint CursorOffset = 0x08;
+    private const uint CursorOffset = BattlePartyTask.CursorOffset;
 
     private const byte ListState = 1;
     private const byte MenuState = 2;
@@ -49,9 +46,9 @@ internal static class BattleSwitchScreen
     private const byte ClearingState = 16;
     private const byte PrintingState = 17;
     private const byte WaitingState = 18;
-    private const byte ChangingState = 22;
-    private const byte FirstClosingState = 25;
-    private const byte LastClosingState = 26;
+    private const byte ChangingState = BattlePartyTask.ChangingState;
+    private const byte FirstClosingState = BattlePartyTask.FirstClosingState;
+    private const byte LastClosingState = BattlePartyTask.LastClosingState;
     private const byte ListScreen = 0;
     private const byte MenuScreen = 1;
 
@@ -65,7 +62,7 @@ internal static class BattleSwitchScreen
         var state = new byte[StateLength];
         if (!memory.TryReadBytes(party + StateOffset, state))
         {
-            return null;
+            return Unreadable;
         }
 
         var (current, next, screen) = (state[0], state[1], state[2]);
@@ -87,13 +84,18 @@ internal static class BattleSwitchScreen
             return new BattleSwitchView(shown, false, null, []);
         }
 
-        if (TryReadMembers(memory, party, context) is not { } members || !TryReadCursor(memory, party, shown, members.Count, out var cursor))
+        // Only the list needs the Pokémon: a bad one never takes the menu's buttons away.
+        var members = shown == BattleSwitchShown.List ? TryReadMembers(memory, party, context) : [];
+        if (members is null || !TryReadCursor(memory, party, shown, members.Count, out var cursor))
         {
-            return null;
+            return Unreadable;
         }
 
         return new BattleSwitchView(shown, false, cursor, members);
     }
+
+    // A frame that can't be read, as the game rewrites its memory, is not the screen going away.
+    private static BattleSwitchView Unreadable => new(BattleSwitchShown.Unreadable, false, null, []);
 
     private static bool TryReadCursor(IMemory memory, uint party, BattleSwitchShown shown, int members, out int? cursor)
     {
@@ -189,5 +191,5 @@ internal static class BattleSwitchScreen
 
     // The nickname is in the Pokémon's data, which the game keeps encrypted; an unreadable one leaves no name.
     private static ushort[]? NameOf(IMemory memory, uint pokemon) =>
-        PartyPokemonBlocks.Read(memory, pokemon)?.Nickname;
+        MainRam.Contains(pokemon) ? PartyPokemonBlocks.Read(memory, pokemon)?.Nickname : null;
 }

@@ -27,6 +27,11 @@ internal sealed class BattleSwitchSentence
             return _words.GoBack() ?? Unreadable();
         }
 
+        if (position >= view.Members.Count)
+        {
+            return Unreadable();
+        }
+
         var member = view.Members[position];
         if (_team.MemberLine(member.View) is not { } line)
         {

@@ -8,15 +8,14 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal static class ForgetMoveScreen
 {
-    // BattleParty: the party's Pokémon, by party slot, each with its four moves;
-    // the state, the one it is changing to and the screen; and its cursor (a pointer).
-    private const uint PokemonOffset = 0x04;
-    private const uint PokemonLength = 0x50;
+    // A Pokémon of the party has its four moves from +0x30.
     private const uint MovesOffset = 0x30;
     private const uint MoveLength = 8;
-    private const uint StateOffset = 0x2078;
-    private const uint CursorPointerOffset = 0x2088;
-    private const int StateLength = 3;
+    private const uint PokemonOffset = BattlePartyTask.PokemonOffset;
+    private const uint PokemonLength = BattlePartyTask.PokemonLength;
+    private const uint StateOffset = BattlePartyTask.StateOffset;
+    private const uint CursorPointerOffset = BattlePartyTask.CursorPointerOffset;
+    private const int StateLength = BattlePartyTask.StateLength;
     private const int PartySize = 6;
 
     // A move of a Pokémon: its number (2 bytes), PP left and maximum PP.
@@ -30,14 +29,13 @@ internal static class ForgetMoveScreen
     private const uint ChosenSlotOffset = 0x34;
     private static readonly byte[] LearningMode = [3];
 
-    // The cursor: whether it shows, and its position.
-    private const uint CursorOffset = 0x08;
+    private const uint CursorOffset = BattlePartyTask.CursorOffset;
+    private const byte ChangingState = BattlePartyTask.ChangingState;
+    private const byte FirstClosingState = BattlePartyTask.FirstClosingState;
+    private const byte LastClosingState = BattlePartyTask.LastClosingState;
 
     private const byte ListState = 19;
     private const byte SheetState = 20;
-    private const byte ChangingState = 22;
-    private const byte FirstClosingState = 25;
-    private const byte LastClosingState = 26;
     private const byte ListScreen = 6;
     private const byte SheetScreen = 7;
 

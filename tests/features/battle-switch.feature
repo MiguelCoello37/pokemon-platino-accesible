@@ -76,8 +76,9 @@ Feature: Changing Pokémon in a battle
     When the player chooses it and the switch menu appears with "Cambiar" selected
     Then "Cambiar" interrupts "Turtwig, nivel 25, macho, 68 de 75 PS, 2 de 3"
     And the player has heard "Cambiar" 1 time
+    And the player has heard "Turtwig, nivel 25, macho, 68 de 75 PS, 2 de 3" 1 time
 
-  # ST-69: AC 6
+  # ST-69: AC 7
   Scenario: The buttons of an egg are heard with words
     Given the third Pokémon is an egg
     And the switch menu of the third Pokémon appears with "Cambiar" selected

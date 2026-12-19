@@ -40,7 +40,61 @@ public sealed class BattleSwitchTests
         _screen.Press(Pad.Down, 0);
 
         Assert.That(withTheCursorHidden, Does.Contain(Question).And.Not.Contain(FirstEntry));
-        Assert.That(_tool.Speech.Said.Last(), Is.EqualTo((FirstEntry, true)));
+        Assert.That(_tool.Speech.Said.Last(), Is.EqualTo((FirstEntry, false)));
+    }
+
+    [Test]
+    public void TheEntriesFollowThePlacesOfTheListNotThePartySlots()
+    {
+        _screen.SetPlaces(2, 0, 1, 3, 4, 5);
+        _screen.Appear(position: 1);
+
+        Assert.That(_tool.Speech.Said.Last().Text, Is.EqualTo("Starly, nivel 20, hembra, 13 de 56 PS, en combate, 2 de 3"));
+    }
+
+    [Test]
+    public void TheMenuComingBackFromAMessageOfItsOwnSaysTheButtonAgain()
+    {
+        _screen.Appear(position: 0);
+        _screen.OpenMenu(slot: 0, button: 0);
+        _screen.WriteState(state: 15, next: 2, screen: 1);
+        _screen.WriteState(state: 2, next: 2, screen: 1);
+
+        Assert.That(Heard("Cambiar"), Is.EqualTo(2));
+    }
+
+    [Test]
+    public void TheMenuComingBackFromTheDataOfThePokemonSaysTheButtonAgain()
+    {
+        _screen.Appear(position: 0);
+        _screen.OpenMenu(slot: 0, button: 1);
+        _screen.WriteState(state: 30, next: 30, screen: 1);
+        _screen.WriteState(state: 2, next: 2, screen: 1);
+
+        Assert.That(Heard("Datos"), Is.EqualTo(2));
+    }
+
+    [Test]
+    public void AFrameThatCantBeReadNeitherStopsNorRepeatsAnything()
+    {
+        _screen.Appear(position: 0);
+        var silences = _tool.Speech.Silences.Count;
+        _screen.Press(Pad.Down, 5);
+        _screen.Press(Pad.Down, 0);
+
+        Assert.That(Heard(Question), Is.EqualTo(1));
+        Assert.That(Heard(FirstEntry), Is.EqualTo(1));
+        Assert.That(_tool.Speech.Silences, Has.Count.EqualTo(silences));
+    }
+
+    [Test]
+    public void BetweenTheListAndTheMenuTSaysNothingOfTheScreen()
+    {
+        _screen.Appear(position: 0);
+        _screen.WriteState(state: 30, next: 30, screen: 0);
+        _tool.Press(Shortcut.RepeatPage, held: false);
+
+        Assert.That(Heard(FirstEntry), Is.EqualTo(1));
     }
 
     [Test]

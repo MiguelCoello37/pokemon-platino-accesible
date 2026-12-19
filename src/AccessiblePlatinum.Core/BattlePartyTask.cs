@@ -14,8 +14,22 @@ internal readonly record struct BattlePartyAddresses(uint Party, uint Context);
 /// </summary>
 internal static class BattlePartyTask
 {
-    // BattleParty: its context (a pointer).
+    // BattleParty: its context (a pointer); the party's Pokémon from +0x04, each of 0x50 bytes, by party slot; the
+    // state, the one it is changing to and the screen, which follow one another; and its cursor (a pointer).
     private const uint ContextOffset = 0x00;
+    public const uint PokemonOffset = 0x04;
+    public const uint PokemonLength = 0x50;
+    public const uint StateOffset = 0x2078;
+    public const int StateLength = 3;
+    public const uint CursorPointerOffset = 0x2088;
+
+    // The cursor: whether it shows (+0x08, a byte), and its position (+0x09).
+    public const uint CursorOffset = 0x08;
+
+    // The states every mode shares: changing to another, and closing.
+    public const byte ChangingState = 22;
+    public const byte FirstClosingState = 25;
+    public const byte LastClosingState = 26;
 
     // BattlePartyContext: the battle it belongs to (a pointer) and the screen's mode.
     private const uint BattleOffset = 0x08;
