@@ -3,6 +3,7 @@ id: ST-70
 state: ready
 holder: tech-lead
 scenarios: tests/features/pc-menu.feature
+plan: docs/plans/core/st-70-pc-pokemon-menu.md
 ---
 # ST-70 — Hear the menu of a Pokémon of the team in the PC
 
@@ -24,6 +25,8 @@ message "{name} está seleccionado". It offers store ("Dejar"), summary
 their own, and releasing asks a Yes/No. Choosing "Dejar" doesn't write a
 "deposited" message: it opens a selector of boxes under the question "¿Dejar en
 qué caja?" ([the PC in memory](../implementation/pc-boxes.md)).
+
+**Plans:** [core](../plans/core/st-70-pc-pokemon-menu.md)
 
 ## Gherkin
 
@@ -61,7 +64,9 @@ qué caja?" ([the PC in memory](../implementation/pc-boxes.md)).
    Capsule must be detached, and the box chosen in the selector is full.
 7. When the menu closes and the team window is back, the player hears the
    selected Pokémon again, as in [ST-68](st-68-pc-party.md); when a Pokémon has
-   left the team, the one now selected.
+   left the team, the one now selected. When the one that left was the last of
+   the window, the game's cursor stays on its empty place: the player hears
+   "Vacío" ("Empty"), our word, with no position (user, 2026-12-19).
 8. When the menu closes, what is being spoken of it stops and T says nothing of
    it.
 9. (no scenario: checked by ear, the game's text can't enter the repository) With the player's Spanish Platinum, the menu, the marks, releasing (cancelled) and storing up to the box question are heard.
@@ -77,6 +82,8 @@ qué caja?" ([the PC in memory](../implementation/pc-boxes.md)).
 - + tests/features/pc-menu.feature: A released Pokémon that comes back is heard
 - + tests/features/pc-menu.feature: What the PC writes to stop an action is heard
 - + tests/features/pc-menu.feature: Closing the menu of the PC says the Pokémon again
+- + tests/features/pc-menu.feature: Storing a Pokémon says the one now selected
+- + tests/features/pc-menu.feature: Storing the last Pokémon of the team window says the empty place
 - + tests/features/pc-menu.feature: Closing the menu of the PC stops it being spoken
 
 ## Out of scope

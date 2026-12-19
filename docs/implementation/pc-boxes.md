@@ -93,7 +93,8 @@ later; the window's cursor (`0x0C`, `0x10`) never moves during it, so a cursor-o
 - **Release**: the menu closes into a yes/no (action 0x021D37F9, items 54 and 55 = "Sí", "No" of the same bank; index starts
   at 1, "No"; kind 0; message 2). No (or B) ends the action and the window is back with no message. Yes shows message 3
   "{nickname} fue liberado" and waits for A or B, then message 4 "¡Adiós, {nickname}!" (the nickname comes from the
-  message's template, not from memory the core can find). Traced with Yes on 2026-12-19: when message 3 is set (action
+  message's template: the formatted text, with it, is `BoxMenuGraphics.formattedString`, decompilation only, see
+  [plan st-70](../plans/core/st-70-pc-pokemon-menu.md)). Traced with Yes on 2026-12-19: when message 3 is set (action
   state 5) the Pokémon has already left the `Party` (6 → 5) and the preview holds **the next one**, not the released one;
   message 4 comes with state 6, and the action clears after A on it (state 9). `boxMessageID` keeps 4 after that.
 - **Store** ("Dejar"): no menu and no message of "deposited" exist. The action (0x021D3495) opens a **box selector** under

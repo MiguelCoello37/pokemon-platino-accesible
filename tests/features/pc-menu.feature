@@ -88,6 +88,23 @@ Feature: Menu of a Pokémon in the PC
     Given the PC's menu of the first Pokémon appears with "Depositar" selected
     When the PC's menu closes and the team window selects the first Pokémon
     Then the last thing the player hears is "Starly, nivel 20, hembra, sin objeto, 1 de 2"
+    And the player has heard "Starly, nivel 20, hembra, sin objeto, 1 de 2" 2 times
+
+  # ST-70: AC 7
+  @pending
+  Scenario: Storing a Pokémon says the one now selected
+    Given the PC's menu of the first Pokémon appears with "Depositar" selected
+    And the PC's box selector appears under "¿Dejar en qué caja?"
+    When the Pokémon is left in a box and the team window selects the first Pokémon
+    Then the last thing the player hears is "Turtwig, nivel 5, macho, sin objeto, 1 de 1"
+
+  # ST-70: AC 7
+  @pending
+  Scenario: Storing the last Pokémon of the team window says the empty place
+    Given the PC's menu of the second Pokémon appears with "Depositar" selected
+    And the PC's box selector appears under "¿Dejar en qué caja?"
+    When the Pokémon is left in a box and the team window's cursor stays on the empty place
+    Then the last thing the player hears is "Vacío"
 
   # ST-70: AC 8
   @pending
