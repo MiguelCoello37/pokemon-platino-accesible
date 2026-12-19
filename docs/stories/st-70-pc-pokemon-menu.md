@@ -1,7 +1,6 @@
 ---
 id: ST-70
-state: ready
-holder: tech-lead
+state: planned
 scenarios: tests/features/pc-menu.feature
 plan: docs/plans/core/st-70-pc-pokemon-menu.md
 ---
