@@ -60,7 +60,7 @@ internal sealed class PcMenuSpeech
         before is null || before.Kind != now.Kind || before.Selected != now.Selected || before.Marks != now.Marks;
 
     private static bool Same(PcMessageView? before, PcMessageView now) =>
-        before is not null && before.Id == now.Id && before.Text is not null && now.Text is not null && before.Text.SequenceEqual(now.Text);
+        before is not null && before.Id == now.Id && (before.Text is null ? now.Text is null : now.Text is not null && before.Text.SequenceEqual(now.Text));
 
     private bool Say(PcMenuView menu, PcMessageView? message)
     {

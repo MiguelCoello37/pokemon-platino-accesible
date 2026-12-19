@@ -128,9 +128,13 @@ internal static class PcScreen
             YesNoMenuKind => PcMenuKind.YesNo,
             _ => (PcMenuKind?)null,
         };
+        if (menuKind is not { } known || count < 1 || count > MaxMenuItems || selected >= count)
+        {
+            return null;
+        }
+
         var bytes = new byte[count * 4];
-        if (menuKind is not { } known || count < 1 || count > MaxMenuItems || selected >= count
-            || !memory.TryReadBytes(application + MenuItemsOffset, bytes))
+        if (!memory.TryReadBytes(application + MenuItemsOffset, bytes))
         {
             return null;
         }

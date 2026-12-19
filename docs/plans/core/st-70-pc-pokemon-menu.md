@@ -138,7 +138,7 @@ releasing cancelled, and storing up to the box question.
   heard; the window not said again; no "Vacío").
 - [x] 3 — `PcScreen` and the views (menu, message, empty place): reading green in `PcMenuTests`.
 - [x] 4 — Messages, `PcMenuSentence`, `PcMenuSpeech` and `PcTeamSpeech`: every scenario green, ST-68's still green.
-- [ ] 5 — The rest of `PcMenuTests`, the gates, and the check by ear with the user.
+- [x] 5 — The rest of `PcMenuTests`, the gates, and the check by ear with the user.
 
 ## 7. Open questions
 
@@ -191,6 +191,17 @@ What changed against this plan while implementing, and why.
 
 Findings with source, kind, `file:line`, and what was done with each.
 
+- `generic-standards`, `PcMenuSpeech.cs` `Same`: a message whose text stays unreadable was said as unreadable every frame, interrupting. Fixed (two unreadable texts of one id are the same message); test `AMessageThatStaysUnreadableIsSaidOnce`.
+- `project-standards`, `PcScreen.cs` `ReadMenuItems`: the buffer was sized before the count was checked. Fixed.
+- `project-standards`, `PcMenuView.cs`: `PcMessageView` shared its file. Moved to `PcMessageView.cs`.
+- `generic-standards`, tests: no test of an impossible menu count. Added (0 and 9); the other-mode silence already had one.
+- `generic-standards`, `PcScreen.Find` returns null for a frame when the preview can't be read, which stops and re-says an open menu. Not changed: it needs data the game doesn't hold; the unreadable-name case already says "can't read" in the window.
+- `generic-spec` and `project-spec`, `PcMenuSpeech`: a message that changes under a menu of the same kind, and T over a menu saying only the option. Not changed: the trace shows message and menu change on one frame, and AC 2 says T says the option; AC 6's T is for messages with no menu, which are covered.
+- `generic-standards`, `SpeechSteps.cs`: "stops being spoken" is looser for the older scenarios (the text need not be the last said, only silenced after its last time). Kept: the scenarios of AC 7 and AC 8 share Given and When, so the stricter reading can't hold for both.
+- `generic-standards`, `PcMenuSentence`: the order of the marks' bits is ours, from the story's decision D6 and the trace (the circle's bit set by the first mark; the triangle's toggle seen as 0x02); the by-ear check covers the rest.
+- `project-standards`, `PcScreen` reading and `PcMenuSentence` policy and sentences in one class each: accepted at this size (about 200 lines, one reason: the PC's reading; one: the PC's words); split when the boxes' story grows them.
+- `project-standards`, the button and the empty place both have `Position == Count`: the cursor can't go from one to the other without moving (docs/implementation/pc-boxes.md), so the window's said-check on the position holds; noted here.
+
 ## 11. Retro
 
 ### Planning
@@ -205,3 +216,10 @@ Findings with source, kind, `file:line`, and what was done with each.
   `formattedString` holds it, and only the menu graphics' offset is left for the trace.
 
 ### Delivery
+
+- Corrections: the user chose, before the trace ran, to read the menu only in deposit mode; by ear everything sounded right. The first by-ear note was a wish, not a fault: the window doesn't say a Pokémon's marks (ST-70 only covers the marks' menu); left for the product owner.
+- Repeated questions: none.
+- Escaped: a double full stop over the game's real message ("Marca tu Pokémon.."), caught by feeding the traced dumps of the real game to the tool before asking for the ear, not by the scenarios (they use text without a final stop). The menu graphics were first sought at the offset the decompilation's layout suggested and were elsewhere; the trace found them.
+- Reviews: two, in parallel (generic, project): fifteen findings; one real bug (an unreadable message said every frame), three small fixes, the rest answered in the review section.
+- Gates: `scripts/sanchin check`, `dotnet format`, `dotnet test`. The end-to-end suite was not run.
+- Friction: the trace kit deletes its `out/` folder on every run, so dumps of earlier runs were gone when needed again; the traces were rerun. `python` exists only in WSL, so each edit script went through a file. One shared step ("stops being spoken") had to be loosened for two scenarios that share Given and When.

@@ -99,6 +99,32 @@ public sealed class PcMenuTests
     }
 
     [Test]
+    public void AMessageThatStaysUnreadableIsSaidOnce()
+    {
+        _pc.Appear(0);
+        _pc.Tamper = memory => memory.WriteUInt32(_pc.FormattedStringAddress, 0);
+        _pc.WriteMessage(6, "No puedes quedarte sin Pokémon");
+        var said = _speech.Said.Count;
+
+        _pc.WriteMessage(6, "No puedes quedarte sin Pokémon");
+
+        Assert.That(_speech.Said, Has.Count.EqualTo(said));
+    }
+
+    [TestCase(0, TestName = "AMenuWithNoItemsIsSilent")]
+    [TestCase(9, TestName = "AMenuWithTooManyItemsIsSilent")]
+    public void AMenuWithAnImpossibleCountIsSilent(int count)
+    {
+        _pc.Appear(0);
+        var said = _speech.Said.Count;
+        _pc.Tamper = memory => memory.Write(_pc.ApplicationAddress + 0x95, (byte)count);
+
+        _pc.OpenMenu(0, "Starly está seleccionado", "Depositar");
+
+        Assert.That(_speech.Said, Has.Count.EqualTo(said));
+    }
+
+    [Test]
     public void AMenuInAnotherModeOfThePcIsSilent()
     {
         _pc.Mode = PcGame.MovePokemonMode;

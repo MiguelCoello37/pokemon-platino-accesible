@@ -1,6 +1,7 @@
 ---
 id: ST-70
-state: in progress
+state: implemented
+date: 2026-12-19
 scenarios: tests/features/pc-menu.feature
 plan: docs/plans/core/st-70-pc-pokemon-menu.md
 ---
