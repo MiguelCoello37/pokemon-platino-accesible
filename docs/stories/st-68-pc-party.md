@@ -1,6 +1,6 @@
 ---
 id: ST-68
-state: pending
+state: ready
 scenarios: tests/features/pc-party.feature
 ---
 # ST-68 — Hear the team in the PC
