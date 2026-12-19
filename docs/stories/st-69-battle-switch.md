@@ -1,6 +1,6 @@
 ---
 id: ST-69
-state: planned
+state: in progress
 scenarios: tests/features/battle-switch.feature
 plan: docs/plans/core/st-69-battle-switch.md
 ---
