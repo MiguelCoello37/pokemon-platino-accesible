@@ -54,7 +54,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-62](st-62-forget-a-move.md) — Hear the moves when a Pokémon learns a new one in a battle | functional | implemented |
 | [ST-63](st-63-walk-to-selected.md) — Walk to what J and L have selected with Shift+G | functional | implemented |
 | [ST-65](st-65-walk-on-the-bike.md) — Shift+G walks to what is selected while on the bike | functional | ready |
-| [ST-44](st-44-way-down-ledges.md) — The way G says and the walk of Shift+G jump down ledges | functional | ready |
+| [ST-44](st-44-way-down-ledges.md) — The way G says and the walk of Shift+G jump down ledges | functional | planned |
 | [ST-45](st-45-way-through-obstacles.md) — The way G says cuts trees and breaks rocks, and says when | functional | ready |
 | [ST-64](st-64-walk-through-obstacles.md) — The walk cuts trees and breaks rocks | functional | ready |
 | [ST-48](st-48-shop-items.md) — Hear a shop's menu and the items on sale | functional | implemented |

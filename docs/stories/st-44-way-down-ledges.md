@@ -1,7 +1,6 @@
 ---
 id: ST-44
-state: ready
-holder: tech-lead
+state: planned
 scenarios: tests/features/ways.feature, tests/features/walk.feature
 ---
 # ST-44 — The way G says and the walk of Shift+G jump down ledges
