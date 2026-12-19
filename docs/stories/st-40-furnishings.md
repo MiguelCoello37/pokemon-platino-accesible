@@ -1,6 +1,7 @@
 ---
 id: ST-40
 state: ready
+holder: tech-lead
 scenarios: tests/features/furnishings.feature
 plan: docs/plans/core/st-40-furnishings.md
 ---
