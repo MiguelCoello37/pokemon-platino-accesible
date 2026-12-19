@@ -1,7 +1,6 @@
 ---
 id: ST-56
-state: ready
-holder: st-56-summary-skills
+state: planned
 scenarios: tests/features/summary.feature
 plan: docs/plans/core/st-56-summary-skills.md
 ---
