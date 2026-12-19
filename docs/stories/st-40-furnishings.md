@@ -1,6 +1,7 @@
 ---
 id: ST-40
 state: ready
+holder: product-owner
 scenarios: tests/features/furnishings.feature
 ---
 # ST-40 — Find the PC, the TV and the furniture of the map with J and L
