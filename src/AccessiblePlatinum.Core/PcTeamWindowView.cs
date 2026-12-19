@@ -3,11 +3,14 @@ namespace AccessiblePlatinum.Core;
 /// <summary>What the PC's team window shows: how many Pokémon the team has, where the cursor is and the Pokémon under it.</summary>
 internal sealed class PcTeamWindowView
 {
-    public PcTeamWindowView(int count, int position, PcPokemonView? pokemon)
+    public PcTeamWindowView(int count, int position, PcPokemonView? pokemon, PcMenuView? menu = null, PcMessageView? message = null, bool onEmptyPlace = false)
     {
         Count = count;
         Position = position;
         Pokemon = pokemon;
+        Menu = menu;
+        Message = message;
+        OnEmptyPlace = onEmptyPlace;
     }
 
     public int Count { get; }
@@ -15,9 +18,18 @@ internal sealed class PcTeamWindowView
     /// <summary>The selected position from 0; the team's size, for the button that leaves.</summary>
     public int Position { get; }
 
-    public bool OnButton => Position >= Count;
+    public bool OnButton => Position >= Count && !OnEmptyPlace;
 
-    /// <summary>The selected Pokémon; null on the button.</summary>
+    /// <summary>The cursor is on a place after the team's last Pokémon that isn't the button: the one that left from the last place.</summary>
+    public bool OnEmptyPlace { get; }
+
+    /// <summary>The menu drawn over the window; null when there is none.</summary>
+    public PcMenuView? Menu { get; }
+
+    /// <summary>The message the PC's box shows; null when there is none.</summary>
+    public PcMessageView? Message { get; }
+
+    /// <summary>The selected Pokémon; null on the button and on an empty place.</summary>
     public PcPokemonView? Pokemon { get; }
 }
 

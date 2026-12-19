@@ -62,7 +62,7 @@ internal sealed class GameSpeech
         _team = new TeamSpeech(memory, addresses, teamSentence, _textBoxes, speech);
         var switchWords = new BattleSwitchWords(version.Rom.BattleSwitchTexts, words, moveWords);
         _battleSwitch = new BattleSwitchSpeech(memory, addresses, new BattleSwitchSentence(teamSentence, switchWords, language), _textBoxes, speech);
-        _pcTeam = new PcTeamSpeech(memory, addresses, new PcTeamSentence(itemWords, language), speech);
+        _pcTeam = new PcTeamSpeech(memory, addresses, new PcTeamSentence(itemWords, language), new PcMenuSpeech(new PcMenuSentence(words, language), speech, language), speech);
         _startMenu = new StartMenuSpeech(memory, addresses, speech, language);
         _question = new BattleQuestion(memory, addresses, _textBoxes);
         _partyGauges = new PartyGaugeSpeech(memory, addresses, speech, _textBoxes, language);

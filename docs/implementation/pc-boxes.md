@@ -119,3 +119,44 @@ later; the window's cursor (`0x0C`, `0x10`) never moves during it, so a cursor-o
 - **Withdraw mode has no team window to choose from** (traced: A on the "Equipo" button shows "¿Cuál eliges?" and nothing opens;
   decompilation `BoxAppMan_CursorOnPartyButtonInputHandler`): the party popup only opens by itself while a withdrawn Pokémon is
   put in the team. The "Sacar" menu belongs to a Pokémon of a box.
+
+## What is on screen: the menu graphics (traced 2026-12-19, ST-70 delivery)
+
+The flags that say what the screen is showing live in the `BoxMenuGraphics`, which is **embedded in the `BoxGraphics`**
+(`BoxApplicationManager` +0x114 holds the `BoxGraphics` pointer) at **+0x65F4** of it. Found by diffing dumps for a flag
+pair going 0 to 1 when the menu opens; other structures of the `BoxGraphics` also hold the manager and the graphics
+pointers (the first one found, at +0x19C, is not it). Offsets of the `BoxMenuGraphics`:
+
+| Offset | What |
+|---|---|
+| +0x1C | `isMessageBoxOpen` (2 bytes): 1 while a message is drawn. |
+| +0x1E | `isMenuOpen` (2 bytes): 1 while a menu is drawn (the Pokémon's, the marks, the Yes/No). |
+| +0x34 | `formattedString`, a pointer to a `String`: the message already formatted with its names (`GameString.Read`). Holds the last message after the box closes. |
+
+Frame by frame, with the keys of the Spanish game, the three agree except where said:
+
+- **Menu opens** (A on a Pokémon): the index, count and kind (+0x94, +0x95, +0x97) and the items are set first; the two flags
+  go to 1 together, on the frame the action's state becomes 2, with message 0 and its text ("{nickname} está seleccionado")
+  already in `formattedString`. The flags stay 1 while the menu changes kind: moving to the marks, to the Yes/No, the kind,
+  the count, the message id and the text change **on the same frame**, with no frame of flags at 0 between.
+- **Menu closes** (B, or choosing "Dejar"): both flags go to 0 on the same frame; the index, kind and message keep their last
+  values. Choosing "Marcar" and leaving the marks closes the Pokémon's menu too: the window is back, not the menu.
+- **Marks**: the kind is 4, 8 items, message 1; A on a mark flips its bit in +0x96 the same frame the key is read; the
+  selected item moves with +0x94.
+- **Release**: A on "Liberar" changes the menu to the Yes/No (kind 0, message 2, 2 items, index 1) on one frame. A
+  on "No" (index 1) or B closes the menu and the action. "Sí": both flags go to 0 with the action's state 3; about 105
+  frames later (the Pokémon's animation) message 3 appears with `isMessageBoxOpen` 1, `isMenuOpen` 0 and its text in
+  `formattedString` ("{nickname} fue liberado"); A on it changes message and text to 4 ("¡Adiós, {nickname}!") on one frame with
+  the flag staying 1; A on that sets the flag to 0, and the action clears about 8 frames later.
+- **Store**: A on "Dejar" closes the menu (flags 0) and the box selector opens under message 19: **the id and the text change
+  one frame before `isMessageBoxOpen` goes to 1**, so the flag decides. The selector is not the menu (`isMenuOpen` stays 0,
+  the kind and count keep the Pokémon's menu's values).
+- **A message that stops an action** comes straight, with no menu: A on "Dejar" with the last Pokémon of the team shows
+  message 6 with `isMessageBoxOpen` 1, `isMenuOpen` 0 and its text on one frame; A on it closes it (flag 0), the action clears.
+  Releasing an egg shows message 31 the same way, in place of the release's question.
+- **Empty place**: storing the last Pokémon of the window leaves the cursor where it was: section 1, `posInParty` equal to
+  the team's count (not the button, 6), `isMonUnderCursor` 0, and the preview keeps the Pokémon that left. Up from it goes to
+  the last Pokémon.
+- Keys are read one or two frames after they are pressed; moving the menu's index changes +0x94 on that frame, the
+  picture a frame or two later.
+- Not seen in the saves (decompilation only): messages 30 (mail), 29 (Ball Capsule), 13 (box full), 32 and 33 (it came back).

@@ -17,6 +17,11 @@ internal sealed class PcTeamSentence
 
     public string Entry(PcTeamWindowView view)
     {
+        if (view.OnEmptyPlace)
+        {
+            return Messages.Text(MessageId.PcEmptyPlace, _language);
+        }
+
         if (view.OnButton || view.Pokemon is not { } pokemon)
         {
             return Messages.Text(MessageId.PcTeamBack, _language);

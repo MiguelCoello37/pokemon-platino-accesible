@@ -88,6 +88,9 @@ public sealed class TeamGame
 
     public int Count => _members.Count;
 
+    /// <summary>The Pokémon leaves the team (the PC left it in a box).</summary>
+    public void Remove(int slot) => _members.RemoveAt(slot);
+
     public Member this[int slot] => _members[slot];
 
     public void Poison(int slot) => _members[slot].Status = Poisoned;

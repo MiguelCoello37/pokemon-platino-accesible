@@ -23,6 +23,23 @@ internal static class PcScreen
     private const uint PositionOffset = 0x10;
     private const byte CursorInTeamWindow = 1;
 
+    // BoxApplication: the mode, the menu's items, selection, count, marks and kind, the message on screen, and the manager's graphics.
+    private const uint ModeOffset = 0x48;
+    private const byte DepositMode = 0;
+    private const uint MenuItemsOffset = 0x74;
+    private const uint MenuHeaderOffset = 0x94;
+    private const uint MessageIdOffset = 0x10C;
+    private const uint GraphicsOffset = 0x114;
+    private const int MaxMenuItems = 8;
+    private const byte PokemonMenuKind = 1;
+    private const byte MarksMenuKind = 4;
+    private const byte YesNoMenuKind = 0;
+
+    // BoxGraphics: its menu graphics, with the flags of what is drawn and the message already formatted.
+    private const uint MenuGraphicsOffset = 0x65F4;
+    private const uint IsMessageOpenOffset = 0x1C;
+    private const uint FormattedStringOffset = 0x34;
+
     // The window's positions: the team's Pokémon from 0, and the button that leaves after the six.
     private const int ButtonPosition = 6;
     private const int MaxTeam = 6;
@@ -51,18 +68,94 @@ internal static class PcScreen
             || section != CursorInTeamWindow
             || !memory.TryReadByte(screen.Data + PositionOffset, out var position)
             || !MainRam.TryReadPointer(memory, screen.Data + PartyOffset, out var party)
-            || !TryReadCount(memory, party, out var count)
-            || (position >= count && position != ButtonPosition))
+            || !TryReadCount(memory, party, out var count))
         {
             return null;
         }
 
+        var (menu, message) = ReadMenu(memory, screen.Data);
         if (position == ButtonPosition)
         {
-            return new PcTeamWindowView(count, count, null);
+            return new PcTeamWindowView(count, count, null, menu, message);
         }
 
-        return ReadPokemon(memory, screen.Data) is { } pokemon ? new PcTeamWindowView(count, position, pokemon) : null;
+        // The place a Pokémon left from the window's last place: the preview still holds it, so it isn't read. The game puts
+        // the cursor on no other place past the team (traced).
+        if (position > count)
+        {
+            return null;
+        }
+
+        if (position == count)
+        {
+            return new PcTeamWindowView(count, position, null, menu, message, onEmptyPlace: true);
+        }
+
+        return ReadPokemon(memory, screen.Data) is { } pokemon ? new PcTeamWindowView(count, position, pokemon, menu, message) : null;
+    }
+
+    // The menu and the message drawn over the window, told by the game's own flags (plan core/st-70, D2). Only in deposit
+    // mode, the one the story covers; null for what can't be read.
+    private static (PcMenuView? Menu, PcMessageView? Message) ReadMenu(IMemory memory, uint application)
+    {
+        var flags = new byte[4];
+        if (!memory.TryReadByte(application + ModeOffset, out var mode)
+            || mode != DepositMode
+            || !MainRam.TryReadPointer(memory, application + GraphicsOffset, out var graphics)
+            || !memory.TryReadBytes(graphics + MenuGraphicsOffset + IsMessageOpenOffset, flags))
+        {
+            return (null, null);
+        }
+
+        var menu = LittleEndian.UInt16(flags, 2) != 0 ? ReadMenuItems(memory, application) : null;
+        var message = LittleEndian.UInt16(flags, 0) != 0 ? ReadMessage(memory, application, graphics) : null;
+        return (menu, message);
+    }
+
+    private static PcMenuView? ReadMenuItems(IMemory memory, uint application)
+    {
+        var header = new byte[4];
+        if (!memory.TryReadBytes(application + MenuHeaderOffset, header))
+        {
+            return null;
+        }
+
+        var (selected, count, marks, kind) = (header[0], header[1], header[2], header[3]);
+        var menuKind = kind switch
+        {
+            PokemonMenuKind => PcMenuKind.Pokemon,
+            MarksMenuKind => PcMenuKind.Marks,
+            YesNoMenuKind => PcMenuKind.YesNo,
+            _ => (PcMenuKind?)null,
+        };
+        var bytes = new byte[count * 4];
+        if (menuKind is not { } known || count < 1 || count > MaxMenuItems || selected >= count
+            || !memory.TryReadBytes(application + MenuItemsOffset, bytes))
+        {
+            return null;
+        }
+
+        var items = new int[count];
+        for (var at = 0; at < count; at++)
+        {
+            items[at] = (int)LittleEndian.UInt32(bytes, at * 4);
+        }
+
+        return new PcMenuView(known, items, selected, marks);
+    }
+
+    private static PcMessageView? ReadMessage(IMemory memory, uint application, uint graphics)
+    {
+        var id = new byte[4];
+        if (!memory.TryReadBytes(application + MessageIdOffset, id))
+        {
+            return null;
+        }
+
+        var text = MainRam.TryReadPointer(memory, graphics + MenuGraphicsOffset + FormattedStringOffset, out var formatted)
+            ? GameString.Read(memory, formatted)
+            : null;
+        return new PcMessageView(LittleEndian.UInt32(id, 0), text);
     }
 
     // Its arguments, the manager's session, and the boxes and party of both are the same (the trace of the PC found no other mark).

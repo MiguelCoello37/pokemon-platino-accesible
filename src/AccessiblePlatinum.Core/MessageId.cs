@@ -185,6 +185,21 @@ public enum MessageId
     /// <summary>The button that leaves the PC's team window, a picture with no text of the game's: its word is ours.</summary>
     PcTeamBack,
 
+    /// <summary>The marks of a Pokémon, pictures with no text of the game's: their names are ours (ST-70).</summary>
+    PcMarkCircle,
+    PcMarkTriangle,
+    PcMarkSquare,
+    PcMarkHeart,
+    PcMarkStar,
+    PcMarkDiamond,
+
+    /// <summary>Whether a mark of the PC's menu is set.</summary>
+    PcMarkSet,
+    PcMarkUnset,
+
+    /// <summary>The PC's team window with the cursor on a place no Pokémon is in; no position is said with it.</summary>
+    PcEmptyPlace,
+
     /// <summary>Arguments: the game's question, then what is selected of the menu under it.</summary>
     Asked,
 

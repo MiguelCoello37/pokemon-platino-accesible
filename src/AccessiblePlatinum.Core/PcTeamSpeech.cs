@@ -11,16 +11,18 @@ internal sealed class PcTeamSpeech
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
     private readonly PcTeamSentence _sentence;
+    private readonly PcMenuSpeech _menu;
     private readonly ISpeech _speech;
     private PcTeamWindowView? _view;
     private (int Position, string Sentence)? _seen;
     private int? _spokenPosition;
 
-    public PcTeamSpeech(IMemory memory, AddressTable addresses, PcTeamSentence sentence, ISpeech speech)
+    public PcTeamSpeech(IMemory memory, AddressTable addresses, PcTeamSentence sentence, PcMenuSpeech menu, ISpeech speech)
     {
         _memory = memory;
         _addresses = addresses;
         _sentence = sentence;
+        _menu = menu;
         _speech = speech;
     }
 
@@ -32,6 +34,7 @@ internal sealed class PcTeamSpeech
     {
         var previous = _view;
         _view = PcScreen.Find(_memory, _addresses);
+        var menuSpoken = _menu.AfterFrame(_view);
         if (_view is null)
         {
             if (previous is not null)
@@ -41,7 +44,16 @@ internal sealed class PcTeamSpeech
 
             _seen = null;
             _spokenPosition = null;
-            return true;
+            return menuSpoken;
+        }
+
+        // While a menu or one of its messages is up the window says nothing; the frame they go it says its entry again,
+        // which is another Pokémon after a store or a release (plan core/st-70, D4).
+        if (_menu.OnScreen)
+        {
+            _seen = null;
+            _spokenPosition = null;
+            return menuSpoken;
         }
 
         var now = (_view.Position, Sentence: _sentence.Entry(_view));
@@ -57,5 +69,6 @@ internal sealed class PcTeamSpeech
     }
 
     /// <summary>Says again the selected entry, interrupting; with no window, nothing. False when it couldn't be spoken.</summary>
-    public bool Repeat() => _view is null || _speech.Speak(_sentence.Entry(_view), interrupt: true);
+    public bool Repeat() =>
+        _view is null || (_menu.OnScreen ? _menu.Repeat() : _speech.Speak(_sentence.Entry(_view), interrupt: true));
 }

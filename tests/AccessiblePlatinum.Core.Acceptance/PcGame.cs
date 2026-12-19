@@ -29,6 +29,32 @@ public sealed class PcGame
     private const int ItemNamesBank = 392;
     private const int TextsFile = 379;
 
+    // The BoxGraphics (the manager's pointer at +0x114) holds the menu graphics at +0x65F4 (docs/implementation/pc-boxes.md).
+    private const uint GraphicsLength = 0x6700;
+    private const uint MenuGraphicsOffset = 0x65F4;
+
+    // The labels of the menus are entries of the text bank 18, entry 24 plus the item.
+    private const int MenuLabelsBank = 18;
+    private const int FirstLabelEntry = 24;
+    private const int MarkItemBase = 0x38;
+    private const int ConfirmItem = 0x2C;
+    private const int LeaveItem = 0x2D;
+    private const int YesItem = 54;
+    private const int NoItem = 55;
+
+    /// <summary>The kinds of menu the game keeps.</summary>
+    public const byte PokemonMenu = 1;
+    public const byte MarksMenu = 4;
+    public const byte YesNoMenu = 0;
+
+    // The Pokémon's menu in deposit mode: store, summary, mark, release and cancel.
+    private static readonly (int Item, string Label)[] PokemonItems =
+    {
+        (39, "Depositar"), (37, "Datos"), (41, "Marcar"), (42, "Liberar"), (43, "Salir"),
+    };
+
+    private static readonly string[] MarkNames = { "Círculo", "Triángulo", "Cuadrado", "Corazón", "Estrella", "Rombo" };
+
     private readonly FakeMemory _memory;
     private readonly FakeRom _rom;
     private readonly GameFrames _frames;
@@ -40,7 +66,17 @@ public sealed class PcGame
     private readonly uint _applicationAddress;
     private readonly uint _partyAddress;
     private readonly uint _boxesAddress;
+    private readonly uint _graphicsAddress;
     private readonly Dictionary<int, uint> _nicknames = new();
+    private readonly Dictionary<string, uint> _texts = new();
+    private (int Item, string Label)[] _items = Array.Empty<(int, string)>();
+    private byte _kind;
+    private int _selected;
+    private byte _marks;
+    private bool _menuOpen;
+    private bool _messageOpen;
+    private uint _messageId;
+    private string _message = "";
     private int _position;
     private int _previewSlot;
     private byte _section = CursorInTeamWindow;
@@ -59,6 +95,7 @@ public sealed class PcGame
         _applicationAddress = memory.Allocate(ApplicationLength);
         _partyAddress = memory.Allocate(PartyLength);
         _boxesAddress = memory.Allocate(BoxesLength);
+        _graphicsAddress = memory.Allocate(GraphicsLength);
     }
 
     /// <summary>The PC's mode that moves Pokémon between boxes, where the window slides in and out.</summary>
@@ -105,6 +142,94 @@ public sealed class PcGame
         Settle();
     }
 
+    /// <summary>The mark of the Pokémon is set before the menu of the marks opens.</summary>
+    public void SetMark(string name) => _marks |= (byte)(1 << MarkIndex(name));
+
+    /// <summary>The menu of the Pokémon on `position` opens under its statement, with the option selected.</summary>
+    public void OpenMenu(int position, string message, string selected)
+    {
+        Appear(position);
+        _kind = PokemonMenu;
+        _items = PokemonItems;
+        Show(selected, message, 0);
+    }
+
+    /// <summary>The menu of the marks opens on the Pokémon on `position` under the game's message.</summary>
+    public void OpenMarks(int position, string message, string selected)
+    {
+        Appear(position);
+        _kind = MarksMenu;
+        var items = new (int, string)[8];
+        for (var mark = 0; mark < MarkNames.Length; mark++)
+        {
+            items[mark] = (MarkItemBase + mark, MarkNames[mark]);
+        }
+
+        items[6] = (ConfirmItem, "Vale");
+        items[7] = (LeaveItem, "Salir");
+        _items = items;
+        Show(selected, message, 1);
+    }
+
+    /// <summary>The menu of the Pokémon becomes the Yes/No under the game's question.</summary>
+    public void AskYesNo(string question, string selected)
+    {
+        _kind = YesNoMenu;
+        _items = new[] { (YesItem, "Sí"), (NoItem, "No") };
+        Show(selected, question, 2);
+    }
+
+    /// <summary>A button goes down and the selected option of the open menu is another one.</summary>
+    public void PressInMenu(ushort button, string selected)
+    {
+        _frames.ReleaseButtons();
+        _frames.SetButtons(button, button, button);
+        _selected = IndexOf(selected);
+        Settle();
+        _frames.ReleaseButtons();
+    }
+
+    /// <summary>A is pressed on a mark: its bit flips and the menu stays.</summary>
+    public void ToggleMark(string name)
+    {
+        _frames.ReleaseButtons();
+        _frames.SetButtons(Pad.A, Pad.A, Pad.A);
+        _marks ^= (byte)(1 << MarkIndex(name));
+        Settle();
+        _frames.ReleaseButtons();
+    }
+
+    /// <summary>The menu is gone and the game writes a message of its box.</summary>
+    public void WriteMessage(uint id, string message)
+    {
+        _menuOpen = false;
+        _messageOpen = true;
+        _messageId = id;
+        _message = message;
+        Settle();
+    }
+
+    /// <summary>The menu is gone; the window is back with the cursor on `position`.</summary>
+    public void CloseMenu(int position)
+    {
+        _menuOpen = false;
+        _messageOpen = false;
+        _position = position;
+        _previewSlot = SlotOf(position);
+        Settle();
+    }
+
+    /// <summary>The Pokémon on the cursor is left in a box: the team is one shorter and the cursor stays where it was.</summary>
+    public void Leave()
+    {
+        _team.Remove(_position);
+        _nicknames.Clear();
+        _menuOpen = false;
+        _messageOpen = false;
+        _previewSlot = SlotOf(_position);
+        Settle();
+    }
+
     /// <summary>The window slides out and the cursor is back in the box.</summary>
     public void Close()
     {
@@ -118,6 +243,11 @@ public sealed class PcGame
     /// <summary>Changes the game's memory after each frame is written, for a test of what the scenarios don't show.</summary>
     public Action<FakeMemory>? Tamper { get; set; }
 
+    /// <summary>Where the cursor is: a Pokémon, the empty place after the team, or the button.</summary>
+    public int Position => _position;
+
+    internal uint FormattedStringAddress => _graphicsAddress + MenuGraphicsOffset + 0x34;
+
     internal uint ApplicationAddress => _applicationAddress;
 
     internal uint ManagerAddress => _managerAddress;
@@ -128,6 +258,28 @@ public sealed class PcGame
     public int PreviewLag { get; set; }
 
     private int SlotOf(int position) => Math.Min(position, _team.Count - 1);
+
+    private static int MarkIndex(string name) => Array.IndexOf(MarkNames, name);
+
+    private int IndexOf(string label) => Array.FindIndex(_items, item => item.Label == label);
+
+    private void Show(string selected, string message, uint messageId)
+    {
+        foreach (var (item, label) in _items)
+        {
+            if (item < MarkItemBase || item >= MarkItemBase + MarkNames.Length)
+            {
+                _rom.AddText(TextsFile, MenuLabelsBank, FirstLabelEntry + item, label);
+            }
+        }
+
+        _selected = IndexOf(selected);
+        _menuOpen = true;
+        _messageOpen = true;
+        _messageId = messageId;
+        _message = message;
+        Settle();
+    }
 
     // The game has the preview filled a frame after the cursor moves; two frames show it settled.
     private void Settle()
@@ -173,11 +325,40 @@ public sealed class PcGame
         _memory.Write(_applicationAddress + 0x10, (byte)_position);
         _memory.Write(_applicationAddress + 0x12, (byte)(_position == ButtonPosition ? 0 : 1));
         _memory.Write(_applicationAddress + 0x48, _mode);
+        WriteMenu();
         _memory.WriteUInt32(_applicationAddress + 0x118, _sessionAddress);
         _memory.WriteUInt32(_applicationAddress + 0x120, _boxesAddress);
         _memory.WriteUInt32(_applicationAddress + 0x124, _partyAddress);
         WritePreview(_previewSlot);
         Tamper?.Invoke(_memory);
+    }
+
+    // The menu in the application (+0x74 items, +0x94 selected, +0x95 count, +0x96 marks, +0x97 kind, +0x10C message) and the
+    // flags and message of the menu graphics.
+    private void WriteMenu()
+    {
+        _memory.WriteUInt32(_applicationAddress + 0x114, _graphicsAddress);
+        for (var at = 0; at < _items.Length; at++)
+        {
+            _memory.WriteUInt32(_applicationAddress + 0x74 + (uint)(4 * at), (uint)_items[at].Item);
+        }
+
+        _memory.Write(_applicationAddress + 0x94, (byte)Math.Max(_selected, 0));
+        _memory.Write(_applicationAddress + 0x95, (byte)_items.Length);
+        _memory.Write(_applicationAddress + 0x96, _marks);
+        _memory.Write(_applicationAddress + 0x97, _kind);
+        _memory.WriteUInt32(_applicationAddress + 0x10C, _messageId);
+
+        _memory.Fill(_graphicsAddress, GraphicsLength);
+        var graphics = _graphicsAddress + MenuGraphicsOffset;
+        _memory.WriteUInt16(graphics + 0x1C, (ushort)(_messageOpen ? 1 : 0));
+        _memory.WriteUInt16(graphics + 0x1E, (ushort)(_menuOpen ? 1 : 0));
+        if (!_texts.TryGetValue(_message, out var text))
+        {
+            _texts[_message] = text = FakeStrings.Write(_memory, _message);
+        }
+
+        _memory.WriteUInt32(graphics + 0x34, text);
     }
 
     // PCMonPreview at +0x4C: species, held item, level (a byte), gender, egg and the nickname (a pointer to a String).

@@ -133,8 +133,9 @@ public sealed class SpeechSteps
     [Then("{string} stops being spoken")]
     public void ThenStopsBeingSpoken(string text)
     {
-        Assert.That(_speech.Said.Last().Text, Is.EqualTo(text), "the last thing said");
-        Assert.That(_speech.SilencedAfter(_speech.Said.Count - 1), Is.True, $"\"{text}\" wasn't stopped");
+        var heard = _speech.Said.FindLastIndex(s => s.Text == text);
+        Assert.That(heard, Is.GreaterThanOrEqualTo(0), $"\"{text}\" wasn't said");
+        Assert.That(_speech.SilencedAfter(heard), Is.True, $"\"{text}\" wasn't stopped");
     }
 
     [Then("the pocket {string} stops being spoken")]

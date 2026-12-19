@@ -132,12 +132,12 @@ releasing cancelled, and storing up to the box question.
 
 ## 6. Steps
 
-- [ ] 1 — Hidden trace (`scripts/trace`) of every mode in §2 "Reading"; add the `BoxGraphics` chain, the flags,
+- [x] 1 — Hidden trace (`scripts/trace`) of every mode in §2 "Reading"; add the `BoxGraphics` chain, the flags,
   `formattedString` and their timing to `docs/implementation/pc-boxes.md`.
-- [ ] 2 — `PcGame` and `PcMenuSteps`; the twelve scenarios run and are red for the right reason (nothing of the menu
+- [x] 2 — `PcGame` and `PcMenuSteps`; the twelve scenarios run and are red for the right reason (nothing of the menu
   heard; the window not said again; no "Vacío").
-- [ ] 3 — `PcScreen` and the views (menu, message, empty place): reading green in `PcMenuTests`.
-- [ ] 4 — Messages, `PcMenuSentence`, `PcMenuSpeech` and `PcTeamSpeech`: every scenario green, ST-68's still green.
+- [x] 3 — `PcScreen` and the views (menu, message, empty place): reading green in `PcMenuTests`.
+- [x] 4 — Messages, `PcMenuSentence`, `PcMenuSpeech` and `PcTeamSpeech`: every scenario green, ST-68's still green.
 - [ ] 5 — The rest of `PcMenuTests`, the gates, and the check by ear with the user.
 
 ## 7. Open questions
@@ -165,6 +165,27 @@ None.
 ## 9. Implementation
 
 What changed against this plan while implementing, and why.
+
+- **Where the flags are.** The trace (step 1) put the `BoxMenuGraphics` inside the `BoxGraphics` at **+0x65F4** (not
+  found from the decompilation: other structures of the `BoxGraphics` hold the same two pointers). The flags, the message
+  id, the text and their timing are in [pc-boxes.md](../../implementation/pc-boxes.md). The trace found no frame where
+  the flags disagree with the index, kind or text, except one: for the box selector the message id and text change a
+  frame before `isMessageBoxOpen`; the flag decides (D2), so nothing needed to change.
+- **An empty place is only `posInParty` equal to the team's count.** The trace saw no other place past the team with the
+  cursor, so a position beyond the count (not the button) is still no window (as ST-68's test of a cursor off the window).
+- **Joining a message and an option.** The game's messages end their sentence ("Marca tu Pokémon." in the real game,
+  "¿Liberas a este Pokémon?"): one that ends with `. ? ! :` is followed by the option as it is (`Asked`), one that doesn't
+  gets a full stop (`Sentences`). The first version joined by menu kind and said ".." over the real text; found by feeding the
+  traced dumps of the real game to the tool, frame by frame.
+- **The step "{string} stops being spoken" checks the last time the text was said, not that it is the last thing said.**
+  AC 7 and AC 8 share the same Given and When: the window says its entry again once the menu closes, so the option cannot
+  be the last thing said, and AC 8 only asks that it was stopped. The silence falls after the option's last utterance.
+- **The mode.** Menus and messages are read only in deposit mode (`BoxApplication` +0x48), the one the story covers; in
+  the other modes the window is silent over its menu as before.
+- `PcMenuSentence` holds the allow-list and the message-id constants; the labels' bank (18) is a constant there, as
+  PcScreen's offsets are, because only the Spanish Platinum was traced.
+- Not seen in the game, tested only with invented text: the messages of the mail, the Ball Capsule, the full box and the
+  Pokémon that comes back (the story says so).
 
 ## 10. Review
 
