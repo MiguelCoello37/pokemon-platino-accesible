@@ -15,6 +15,8 @@ reach places that are only reached by jumping.
 
 Depends on ST-43 and ST-63.
 
+**Plans:** [core](../plans/core/st-44-way-down-ledges.md)
+
 ## Gherkin
 
 - [tests/features/ways.feature](../../tests/features/ways.feature)

@@ -40,6 +40,7 @@ core, or the project's CI; one plan per story, named after it.
 | [st-41-party-gauge](st-41-party-gauge.md) | [ST-41](../../stories/st-41-party-gauge.md) |
 | [st-42-conversation-lists](st-42-conversation-lists.md) | [ST-42](../../stories/st-42-conversation-lists.md) |
 | [st-43-way-to-selected](st-43-way-to-selected.md) | [ST-43](../../stories/st-43-way-to-selected.md) |
+| [st-44-way-down-ledges](st-44-way-down-ledges.md) | [ST-44](../../stories/st-44-way-down-ledges.md) |
 | [st-47-people-of-sinnoh](st-47-people-of-sinnoh.md) | [ST-47](../../stories/st-47-people-of-sinnoh.md) |
 | [st-46-places-of-sinnoh](st-46-places-of-sinnoh.md) | [ST-46](../../stories/st-46-places-of-sinnoh.md) |
 | [st-48-shop-items](st-48-shop-items.md) | [ST-48](../../stories/st-48-shop-items.md) |
