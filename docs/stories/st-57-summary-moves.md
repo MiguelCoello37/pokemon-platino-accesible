@@ -1,6 +1,7 @@
 ---
 id: ST-57
 state: ready
+holder: tech-lead
 scenarios: tests/features/summary.feature
 ---
 # ST-57 — Hear the moves of a Pokémon in its data
