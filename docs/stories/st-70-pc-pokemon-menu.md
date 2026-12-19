@@ -1,6 +1,7 @@
 ---
 id: ST-70
 state: ready
+holder: product-owner
 scenarios: tests/features/pc-menu.feature
 ---
 # ST-70 — Hear the menu of a Pokémon of the team in the PC
