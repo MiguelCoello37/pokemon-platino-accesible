@@ -69,7 +69,7 @@ can't be made the game writes why and returns to that menu
 
 ## Scenario delta
 
-- + tests/features/battle-switch.feature: The switch screen says the selected Pokémon after the question
+- + tests/features/battle-switch.feature: The switch screen says the question and then the selected Pokémon
 - + tests/features/battle-switch.feature: A status condition and the Pokémon that is fighting are heard after the HP
 - + tests/features/battle-switch.feature: A fainted Pokémon of the switch screen is heard as fainted
 - + tests/features/battle-switch.feature: An egg of the switch screen is heard as an egg
