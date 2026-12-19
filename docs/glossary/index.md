@@ -24,6 +24,7 @@ create its file and add its row here.
 | [actions menu](actions-menu.md) | The first battle menu of each turn: Fight, Bag, Pokémon and Run; heard as the option's own word. | battle menu, main menu, command menu |
 | [moves menu](moves-menu.md) | The battle menu where the player chooses a move: four slots and the button to go back; a move is heard with its type and its PP. | attack menu, fight menu |
 | [forget-move screen](forget-move-screen.md) | The battle screen to choose which move to forget: the list of five moves and each move's sheet. | learn-move screen |
+| [switch screen](switch-screen.md) | The battle screen to choose which Pokémon to send out, and the menu a chosen one opens. | party screen, battle party |
 | [opposing Pokémon](opposing-pokemon.md) | A Pokémon fighting against the player in a battle, wild or a trainer's; its HP are shown as a bar, never in numbers. | rival's Pokémon, enemy, foe |
 | [player's side](players-side.md) | The Pokémon fighting for the player in a battle: the player's own, and in some double battles a partner's; their HP are shown in numbers. | ally, team, our side |
 | [battle box](battle-box.md) | The box next to each Pokémon in battle on the top screen: name, level, gender, HP, status condition, caught mark. | healthbox, HUD, panel |
