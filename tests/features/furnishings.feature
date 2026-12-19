@@ -2,7 +2,11 @@
 Feature: Furnishings
   J, K and L go through the PCs, TVs, radios, bookshelves, trash cans, fridges,
   sinks, posters and maps on the walls of the map, in their own category, "Aparatos y muebles", and among everything else
-  in "Todos".
+  in "Todos"; G says the way to the one selected and Shift+G walks there. A map
+  is drawn one tile per character, with up at the top: "@" the player, "."
+  floor, "#" wall, "P" a PC examined from below, "b" a bookshelf examined from
+  below, "t" a trash can examined from any side. Past the drawing there is no
+  map.
 
   Background:
     Given the game's memory holds a ROM header with game code "CPUS" and revision 0
@@ -114,3 +118,80 @@ Feature: Furnishings
     And a battle has started
     When the player presses K
     Then the last thing the player hears is "Ahora no"
+
+  # ST-40: AC 8
+  Scenario: The way to a furnishing ends in front of it, facing it
+    Given the map is:
+      """
+      #P##
+      ....
+      ....
+      @...
+      """
+    And the player has selected the PC
+    When the player presses G
+    Then the last thing the player hears is "1 a la derecha, 3 arriba"
+
+  # ST-40: AC 8
+  Scenario: The way goes to the side the furnishing is examined from
+    Given the map is:
+      """
+      @...
+      .P..
+      ....
+      """
+    And the player has selected the PC
+    When the player presses G
+    Then the last thing the player hears is "2 abajo, 1 a la derecha, 1 arriba"
+
+  # ST-40: AC 8
+  Scenario: A furnishing examined from any side is reached by the nearest
+    Given the map is:
+      """
+      ...@
+      .t..
+      ....
+      """
+    And the player has selected the trash can
+    When the player presses G
+    Then the last thing the player hears is "2 a la izquierda, 1 abajo"
+
+  # ST-40: AC 8
+  Scenario: The way to a wide bookshelf ends in front of its nearest tile
+    Given the map is:
+      """
+      #bb#
+      ....
+      ...@
+      """
+    And the player has selected the bookshelf
+    When the player presses G
+    Then the last thing the player hears is "1 a la izquierda, 2 arriba"
+
+  # ST-40: AC 8
+  Scenario: With the front of a furnishing closed, G says there is no way
+    Given the map is:
+      """
+      .P.
+      .#.
+      @..
+      """
+    And the player has selected the PC
+    When the player presses G
+    Then the last thing the player hears is "No hay camino"
+
+  # ST-40: AC 9
+  Scenario: Shift+G walks in front of a furnishing, without pressing A
+    Given the map is:
+      """
+      #P##
+      ....
+      ....
+      @...
+      """
+    And the player has selected the PC
+    When the player presses Shift+G
+    And the walk ends
+    Then the player has heard, in this order, "Caminando hasta PC" and "Has llegado"
+    And the character stands below the PC, facing it
+    And the walk has not pressed A
