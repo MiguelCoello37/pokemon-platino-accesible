@@ -79,6 +79,55 @@ public sealed class PokemonDataMovesTests
     }
 
     [Test]
+    public void TSaysTheWholeMovesPageAgain()
+    {
+        OpenTheMoves(0);
+        var page = Last;
+
+        _tool.Press(Shortcut.RepeatPage, held: false);
+
+        Assert.That(Last, Is.EqualTo(page));
+        Assert.That(_speech.Said.Last().Interrupt, Is.True);
+    }
+
+    [Test]
+    public void TSaysTheSelectedMoveAgain()
+    {
+        OpenTheMoves(0);
+        _data.SelectFirstMove();
+        var sheet = Last;
+
+        _tool.Press(Shortcut.RepeatPage, held: false);
+
+        Assert.That(Last, Is.EqualTo(sheet));
+    }
+
+    [Test]
+    public void JKAndLGoThroughTheDataOfTheSelectedMove()
+    {
+        OpenTheMoves(0);
+        _data.SelectFirstMove();
+
+        _tool.Press(Shortcut.NextPlace, held: false);
+        Assert.That(Last, Is.EqualTo("Placaje"));
+        _tool.Press(Shortcut.NextPlace, held: false);
+        Assert.That(Last, Is.EqualTo("tipo normal"));
+        _tool.Press(Shortcut.SelectedPlace, held: false);
+        Assert.That(Last, Is.EqualTo("tipo normal"));
+        _tool.Press(Shortcut.PreviousPlace, held: false);
+        Assert.That(Last, Is.EqualTo("Placaje"));
+    }
+
+    [Test]
+    public void EmptyPlacesAreNotSaid()
+    {
+        OpenTheMoves(1);
+
+        Assert.That(Last, Does.Contain("Placaje, tipo normal, 35 de 35 PP").And.Not.Contain("Refugio"));
+        Assert.That(Last, Does.EndWith("35 de 35 PP"));
+    }
+
+    [Test]
     public void TheContestPageSaysItsTitleAloneWhateverTheSteps()
     {
         OpenTheMoves(0);

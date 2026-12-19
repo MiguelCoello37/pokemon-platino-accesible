@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -9,8 +10,8 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal sealed class MovesPageSentence
 {
-    private const int TypeIndex = 1;
-    private const int DescriptionIndex = 6;
+    private const int TypeDatum = 1;
+    private const int DescriptionDatum = 6;
 
     private readonly MoveSentence _moves;
     private readonly PokemonDataWords _words;
@@ -23,28 +24,28 @@ internal sealed class MovesPageSentence
         _language = language;
     }
 
-    /// <summary>The whole page, or what the selection says; `beside` is what every page shows next to its own, needed without a selection.</summary>
-    public string? Whole(PokemonDataView view, string title, IReadOnlyList<string>? beside)
+    /// <summary>The whole page, or what the selection says; `beside` is what every page shows next to its own, asked only without a selection: a selected move is said alone.</summary>
+    public string? Whole(PokemonDataView view, string title, Func<List<string>?> beside)
     {
         if (view.Selection is { } selection)
         {
             return Selected(view.Pokemon, selection)?.Whole;
         }
 
-        return beside is not null && Options(view.Pokemon) is { Count: > 0 } options
-            ? Say(MessageId.DataPage, title, Join(beside), Sentences(options))
+        return beside() is { } around && Options(view.Pokemon) is { Count: > 0 } options
+            ? Say(MessageId.DataPage, title, Join(around), Sentences(options))
             : null;
     }
 
     /// <summary>The data one by one: the page's, or the selection's.</summary>
-    public IReadOnlyList<string>? Data(PokemonDataView view, IReadOnlyList<string>? beside)
+    public IReadOnlyList<string>? Data(PokemonDataView view, Func<List<string>?> beside)
     {
         if (view.Selection is { } selection)
         {
             return Selected(view.Pokemon, selection)?.Data;
         }
 
-        return beside is not null && Options(view.Pokemon) is { } options ? beside.Concat(options).ToList() : null;
+        return beside() is { } around && Options(view.Pokemon) is { } options ? around.Concat(options).ToList() : null;
     }
 
     private Spoken? Selected(PokemonDataFields pokemon, MoveSelection selection)
@@ -59,7 +60,7 @@ internal sealed class MovesPageSentence
             return null;
         }
 
-        if (selection.Mode == MoveSelectionMode.Selected)
+        if (!selection.IsMarking)
         {
             return Sheet(move);
         }
@@ -80,8 +81,8 @@ internal sealed class MovesPageSentence
             return null;
         }
 
-        var said = data.Select((datum, index) => index == TypeIndex ? Say(MessageId.MoveType, datum) : datum).ToList();
-        return new Spoken(said, Say(MessageId.Sentences, Join(said.Take(DescriptionIndex)), said[DescriptionIndex]));
+        var said = data.Select((datum, index) => index == TypeDatum ? Say(MessageId.MoveType, datum) : datum).ToList();
+        return new Spoken(said, Say(MessageId.Sentences, Join(said.Take(DescriptionDatum)), said[DescriptionDatum]));
     }
 
     private string? Option(KnownMove move) => _moves.OptionParts(move.Number, move.Left, move.Maximum) is { } parts

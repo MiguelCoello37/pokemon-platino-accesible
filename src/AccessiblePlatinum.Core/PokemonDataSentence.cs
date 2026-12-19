@@ -48,7 +48,7 @@ internal sealed class PokemonDataSentence
 
         if (view.Page == PokemonDataPage.Moves)
         {
-            return _moves.Whole(view, title, BesideUnlessSelected(view)) ?? Unreadable;
+            return _moves.Whole(view, title, () => Beside(view.Pokemon)) ?? Unreadable;
         }
 
         // An egg's notes are another story's (ST-66): until then, the title alone.
@@ -72,7 +72,7 @@ internal sealed class PokemonDataSentence
 
         if (view.Page == PokemonDataPage.Moves)
         {
-            return _moves.Data(view, BesideUnlessSelected(view));
+            return _moves.Data(view, () => Beside(view.Pokemon));
         }
 
         if (view.Page != PokemonDataPage.TrainerNotes || view.Pokemon.IsEgg)
@@ -82,9 +82,6 @@ internal sealed class PokemonDataSentence
 
         return Beside(view.Pokemon) is { } around && Notes(view) is { } notes ? around.Concat(notes).ToList() : null;
     }
-
-    // A selected move is said alone, so what is beside the page doesn't have to be readable.
-    private List<string>? BesideUnlessSelected(PokemonDataView view) => view.Selection is null ? Beside(view.Pokemon) : null;
 
     private string Unreadable => Say(MessageId.MemoryUnreadable);
 

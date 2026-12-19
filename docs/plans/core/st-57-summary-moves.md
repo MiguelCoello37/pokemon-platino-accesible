@@ -173,12 +173,25 @@ They fit the 2 days: the words and the sentences exist from ST-62; the one unkno
   parts (`OptionParts`, `SheetData`) and `MovesPageSentence` words them with `MessageId.MoveType`; `MoveSentence.Option`
   is still ST-62's. The class names moved to `MoveWords` reading the same entries (D7).
 - **`MoveSelection`** and **`KnownMove`** are in their own file, and `PokemonDataView.SameSubject` includes the selection.
+- **Beside the page**: `PokemonDataSentence` passes `MovesPageSentence` the way to read what every page shows beside
+  its own, which it asks only without a selection; `ReadSelection` reads nothing when the cursor is past the entry
+  that leaves. The sheet said whole puts the description after a full stop (the scenario's words); `MoveSentence`
+  keeps `Name` and `Data` for the moves page and ST-62. The reading of the moves and the selection is
+  `MovesPageReader`, out of `PokemonDataScreen`, and `MoveSelection` knows marking by its marked place, none while it
+  isn't.
 - **Tests**: `APageWithoutDataHasNothingToGoThrough` now uses the contest page, since the moves page has data now; the
   power and accuracy dashes of §5 are the scenarios' own (power 0 and accuracy 0 of "Refugio") and ST-62's, through the
   shared `MoveSentence`. The new steps and fake are in their own files (`PokemonDataMovesSteps.cs`,
   `PokemonDataMovesGame.cs`, a partial of `PokemonDataGame`) to keep ST-56's merge small.
 
 ## 10. Review
+
+- generic-standards, judgement: `TypeIndex`/`DescriptionIndex` hard-code the order of `SheetData` (renamed, kept: the order is the story's). Fixed: `Marked` is optional, `KnownMove` has its own file. Kept: the same move reads "tipo X" here and bare in ST-62's option (the scenarios say so); `Say` and `Join` repeated in two sentences (two lines each).
+- standards-core, hard (god-module): `PokemonDataScreen` and `PokemonDataSentence` grew with the moves page. Fixed: the reading went to `MovesPageReader` and the beside rule to `MovesPageSentence`'s call.
+- standards-core, judgement (magic-address): `CursorOffset` and the steps now cite the implementation note beside them in `MovesPageReader`.
+- spec, hard: no test pressed T, J or K on the moves page, and none checked empty places. Fixed in `PokemonDataMovesTests`.
+- spec, hard (docs): the story's criterion 4 said "Cancelar"; the ROM reads "Salir". Fixed in the story.
+- spec, judgement: the full stop before the description and the beside helper weren't in the plan's Implementation. Fixed.
 
 ## 11. Retro
 

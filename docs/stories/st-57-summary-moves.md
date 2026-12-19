@@ -32,7 +32,8 @@ description; A again marks it to change places with another.
    precisión" ("no power", "no accuracy").
 4. With a move selected, moving up or down says the new move the same way, T
    says it again, and J, K and L go through its data one by one. The entry that
-   leaves is heard with its word, the screen's own ("Cancelar").
+   leaves is heard with its word, the screen's own ("Cancelar" in the scenarios' fake game; the Spanish
+   Platinum's entry reads "Salir").
 5. Marking a move to change its place says "Moviendo Placaje" (user, 2026-12-19).
    Each move passed over is then heard, and after the exchange the move in its new
    place. Leaving the selection says the page again.
