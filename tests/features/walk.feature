@@ -230,7 +230,7 @@ Feature: Walk
     And the walk ends
     Then the character is inside the Pokémon Center
 
-  # ST-64: AC 1
+  # ST-44: AC 4
   @pending
   Scenario: The walk jumps down a ledge
     Given the map is:
@@ -246,7 +246,7 @@ Feature: Walk
     And the walk ends
     Then the character is inside the Pokémon Center
 
-  # ST-64: AC 2
+  # ST-64: AC 1
   @pending
   Scenario: The walk cuts a tree and goes on
     Given the map is:
@@ -263,7 +263,7 @@ Feature: Walk
     Then the tree has been cut
     And the character is inside the Pokémon Center
 
-  # ST-64: AC 2
+  # ST-64: AC 1
   @pending
   Scenario: The walk breaks a rock and goes on
     Given the map is:
@@ -280,7 +280,7 @@ Feature: Walk
     Then the rock has been broken
     And the character is inside the Pokémon Center
 
-  # ST-64: AC 3
+  # ST-64: AC 2
   @pending
   Scenario: Without the move the walk ends at the obstacle
     Given the map is:
@@ -297,7 +297,7 @@ Feature: Walk
     Then the character stands next to the tree, facing it
     And the game's text about the tree has not been answered
 
-  # ST-64: AC 4
+  # ST-64: AC 3
   @pending
   Scenario: A direction stops the walk before the move is used
     Given the map is:

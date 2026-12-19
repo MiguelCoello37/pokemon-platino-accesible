@@ -1,21 +1,23 @@
 ---
 id: ST-44
 state: ready
-scenarios: tests/features/ways.feature
+scenarios: tests/features/ways.feature, tests/features/walk.feature
 ---
-# ST-44 — The way G says jumps down ledges, and says when
+# ST-44 — The way G says and the walk of Shift+G jump down ledges
 
 [Docs](../index.md) · [Stories](index.md)
 
 As a player, I want the way G says to jump down a ledge when that is shorter,
-and to tell me where I jump, so that I take the short way the routes have, and
-know why one step carried me two tiles.
+to tell me where I jump, and the walk of Shift+G to jump it too, so that I take
+the short way the routes have, know why one step carried me two tiles, and
+reach places that are only reached by jumping.
 
-Depends on ST-43.
+Depends on ST-43 and ST-63.
 
 ## Gherkin
 
 - [tests/features/ways.feature](../../tests/features/ways.feature)
+- [tests/features/walk.feature](../../tests/features/walk.feature)
 
 ## Acceptance criteria
 
@@ -27,16 +29,19 @@ Depends on ST-43.
    it, it is a wall.
 3. Ways with jumps are chosen by ST-43's rules: the fewest steps, a jump
    counting as one, then the fewest stretches.
-4. (no scenario: checked by ear, it depends on Windows, BizHawk and NVDA) With
-   the player's Spanish Platinum, on Route 202, the player selects the
-   connection to Sandgem Town from the north, presses G, and walks the way,
-   jumping where it says.
+4. Where the way says to jump down a ledge, the walk of Shift+G jumps it and
+   goes on.
+5. (no scenario: checked by ear, it depends on Windows, BizHawk and NVDA) With
+   the player's Spanish Platinum, in Solaceon Town, the player selects Solaceon
+   Ruins, presses G and hears the way jump where it has to, then presses
+   Shift+G and gets there.
 
 ## Scenario delta
 
 - + tests/features/ways.feature: The way jumps down a ledge and says where
 - + tests/features/ways.feature: A ledge is never climbed
 - + tests/features/ways.feature: A jump counts as one step
+- + tests/features/walk.feature: The walk jumps down a ledge
 
 ## Out of scope
 
@@ -51,3 +56,6 @@ Depends on ST-43.
   the product owner's.
 - Gates: `scripts/sanchin check`.
 - Friction: none; split from ST-43 to fit the increment.
+- Refined (2026-12-19): the user moved the walk's ledge jump here from ST-64,
+  so a story delivers jumps that are heard and walked; the check by ear moved
+  from Route 202 to Solaceon Town, closer at hand.
