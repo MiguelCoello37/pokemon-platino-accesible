@@ -30,6 +30,57 @@ local function dump(name)
   f:close()
 end
 
+-- The player's map object (local id 255) and the location, as the core reads them (docs/implementation/map-objects.md).
+local FIELD_SYSTEM = 0x021BF880
+local function u32(address) return memory.read_u32_le(address - 0x02000000, "Main RAM") end
+local function s32(address) return memory.read_s32_le(address - 0x02000000, "Main RAM") end
+
+local function playerTile()
+  local manager = u32(u32(FIELD_SYSTEM) + 0x38)
+  local array = u32(manager + 0x124)
+  for i = 0, u32(manager + 0x04) - 1 do
+    local record = array + i * 0x128
+    if u32(record) & 1 == 1 and u32(record + 0x08) == 255 then return s32(record + 0x64), s32(record + 0x6C) end
+  end
+end
+
+local function locationTile()
+  local location = u32(u32(FIELD_SYSTEM) + 0x1C)
+  return s32(location + 0x08), s32(location + 0x0C)
+end
+
+-- Holds a button (or none) for n frames, logging each frame's player tile and location.
+local function track(n, button)
+  for _ = 1, n do
+    if button then
+      local pad = {}
+      for name in button:gmatch("[^+]+") do pad[name] = true end
+      joypad.set(pad)
+    end
+    emu.frameadvance()
+    local px, pz = playerTile()
+    local lx, lz = locationTile()
+    log:write(string.format("frame %d player %s,%s location %s,%s\n", emu.framecount(), tostring(px), tostring(pz), tostring(lx), tostring(lz)))
+  end
+  log:flush()
+end
+
+-- Moves the player by writing its tile in its map object and in the location, as the ball and rock traces did.
+local function put(x, z)
+  local manager = u32(u32(FIELD_SYSTEM) + 0x38)
+  local array = u32(manager + 0x124)
+  for i = 0, u32(manager + 0x04) - 1 do
+    local record = array + i * 0x128
+    if u32(record) & 1 == 1 and u32(record + 0x08) == 255 then
+      memory.write_s32_le(record + 0x64 - 0x02000000, x, "Main RAM")
+      memory.write_s32_le(record + 0x6C - 0x02000000, z, "Main RAM")
+    end
+  end
+  local location = u32(u32(FIELD_SYSTEM) + 0x1C)
+  memory.write_s32_le(location + 0x08 - 0x02000000, x, "Main RAM")
+  memory.write_s32_le(location + 0x0C - 0x02000000, z, "Main RAM")
+end
+
 for line in io.lines(dir .. "/actions.txt") do
   local verb, a, b, c = line:match("^(%S+)%s*(%S*)%s*(%S*)%s*(%S*)")
   if verb == nil or verb:sub(1, 1) == "#" then
@@ -39,6 +90,8 @@ for line in io.lines(dir .. "/actions.txt") do
   -- A short hold, then two frames with nothing pressed, so the next press is a new one.
   elseif verb == "press" then frames(tonumber(b) or 4, { [a] = true }); frames(2)
   elseif verb == "touch" then touch(tonumber(a), tonumber(b), tonumber(c) or 4); frames(2)
+  elseif verb == "put" then put(tonumber(a), tonumber(b)); frames(2)
+  elseif verb == "track" then track(tonumber(a), b ~= "" and b or nil)
   elseif verb == "shot" then client.screenshot(dir .. "/out/" .. a .. ".png")
   elseif verb == "dump" then dump(a)
   elseif verb == "save" then savestate.save(dir .. "/" .. a)

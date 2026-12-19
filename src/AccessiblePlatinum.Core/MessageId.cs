@@ -57,6 +57,15 @@ public enum MessageId
 
     /// <summary>Arguments: how many steps.</summary>
     StepsDown,
+
+    /// <summary>A jump down a ledge in the way (ST-44).</summary>
+    JumpLeft,
+
+    JumpRight,
+
+    JumpUp,
+
+    JumpDown,
     Here,
     NoPlaces,
 

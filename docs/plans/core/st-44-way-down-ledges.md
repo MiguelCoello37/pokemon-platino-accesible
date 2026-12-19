@@ -104,15 +104,15 @@ heading of a jump being held is the jump, not a load (D3).
 
 ## 6. Steps
 
-- [ ] Step 1 — With the user's OK and their Solaceon Town slot, trace a ledge jump with `scripts/trace` (hidden,
+- [x] Step 1 — With the user's OK and their Solaceon Town slot, trace a ledge jump with `scripts/trace` (hidden,
   silent), walking and running: per frame, the player map object's tile and the location. Note it in
   `docs/implementation/map-objects.md`; settle D3.
-- [ ] Step 2 — `Terrain.Jump` and its unit tests.
-- [ ] Step 3 — `Move`, `Stretch.Jump`, `WayFinder` and `WayOfMap`: the three ways scenarios green, ST-43's still green.
-- [ ] Step 4 — The jump messages and `WaySentence`.
-- [ ] Step 5 — `WalkingGame` jumps; the walk scenario green; the load check only if D3 says so.
-- [ ] Step 6 — User guides, both copies: G's way and the walk jump down ledges; trees still not.
-- [ ] Step 7 — Glossary: "ledge" (a tile jumped over one way, a wall from the others) and its row in the index.
+- [x] Step 2 — `Terrain.Jump` and its unit tests.
+- [x] Step 3 — `Move`, `Stretch.Jump`, `WayFinder` and `WayOfMap`: the three ways scenarios green, ST-43's still green.
+- [x] Step 4 — The jump messages and `WaySentence`.
+- [x] Step 5 — `WalkingGame` jumps; the walk scenario green; the load check only if D3 says so.
+- [x] Step 6 — User guides, both copies: G's way and the walk jump down ledges; trees still not.
+- [x] Step 7 — Glossary: "ledge" (a tile jumped over one way, a wall from the others) and its row in the index.
 - [ ] Step 8 — Copy the new DLLs into the user's install and ask them to check criterion 5 by ear.
 
 ## 7. Open questions
@@ -129,6 +129,11 @@ heading of a jump being held is the jump, not a load (D3).
   guard that the jump doesn't open the way up; the developer notes it green from the start, not red.
 
 ## 9. Implementation
+
+- Step 1 (trace, 2026-12-20, recorded in docs/implementation/map-objects.md): the player's map object takes the ledge's tile as the jump starts and the landing **16** frames later (not 8, as the plan read the decompilation); the location follows each change 2 frames later, one tile at a time, walking and holding B. D3: the walk's load check stays at one tile; `Walking` is unchanged. The kit gained `track` and `put` actions.
+- Step 2: `Terrain.Jump` has no unit tests of its own: the acceptance project is the only test project and `Terrain` is internal (no `InternalsVisibleTo`); the three ways scenarios and the walk scenario cover its landing and wall rules through the drawn map. A deviation from section 5.
+- Step 3: `WayOfMap.MoveOf` builds the `Move`: the terrain's step, or its jump onto a tile nobody stands on (D2). `WayFinder` keys the layer's ways by spot, heading and jump, and a jump landing on an end ends the way.
+- Step 5: `WalkingGame` jumps as the trace shows, except that the jump takes 18 frames in all (16 and the location's 2) so the next push starts after the location has landed.
 
 ## 10. Review
 

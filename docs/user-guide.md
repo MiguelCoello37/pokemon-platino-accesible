@@ -92,8 +92,8 @@ They work with the game's window in front.
 | K | Says what J and L selected again, with the steps from where you are now. |
 | Shift+L, Shift+J | Change what J and L go through: everything, connections, places, people, objects, obstacles… |
 | Shift+K | Says what you are going through. |
-| G | Says the way, turn by turn, to what J and L selected. |
-| Shift+G | Walks your character to what J and L selected. An arrow, or Shift+G again, stops it. |
+| G | Says the way, turn by turn, to what J and L selected; where it jumps down a ledge it says "jump down" (or left, right, up) as a stretch of its own. |
+| Shift+G | Walks your character to what J and L selected, jumping the ledges the way jumps. An arrow, or Shift+G again, stops it. |
 | H | In a battle, says the opposing Pokémon: name, level, gender, HP as a percentage and status. |
 | Shift+H | In a battle, says your Pokémon: name, level, gender, HP and status. |
 | Shift+E | In a battle, says how much experience your Pokémon has toward its next level. |
@@ -147,7 +147,7 @@ now").
 - The other pages of a Pokémon's data (condition, contest moves,
   ribbons…).
 - Signs, mailboxes, berries and furniture with J and L.
-- G's way doesn't jump down ledges or cut trees yet, and on bridges it can
+- G's way doesn't cut trees yet, and on bridges it can
   mistake what is on top for what is underneath.
 - The Pokédex, the PC's boxes and the menu of a Pokémon in the PC (A on it),
   and many other screens.

@@ -48,3 +48,19 @@ Seen on 2026-12-11 on a hidden BizHawk from the save state in slot 6, in the Rav
 - Broken with A, facing it: the game paused the object (`status` bit 6 set) during the messages and the animation, and
   then its record was free (`status` 0). The others kept their records.
 - Cutting a tree and pushing a rock weren't traced.
+
+## A ledge jump
+
+Seen on 2026-12-20 on a hidden BizHawk from a save state in Solaceon Town (map 411), the player at 587,642 facing
+down with a ledge at 587,643 and another at 587,645 (delivery of ST-44; `scripts/trace`, actions `track` and `put`).
+
+- Pushing down from 587,642, walking: the player's map object took the ledge's tile on the frame after the push
+  (643) and the landing tile 16 frames later (644), not 8 as the decompilation reads. The location followed each
+  change 2 frames later, **one tile at a time**: 642, 643, 644. The player never changed tile by two at once.
+- Held on, the second ledge was the same: 645 (the ledge) 17 frames after landing, 646 (landing) 16 frames later,
+  and then ordinary 16-frame steps (647).
+- Holding B too: the first jump took the same 16 frames; the second took 8 (645 then 646 eight frames later). Not
+  looked into further: what counts is that the location still moved one tile at a time.
+- A ledge is a wall from below: from 587,644 and 585,644, pushing up stood still.
+- A ledge's tile is drawn as a ridge; the tiles beside the one that was jumped were ledges too (585, 586 pushed down
+  from 642 jumped the same way), so a row of ridge is a row of ledge tiles.

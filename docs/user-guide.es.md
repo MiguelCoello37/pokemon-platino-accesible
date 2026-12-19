@@ -89,8 +89,8 @@ Funcionan con la ventana del juego delante.
 | K | Repite lo elegido con J y L, con los pasos desde donde estás ahora. |
 | Mayúsculas+L, Mayúsculas+J | Cambian lo que recorren J y L: todo, conexiones, lugares, personas, objetos, obstáculos… |
 | Mayúsculas+K | Dice qué estás recorriendo. |
-| G | Dice el camino, giro a giro, hasta lo elegido con J y L. |
-| Mayúsculas+G | Lleva a tu personaje andando hasta lo elegido. Una flecha o Mayúsculas+G otra vez lo paran. |
+| G | Dice el camino, giro a giro, hasta lo elegido con J y L; donde salta un bordillo dice «salta abajo» (o a la izquierda, a la derecha, arriba) como un tramo aparte. |
+| Mayúsculas+G | Lleva a tu personaje andando hasta lo elegido, saltando los bordillos que salta el camino. Una flecha o Mayúsculas+G otra vez lo paran. |
 | H | En un combate, dice el Pokémon rival: nombre, nivel, sexo, vida en porcentaje y estado. |
 | Mayúsculas+H | En un combate, dice tu Pokémon: nombre, nivel, sexo, vida y estado. |
 | Mayúsculas+E | En un combate, dice cuánta experiencia tiene tu Pokémon para el siguiente nivel. |
@@ -145,7 +145,7 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
 - El resto de páginas de los datos de un Pokémon (condición,
   movimientos de concurso, cintas…).
 - Carteles, buzones, bayas y muebles con J y L.
-- El camino de G todavía no salta bordillos ni corta árboles, y en los
+- El camino de G todavía no corta árboles, y en los
   puentes puede confundir lo que está encima con lo que está debajo.
 - La Pokédex, las cajas del PC y el menú de un Pokémon en el PC (A sobre
   él), y muchas otras pantallas.

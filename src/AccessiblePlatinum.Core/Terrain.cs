@@ -30,6 +30,15 @@ internal sealed class Terrain
     private const int FirstLedge = 0x38;
     private const int LastLedge = 0x3B;
 
+    // TILE_BEHAVIOR_JUMP_EAST, _WEST, _NORTH and _SOUTH: the ledge each heading jumps.
+    private static readonly Dictionary<Heading, int> LedgeOf = new()
+    {
+        [Heading.Right] = 0x38,
+        [Heading.Left] = 0x39,
+        [Heading.Up] = 0x3A,
+        [Heading.Down] = 0x3B,
+    };
+
     // A bridge's end takes the walker up on it, and the tiles after it keep them there until they step off
     // (src/map_object_move.c, MapObject_DetermineElevatedBridgeStatus).
     private const int BridgeEnd = 0x70;
@@ -115,6 +124,24 @@ internal sealed class Terrain
         }
 
         return new Spot(tile, onBridge);
+    }
+
+    /// <summary>
+    /// Where a jump in a heading lands the walker; null when the next tile isn't the ledge of that heading, or the
+    /// landing isn't somewhere a step could enter from the ledge. The game jumps whatever else the ledge's tile has and
+    /// never looks at the landing (src/player_move.c, PlayerAvatar_WillJump); the way only takes a landing the
+    /// player can follow (plan core/st-44, D2). Not up on a bridge, and never onto one.
+    /// </summary>
+    public Spot? Jump(Spot from, Heading heading)
+    {
+        var ledge = from.Tile.Step(heading);
+        if (from.OnBridge || Read(ledge) is not { } found || (found & BehaviourMask) != LedgeOf[heading])
+        {
+            return null;
+        }
+
+        var landing = Step(new Spot(ledge, false), heading);
+        return landing is { OnBridge: false } ? landing : null;
     }
 
     /// <summary>

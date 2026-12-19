@@ -16,9 +16,17 @@ internal static class WaySentence
         return way.Count == 0
             ? Messages.Text(MessageId.WayHere, language)
             : way
-                .Select(stretch => Messages.Text(Wording(stretch.Heading), language, stretch.Steps))
+                .Select(stretch => Messages.Text(stretch.Jump ? Jumping(stretch.Heading) : Wording(stretch.Heading), language, stretch.Steps))
                 .Aggregate((first, second) => Messages.Text(MessageId.Joined, language, first, second));
     }
+
+    private static MessageId Jumping(Heading heading) => heading switch
+    {
+        Heading.Left => MessageId.JumpLeft,
+        Heading.Right => MessageId.JumpRight,
+        Heading.Up => MessageId.JumpUp,
+        _ => MessageId.JumpDown,
+    };
 
     private static MessageId Wording(Heading heading) => heading switch
     {

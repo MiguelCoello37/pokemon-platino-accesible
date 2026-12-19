@@ -13,7 +13,9 @@ public sealed class WalkingGame
 {
     private const int WalkFrames = 16;
     private const int RunFrames = 8;
+    private const int JumpFrames = 16;
     private const int TurnFrames = 6;
+    private const char LedgeDown = 'v';
     private const int LocationLag = 2;
     private const int FramesToEnter = 36;
     private const int MostFrames = 2000;
@@ -27,6 +29,7 @@ public sealed class WalkingGame
     private readonly DrawnMap _map;
     private readonly FakePad _pad;
     private readonly GameFrames _frames;
+    private (int X, int Z)? _landing;
     private int _stepFrames;
     private int _stepLength;
     private int _turning;
@@ -140,6 +143,17 @@ public sealed class WalkingGame
             _destination = _map.DoorAt(x, z);
             Steps.Add(heading);
         }
+        else if (there == LedgeDown && heading == Heading.Down && _map.At(x, z + 1) is { } below && Floor.Contains(below) && !_places.Occupied(x, z + 1))
+        {
+            // As the trace of a real jump shows (docs/implementation/map-objects.md): the ledge's tile as it starts,
+            // the landing 16 frames later, the location one tile behind each by 2 frames.
+            _places.PlayerObject = (x, z);
+            _landing = (x, z + 1);
+            _stepLength = JumpFrames + LocationLag;
+            _stepFrames = 0;
+            Steps.Add(heading);
+            Ran.Add(false);
+        }
         else if (there is { } floor && Floor.Contains(floor) && !_places.Occupied(x, z))
         {
             _places.PlayerObject = (x, z);
@@ -153,6 +167,28 @@ public sealed class WalkingGame
     private void Step()
     {
         _stepFrames++;
+        if (_landing is { } landing)
+        {
+            if (_stepFrames == JumpFrames)
+            {
+                _places.PlayerObject = landing;
+            }
+
+            if (_stepFrames == LocationLag)
+            {
+                var (ledgeX, ledgeZ) = (landing.X, landing.Z - 1);
+                _places.MoveLocation(ledgeX, ledgeZ);
+            }
+            else if (_stepFrames == JumpFrames + LocationLag)
+            {
+                _places.MoveLocation(landing.X, landing.Z);
+                _landing = null;
+                _stepLength = 0;
+            }
+
+            return;
+        }
+
         if (_stepFrames == LocationLag)
         {
             var (x, z) = _places.PlayerObject;

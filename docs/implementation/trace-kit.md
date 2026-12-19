@@ -45,6 +45,8 @@ One per line in a text file; blank lines and lines starting with `#` are skipped
 | `shot name` | `out\name.png`: both screens, the top one on the left. |
 | `dump name` | `out\name.bin`: the 4 MiB of main RAM, from `0x02000000`. |
 | `save name.State` | Saves the state in the work folder, to load it in a later run. |
+| `track 60 [Down+B]` | Holds the buttons (joined with `+`; none if left out) for 60 frames and logs, each frame, the player's map object tile and the location in `out\log.txt`. |
+| `put 587 642` | Writes the player's tile in its map object and in the location, then two frames. The screen's camera doesn't follow it, so a picture right after shows the old place. |
 
 ## Reading a dump
 

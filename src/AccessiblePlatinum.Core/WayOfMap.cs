@@ -48,9 +48,25 @@ internal sealed class WayOfMap
         way = WayFinder.Find(
             new Spot(from, onBridge),
             Ends(point, terrain),
-            (from, heading) => blocked.Contains(from.Tile.Step(heading)) ? null : terrain.Step(from, heading),
+            (from, heading) => MoveOf(terrain, blocked, from, heading),
             (from, heading) => terrain.KeepsLevel(from, from.Tile.Step(heading)));
         return !terrain.Unreadable;
+    }
+
+    // The terrain's step, or where that is none, its jump: onto a tile nobody stands on, as a step must (plan core/st-44, D2).
+    private static Move? MoveOf(Terrain terrain, HashSet<Tile> blocked, Spot from, Heading heading)
+    {
+        if (blocked.Contains(from.Tile.Step(heading)))
+        {
+            return null;
+        }
+
+        if (terrain.Step(from, heading) is { } step)
+        {
+            return new Move(step, false);
+        }
+
+        return terrain.Jump(from, heading) is { } landing && !blocked.Contains(landing.Tile) ? new Move(landing, true) : null;
     }
 
     // The point's tiles, entered from any side; across a counter, also the counter next to it, entered towards it (D7).
