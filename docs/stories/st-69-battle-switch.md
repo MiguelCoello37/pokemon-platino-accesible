@@ -33,7 +33,12 @@ the switch can't be made the game writes why and returns to that menu
    the question, without cutting it: "Staravia, nivel 20, hembra, 13 de 56 PS, 1 de
    6" ("Staravia, level 20, female, 13 of 56 HP, 1 of 6"). The name, the gender
    and the HP are said as in [ST-52](st-52-party-screen.md). It is heard once
-   while nothing moves.
+   while nothing moves. [DOUBT: the question "Elige un Pokémon." isn't on the top
+   screen but in the box at the bottom of the touch screen, and the game prints it
+   at once, with no text printer, so today nothing says it (traced 2026-12-19,
+   slot 3, the screen's picture). Does this story say it when the screen appears,
+   as ST-22 does with the actions menu's question? The out of scope line on "Elige
+   un Pokémon." in other places doesn't settle it.]
 2. A status condition is heard after the HP, and a Pokémon that is fighting
    now says so after that: "Staravia, nivel 20, hembra, 13 de 56 PS, envenenado,
    en combate, 1 de 6" ("..., poisoned, in battle, ..."). A fainted one is
@@ -46,7 +51,15 @@ the switch can't be made the game writes why and returns to that menu
 5. T says the selected entry again, interrupting what was being spoken.
 6. When the player chooses a Pokémon, the player hears the switch menu's
    question and then its selected button, with the game's own word and no
-   position, interrupting what was being spoken.
+   position, interrupting what was being spoken. [DOUBT: the switch menu has no
+   question. The game draws the chosen Pokémon's name and gender at the top, its
+   picture, a big button "CAMBIAR", the small ones "DATOS" and "MOVIMIENTOS" and
+   the arrow to go back, and the box with "Elige un Pokémon." goes away (traced
+   2026-12-19, slot 3, a fainted Shinx). What is heard when it opens instead:
+   the Pokémon's name and gender, then the button? The cursor starts on
+   "CAMBIAR". For an egg the game prints no word on "DATOS" and "MOVIMIENTOS".
+   Criteria 7 to 9, the scenarios, the Background's invented "¿Qué hacemos?" and
+   the glossary's "switch menu" follow from this.]
 7. When the selection moves in the switch menu, the player hears only the new
    button, interrupting what was being spoken. A press that doesn't move the
    selection says nothing and doesn't interrupt. T says the selected button
