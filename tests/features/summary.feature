@@ -173,6 +173,13 @@ Feature: Pokémon data
 
   # ST-57: AC 5
   @pending
+  Scenario: Marking a move says it is being moved
+    Given the data show the move "Placaje" selected
+    When the player marks it
+    Then the last thing the player hears is "Moviendo Placaje"
+
+  # ST-57: AC 5
+  @pending
   Scenario: Two moves that change places are heard in their new order
     Given the data show the move "Placaje" selected
     When the player marks it and changes its place with "Refugio"
