@@ -1,6 +1,7 @@
 ---
 id: ST-71
 state: ready
+holder: tech-lead
 scenarios: tests/features/hearthome-gym.feature
 ---
 # ST-71 — Find the blue tile of the Hearthome Gym and go through the door with its mark
