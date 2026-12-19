@@ -112,6 +112,10 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   información y las notas del entrenador: naturaleza, cuándo y dónde lo
   conociste (o cuándo y dónde nació, si salió de un huevo), característica
   y sabor favorito.
+- La página de movimientos de los datos de un Pokémon: cada movimiento con
+  su tipo y sus PP; con A en uno oyes qué hace (clase, potencia, precisión,
+  PP y descripción), las flechas los recorren, otra A lo marca para cambiarlo
+  de sitio, y lo siguiente que oyes es el orden nuevo.
 - Los combates: lo que pasa, el menú de Luchar, Mochila, Pokémon y Huir,
   los movimientos con su tipo y sus PP, las Poké Balls de cada equipo y la
   pantalla para olvidar un movimiento.
@@ -130,7 +134,7 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   que vea o usa una partida ya empezada.
 - Comprar varias unidades en una tienda y vender.
 - El resto de páginas de los datos de un Pokémon (dónde se conoció,
-  estadísticas, movimientos, cintas…).
+  estadísticas, cintas…).
 - Carteles, buzones, bayas y muebles con J y L.
 - El camino de G todavía no salta bordillos ni corta árboles, y en los
   puentes puede confundir lo que está encima con lo que está debajo.

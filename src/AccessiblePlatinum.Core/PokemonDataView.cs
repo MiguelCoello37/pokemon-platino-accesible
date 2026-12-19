@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 
 namespace AccessiblePlatinum.Core;
@@ -6,7 +7,8 @@ namespace AccessiblePlatinum.Core;
 internal sealed class PokemonDataView
 {
     public PokemonDataView(
-        PokemonDataPage page, int shown, bool closing, bool nationalPokedex, PokemonDataFields pokemon, PokemonBlocks? blocks, PlayerTrainer? player)
+        PokemonDataPage page, int shown, bool closing, bool nationalPokedex, PokemonDataFields pokemon, PokemonBlocks? blocks, PlayerTrainer? player,
+        MoveSelection? selection = null)
     {
         Page = page;
         Shown = shown;
@@ -15,6 +17,7 @@ internal sealed class PokemonDataView
         Pokemon = pokemon;
         Blocks = blocks;
         Player = player;
+        Selection = selection;
     }
 
     public PokemonDataPage Page { get; }
@@ -35,7 +38,11 @@ internal sealed class PokemonDataView
     /// <summary>The player, to tell which Pokémon they got themselves; read with the blocks, so null in the same cases.</summary>
     public PlayerTrainer? Player { get; }
 
-    public bool SameSubject(PokemonDataView other) => Page == other.Page && Shown == other.Shown;
+    /// <summary>The move selected or marked on the moves page; null when none is and on every other page.</summary>
+    public MoveSelection? Selection { get; }
+
+    public bool SameSubject(PokemonDataView other) =>
+        Page == other.Page && Shown == other.Shown && (Selection is null ? other.Selection is null : Selection.SameAs(other.Selection));
 
     /// <summary>Whether both read the same of the game: the same page of the same Pokémon, with the same fields.</summary>
     public bool SameReading(PokemonDataView other) =>
@@ -126,6 +133,9 @@ internal sealed class PokemonDataFields
     public int FavouriteFlavour { get; init; }
 
     public bool IsEgg { get; init; }
+
+    /// <summary>The moves it knows, empty places left out.</summary>
+    public IReadOnlyList<KnownMove> Moves { get; init; } = new KnownMove[0];
 
     public bool SameReading(PokemonDataFields other) =>
         _read.SequenceEqual(other._read)

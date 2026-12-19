@@ -125,3 +125,20 @@ in that save: their data are built by the tests from the decompilation's layout.
   `string_template.c`). The banks are the lines of `generated/text_banks.txt` minus one.
 - **Another game's place** (status 15): the special place `2000 + n` with n 3 for FireRed and LeafGreen, 4 for HeartGold
   and SoulSilver, 5 for Sapphire, Ruby and Emerald, 8 for the GameCube and 7 for the rest.
+
+## The moves page: selection and marking (ST-57)
+
+Traced on 2026-12-19 in the Spanish Platinum, from a copy of slot 2 on the moves page (four moves with PP, none
+empty), one frame at a time, pressing A, down, A, down, A, down, down, A, A and B.
+
+- **The cursor** is the byte at +0x6A5, right after the page: the low nibble is `cursor` (0 to 3 a move, 4 the
+  "cancel" entry) and the high nibble `cursorTmp`, the move marked (1 when the move at place 1 was marked).
+  Pressing A on a move sets the high nibble to the cursor's place; it stays on after the exchange.
+- **Steps**: A on the page goes 2 to 3, and to **7** (a move selected) twelve frames later; A there goes to **8**
+  (marking) on the next frame. The exchange (A on another move) swaps the moves, PP and maximum PP in the fields
+  while the step is still 8, and the step is 7 two frames later. A on the entry 4 and B go 7 to 4 and back to 2
+  about ten frames later.
+- **The cursor outside the selection is stale**: in step 2 the byte keeps the last value (the entry 4 after leaving
+  from it) and in step 3 it is reset to 0 with the high nibble from before. It is only worth reading in steps 7 and 8.
+- **The words**: "CANCEL" is entry 146 of bank 455, which in the Spanish ROM reads "SALIR" (the order is the
+  decompiled JSON's, as the page titles'). "SWITCH" is 152, "POWER" 147, "ACCURACY" 148, "CATEGORY" 149.

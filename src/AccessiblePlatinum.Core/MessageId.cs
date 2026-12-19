@@ -187,6 +187,12 @@ public enum MessageId
     /// <summary>Arguments: a move's PP left and maximum.</summary>
     MovePp,
 
+    /// <summary>Arguments: a move's type name.</summary>
+    MoveType,
+
+    /// <summary>Arguments: the name of the move marked to change its place.</summary>
+    MovingMove,
+
     /// <summary>Arguments: a move's power.</summary>
     MovePower,
 

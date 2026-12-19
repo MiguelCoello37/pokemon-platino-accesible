@@ -12,14 +12,6 @@ internal sealed class ForgetMoveWords
         _words = words;
     }
 
-    public string? ClassName(MoveClass moveClass) => moveClass switch
-    {
-        MoveClass.Physical => _words.Text(_texts.Bank, _texts.Physical),
-        MoveClass.Special => _words.Text(_texts.Bank, _texts.Special),
-        MoveClass.Status => _words.Text(_texts.Bank, _texts.Status),
-        _ => null,
-    };
-
     public string? Confirm(bool newMove) => _words.Text(_texts.Bank, newMove ? _texts.ConfirmNew : _texts.Confirm);
 
     public string? HmWarning() => _words.Text(_texts.Bank, _texts.HmWarning);

@@ -115,6 +115,10 @@ now").
   its menu, changing the order, its information page and the trainer's
   notes: nature, when and where you met it (or where it hatched, if it came
   from an egg), characteristic and favourite flavour.
+- The moves page of a Pokémon's data: each move with its type and PP; A on
+  one says what it does (class, power, accuracy, PP and description), the
+  arrows go through them, A again marks it to change its place, and what
+  you hear next is the new order.
 - Battles: what happens, the Fight, Bag, Pokémon and Run menu, the moves
   with their type and PP, each side's Poké Balls, and the screen to forget
   a move.
@@ -131,7 +135,7 @@ now").
   touching the screen. To begin, ask a sighted person for help or use a
   game already started.
 - Buying several units in a shop, and selling.
-- The other pages of a Pokémon's data (where it was met, stats, moves,
+- The other pages of a Pokémon's data (where it was met, stats,
   ribbons…).
 - Signs, mailboxes, berries and furniture with J and L.
 - G's way doesn't jump down ledges or cut trees yet, and on bridges it can

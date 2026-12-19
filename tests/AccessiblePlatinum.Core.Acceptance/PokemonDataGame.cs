@@ -9,7 +9,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// its arguments and its application, which points back to them, and the words it takes from the cartridge.
 /// Plain numbers, as in every fake (docs/implementation/pokemon-data-screen.md).
 /// </summary>
-public sealed class PokemonDataGame
+public sealed partial class PokemonDataGame
 {
     public const string InformationTitle = "Info";
 
@@ -142,6 +142,7 @@ public sealed class PokemonDataGame
         _frames.ReleaseButtons();
         _shown = slot;
         _page = 0;
+        ResetSelection();
         Frame(FadingIn);
         Frame(Choosing);
     }
@@ -202,6 +203,7 @@ public sealed class PokemonDataGame
         _rom.AddText(TextsFile, DataBank, 157, "Movimientos de concurso");
         _rom.AddText(TextsFile, DataBank, 162, "Cerrar");
         _rom.AddText(TextsFile, DataBank, 179, "Cintas");
+        WriteMoveWords();
         for (var nature = 0; nature < 25; nature++)
         {
             _rom.AddText(TextsFile, DataBank, NatureFirstEntry + nature, $"Naturaleza {nature}.");
@@ -366,6 +368,7 @@ public sealed class PokemonDataGame
         _memory.WriteUInt32(_applicationAddress + 0x2A0,
             (uint)member.Status | (datum.IsEgg ? 1u << 28 : 0) | (datum.Shiny ? 1u << 29 : 0) | (datum.Pokerus << 30));
         _memory.Write(_applicationAddress + 0x6A4, _page);
+        WriteMoves(datum);
         Tamper?.Invoke(_memory, _argumentsAddress, _applicationAddress);
     }
 
@@ -460,6 +463,9 @@ public sealed class PokemonDataGame
         /// <summary>The screen's favourite flavour: 0 to 4, 5 for none.</summary>
         public int Flavour { get; set; } = SweetFlavour;
 
+        /// <summary>The moves it knows, by place: the screen shows up to four.</summary>
+        public List<KnownMove> Moves { get; set; } = new();
+
         public bool IsEgg { get; set; }
 
         public bool Fateful { get; set; }
@@ -508,7 +514,7 @@ public sealed class PokemonDataGame
 
         // 9063: the nature jolly and the characteristic that starts from the Speed.
         internal static Datum Of(string name) => name == "Turtwig"
-            ? new Datum { Species = 387, SpeciesName = name, TypeOne = 12, TypeTwo = 12, HeldItem = 155, Experience = 135, LevelExperience = 135, NextLevelExperience = 179, Personality = 9063, Ivs = new[] { 10, 10, 10, 20, 10, 10 } }
-            : new Datum { Species = 396, SpeciesName = name, TypeOne = 0, TypeTwo = 2, Experience = 30, LevelExperience = 27, NextLevelExperience = 64, Personality = 40 };
+            ? new Datum { Species = 387, SpeciesName = name, TypeOne = 12, TypeTwo = 12, HeldItem = 155, Experience = 135, LevelExperience = 135, NextLevelExperience = 179, Personality = 9063, Ivs = new[] { 10, 10, 10, 20, 10, 10 }, Moves = { new(Tackle, 30, 35), new(Harden, 40, 40) } }
+            : new Datum { Species = 396, SpeciesName = name, TypeOne = 0, TypeTwo = 2, Experience = 30, LevelExperience = 27, NextLevelExperience = 64, Personality = 40, Moves = { new(Tackle, 35, 35) } };
     }
 }

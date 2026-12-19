@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace AccessiblePlatinum.Core;
 
@@ -34,7 +35,14 @@ internal static class PokemonDataScreen
     private const uint FieldsOffset = 0x250;
     private const int FieldsLength = 0x54;
     private const uint PageOffset = 0x6A4;
+    private const uint CursorOffset = 0x6A5;
     private const byte LeavingPage = 7;
+
+    // The moves page's steps with a move selected and with a move marked.
+    private const uint MoveSelectedState = 7;
+    private const uint MoveMarkedState = 8;
+    private const int CursorMask = 0x0F;
+    private const int MarkedShift = 4;
 
     // Within the fields, from 0x250.
     private const int SpeciesNameOffset = 0x00;
@@ -53,6 +61,12 @@ internal static class PokemonDataScreen
     private const int StatusOffset = 0x50;
     private const int NatureOffset = 0x33;
     private const int FavouriteFlavourOffset = 0x4B;
+
+    // The four moves, their PP and their maximum PP.
+    private const int MovesOffset = 0x34;
+    private const int PpOffset = 0x3C;
+    private const int MaximumPpOffset = 0x40;
+    private const int MovePlaces = 4;
 
     private const int LevelMask = 0x7F;
     private const int HiddenGenderBit = 0x80;
@@ -92,7 +106,24 @@ internal static class PokemonDataScreen
             LittleEndian.UInt32(arguments, PokedexModeOffset) != 0,
             ReadPokemon(memory, fields),
             page == (byte)PokemonDataPage.TrainerNotes ? ReadBlocks(memory, arguments) : null,
-            page == (byte)PokemonDataPage.TrainerNotes ? ReadPlayer(memory, arguments) : null);
+            page == (byte)PokemonDataPage.TrainerNotes ? ReadPlayer(memory, arguments) : null,
+            page == (byte)PokemonDataPage.Moves ? ReadSelection(memory, screen) : null);
+    }
+
+    // Outside the two steps the byte keeps the last cursor, so there is no selection to read.
+    private static MoveSelection? ReadSelection(IMemory memory, OverworldApplication screen)
+    {
+        if (screen.State is not (MoveSelectedState or MoveMarkedState)
+            || !memory.TryReadByte(screen.Data + CursorOffset, out var cursors)
+            || (cursors & CursorMask) > MoveSelection.LeaveEntry)
+        {
+            return null;
+        }
+
+        return new MoveSelection(
+            screen.State == MoveMarkedState ? MoveSelectionMode.Marking : MoveSelectionMode.Selected,
+            cursors & CursorMask,
+            cursors >> MarkedShift);
     }
 
     // The player is in the arguments (`PokemonSummary`'s OTName, OTID and OTGender): their name is a string of characters,
@@ -149,7 +180,23 @@ internal static class PokemonDataScreen
             Nature = fields[NatureOffset],
             FavouriteFlavour = fields[FavouriteFlavourOffset],
             IsEgg = (status & EggBit) != 0,
+            Moves = ReadMoves(fields),
         };
+    }
+
+    private static IReadOnlyList<KnownMove> ReadMoves(byte[] fields)
+    {
+        var moves = new List<KnownMove>();
+        for (var place = 0; place < MovePlaces; place++)
+        {
+            var number = LittleEndian.UInt16(fields, MovesOffset + (2 * place));
+            if (number != 0)
+            {
+                moves.Add(new KnownMove(place, number, fields[PpOffset + place], fields[MaximumPpOffset + place]));
+            }
+        }
+
+        return moves;
     }
 
     private static ushort[]? ReadName(IMemory memory, byte[] fields, int offset)

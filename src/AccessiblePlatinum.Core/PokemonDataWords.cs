@@ -49,6 +49,8 @@ internal sealed class PokemonDataWords
     public string? CharacteristicSentence(int stat, int remainder) =>
         _words.Text(_texts.Bank, _texts.CharacteristicFirstEntry + (stat * Characteristic.SentencesPerStat) + remainder);
 
+    public string? MoveCancel() => _words.Text(_texts.Bank, _texts.MoveCancelEntry);
+
     public string? NoItem() => _words.Text(_texts.Bank, _texts.NoItemEntry);
 
     public string? UnknownNumber() => _words.Text(_texts.Bank, _texts.UnknownNumberEntry);

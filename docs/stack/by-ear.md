@@ -215,3 +215,14 @@ Since ST-55 the page of the trainer's notes says, after its title and the data b
 3. Down: the same page of the next Pokémon, with its own sentences. An egg says the title alone, and a Pokémon of a special egg has no flavour sentence.
 
 The end-to-end suite has no scenario for it: it presses no keys.
+
+## Pokémon data: the moves
+
+Since ST-57 the moves page says, after its title and the data beside it, each move with its type and PP; with A on the page a move is selected and said with what it does. From the launcher, with NVDA, and the save state in slot 2 (F2), which is on that page (it may have changed: check what the slot holds first):
+
+1. The page: its title, the data beside it and then each move, "Placaje, tipo normal, 30 de 35 PP", with no empty places. J, K and L go through the data with the others.
+2. A: the first move is heard with its type, class, power, accuracy, PP and description; a dash in power or accuracy is "sin potencia" or "sin precisión". J, K and L go through those data; T says them all.
+3. Up and down: each move said the same way, and, going round, the screen's own word for the entry that leaves ("Salir" in the Spanish ROM).
+4. A on a move: "Moviendo" and its name. Up and down say each move passed over as in the list; A on another swaps them and says the move in its new place. B comes back to the selected move, and B again says the whole page, in its new order.
+
+The end-to-end suite has no scenario for it: it presses no keys.

@@ -36,14 +36,15 @@ internal sealed class GameSpeech
         var words = new RomWords(rom, version.Rom.TextsFile);
         var moveWords = new MoveWords(rom, version.Rom, words);
         _movesMenu = new MovesMenuSpeech(memory, addresses, moveWords, speech, language);
+        var moveSentence = new MoveSentence(moveWords, language);
         var forgetMoveWords = new ForgetMoveWords(version.Rom.ForgetMoveTexts, words);
-        _forgetMove = new ForgetMoveSpeech(memory, addresses, new ForgetMoveSentence(moveWords, forgetMoveWords, language),
+        _forgetMove = new ForgetMoveSpeech(memory, addresses, new ForgetMoveSentence(moveSentence, language),
             forgetMoveWords, moveWords, speech, language);
         _actionsMenu = new ActionsMenuSpeech(memory, addresses, new ActionWords(words, version.Rom.BattleTexts), speech, language);
         var itemWords = new ItemWords(words, version.Rom.ItemTexts);
         var pokemonDataWords = new PokemonDataWords(rom, words, version.Rom.PokemonDataTexts, itemWords, version.Rom.TypeNamesBank);
         var metWords = new MetWords(rom, version.Rom.TextsFile, version.Rom.PokemonDataTexts.Bank, words, version.Rom.PokemonDataTexts.Met);
-        _pokemonData = new PokemonDataSpeech(memory, addresses, new PokemonDataSentence(pokemonDataWords, metWords, language), speech, language);
+        _pokemonData = new PokemonDataSpeech(memory, addresses, new PokemonDataSentence(pokemonDataWords, metWords, new MovesPageSentence(moveSentence, pokemonDataWords, language), language), speech, language);
         _bag = new BagSpeech(memory, addresses, itemWords, speech, language);
         _shop = new ShopSpeech(memory, addresses, new ShopSentence(new ItemPrices(rom, version.Rom.ItemDataFile), language), itemWords, speech, language);
         _clerkMenu = new ListSpeech(() => ShopScreen.Find(memory, addresses)?.ClerkMenu, speech, language);

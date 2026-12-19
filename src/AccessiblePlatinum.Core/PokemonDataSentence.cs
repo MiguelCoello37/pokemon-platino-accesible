@@ -20,12 +20,14 @@ internal sealed class PokemonDataSentence
 
     private readonly PokemonDataWords _words;
     private readonly MetWords _met;
+    private readonly MovesPageSentence _moves;
     private readonly string _language;
 
-    public PokemonDataSentence(PokemonDataWords words, MetWords met, string language)
+    public PokemonDataSentence(PokemonDataWords words, MetWords met, MovesPageSentence moves, string language)
     {
         _words = words;
         _met = met;
+        _moves = moves;
         _language = language;
     }
 
@@ -42,6 +44,11 @@ internal sealed class PokemonDataSentence
             return Beside(view.Pokemon) is { } beside && Information(view) is { } own
                 ? Say(MessageId.DataPage, title, Join(beside), Join(own))
                 : Unreadable;
+        }
+
+        if (view.Page == PokemonDataPage.Moves)
+        {
+            return _moves.Whole(view, title, BesideUnlessSelected(view)) ?? Unreadable;
         }
 
         // An egg's notes are another story's (ST-66): until then, the title alone.
@@ -63,6 +70,11 @@ internal sealed class PokemonDataSentence
             return Beside(view.Pokemon) is { } beside && Information(view) is { } own ? beside.Concat(own).ToList() : null;
         }
 
+        if (view.Page == PokemonDataPage.Moves)
+        {
+            return _moves.Data(view, BesideUnlessSelected(view));
+        }
+
         if (view.Page != PokemonDataPage.TrainerNotes || view.Pokemon.IsEgg)
         {
             return new string[0];
@@ -70,6 +82,9 @@ internal sealed class PokemonDataSentence
 
         return Beside(view.Pokemon) is { } around && Notes(view) is { } notes ? around.Concat(notes).ToList() : null;
     }
+
+    // A selected move is said alone, so what is beside the page doesn't have to be readable.
+    private List<string>? BesideUnlessSelected(PokemonDataView view) => view.Selection is null ? Beside(view.Pokemon) : null;
 
     private string Unreadable => Say(MessageId.MemoryUnreadable);
 

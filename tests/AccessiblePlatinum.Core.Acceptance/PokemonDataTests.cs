@@ -8,7 +8,7 @@ public sealed class PokemonDataTests
 {
     private const string Unreadable = "No puedo leer la memoria del juego";
     private const byte NotesPage = 1;
-    private const byte MovesPage = 3;
+    private const byte ContestMovesPage = 5;
     private const byte LeavingPage = 7;
 
     private ToolSession _tool = null!;
@@ -118,7 +118,7 @@ public sealed class PokemonDataTests
     public void APageWithoutDataHasNothingToGoThrough()
     {
         _data.Open(0);
-        _data.ChangePage(Pad.Right, MovesPage);
+        _data.ChangePage(Pad.Right, ContestMovesPage);
         var heard = _speech.Said.Count;
 
         _tool.Press(Shortcut.NextPlace, held: false);
@@ -129,7 +129,7 @@ public sealed class PokemonDataTests
 
         _tool.Press(Shortcut.RepeatPage, held: false);
 
-        Assert.That(Last, Is.EqualTo("Movimientos"));
+        Assert.That(Last, Is.EqualTo("Movimientos de concurso"));
     }
 
     [Test]

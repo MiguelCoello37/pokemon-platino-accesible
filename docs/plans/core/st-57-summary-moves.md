@@ -128,13 +128,13 @@ NUnit (through what the player hears, as ST-55's):
 
 ## 6. Steps
 
-- [ ] 1 — Trace in the user's slot 2 (hidden BizHawk, check first what the slot holds): the byte at 0x6A5, the steps 7 and
+- [x] 1 — Trace in the user's slot 2 (hidden BizHawk, check first what the slot holds): the byte at 0x6A5, the steps 7 and
   8, the moves and PP at 0x284, 0x28C and 0x290 and the "Cancelar" entry of bank 455; write them in
   `docs/implementation/pokemon-data-screen.md`.
-- [ ] 2 — Extract `MoveSentence` from `ForgetMoveSentence`, and `ClassName` to `MoveWords`; ST-62's scenarios stay green.
-- [ ] 3 — The fake game, the steps and the scenarios, red.
-- [ ] 4 — The screen: moves and `MoveSelection` in the fields and the view; `SameSubject` and `SameReading`.
-- [ ] 5 — The words (`MoveCancelEntry`, `MovingMove`), `MovesPageSentence`, the branches of `PokemonDataSentence`; scenarios
+- [x] 2 — Extract `MoveSentence` from `ForgetMoveSentence`, and `ClassName` to `MoveWords`; ST-62's scenarios stay green.
+- [x] 3 — The fake game, the steps and the scenarios, red.
+- [x] 4 — The screen: moves and `MoveSelection` in the fields and the view; `SameSubject` and `SameReading`.
+- [x] 5 — The words (`MoveCancelEntry`, `MovingMove`), `MovesPageSentence`, the branches of `PokemonDataSentence`; scenarios
   green and the NUnit cases of §5.
 - [ ] 6 — The player's guide in both languages (the moves page, selecting, marking), the stack docs' checks and the glossary if
   "marked" is new; on Windows build the launcher and run the end-to-end suite, copy the new files to the user's install, and
@@ -161,6 +161,22 @@ They fit the 2 days: the words and the sentences exist from ST-62; the one unkno
   them there.
 
 ## 9. Implementation
+
+- **Step 1, traced on 2026-12-19** from slot 2 (the moves page, four moves): the cursor byte is 0x6A5 as planned, the
+  low nibble the cursor and the high one `cursorTmp`; the steps are 7 and 8 as planned. Two facts the plan didn't have:
+  in steps 2, 3 and 4 the byte keeps a stale cursor (so it is read only in 7 and 8, D5), and the game swaps the two moves
+  while the step is still 8, two frames before it is 7 (no spurious sentence: the selection hasn't changed, so the
+  speech stays silent). The entry's label is entry **146** of bank 455 and the order of the bank is the JSON's, not
+  different from it as the plan said; in the Spanish ROM it reads "SALIR", so the player hears "Salir", not "Cancelar"
+  (D2: the screen's own word; "Cancelar" in the story and the fakes is only the fake's).
+- **The option and the type** say "tipo normal" on this page and plain "normal" on ST-62's, so `MoveSentence` gives the
+  parts (`OptionParts`, `SheetData`) and `MovesPageSentence` words them with `MessageId.MoveType`; `MoveSentence.Option`
+  is still ST-62's. The class names moved to `MoveWords` reading the same entries (D7).
+- **`MoveSelection`** and **`KnownMove`** are in their own file, and `PokemonDataView.SameSubject` includes the selection.
+- **Tests**: `APageWithoutDataHasNothingToGoThrough` now uses the contest page, since the moves page has data now; the
+  power and accuracy dashes of §5 are the scenarios' own (power 0 and accuracy 0 of "Refugio") and ST-62's, through the
+  shared `MoveSentence`. The new steps and fake are in their own files (`PokemonDataMovesSteps.cs`,
+  `PokemonDataMovesGame.cs`, a partial of `PokemonDataGame`) to keep ST-56's merge small.
 
 ## 10. Review
 

@@ -5,7 +5,7 @@ public sealed class PokemonDataTexts
 {
     public PokemonDataTexts(int bank, int informationTitle, int notesTitle, int statsTitle, int conditionTitle, int movesTitle,
         int contestMovesTitle, int ribbonsTitle, int leaveEntry, int noItemEntry, int unknownNumberEntry, int sinnohNumbersFile,
-        int natureFirstEntry, int flavourFirstEntry, int noFlavourEntry, int characteristicFirstEntry, MetTexts met)
+        int natureFirstEntry, int flavourFirstEntry, int noFlavourEntry, int characteristicFirstEntry, int moveCancelEntry, MetTexts met)
     {
         Met = met;
         Bank = bank;
@@ -24,6 +24,7 @@ public sealed class PokemonDataTexts
         FlavourFirstEntry = flavourFirstEntry;
         NoFlavourEntry = noFlavourEntry;
         CharacteristicFirstEntry = characteristicFirstEntry;
+        MoveCancelEntry = moveCancelEntry;
     }
 
     /// <summary>The words of when and where a Pokémon was met.</summary>
@@ -69,4 +70,7 @@ public sealed class PokemonDataTexts
 
     /// <summary>The characteristic of stat 0 with remainder 0; five per stat follow it, stat after stat.</summary>
     public int CharacteristicFirstEntry { get; }
+
+    /// <summary>The label the moves page shows for the entry that leaves the selection.</summary>
+    public int MoveCancelEntry { get; }
 }

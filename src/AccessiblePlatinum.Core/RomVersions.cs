@@ -52,6 +52,8 @@ public static class RomVersions
                     // The notes' sentences, in the data screen's bank: nature 24 + n, flavour 0x41 + f (0x46 for none) and
                     // characteristic 0x47 + 5 × stat + remainder (unk_02092494.c; docs/implementation/pokemon-data-screen.md).
                     natureFirstEntry: 24, flavourFirstEntry: 0x41, noFlavourEntry: 0x46, characteristicFirstEntry: 0x47,
+                    // The moves page's label of the entry that leaves the selection (docs/implementation/pokemon-data-screen.md).
+                    moveCancelEntry: 146,
                     // When and where it was met: the sixteen sentences are entries 49 to 64 of the data screen's bank, and the months
                     // and places are in the banks of generated/text_banks.txt minus one (docs/implementation/pokemon-data-screen.md).
                     met: new MetTexts(monthNamesBank: 414, locationNamesBank: 433, eventNamesBank: 434, specialNamesBank: 435,

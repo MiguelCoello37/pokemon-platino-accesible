@@ -40,6 +40,14 @@ internal sealed class MoveWords
 
     public string? Description(int move) => _words.Text(_table.MoveDescriptionsBank, move);
 
+    public string? ClassName(MoveClass moveClass) => moveClass switch
+    {
+        MoveClass.Physical => _words.Text(_table.ForgetMoveTexts.Bank, _table.ForgetMoveTexts.Physical),
+        MoveClass.Special => _words.Text(_table.ForgetMoveTexts.Bank, _table.ForgetMoveTexts.Special),
+        MoveClass.Status => _words.Text(_table.ForgetMoveTexts.Bank, _table.ForgetMoveTexts.Status),
+        _ => null,
+    };
+
     public string? GoBack() => _words.Text(_table.BattleTexts.Bank, _table.BattleTexts.MovesGoBack);
 
     private byte[]? Fields(int move)
