@@ -114,7 +114,9 @@ now").
 - The menu S opens, the Bag and its pockets, and the team: each Pokémon,
   its menu, changing the order, its information page and the trainer's
   notes: nature, when and where you met it (or where it hatched, if it came
-  from an egg), characteristic and favourite flavour.
+  from an egg), characteristic and favourite flavour, and the stats page:
+  HP, Attack, Defense, Special Attack, Special Defense, Speed and the ability
+  with its description.
 - The moves page of a Pokémon's data: each move with its type and PP; A on
   one says what it does (class, power, accuracy, PP and description), the
   arrows go through them, A again marks it to change its place, and what
@@ -135,7 +137,7 @@ now").
   touching the screen. To begin, ask a sighted person for help or use a
   game already started.
 - Buying several units in a shop, and selling.
-- The other pages of a Pokémon's data (where it was met, stats,
+- The other pages of a Pokémon's data (condition, contest moves,
   ribbons…).
 - Signs, mailboxes, berries and furniture with J and L.
 - G's way doesn't jump down ledges or cut trees yet, and on bridges it can

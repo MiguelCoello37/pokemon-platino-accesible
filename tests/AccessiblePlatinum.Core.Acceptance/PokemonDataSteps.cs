@@ -9,6 +9,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 public sealed class PokemonDataSteps
 {
     private const byte NotesPage = 1;
+    private const byte StatsPage = 2;
 
     private static readonly string[] Months =
         { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
@@ -67,6 +68,20 @@ public sealed class PokemonDataSteps
     {
         _data.Open(0);
         _data.ChangePage(Pad.Right, NotesPage);
+    }
+
+    [When("the player presses right until the data show the stats")]
+    public void WhenThePlayerGoesToTheStats()
+    {
+        _data.ChangePage(Pad.Right, NotesPage);
+        _data.ChangePage(Pad.Right, StatsPage);
+    }
+
+    [Given("the data show the stats of the first Pokémon")]
+    public void GivenTheDataShowTheStatsOfTheFirst()
+    {
+        _data.Open(0);
+        WhenThePlayerGoesToTheStats();
     }
 
     [When("the player presses down and the data show the second Pokémon")]

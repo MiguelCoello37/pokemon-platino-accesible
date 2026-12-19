@@ -33,6 +33,13 @@ public sealed partial class PokemonDataGame
     private const int SinnohNumbersFile = 387;
     private const int SpeciesCount = 500;
 
+    // The words of the stats page: its seven labels from entry 110 (the stats in the screen's order, then the ability's) and
+    // the abilities' names and descriptions, by the ability's number (docs/implementation/pokemon-data-screen.md).
+    private const int SkillLabelFirstEntry = 110;
+    private const int AbilityNamesBank = 610;
+    private const int AbilityDescriptionsBank = 612;
+    public const int Overgrow = 65;
+
     // The game's bank has these sentences (docs/implementation/pokemon-data-screen.md): nature 24 + n, flavour
     // 0x41 + f, none 0x46, characteristic 0x47 + 5 × stat + remainder.
     private const int NatureFirstEntry = 24;
@@ -188,6 +195,14 @@ public sealed partial class PokemonDataGame
     public void SetMetSentence(int origin, IReadOnlyList<ushort> characters) =>
         _rom.AddCharacters(TextsFile, DataBank, MetFirstEntry + origin, characters);
 
+    /// <summary>Gives an ability its words, as the cartridge has them (the description's lines are broken by the game's line break), once the data are open, which wrote the rest.</summary>
+    public void SetAbilityWords(int ability, string name, params string[] descriptionLines)
+    {
+        _rom.AddText(TextsFile, AbilityNamesBank, ability, name);
+        _rom.AddCharacters(TextsFile, AbilityDescriptionsBank, ability,
+            Template(descriptionLines.SelectMany((line, at) => at == 0 ? new object[] { line } : new object[] { Break, line }).ToArray()));
+    }
+
     /// <summary>A frame with the screen as it is, for a test of what the scenarios don't show.</summary>
     public void Stay() => Frame(Choosing);
 
@@ -198,6 +213,13 @@ public sealed partial class PokemonDataGame
         _rom.AddText(TextsFile, DataBank, 22, "???");
         _rom.AddText(TextsFile, DataBank, 23, "Notas del entrenador");
         _rom.AddText(TextsFile, DataBank, 109, "Habilidades");
+        var labels = new[] { "PS", "Ataque", "Defensa", "At. Esp.", "Def. Esp.", "Velocidad", "Habilidad" };
+        for (var label = 0; label < labels.Length; label++)
+        {
+            _rom.AddText(TextsFile, DataBank, SkillLabelFirstEntry + label, labels[label]);
+        }
+
+        SetAbilityWords(Overgrow, "Espesura", "Potencia la hierba.");
         _rom.AddText(TextsFile, DataBank, 126, "Estado");
         _rom.AddText(TextsFile, DataBank, 128, "Movimientos");
         _rom.AddText(TextsFile, DataBank, 157, "Movimientos de concurso");
@@ -362,6 +384,7 @@ public sealed partial class PokemonDataGame
         _memory.WriteUInt32(_applicationAddress + 0x268, level.Experience);
         _memory.WriteUInt32(_applicationAddress + 0x26C, level.LevelExperience);
         _memory.WriteUInt32(_applicationAddress + 0x270, level.NextLevelExperience);
+        WriteStats(member, datum);
         _memory.Write(_applicationAddress + 0x283, (byte)(datum.ShownNature ?? (int)(datum.Personality % 25)));
         _memory.Write(_applicationAddress + 0x29B, (byte)datum.Flavour);
         _memory.Write(_applicationAddress + 0x29C, datum.Markings);
@@ -370,6 +393,18 @@ public sealed partial class PokemonDataGame
         _memory.Write(_applicationAddress + 0x6A4, _page);
         WriteMoves(datum);
         Tamper?.Invoke(_memory, _argumentsAddress, _applicationAddress);
+    }
+
+    // HP, maximum HP, Attack, Defense, Special Attack, Special Defense and Speed from 0x274, two bytes each, and the ability.
+    private void WriteStats(TeamGame.Member member, Datum datum)
+    {
+        var numbers = new[] { member.Hp, member.MaximumHp }.Concat(datum.Stats).ToArray();
+        for (var at = 0; at < numbers.Length; at++)
+        {
+            _memory.WriteUInt16(_applicationAddress + 0x274 + (uint)(2 * at), (ushort)numbers[at]);
+        }
+
+        _memory.Write(_applicationAddress + 0x282, (byte)datum.Ability);
     }
 
     // A name as the game keeps a trainer's: its characters and the terminator, nothing around them.
@@ -467,6 +502,11 @@ public sealed partial class PokemonDataGame
         public List<KnownMove> Moves { get; set; } = new();
 
         public bool IsEgg { get; set; }
+
+        /// <summary>Attack, Defense, Special Attack, Special Defense and Speed as the screen shows them; the HP is the team's.</summary>
+        public int[] Stats { get; set; } = { 12, 11, 9, 10, 8 };
+
+        public int Ability { get; set; } = Overgrow;
 
         public bool Fateful { get; set; }
 

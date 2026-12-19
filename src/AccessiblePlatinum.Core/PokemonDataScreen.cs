@@ -50,6 +50,14 @@ internal static class PokemonDataScreen
     private const int NextLevelExperienceOffset = 0x20;
     private const int MarkingsOffset = 0x4C;
     private const int StatusOffset = 0x50;
+    private const int HpOffset = 0x24;
+    private const int MaximumHpOffset = 0x26;
+    private const int AttackOffset = 0x28;
+    private const int DefenseOffset = 0x2A;
+    private const int SpecialAttackOffset = 0x2C;
+    private const int SpecialDefenseOffset = 0x2E;
+    private const int SpeedOffset = 0x30;
+    private const int AbilityOffset = 0x32;
     private const int NatureOffset = 0x33;
     private const int FavouriteFlavourOffset = 0x4B;
 
@@ -150,6 +158,14 @@ internal static class PokemonDataScreen
             FavouriteFlavour = fields[FavouriteFlavourOffset],
             IsEgg = (status & EggBit) != 0,
             Moves = MovesPageReader.ReadMoves(fields),
+            Hp = LittleEndian.UInt16(fields, HpOffset),
+            MaximumHp = LittleEndian.UInt16(fields, MaximumHpOffset),
+            Attack = LittleEndian.UInt16(fields, AttackOffset),
+            Defense = LittleEndian.UInt16(fields, DefenseOffset),
+            SpecialAttack = LittleEndian.UInt16(fields, SpecialAttackOffset),
+            SpecialDefense = LittleEndian.UInt16(fields, SpecialDefenseOffset),
+            Speed = LittleEndian.UInt16(fields, SpeedOffset),
+            Ability = fields[AbilityOffset],
         };
     }
 

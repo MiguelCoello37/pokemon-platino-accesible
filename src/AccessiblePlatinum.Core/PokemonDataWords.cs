@@ -7,6 +7,7 @@ internal sealed class PokemonDataWords
     private const int NumberSize = 2;
     private const int NatureCount = 25;
     private const int FlavourCount = 5;
+    private const int StatCount = 6;
 
     private readonly IRom _rom;
     private readonly RomWords _words;
@@ -50,6 +51,15 @@ internal sealed class PokemonDataWords
         _words.Text(_texts.Bank, _texts.CharacteristicFirstEntry + (stat * Characteristic.SentencesPerStat) + remainder);
 
     public string? MoveCancel() => _words.Text(_texts.Bank, _texts.MoveCancelEntry);
+
+    /// <summary>The label of a stat, 0 to 5: the HP, Attack, Defense, Special Attack, Special Defense and Speed; null when it cannot be read.</summary>
+    public string? StatLabel(int stat) => _words.Text(_texts.Bank, _texts.Skills.LabelFirstEntry + stat);
+
+    public string? AbilityLabel() => _words.Text(_texts.Bank, _texts.Skills.LabelFirstEntry + StatCount);
+
+    public string? AbilityName(int ability) => _words.Text(_texts.Skills.AbilityNamesBank, ability);
+
+    public string? AbilityDescription(int ability) => _words.Text(_texts.Skills.AbilityDescriptionsBank, ability);
 
     public string? NoItem() => _words.Text(_texts.Bank, _texts.NoItemEntry);
 

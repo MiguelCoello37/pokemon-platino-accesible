@@ -225,4 +225,12 @@ Since ST-57 the moves page says, after its title and the data beside it, each mo
 3. Up and down: each move said the same way, and, going round, the screen's own word for the entry that leaves ("Salir" in the Spanish ROM).
 4. A on a move: "Moviendo" and its name. Up and down say each move passed over as in the list; A on another swaps them and says the move in its new place. B comes back to the selected move, and B again says the whole page, in its new order.
 
+## Pokémon data: the stats
+
+Since ST-56 the stats page says, after its title and the data beside it, the HP with its maximum, Attack, Defense, Special Attack, Special Defense and Speed, each with the game's label, and the ability with its description. From the launcher, with NVDA, and the save state in slot 1 (F1), with the data of a Pokémon open (S, Pokémon, Pokémon's menu, Data), and the right arrow twice to the stats page:
+
+1. The page: its title, the data beside it and the seven data, "PS 17 de 23, Ataque 12, …" and "Habilidad: <name>. <description>". Compare the numbers and the ability with the screen. The game's labels are abbreviated ("At. Esp.", "Def. Esp.", "Veloc.", "Habilid."): say whether any sounds wrong.
+2. T: the whole page again. J: the ability with its description. K and L: one datum at a time, going round, the first of them the data beside the page.
+3. Down: the same page of the next Pokémon, with its own numbers. An egg says the title alone.
+
 The end-to-end suite has no scenario for it: it presses no keys.

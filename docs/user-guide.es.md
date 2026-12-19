@@ -111,7 +111,9 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   y el equipo: cada Pokémon, su menú, cambiar el orden y su página de
   información y las notas del entrenador: naturaleza, cuándo y dónde lo
   conociste (o cuándo y dónde nació, si salió de un huevo), característica
-  y sabor favorito.
+  y sabor favorito, y la página de estadísticas: PS, Ataque, Defensa,
+  Ataque Especial, Defensa Especial, Velocidad y la habilidad con su
+  descripción.
 - La página de movimientos de los datos de un Pokémon: cada movimiento con
   su tipo y sus PP; con A en uno oyes qué hace (clase, potencia, precisión,
   PP y descripción), las flechas los recorren, otra A lo marca para cambiarlo
@@ -133,8 +135,8 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   que se responde tocando la pantalla. Para empezar, pide ayuda a alguien
   que vea o usa una partida ya empezada.
 - Comprar varias unidades en una tienda y vender.
-- El resto de páginas de los datos de un Pokémon (dónde se conoció,
-  estadísticas, cintas…).
+- El resto de páginas de los datos de un Pokémon (condición,
+  movimientos de concurso, cintas…).
 - Carteles, buzones, bayas y muebles con J y L.
 - El camino de G todavía no salta bordillos ni corta árboles, y en los
   puentes puede confundir lo que está encima con lo que está debajo.

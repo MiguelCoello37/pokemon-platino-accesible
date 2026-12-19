@@ -103,14 +103,14 @@ the screen and how the abbreviated labels sound.
 
 ## 6. Steps
 
-- [ ] 1 — Write what was read of the ROM in the data screen note (labels, banks, the ability of the trace) and the
+- [x] 1 — Write what was read of the ROM in the data screen note (labels, banks, the ability of the trace) and the
   scenarios' steps; the two scenarios run with `ACCESSIBLE_PLATINUM_RUN_PENDING=1` and a filter for ST-56, red
   because the stats page has no data.
-- [ ] 2 — `PokemonDataFields`' stats and ability, read by `PokemonDataScreen` from named offsets; the fake game
+- [x] 2 — `PokemonDataFields`' stats and ability, read by `PokemonDataScreen` from named offsets; the fake game
   writes them; a test on the fields through what is heard.
-- [ ] 3 — `SkillsTexts` in the ROM table and the four lookups of `PokemonDataWords`, with the fake ROM's words.
-- [ ] 4 — The messages and the stats' list in `PokemonDataSentence`; the scenarios green; the NUnit cases of §5.
-- [ ] 5 — The user guide's two copies (what is heard on the stats page) and the by-ear note of the stack docs.
+- [x] 3 — `SkillsTexts` in the ROM table and the four lookups of `PokemonDataWords`, with the fake ROM's words.
+- [x] 4 — The messages and the stats' list in `PokemonDataSentence`; the scenarios green; the NUnit cases of §5.
+- [x] 5 — The user guide's two copies (what is heard on the stats page) and the by-ear note of the stack docs.
 - [ ] 6 — On Windows, build the launcher and run the end-to-end suite, copy the new files to the user's install, and
   check by ear with slot 1.
 
@@ -126,3 +126,16 @@ and the words are plain entries.
 - **D2** — The HP is said "label current de maximum" (the story's wording, criterion 1), not as the team screen says it.
 - **D3** — The ability, its name and its description are one datum (criterion 2), and the stats page is
   readable whole or not at all.
+
+## 9. Implementation
+
+Followed the plan; the deviations:
+
+- **`HasOwnData` and `Own`** replace the two `if`s that named the information and the notes pages in `Page` and `Data`:
+  the three pages with data go through one path, and the notes keep their own join (`Stop`), the others `Join`.
+- **The labels are read through `PokemonDataWords.StatLabel(stat)`** with the HP as stat 0, so the page says the stats in the
+  order of the screen with no table of ours.
+- **The fake game's stats** are `Datum.Stats` (Attack to Speed) and the team's HP and maximum; the ability is `Datum.Ability`
+  and `SetAbilityWords` gives it words after the data open (the lines of a description are joined by the game's line break).
+- **`PokemonDataStatsTests`** has the five cases of §5, in one class.
+

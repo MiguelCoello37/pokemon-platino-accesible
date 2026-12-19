@@ -142,3 +142,18 @@ empty), one frame at a time, pressing A, down, A, down, A, down, down, A, A and 
   from it) and in step 3 it is reset to 0 with the high nibble from before. It is only worth reading in steps 7 and 8.
 - **The words**: "CANCEL" is entry 146 of bank 455, which in the Spanish ROM reads "SALIR" (the order is the
   decompiled JSON's, as the page titles'). "SWITCH" is 152, "POWER" 147, "ACCURACY" 148, "CATEGORY" 149.
+
+## The stats page (ST-56)
+
+Read on 2026-12-19 from the user's Spanish ROM (`RomText`-style read of the message banks) with the decompilation beside
+(`DrawSkillsPageWindows`, `window.c`).
+
+- **The numbers are the screen's own fields** (the table above, no decryption): the HP and maximum HP at +0x274 and
+  +0x276, then Attack, Defense, Special Attack, Special Defense and Speed, two bytes each, and the ability at +0x282 as
+  one byte (`PokemonSummary`'s `monData`: `u16 speed; u8 ability; u8 nature`). The screen prints them with no padding.
+- **Labels**: entries 110 to 115 of bank 455 in the order HP, Attack, Defense, Special Attack, Special Defense, Speed,
+  and 116 the ability's; in Spanish "PS", "Ataque", "Defensa", "At. Esp.", "Def. Esp.", "Veloc." and "Habilid.". The
+  entry 117 is the slash the screen prints between the HP and its maximum; we say "de".
+- **The ability**: the name is bank 610 and the description bank 612, both by the ability's number
+  (`TEXT_BANK_ABILITY_NAMES` and `TEXT_BANK_ABILITY_DESCRIPTIONS`, the lines of `generated/text_banks.txt` minus one).
+  Ability 65 is "Espesura": "Potencia los ataques de tipo Planta en un apuro.", with a line break after "de".

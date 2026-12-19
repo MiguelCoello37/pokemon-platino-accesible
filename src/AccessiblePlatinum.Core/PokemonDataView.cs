@@ -137,6 +137,23 @@ internal sealed class PokemonDataFields
     /// <summary>The moves it knows, empty places left out.</summary>
     public IReadOnlyList<KnownMove> Moves { get; init; } = new KnownMove[0];
 
+    public int Hp { get; init; }
+
+    public int MaximumHp { get; init; }
+
+    public int Attack { get; init; }
+
+    public int Defense { get; init; }
+
+    public int SpecialAttack { get; init; }
+
+    public int SpecialDefense { get; init; }
+
+    public int Speed { get; init; }
+
+    /// <summary>The ability's number, which is the entry of its name and of its description.</summary>
+    public int Ability { get; init; }
+
     public bool SameReading(PokemonDataFields other) =>
         _read.SequenceEqual(other._read)
         && Same(SpeciesName, other.SpeciesName) && Same(Nickname, other.Nickname) && Same(TrainerName, other.TrainerName);

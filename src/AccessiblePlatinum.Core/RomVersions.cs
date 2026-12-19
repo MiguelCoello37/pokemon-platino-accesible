@@ -57,7 +57,10 @@ public static class RomVersions
                     // When and where it was met: the sixteen sentences are entries 49 to 64 of the data screen's bank, and the months
                     // and places are in the banks of generated/text_banks.txt minus one (docs/implementation/pokemon-data-screen.md).
                     met: new MetTexts(monthNamesBank: 414, locationNamesBank: 433, eventNamesBank: 434, specialNamesBank: 435,
-                        firstSentenceEntry: 49, mysteryZoneEntry: 12, unknownEventEntry: 2)))),
+                        firstSentenceEntry: 49, mysteryZoneEntry: 12, unknownEventEntry: 2),
+                    // The stats page: its labels are entries 110 to 116 of the same bank, and the abilities' names and
+                    // descriptions are the banks of generated/text_banks.txt minus one (docs/implementation/pokemon-data-screen.md).
+                    skills: new SkillsTexts(labelFirstEntry: 110, abilityNamesBank: 610, abilityDescriptionsBank: 612)))),
     };
 
     /// <summary>The supported version with this game code and revision; null when there is none.</summary>

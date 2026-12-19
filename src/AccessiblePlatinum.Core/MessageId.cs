@@ -203,6 +203,9 @@ public enum MessageId
 
     /// <summary>Arguments: a page's title, the data beside it and the page's own data.</summary>
     DataPage,
+    HpValue,
+    StatValue,
+    AbilityValue,
 
     /// <summary>Arguments: the species' name.</summary>
     Species,

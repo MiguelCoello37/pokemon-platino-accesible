@@ -11,6 +11,7 @@ internal sealed class PokemonDataSentence
 {
     private const int LastLevel = 100;
     private const int ShownIdRange = 0x10000;
+    private const int HpStat = 0;
 
     private static readonly MessageId[] Marks =
     {
@@ -39,49 +40,48 @@ internal sealed class PokemonDataSentence
             return Unreadable;
         }
 
-        if (view.Page == PokemonDataPage.Information)
-        {
-            return Beside(view.Pokemon) is { } beside && Information(view) is { } own
-                ? Say(MessageId.DataPage, title, Join(beside), Join(own))
-                : Unreadable;
-        }
-
         if (view.Page == PokemonDataPage.Moves)
         {
             return _moves.Whole(view, title, () => Beside(view.Pokemon)) ?? Unreadable;
         }
 
-        // An egg's notes are another story's (ST-66): until then, the title alone.
-        if (view.Page != PokemonDataPage.TrainerNotes || view.Pokemon.IsEgg)
+        if (!HasOwnData(view))
         {
             return title;
         }
 
-        return Beside(view.Pokemon) is { } around && Notes(view) is { } notes
-            ? Say(MessageId.DataPage, title, Join(around), Stop(notes))
+        return Beside(view.Pokemon) is { } beside && Own(view) is { } own
+            ? Say(MessageId.DataPage, title, Join(beside), view.Page == PokemonDataPage.TrainerNotes ? Stop(own) : Join(own))
             : Unreadable;
     }
 
     /// <summary>The page's data one by one; empty when it has none, and null when they can't be read.</summary>
     public IReadOnlyList<string>? Data(PokemonDataView view)
     {
-        if (view.Page == PokemonDataPage.Information)
-        {
-            return Beside(view.Pokemon) is { } beside && Information(view) is { } own ? beside.Concat(own).ToList() : null;
-        }
-
         if (view.Page == PokemonDataPage.Moves)
         {
             return _moves.Data(view, () => Beside(view.Pokemon));
         }
 
-        if (view.Page != PokemonDataPage.TrainerNotes || view.Pokemon.IsEgg)
+        if (!HasOwnData(view))
         {
             return new string[0];
         }
 
-        return Beside(view.Pokemon) is { } around && Notes(view) is { } notes ? around.Concat(notes).ToList() : null;
+        return Beside(view.Pokemon) is { } beside && Own(view) is { } own ? beside.Concat(own).ToList() : null;
     }
+
+    // An egg's pages after the information are another story's (ST-66): until then, the title alone; so is a page no story covers yet.
+    private static bool HasOwnData(PokemonDataView view) =>
+        view.Page == PokemonDataPage.Information
+        || (view.Page is PokemonDataPage.TrainerNotes or PokemonDataPage.Stats && !view.Pokemon.IsEgg);
+
+    private List<string>? Own(PokemonDataView view) => view.Page switch
+    {
+        PokemonDataPage.Information => Information(view),
+        PokemonDataPage.TrainerNotes => Notes(view),
+        _ => Stats(view),
+    };
 
     private string Unreadable => Say(MessageId.MemoryUnreadable);
 
@@ -164,6 +164,34 @@ internal sealed class PokemonDataSentence
 
         notes.Add(flavour);
         return notes;
+    }
+
+    // As the screen shows them: the HP with its maximum, each stat, and the ability with its description as one datum.
+    private List<string>? Stats(PokemonDataView view)
+    {
+        var pokemon = view.Pokemon;
+        var numbers = new[] { pokemon.Attack, pokemon.Defense, pokemon.SpecialAttack, pokemon.SpecialDefense, pokemon.Speed };
+        if (_words.StatLabel(HpStat) is not { } hpLabel
+            || _words.AbilityLabel() is not { } abilityLabel
+            || _words.AbilityName(pokemon.Ability) is not { } ability
+            || _words.AbilityDescription(pokemon.Ability) is not { } description)
+        {
+            return null;
+        }
+
+        var stats = new List<string> { Say(MessageId.HpValue, hpLabel, pokemon.Hp, pokemon.MaximumHp) };
+        for (var at = 0; at < numbers.Length; at++)
+        {
+            if (_words.StatLabel(HpStat + 1 + at) is not { } label)
+            {
+                return null;
+            }
+
+            stats.Add(Say(MessageId.StatValue, label, numbers[at]));
+        }
+
+        stats.Add(Say(MessageId.AbilityValue, abilityLabel, ability, description));
+        return stats;
     }
 
     private List<string>? Information(PokemonDataView view)
