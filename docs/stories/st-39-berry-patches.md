@@ -1,7 +1,6 @@
 ---
 id: ST-39
 state: ready
-holder: product-owner
 scenarios: tests/features/berry-patches.feature
 ---
 # ST-39 — Find the berry patches of the map with J and L, hear how they are, and go to them with G and Shift+G
