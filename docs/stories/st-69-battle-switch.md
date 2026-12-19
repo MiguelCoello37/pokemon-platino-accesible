@@ -13,13 +13,15 @@ Depends on ST-21, ST-23 and ST-52.
 
 The Pokémon option of the [actions menu](../glossary/actions-menu.md) opens the
 [switch screen](../glossary/switch-screen.md) on the
-[touch screen](../glossary/touch-screen.md), under the question "Elige un
-Pokémon." on the top screen. It shows up to six Pokémon, two by two, and a button
+[touch screen](../glossary/touch-screen.md), with the question "Elige un
+Pokémon." in the box at the bottom of that screen. It shows up to six Pokémon, two by two, and a button
 with an arrow to go back. A Pokémon is shown with its name, level, gender, HP in
 numbers and, when it has one, its [status condition](../glossary/status-condition.md);
-a fainted one shows so. Choosing one opens the switch menu, with the game's own
-question and four buttons: switch to it, its data, its moves and going back. When
-the switch can't be made the game writes why and returns to that menu
+a fainted one shows so. Choosing one opens the switch menu, which has no question: it shows the
+Pokémon's name and gender, its picture, a big button to switch to it, two small ones
+for its data and its moves, and the arrow to go back; the cursor starts on the big
+button, and on an egg the data and moves buttons show no word. When the switch
+can't be made the game writes why and returns to that menu
 (`src/battle_sub_menus/battle_party.c` in `pret/pokeplatinum`).
 
 ## Gherkin
@@ -28,16 +30,12 @@ the switch can't be made the game writes why and returns to that menu
 
 ## Acceptance criteria
 
-1. When the switch screen appears, the player hears the selected Pokémon after
-   the question, without cutting it: "Staravia, nivel 20, hembra, 13 de 56 PS, 1 de
+1. When the switch screen appears, the player hears the question "Elige un
+   Pokémon.", which the game prints at once and says by no voice, and after it,
+   without cutting it, the selected Pokémon: "Staravia, nivel 20, hembra, 13 de 56 PS, 1 de
    6" ("Staravia, level 20, female, 13 of 56 HP, 1 of 6"). The name, the gender
    and the HP are said as in [ST-52](st-52-party-screen.md). It is heard once
-   while nothing moves. [DOUBT: the question "Elige un Pokémon." isn't on the top
-   screen but in the box at the bottom of the touch screen, and the game prints it
-   at once, with no text printer, so today nothing says it (traced 2026-12-19,
-   slot 3, the screen's picture). Does this story say it when the screen appears,
-   as ST-22 does with the actions menu's question? The out of scope line on "Elige
-   un Pokémon." in other places doesn't settle it.]
+   while nothing moves.
 2. A status condition is heard after the HP, and a Pokémon that is fighting
    now says so after that: "Staravia, nivel 20, hembra, 13 de 56 PS, envenenado,
    en combate, 1 de 6" ("..., poisoned, in battle, ..."). A fainted one is
@@ -48,21 +46,15 @@ the switch can't be made the game writes why and returns to that menu
    heard as "Volver" ("Back") with no position. A press that doesn't move the
    selection says nothing and doesn't interrupt.
 5. T says the selected entry again, interrupting what was being spoken.
-6. When the player chooses a Pokémon, the player hears the switch menu's
-   question and then its selected button, with the game's own word and no
-   position, interrupting what was being spoken. [DOUBT: the switch menu has no
-   question. The game draws the chosen Pokémon's name and gender at the top, its
-   picture, a big button "CAMBIAR", the small ones "DATOS" and "MOVIMIENTOS" and
-   the arrow to go back, and the box with "Elige un Pokémon." goes away (traced
-   2026-12-19, slot 3, a fainted Shinx). What is heard when it opens instead:
-   the Pokémon's name and gender, then the button? The cursor starts on
-   "CAMBIAR". For an egg the game prints no word on "DATOS" and "MOVIMIENTOS".
-   Criteria 7 to 9, the scenarios, the Background's invented "¿Qué hacemos?" and
-   the glossary's "switch menu" follow from this.]
+6. When the player chooses a Pokémon, the player hears the selected button of the
+   switch menu, with the game's own word and no position, interrupting what was
+   being spoken. It is "Cambiar" ("Switch"), where the cursor starts. The
+   Pokémon's name and gender are not said again.
 7. When the selection moves in the switch menu, the player hears only the new
    button, interrupting what was being spoken. A press that doesn't move the
    selection says nothing and doesn't interrupt. T says the selected button
-   again.
+   again. On an egg, the buttons for its data and its moves are heard as "Datos"
+   and "Movimientos", though the game prints no word on them.
 8. When the switch can't be made, the player hears what the game writes. When
    the menu is back, the player hears its selected button again.
 9. When the player goes back from the switch menu, the player hears the Pokémon
@@ -84,7 +76,8 @@ the switch can't be made the game writes why and returns to that menu
 - + tests/features/battle-switch.feature: Moving in the switch screen says only the new entry
 - + tests/features/battle-switch.feature: A press at the edge of the switch screen says nothing
 - + tests/features/battle-switch.feature: T says the selected Pokémon of the switch screen again
-- + tests/features/battle-switch.feature: Choosing a Pokémon says the question of the switch menu and its button
+- + tests/features/battle-switch.feature: Choosing a Pokémon says the button of the switch menu
+- + tests/features/battle-switch.feature: The buttons of an egg are heard with words
 - + tests/features/battle-switch.feature: Moving in the switch menu says only the new button
 - + tests/features/battle-switch.feature: A press at the edge of the switch menu says nothing
 - + tests/features/battle-switch.feature: T says the selected button of the switch menu again

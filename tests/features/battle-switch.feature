@@ -13,7 +13,7 @@ Feature: Changing Pokémon in a battle
       | Shinx   | 14    | female | 37 | 37     |
     And the first Pokémon is fighting
     And the battle asks "Elige un Pokémon."
-    And the switch menu asks "¿Qué hacemos?" and its buttons say "Cambiar", "Datos", "Movimientos" and "Volver"
+    And the switch menu has no question and its buttons say "Cambiar", "Datos", "Movimientos" and "Volver"
 
   # ST-69: AC 1
   Scenario: The switch screen says the selected Pokémon after the question
@@ -70,12 +70,21 @@ Feature: Changing Pokémon in a battle
     Then "Turtwig, nivel 25, macho, 68 de 75 PS, 2 de 3" interrupts "Turtwig, nivel 25, macho, 68 de 75 PS, 2 de 3"
 
   # ST-69: AC 6
-  Scenario: Choosing a Pokémon says the question of the switch menu and its button
+  Scenario: Choosing a Pokémon says the button of the switch menu
     Given the switch screen appears with the second Pokémon selected
     And the player is still hearing "Turtwig, nivel 25, macho, 68 de 75 PS, 2 de 3"
     When the player chooses it and the switch menu appears with "Cambiar" selected
-    Then "¿Qué hacemos?" interrupts "Turtwig, nivel 25, macho, 68 de 75 PS, 2 de 3"
-    And the last thing the player hears is "Cambiar"
+    Then "Cambiar" interrupts "Turtwig, nivel 25, macho, 68 de 75 PS, 2 de 3"
+    And the player has heard "Cambiar" 1 time
+
+  # ST-69: AC 6
+  Scenario: The buttons of an egg are heard with words
+    Given the third Pokémon is an egg
+    And the switch menu of the third Pokémon appears with "Cambiar" selected
+    When the player presses right and the game's button for its data is selected in the switch menu
+    Then the last thing the player hears is "Datos"
+    When the player presses right and the game's button for its moves is selected in the switch menu
+    Then the last thing the player hears is "Movimientos"
 
   # ST-69: AC 7
   Scenario: Moving in the switch menu says only the new button
