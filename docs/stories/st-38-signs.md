@@ -13,7 +13,7 @@ that I find what there is to read without walking along every wall pressing A;
 and I want G to say the way to the one selected and Shift+G to walk me there, so
 that I end up in front of it, ready to read it.
 
-Depends on ST-19, ST-26, ST-37, ST-43 and ST-63.
+Depends on ST-19, ST-26, ST-37, ST-40, ST-43 and ST-63.
 
 A [sign](../glossary/sign.md) is a board the game shows on the map, with a text
 the player reads with A; a [mailbox](../glossary/mailbox.md) is the sign by a
@@ -27,7 +27,7 @@ the player walks to, as a sighted player does (principle 1).
 
 ## Acceptance criteria
 
-1. "Carteles" ("Signs") is the category right after "Obstáculos", and Shift+J
+1. "Carteles" ("Signs") is the category right after "Aparatos y muebles", and Shift+J
    and Shift+L go round the categories as ST-26 says. "Todos" has the signs and
    mailboxes too, in one list with everything else, ordered by distance.
 2. "Carteles" has every sign and mailbox the game shows on the map the player is
@@ -66,13 +66,13 @@ the player walks to, as a sighted player does (principle 1).
    on 2026-12-19), the player chooses "Carteles", L finds a sign, Shift+G walks
    the player in front of it, and A reads it.
 
-**Supersedes:** criterion 1 of [ST-37](st-37-obstacles.md), on "Obstáculos"
-being the last category and on what "Todos" has
+**Supersedes:** criterion 1 of [ST-40](st-40-furnishings.md), on "Aparatos y
+muebles" being the last category and on what "Todos" has
 
 ## Scenario delta
 
 - + tests/features/signs.feature: A sign or a mailbox is heard with the steps to it
-- + tests/features/signs.feature: Signs come right after the obstacles, and everything counts them
+- + tests/features/signs.feature: Signs come right after the appliances and furniture, and everything counts them
 - + tests/features/signs.feature: Everything has the signs among the rest
 - + tests/features/signs.feature: A map with no signs
 - + tests/features/signs.feature: Signs out of the screen are heard
@@ -106,3 +106,6 @@ one: more will be added.
 - Revisited (2026-12-19): G and Shift+G reach signs with the rule the user
   chose for ST-40: in front of the side the game lets the player read from, and
   without pressing A. The user moved the check by ear to Jubilife City, slot 9.
+- Revisited again (2026-12-20): ST-40 is built first; "Carteles" comes right
+  after "Aparatos y muebles", in the order the user chose: Obstáculos, Aparatos y
+  muebles, Carteles, Bayas.

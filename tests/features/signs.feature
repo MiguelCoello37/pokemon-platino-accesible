@@ -24,7 +24,7 @@ Feature: Signs
       | mailbox | 1 step left                    | Buzón, 1 a la izquierda         |
 
   # ST-38: AC 1, 2
-  Scenario Outline: Signs come right after the obstacles, and everything counts them
+  Scenario Outline: Signs come right after the appliances and furniture, and everything counts them
     Given the map has a Pokémon Center 2 steps up, a sign 4 steps up, a mailbox 6 steps up, and nothing else
     And the player has chosen the category "<from>"
     When the player presses <key>
@@ -32,9 +32,9 @@ Feature: Signs
 
     Examples:
       | from       | key     | heard         |
-      | Obstáculos | Shift+L | Carteles, 2   |
-      | Carteles   | Shift+J | Obstáculos, 0 |
-      | Todos      | Shift+K | Todos, 3      |
+      | Aparatos y muebles | Shift+L | Carteles, 2           |
+      | Carteles           | Shift+J | Aparatos y muebles, 0 |
+      | Todos              | Shift+K | Todos, 3              |
 
   # ST-38: AC 1
   Scenario: Everything has the signs among the rest

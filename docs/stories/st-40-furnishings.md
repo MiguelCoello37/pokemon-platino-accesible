@@ -17,7 +17,7 @@ is to examine in a house, without walking along every wall pressing A; and I
 want G to say the way to the one selected and Shift+G to walk me there, so that
 I end up in front of it, ready to examine it.
 
-Depends on ST-19, ST-26, ST-39, ST-43 and ST-63.
+Depends on ST-19, ST-26, ST-37, ST-43 and ST-63.
 
 A [furnishing](../glossary/furnishing.md) is a PC, a TV, a bookshelf,
 a trash can, a fridge, a sink, a poster or a map on a wall that the game shows
@@ -33,7 +33,7 @@ which trash can hides an item (principle 1).
 ## Acceptance criteria
 
 1. "Aparatos y muebles" ("Appliances and furniture") is the category right after
-   "Bayas", and Shift+J and Shift+L go round the categories as ST-26 says.
+   "Obstáculos", and Shift+J and Shift+L go round the categories as ST-26 says.
    "Todos" has the furnishings too, in one list with everything else, ordered by
    distance.
 2. "Aparatos y muebles" has every furnishing the game shows on the map the
@@ -52,8 +52,9 @@ which trash can hides an item (principle 1).
    bottom. The numbers are set when the player enters the map and stay while
    they are on it. A name that isn't repeated has no number. A bookshelf that
    spans several tiles is one furnishing, heard at its nearest tile.
-6. A poster or a map on a wall is a furnishing, not a sign: it is heard in
-   "Aparatos y muebles" and not in "Carteles".
+6. A poster or a map on a wall is a furnishing: it is heard in "Aparatos y
+   muebles". A sign isn't a furnishing; that a poster isn't a sign either is
+   [ST-38](st-38-signs.md)'s.
 7. J, K and L select furnishings as ST-19 says of places, and everything ST-26
    says of the keys holds with them: each press interrupts what is being spoken,
    holding a key counts as one press, T never says a furnishing, the keys work
@@ -76,20 +77,20 @@ which trash can hides an item (principle 1).
     Sosiego; the user's save state in slot 2 on 2026-12-19), the player chooses "Aparatos y muebles", L finds the PC, Shift+G walks the player in
     front of it, and A turns it on.
 
-**Supersedes:** criterion 1 of [ST-39](st-39-berry-patches.md), on "Bayas"
+**Supersedes:** criterion 1 of [ST-37](st-37-obstacles.md), on "Obstáculos"
 being the last category and on what "Todos" has
 
 ## Scenario delta
 
 - + tests/features/furnishings.feature: A furnishing is heard by what it is and the steps to it
-- + tests/features/furnishings.feature: Appliances and furniture come right after the berries, and everything counts them
+- + tests/features/furnishings.feature: Appliances and furniture come right after the obstacles, and everything counts them
 - + tests/features/furnishings.feature: Everything has the furnishings among the rest
 - + tests/features/furnishings.feature: A map with no furnishings
 - + tests/features/furnishings.feature: Furnishings out of the screen are heard
 - + tests/features/furnishings.feature: Furnishings with the same name are numbered
 - + tests/features/furnishings.feature: A wide bookshelf is one furnishing
 - + tests/features/furnishings.feature: A trash can doesn't say what it hides
-- + tests/features/furnishings.feature: A poster is a furnishing, not a sign
+- + tests/features/furnishings.feature: A poster is a furnishing, a sign isn't
 - + tests/features/furnishings.feature: Outside the overworld the furnishings aren't heard
 - + tests/features/furnishings.feature: The way to a furnishing ends in front of it, facing it
 - + tests/features/furnishings.feature: The way goes to the side the furnishing is examined from
@@ -125,3 +126,7 @@ one: more will be added.
 - Revisited in planning (2026-12-20): no radio is examined anywhere in
   Platinum, so the tech-lead took "Radio" out of criterion 3, its scenario row
   and the glossary, with the user's approval and without the product owner.
+- Revisited again (2026-12-20): the user wants ST-40 built before ST-38 and
+  ST-39, and chose the order Obstáculos, Aparatos y muebles, Carteles, Bayas, so
+  that no later story has to undo an earlier one's scenarios. Its scenarios no
+  longer name "Bayas" or "Carteles"; the tech lead adjusts the plan.

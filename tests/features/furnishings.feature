@@ -32,7 +32,7 @@ Feature: Furnishings
       | map on a wall   | 1 step up                     | Mapa, 1 arriba              |
 
   # ST-40: AC 1, 2
-  Scenario Outline: Appliances and furniture come right after the berries, and everything counts them
+  Scenario Outline: Appliances and furniture come right after the obstacles, and everything counts them
     Given the map has an exit 2 steps down, a PC 4 steps up, a TV 6 steps up, and nothing else
     And the player has chosen the category "<from>"
     When the player presses <key>
@@ -40,8 +40,8 @@ Feature: Furnishings
 
     Examples:
       | from               | key     | heard                 |
-      | Bayas              | Shift+L | Aparatos y muebles, 2 |
-      | Aparatos y muebles | Shift+J | Bayas, 0              |
+      | Obstáculos         | Shift+L | Aparatos y muebles, 2 |
+      | Aparatos y muebles | Shift+J | Obstáculos, 0         |
       | Todos              | Shift+K | Todos, 3              |
 
   # ST-40: AC 1
@@ -97,18 +97,12 @@ Feature: Furnishings
       | Objetos            | No hay objetos     |
 
   # ST-40: AC 6
-  Scenario Outline: A poster is a furnishing, not a sign
+  Scenario: A poster is a furnishing, a sign isn't
     Given the map has a poster 1 step up and a sign 2 steps up, and nothing else
-    And the player has chosen the category "<category>"
     When the player presses Shift+K
     And the player presses L
-    Then the player has heard "<count>" 1 time
-    And the last thing the player hears is "<heard>"
-
-    Examples:
-      | category           | count                 | heard            |
-      | Aparatos y muebles | Aparatos y muebles, 1 | Póster, 1 arriba |
-      | Carteles           | Carteles, 1           | Cartel, 2 arriba |
+    Then the player has heard "Aparatos y muebles, 1" 1 time
+    And the last thing the player hears is "Póster, 1 arriba"
 
   # ST-40: AC 7
   Scenario: Outside the overworld the furnishings aren't heard
