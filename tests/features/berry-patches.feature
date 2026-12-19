@@ -2,7 +2,10 @@
 Feature: Berry patches
   J, K and L go through the patches of soft soil of the map, in their own
   category, "Bayas", and among everything else in "Todos", each heard by
-  whether it is empty, growing or has berries to pick.
+  whether it is empty, growing or has berries to pick. G says the way to the one
+  selected and Shift+G walks there. A map is drawn one tile per character, with
+  up at the top: "@" the player, "." floor, "#" wall, "p" a berry patch with
+  berries to pick, examined from any side. Past the drawing there is no map.
 
   Background:
     Given the game's memory holds a ROM header with game code "CPUS" and revision 0
@@ -88,3 +91,42 @@ Feature: Berry patches
     And a battle has started
     When the player presses K
     Then the last thing the player hears is "Ahora no"
+
+  # ST-39: AC 7
+  Scenario: The way to a berry patch ends next to it, facing it
+    Given the map is:
+      """
+      ...@
+      .p..
+      ....
+      """
+    And the player has selected the berry patch
+    When the player presses G
+    Then the last thing the player hears is "2 a la izquierda, 1 abajo"
+
+  # ST-39: AC 7
+  Scenario: With no side of a berry patch reachable, G says there is no way
+    Given the map is:
+      """
+      ###.
+      #p#.
+      ###@
+      """
+    And the player has selected the berry patch
+    When the player presses G
+    Then the last thing the player hears is "No hay camino"
+
+  # ST-39: AC 8
+  Scenario: Shift+G walks next to a berry patch, without pressing A
+    Given the map is:
+      """
+      ...@
+      .p..
+      ....
+      """
+    And the player has selected the berry patch
+    When the player presses Shift+G
+    And the walk ends
+    Then the player has heard, in this order, "Caminando hasta Bayas para recoger" and "Has llegado"
+    And the character stands above the berry patch, facing it
+    And the walk has not pressed A

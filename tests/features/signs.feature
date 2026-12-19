@@ -2,7 +2,10 @@
 Feature: Signs
   J, K and L go through the signs and mailboxes of the map, in their own
   category, "Carteles", and among everything else in "Todos". What a sign says
-  is heard only when the player reads it with A.
+  is heard only when the player reads it with A. G says the way to the one
+  selected and Shift+G walks there. A map is drawn one tile per character, with
+  up at the top: "@" the player, "." floor, "#" wall, "s" a sign read from
+  below. Past the drawing there is no map.
 
   Background:
     Given the game's memory holds a ROM header with game code "CPUS" and revision 0
@@ -82,3 +85,56 @@ Feature: Signs
     And a battle has started
     When the player presses K
     Then the last thing the player hears is "Ahora no"
+
+  # ST-38: AC 7
+  Scenario: The way to a sign ends in front of it, facing it
+    Given the map is:
+      """
+      .s..
+      ....
+      ....
+      @...
+      """
+    And the player has selected the sign
+    When the player presses G
+    Then the last thing the player hears is "1 a la derecha, 3 arriba"
+
+  # ST-38: AC 7
+  Scenario: The way goes to the side the sign is read from
+    Given the map is:
+      """
+      @...
+      .s..
+      ....
+      """
+    And the player has selected the sign
+    When the player presses G
+    Then the last thing the player hears is "2 abajo, 1 a la derecha, 1 arriba"
+
+  # ST-38: AC 7
+  Scenario: With the front of a sign closed, G says there is no way
+    Given the map is:
+      """
+      .s.
+      .#.
+      @..
+      """
+    And the player has selected the sign
+    When the player presses G
+    Then the last thing the player hears is "No hay camino"
+
+  # ST-38: AC 8
+  Scenario: Shift+G walks in front of a sign, without pressing A
+    Given the map is:
+      """
+      .s..
+      ....
+      ....
+      @...
+      """
+    And the player has selected the sign
+    When the player presses Shift+G
+    And the walk ends
+    Then the player has heard, in this order, "Caminando hasta Cartel" and "Has llegado"
+    And the character stands below the sign, facing it
+    And the walk has not pressed A

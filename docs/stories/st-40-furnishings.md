@@ -68,7 +68,7 @@ which trash can hides an item (principle 1).
    ends where the way of G ends, facing the furnishing, says "Has llegado", and
    never presses A.
 10. (no scenario: checked by ear, it depends on Windows, BizHawk and NVDA) With the
-    player's Spanish Platinum, in the Pokémon Center of Sandgem Town (Pueblo
+    player's Spanish Platinum, in the Pokémon Center of Solaceon Town (Pueblo
     Sosiego; the user's save state in slot 2 on 2026-12-19), the player chooses "Aparatos y muebles", L finds the PC, Shift+G walks the player in
     front of it, and A turns it on.
 

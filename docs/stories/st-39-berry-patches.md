@@ -4,16 +4,17 @@ state: ready
 holder: product-owner
 scenarios: tests/features/berry-patches.feature
 ---
-# ST-39 — Find the berry patches of the map with J and L, and hear how they are
+# ST-39 — Find the berry patches of the map with J and L, hear how they are, and go to them with G and Shift+G
 
 [Docs](../index.md) · [Stories](index.md)
 
 As a player, I want J and L to go through the patches of soft soil where berries
 grow, and to hear whether each is empty, growing or ready to pick, so that I
 find the berries to pick, and where to plant, without walking the route
-pressing A.
+pressing A; and I want G to say the way to the one selected and Shift+G to walk
+me there, so that I end up next to it, ready to pick or plant.
 
-Depends on ST-19, ST-26 and ST-38.
+Depends on ST-19, ST-26, ST-38, ST-43 and ST-63.
 
 A [berry patch](../glossary/berry-patch.md) is a patch of soft soil the game
 shows on the map, where a berry can be planted, grow and be picked. The vision
@@ -53,10 +54,21 @@ is empty, a plant is growing, whether its soil is dry, or it has berries
    holding a key counts as one press, T never says a berry patch, the keys work
    during a conversation and with the start menu open, and elsewhere say "Ahora
    no" ("Not now") and keep what is selected.
-7. (no scenario: checked by ear, it depends on Windows, BizHawk and NVDA) With the
-   player's Spanish Platinum, on Route 205, the player chooses "Bayas", L finds a
-   patch with berries to pick, and the player walks to it and picks them with A;
-   then K says it as "Tierra blanda".
+7. G says the way to the selected berry patch as ST-43 says of places. The way
+   ends next to it, on a tile from which the game lets the player examine it
+   with A, and its last step is the press towards it, which leaves the player
+   facing it. Of the tiles it can be examined from, the way goes to the one with
+   the shortest way, chosen as ST-43 chooses among ways. When none of those
+   tiles can be reached, G says "No hay camino" ("No way there").
+8. Shift+G walks to the selected berry patch as ST-63 says: it says "Caminando
+   hasta Bayas para recoger 2" ("Walking to Berries to pick 2") with the name J
+   and L say, ends where the way of G ends, facing it, says "Has llegado", and
+   never presses A.
+9. (no scenario: checked by ear, it depends on Windows, BizHawk and NVDA) With the
+   player's Spanish Platinum, on Route 205 (no save state there yet on
+   2026-12-19), the player chooses "Bayas", L finds a patch with berries to
+   pick, Shift+G walks the player next to it, and A picks them; then K says it
+   as "Tierra blanda".
 
 **Supersedes:** criterion 1 of [ST-38](st-38-signs.md), on "Carteles" being the
 last category and on what "Todos" has
@@ -72,6 +84,9 @@ last category and on what "Todos" has
 - + tests/features/berry-patches.feature: Berry patches are numbered whatever their state
 - + tests/features/berry-patches.feature: Picking the berries of the selected patch keeps it selected
 - + tests/features/berry-patches.feature: Outside the overworld the berry patches aren't heard
+- + tests/features/berry-patches.feature: The way to a berry patch ends next to it, facing it
+- + tests/features/berry-patches.feature: With no side of a berry patch reachable, G says there is no way
+- + tests/features/berry-patches.feature: Shift+G walks next to a berry patch, without pressing A
 
 No scenario counts on how many categories there are or on which is the last
 one: more will be added.
@@ -81,7 +96,7 @@ one: more will be added.
 - Which berry is planted.
 - Being told when a plant grows or its berries are ready while the player is
   elsewhere.
-- Being guided along the path to a berry patch.
+- Picking or planting on arrival: the player presses A.
 
 ## Retro
 
@@ -94,3 +109,7 @@ one: more will be added.
   the user in the summary.
 - Gates: `scripts/sanchin check`.
 - Friction: none; written with ST-37, ST-38 and ST-40 in one grill.
+- Revisited (2026-12-19): G and Shift+G reach berry patches with the rule the
+  user chose for ST-40: next to a side the game lets the player examine from,
+  and without pressing A. No save state of the user's is by berry patches; the
+  check by ear stays on Route 205, its slot to be looked up when it is run.

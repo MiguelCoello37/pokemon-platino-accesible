@@ -4,14 +4,16 @@ state: ready
 holder: product-owner
 scenarios: tests/features/signs.feature
 ---
-# ST-38 — Find the signs and mailboxes of the map with J and L
+# ST-38 — Find the signs and mailboxes of the map with J and L, and go to them with G and Shift+G
 
 [Docs](../index.md) · [Stories](index.md)
 
 As a player, I want J and L to go through the signs and mailboxes of the map, so
-that I find what there is to read without walking along every wall pressing A.
+that I find what there is to read without walking along every wall pressing A;
+and I want G to say the way to the one selected and Shift+G to walk me there, so
+that I end up in front of it, ready to read it.
 
-Depends on ST-19, ST-26 and ST-37.
+Depends on ST-19, ST-26, ST-37, ST-43 and ST-63.
 
 A [sign](../glossary/sign.md) is a board the game shows on the map, with a text
 the player reads with A; a [mailbox](../glossary/mailbox.md) is the sign by a
@@ -48,9 +50,21 @@ the player walks to, as a sighted player does (principle 1).
    a key counts as one press, T never says a sign, the keys work during a
    conversation and with the start menu open, and elsewhere say "Ahora no" ("Not
    now") and keep what is selected.
-7. (no scenario: checked by ear, it depends on Windows, BizHawk and NVDA) With the
-   player's Spanish Platinum, in Twinleaf Town, the player chooses "Carteles", L
-   finds a sign, and the player walks to it and reads it with A.
+7. G says the way to the selected sign or mailbox as ST-43 says of places. The
+   way ends next to it, on a tile from which the game lets the player read it
+   with A, and its last step is the press towards it, which leaves the player
+   facing it: a sign 3 tiles up, read from below, with nothing in between, is
+   "3 arriba". Of the tiles it can be read from, the way goes to the one with
+   the shortest way, chosen as ST-43 chooses among ways. When none of those
+   tiles can be reached, G says "No hay camino" ("No way there").
+8. Shift+G walks to the selected sign or mailbox as ST-63 says: it says
+   "Caminando hasta Cartel 2" ("Walking to Sign 2") with the name J and L say,
+   ends where the way of G ends, facing it, says "Has llegado", and never
+   presses A.
+9. (no scenario: checked by ear, it depends on Windows, BizHawk and NVDA) With the
+   player's Spanish Platinum, in Jubilife City (the user's save state in slot 9
+   on 2026-12-19), the player chooses "Carteles", L finds a sign, Shift+G walks
+   the player in front of it, and A reads it.
 
 **Supersedes:** criterion 1 of [ST-37](st-37-obstacles.md), on "Obstáculos"
 being the last category and on what "Todos" has
@@ -65,6 +79,10 @@ being the last category and on what "Todos" has
 - + tests/features/signs.feature: Signs are numbered apart from mailboxes
 - + tests/features/signs.feature: What the player reads on a wall isn't a sign
 - + tests/features/signs.feature: Outside the overworld the signs aren't heard
+- + tests/features/signs.feature: The way to a sign ends in front of it, facing it
+- + tests/features/signs.feature: The way goes to the side the sign is read from
+- + tests/features/signs.feature: With the front of a sign closed, G says there is no way
+- + tests/features/signs.feature: Shift+G walks in front of a sign, without pressing A
 
 No scenario counts on how many categories there are or on which is the last
 one: more will be added.
@@ -74,7 +92,7 @@ one: more will be added.
 - Reading what a sign says from afar: the player walks to it, as a sighted
   player does.
 - Posters and maps on walls: [ST-40](st-40-furnishings.md).
-- Being guided along the path to a sign.
+- Reading the sign on arrival: the player presses A.
 
 ## Retro
 
@@ -85,3 +103,6 @@ one: more will be added.
   the product owner's, accepted by the user in the summary.
 - Gates: `scripts/sanchin check`.
 - Friction: none; written with ST-37, ST-39 and ST-40 in one grill.
+- Revisited (2026-12-19): G and Shift+G reach signs with the rule the user
+  chose for ST-40: in front of the side the game lets the player read from, and
+  without pressing A. The user moved the check by ear to Jubilife City, slot 9.
