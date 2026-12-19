@@ -1,6 +1,6 @@
 ---
 id: ST-69
-state: pending
+state: ready
 scenarios: tests/features/battle-switch.feature
 ---
 # ST-69 — Hear the team in a battle and change Pokémon
