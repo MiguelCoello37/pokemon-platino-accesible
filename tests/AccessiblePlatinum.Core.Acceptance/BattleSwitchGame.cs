@@ -60,7 +60,6 @@ public sealed class BattleSwitchGame
     private readonly uint _cursor;
     private string[] _buttons = ["Cambiar", "Datos", "Movimientos", "Volver"];
     private string _question = "Elige un Pokémon.";
-    private int[]? _places;
     private int _fighting;
     private int _partner = NoPartner;
 
@@ -92,9 +91,6 @@ public sealed class BattleSwitchGame
     public void SetButtons(string change, string data, string moves, string goBack) => _buttons = [change, data, moves, goBack];
 
     public void SetFighting(int slot) => _fighting = slot;
-
-    /// <summary>The party slot of each place of the list, which isn't the place's own number when the player has moved Pokémon.</summary>
-    public void SetPlaces(params int[] slots) => _places = slots;
 
     /// <summary>In a double battle with a partner, the partner's Pokémon fights too.</summary>
     public void SetPartner(int slot) => _partner = slot;
@@ -258,7 +254,8 @@ public sealed class BattleSwitchGame
         _memory.Write(_context + 0x35, ChoosingMode);
         for (var slot = 0; slot < Members; slot++)
         {
-            _memory.Write(_context + 0x2C + (uint)slot, (byte)(_places?[slot] ?? slot));
+            // Where each battler stands: not the order of the list, as the trace of a swapped-in Pokémon showed.
+            _memory.Write(_context + 0x2C + (uint)slot, (byte)(Members - 1 - slot));
             WriteMember(slot);
         }
     }

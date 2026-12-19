@@ -1,4 +1,3 @@
-@pending
 Feature: Changing Pokémon in a battle
   The player hears the Pokémon of the switch screen and the menu of the one they choose. The
   game's sentences here are invented: its own text never enters the repository.

@@ -32,10 +32,9 @@ internal static class BattleSwitchScreen
     private const int ConditionMask = 0x0F;
     private const int EggBit = 0x80;
 
-    // BattlePartyContext: who fights, by party slot (the player's and the partner's), and the party slot of each place of the list.
+    // BattlePartyContext: who fights, by party slot (the player's and the partner's).
     private const uint PlayerSlotOffset = 0x14;
     private const uint PartnerSlotOffset = 0x15;
-    private const uint PartySlotsOffset = 0x2C;
     private static readonly byte[] ChoosingModes = [0, 1];
 
     private const uint CursorOffset = BattlePartyTask.CursorOffset;
@@ -118,26 +117,20 @@ internal static class BattleSwitchScreen
             : cursor <= BattleSwitchView.MenuGoBackPosition;
     }
 
-    // The places of the list, in the order the screen lays them out, up to the first with no Pokémon.
+    // The list is the party in its order, up to the first slot with no Pokémon. The context's +0x2C, which looked like
+    // the order of the list, is where each battler stands: a Pokémon that fought and was swapped in keeps its slot.
     private static List<BattleSwitchMember>? TryReadMembers(IMemory memory, uint party, uint context)
     {
-        var places = new byte[PartySize];
-        if (!memory.TryReadBytes(context + PartySlotsOffset, places)
-            || !memory.TryReadByte(context + PlayerSlotOffset, out var player)
+        if (!memory.TryReadByte(context + PlayerSlotOffset, out var player)
             || !memory.TryReadByte(context + PartnerSlotOffset, out var partner))
         {
             return null;
         }
 
         var members = new List<BattleSwitchMember>();
-        foreach (var slot in places)
+        for (var slot = 0; slot < PartySize; slot++)
         {
-            if (slot >= PartySize)
-            {
-                break;
-            }
-
-            var read = TryReadMember(memory, party + PokemonOffset + (slot * PokemonLength), out var member);
+            var read = TryReadMember(memory, party + PokemonOffset + ((uint)slot * PokemonLength), out var member);
             if (read is null)
             {
                 return null;

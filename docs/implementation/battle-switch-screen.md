@@ -52,8 +52,9 @@ What the Spanish trace did not show is taken from the decompilation (`battle_par
 | Texts, bank 3 (`TEXT_BANK_BATTLE_PARTY`) | entry 6 the question, 15 `CAMBIAR`, 18 `DATOS`, 19 `MOVIMIENTOS`; the arrow is the moves' screens' | decompilation, untraced |
 | The party's Pokémon | `BattleParty` +0x04, 0x50 bytes each: Pokémon pointer +0x00, species +0x04 (0 is none), HP +0x10, maximum +0x12, level +0x16 (bits 0 to 6; bit 7 hides the gender), +0x17: gender bits 0 to 2, status icon bits 3 to 6 (numbers of `TeamCondition`), egg bit 7 | the gender and status bits agree with the three traced values; the egg bit is untraced |
 | The nickname | block C +0x00 of the Pokémon at that pointer, 11 characters | decompilation (block C), untraced here |
-| Who fights | context +0x14 the player's party slot, +0x15 the partner's | decompilation, untraced |
-| The order of the list | context +0x2C, six bytes: the party slot of each place | decompilation, untraced (not inside `BattleParty`, whose +0x2C is the first Pokémon) |
+| Who fights | context +0x14 the player's party slot, +0x15 the partner's (both 3 in the trace: Staravia) | +0x14 traced; a partner untraced |
+| The order of the list | the party's own order: place *n* is `BattleParty`'s Pokémon *n*, up to the first with species 0 | traced 2026-12-19 on the user's slot 3, with a fainted Buizel first and Staravia, who fights, fourth |
+| Not the order | context +0x2C, six bytes, holds `3 1 2 0 4 5` there: where each battler stands, not the list's order | traced; it misled the first version |
 | States | 1 list, 2 menu, 15 a message of the menu (untraced), 16 the message clearing (untraced), 17 and 18 messages, 22 changing, 25 and 26 closing | 1, 2, 17 and 18 traced |
 
 Another screen opened over the menu (the Pokémon's data or moves) leaves the state out of this table; the tool says the

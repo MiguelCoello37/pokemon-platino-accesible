@@ -44,12 +44,13 @@ public sealed class BattleSwitchTests
     }
 
     [Test]
-    public void TheEntriesFollowThePlacesOfTheListNotThePartySlots()
+    public void TheListFollowsThePartyAndTheFightingOneIsTheOneTheContextNames()
     {
-        _screen.SetPlaces(2, 0, 1, 3, 4, 5);
-        _screen.Appear(position: 1);
+        // The Pokémon that fights is the third of the party, as after a swap with a fainted one.
+        _screen.SetFighting(2);
+        _screen.Appear(position: 2);
 
-        Assert.That(_tool.Speech.Said.Last().Text, Is.EqualTo("Starly, nivel 20, hembra, 13 de 56 PS, en combate, 2 de 3"));
+        Assert.That(_tool.Speech.Said.Last().Text, Is.EqualTo("Shinx, nivel 14, hembra, 37 de 37 PS, en combate, 3 de 3"));
     }
 
     [Test]

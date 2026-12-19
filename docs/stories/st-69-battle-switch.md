@@ -1,6 +1,7 @@
 ---
 id: ST-69
-state: in progress
+state: implemented
+date: 2026-12-19
 scenarios: tests/features/battle-switch.feature
 plan: docs/plans/core/st-69-battle-switch.md
 ---
@@ -107,6 +108,6 @@ can't be made the game writes why and returns to that menu
   The user chose to hear the question first and "en combate" for the Pokémon that
   fights.
 - Repeated questions: none.
-- Escaped: none.
-- Gates: `scripts/sanchin check`.
+- Escaped: the order of the list: the first version read it from an untraced offset and the check by ear found it wrong after a swap.
+- Gates: `scripts/sanchin check`, `scripts/check --no-pending`.
 - Friction: none. The save state's picture showed the screen without opening BizHawk.

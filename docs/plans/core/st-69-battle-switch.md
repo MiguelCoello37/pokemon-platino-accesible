@@ -136,7 +136,7 @@ leaving.
 - [x] 4 — `MemberLine` out of `TeamSentence`, `MessageId.InBattle`, `BattleSwitchTexts`, `BattleSwitchWords` and
   `BattleSwitchSentence`.
 - [x] 5 — `BattleSwitchSpeech` and `GameSpeech`: every scenario green, without `@pending`.
-- [ ] 6 — `BattleSwitchTests`, the stack docs' check of §5, the glossary's "status condition" if it needs it, and the
+- [x] 6 — `BattleSwitchTests`, the stack docs' check of §5, the glossary's "status condition" if it needs it, and the
   check by ear with the user.
 
 They fit the 2 days.
@@ -164,10 +164,12 @@ Built as the plan says; the deviations:
   the members only.
 - **The members reuse `TeamMemberView`** (with no item), so `TeamSentence.MemberLine` is shared as it stands, and
   `BattleSwitchMember` adds only whether it fights.
-- **`pokemonPartySlots` is read at the context's +0x2C**: at the `BattleParty`'s +0x2C it would be inside the first
-  member. Not traced; the by-ear check shows it (every Pokémon and the fighting one would be wrong otherwise).
-- **The list is the places up to the first with no Pokémon**, by `pokemonPartySlots`, so the count in "1 de 3" is the
-  team's size. A cursor past them, other than the button to go back, is no view.
+- **`pokemonPartySlots` (+0x2C) is not read.** The first version read it as the order of the list; the check by ear
+  found the order wrong after a switch, and a trace of the user's slot 3 showed the list is the party's own order
+  (place *n* is party slot *n*) and +0x2C holds where each battler stands. Who fights is +0x14 and +0x15 against the
+  party slot. The design's "who fights" paragraph and §2's fighting line are corrected by this.
+- **The list is the party up to the first slot with no Pokémon**, so the count in "1 de 3" is the team's size. A cursor
+  past them, other than the button to go back, is no view.
 - **A message state includes 15** (the switch menu's own message, as the plan lists it) **and 16** (the clearing): the
   menu coming back from any of them says its button.
 - **The fakes share the task list** in `BattlePartyTasks`, as the plan asks; `Slot` in `TeamSteps` gained "third",
@@ -189,8 +191,9 @@ Two reviews over the first commit: the generic one and the project's. Each findi
   it): the first entry waits behind it.
 - **project-standards** — the numbers weren't in the implementation note, and the `BattleParty` layout was written in
   two modules. *Fixed*: the note's table (traced or not) and the layout in `BattlePartyTask`.
-- **project-standards** — the fake wrote the list's places as identity and the Background was the only guard of the
-  order. *Fixed*: `SetPlaces` and a test with the places permuted. The offset +0x2C stays guarded by the check by ear.
+- **project-standards** — the fake wrote the list's places as identity, so the order read from +0x2C was unguarded.
+  The check by ear then found it wrong (see §9). *Fixed*: no +0x2C; the fake writes +0x2C as the battlers' places and a
+  test has a Pokémon other than the first fight.
 - **project-spec** — the scenario of criterion 6 didn't say the name isn't said again; the egg's buttons were tagged
   for criterion 6, not 7. *Fixed*.
 - **generic-standards** — bounds of the entry, and the Pokémon's pointer in main RAM. *Fixed*.
@@ -213,8 +216,14 @@ Two reviews over the first commit: the generic one and the project's. Each findi
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: from the reviews, the user chose to keep going through an unreadable frame, to say the button again
+  coming back from a Pokémon's data, and not to cut the question with the first entry; by ear, that the list follows
+  the team's order after a switch.
+- Repeated questions: none.
+- Escaped: the order of the list. The plan took it from an untraced offset (+0x2C) and both reviews flagged the fake's
+  identity order as a weak guard, but only the check by ear found it wrong, after a Pokémon had been swapped in. The
+  design's risks named the egg and the double battle, not the order.
+- Gates: `scripts/sanchin check`, `scripts/sanchin git-hook pre-push`, `dotnet format --verify-no-changes`.
+- Friction: the `sanchin:developer` skill was not installed in the desktop session; its files were read from the
+  plugin cache. `dotnet test` with `ACCESSIBLE_PLATINUM_RUN_PENDING=1` over the whole suite runs other stories' pending
+  scenarios, so the story's runs were filtered by feature.
