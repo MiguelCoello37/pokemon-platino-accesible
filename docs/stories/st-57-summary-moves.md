@@ -1,6 +1,6 @@
 ---
 id: ST-57
-state: planned
+state: in progress
 scenarios: tests/features/summary.feature
 plan: docs/plans/core/st-57-summary-moves.md
 ---
