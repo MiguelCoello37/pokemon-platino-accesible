@@ -1,6 +1,6 @@
 ---
 id: ST-68
-state: planned
+state: in progress
 scenarios: tests/features/pc-party.feature
 plan: docs/plans/core/st-68-pc-party.md
 ---
