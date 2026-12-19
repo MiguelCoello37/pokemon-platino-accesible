@@ -1,7 +1,6 @@
 ---
 id: ST-68
-state: ready
-holder: tech-lead
+state: planned
 scenarios: tests/features/pc-party.feature
 plan: docs/plans/core/st-68-pc-party.md
 ---
