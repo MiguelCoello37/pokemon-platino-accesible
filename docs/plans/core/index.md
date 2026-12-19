@@ -56,3 +56,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-56-summary-skills](st-56-summary-skills.md) | [ST-56](../../stories/st-56-summary-skills.md) |
 | [st-57-summary-moves](st-57-summary-moves.md) | [ST-57](../../stories/st-57-summary-moves.md) |
 | [st-68-pc-party](st-68-pc-party.md) | [ST-68](../../stories/st-68-pc-party.md) |
+| [st-69-battle-switch](st-69-battle-switch.md) | [ST-69](../../stories/st-69-battle-switch.md) |

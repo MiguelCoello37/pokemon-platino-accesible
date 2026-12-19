@@ -59,3 +59,4 @@ Per-component indexes: [core](core/index.md), [tool](tool/index.md),
 | [st-56-summary-skills](core/st-56-summary-skills.md) | core | [ST-56](../stories/st-56-summary-skills.md) |
 | [st-57-summary-moves](core/st-57-summary-moves.md) | core | [ST-57](../stories/st-57-summary-moves.md) |
 | [st-68-pc-party](core/st-68-pc-party.md) | core | [ST-68](../stories/st-68-pc-party.md) |
+| [st-69-battle-switch](core/st-69-battle-switch.md) | core | [ST-69](../stories/st-69-battle-switch.md) |

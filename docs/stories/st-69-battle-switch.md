@@ -3,6 +3,7 @@ id: ST-69
 state: ready
 holder: tech-lead
 scenarios: tests/features/battle-switch.feature
+plan: docs/plans/core/st-69-battle-switch.md
 ---
 # ST-69 — Hear the team in a battle and change Pokémon
 
@@ -11,6 +12,8 @@ scenarios: tests/features/battle-switch.feature
 As a player, I want to hear the Pokémon of my team when I choose whom to send out in a battle, and what I can do with each, so that I change Pokémon knowing who is fit to fight.
 
 Depends on ST-21, ST-23 and ST-52.
+
+**Plans:** [core](../plans/core/st-69-battle-switch.md)
 
 The Pokémon option of the [actions menu](../glossary/actions-menu.md) opens the
 [switch screen](../glossary/switch-screen.md) on the
