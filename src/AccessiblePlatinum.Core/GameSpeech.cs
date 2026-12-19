@@ -28,6 +28,7 @@ internal sealed class GameSpeech
     private readonly PokeBallWait _pokeBall;
     private readonly PointSpeech _places;
     private readonly Walking _walking;
+    private readonly BlueTileSpeech _blueTile;
     private readonly BattlePokemonSpeech _opposing;
     private readonly BattlePokemonSpeech _player;
     private readonly ExperienceSpeech _experience;
@@ -52,6 +53,7 @@ internal sealed class GameSpeech
         _clerkMenu = new ListSpeech(() => ShopScreen.Find(memory, addresses)?.ClerkMenu, speech, language);
         var ways = new WayOfMap(rom, version.Rom.LandDataFile);
         _walking = new Walking(memory, addresses, pad, ways, speech, language);
+        _blueTile = new BlueTileSpeech(memory, addresses, speech, language, _walking);
         _places = new PointSpeech(memory, addresses, new SpeciesWords(words, version.Rom.SpeciesNamesBank), speech, language, ways, _walking);
         _opposing = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Opposing);
         _player = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Player);
@@ -118,6 +120,7 @@ internal sealed class GameSpeech
         spoken &= _clerkMenu.AfterFrame(pressed);
         _places.AfterFrame();
         spoken &= _walking.AfterFrame();
+        spoken &= _blueTile.AfterFrame();
         return _pokeBall.AfterFrame() && spoken;
     }
 

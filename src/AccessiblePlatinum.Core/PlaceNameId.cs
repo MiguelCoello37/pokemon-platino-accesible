@@ -190,4 +190,13 @@ public enum PlaceNameId
     TrophyGarden,
     PalPark,
     BattleFrontier,
+
+    GymDoorCircle,
+    GymDoorSquare,
+    GymDoorTriangle,
+    GymDoorSun,
+    GymDoorRing,
+    GymDoorMoon,
+    GymDoorStar,
+    GymDoorHeart,
 }

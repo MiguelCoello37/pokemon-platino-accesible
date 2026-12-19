@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace AccessiblePlatinum.Core;
 
@@ -28,6 +29,12 @@ internal sealed class SavedGame
     private const int RivalNameLength = 8;
     private const ushort EndOfName = 0xFFFF;
 
+    // The misc page's persisted map features: the id of the map's features (4 bytes) and their buffer (32 bytes),
+    // right before the rival's name (include/savedata_misc.h, include/persisted_map_features.h).
+    private const uint MapFeaturesOffset = 0x700;
+    private const int MapFeaturesIdLength = 4;
+    private const int MapFeaturesBufferLength = 32;
+
     private readonly IMemory _memory;
     private readonly uint _address;
 
@@ -53,6 +60,18 @@ internal sealed class SavedGame
         }
 
         return name.ToArray();
+    }
+
+    /// <summary>The id of the map features the saved game keeps and their buffer; null when it can't be read.</summary>
+    public (uint Id, byte[] Buffer)? ReadMapFeatures()
+    {
+        var bytes = new byte[MapFeaturesIdLength + MapFeaturesBufferLength];
+        if (Page(MiscPage) is not { } page || !_memory.TryReadBytes(page + MapFeaturesOffset, bytes))
+        {
+            return null;
+        }
+
+        return (LittleEndian.UInt32(bytes, 0), bytes.Skip(MapFeaturesIdLength).ToArray());
     }
 
     /// <summary>Whether the player is a girl; null when it can't be read.</summary>

@@ -130,6 +130,11 @@ now").
 - The map: the places, the exits to other routes, the people, the objects
   on the ground, and the trees and rocks, with J, K and L, and the way to
   them with G.
+- The trainer rooms of the Hearthome Gym: the blue tile is one more place of
+  the map, which J, K and L find from anywhere in the room, and stepping on it
+  says its mark ("Blue tile: triangle"). The red doors are heard by their
+  mark ("Triangle door"), all alike: the one that leads on is the one with the
+  tile's mark.
 
 ## What isn't heard yet
 

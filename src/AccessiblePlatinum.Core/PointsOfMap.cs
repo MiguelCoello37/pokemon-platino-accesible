@@ -15,12 +15,13 @@ internal static class PointsOfMap
         if (PlacesOfMap.Read(view) is not { } places
             || PeopleOfMap.Read(view, people) is not { } persons
             || MapItemsOfMap.Read(view, numbers) is not { } items
-            || ObstaclesOfMap.Read(view, numbers) is not { } obstacles)
+            || ObstaclesOfMap.Read(view, numbers) is not { } obstacles
+            || HearthomeGym.BlueTileOf(view) is not { } blueTile)
         {
             return null;
         }
 
-        return places.Cast<IPointOfInterest>().Concat(persons).Concat(items).Concat(obstacles).ToList();
+        return places.Cast<IPointOfInterest>().Concat(persons).Concat(items).Concat(obstacles).Concat(blueTile).ToList();
     }
 
     /// <summary>Shows the numbers every numbered thing of the map as it is now, between presses.</summary>

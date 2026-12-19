@@ -128,6 +128,11 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
 - El mapa: los lugares, las salidas a otras rutas, las personas, los
   objetos del suelo y los árboles y rocas, con J, K y L, y el camino hasta
   ellos con G.
+- Las salas de entrenadores del gimnasio de Ciudad Corazón: la baldosa azul
+  es un lugar más del mapa, con J, K y L la oyes desde cualquier punto de la
+  sala, y al pisarla oyes su marca («Baldosa azul: triángulo»). Las puertas
+  rojas se oyen por su marca («Puerta triángulo»), todas igual: la que sigue
+  es la que tiene la marca de la baldosa.
 
 ## Lo que todavía no se oye
 

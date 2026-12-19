@@ -28,7 +28,7 @@ internal static class DoorPlaces
         }
 
         var joined = open.GroupBy(Root).Select(g => g.OrderBy(i => i).ToList()).OrderBy(g => g[0]).ToList();
-        var names = joined.Select(g => DoorNames.Of(map, doors[g[0]].Destination)).ToList();
+        var names = joined.Select(g => HearthomeGym.DoorAt(map, doors[g[0]].Tile) ?? DoorNames.Of(map, doors[g[0]].Destination)).ToList();
         var places = new List<Place>();
         for (var i = 0; i < joined.Count; i++)
         {

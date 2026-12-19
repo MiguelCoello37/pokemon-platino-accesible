@@ -279,4 +279,14 @@ public enum MessageId
 
     /// <summary>The player stopped the walk (ST-63).</summary>
     Stopped,
+
+    /// <summary>The blue tile of a Hearthome Gym trainer room (ST-71).</summary>
+    BlueTile,
+
+    /// <summary>Said on stepping onto the blue tile. Argument: the mark's word.</summary>
+    BlueTileMark,
+
+    MarkSun,
+    MarkRing,
+    MarkMoon,
 }

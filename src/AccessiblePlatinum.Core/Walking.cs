@@ -64,6 +64,9 @@ internal sealed class Walking
     /// <summary>Whether a walk holds the D-pad: once the character goes through a door, there is nothing left to stop.</summary>
     public bool UnderWay => _phase == Phase.Going;
 
+    /// <summary>The point the walk under way goes to; null when none is.</summary>
+    public PointKey? Goal => _phase == Phase.Going ? _key : null;
+
     /// <summary>Whether a character looking this way, with this way left, is already where a walk to the point ends.</summary>
     public static bool IsAtEnd(IPointOfInterest point, IReadOnlyList<Stretch> way, int facing) =>
         way.Count == 0 || (point.WalkEnd == WalkEnd.Facing && OneStepLeft(way) && facing == way[0].Heading.Facing());

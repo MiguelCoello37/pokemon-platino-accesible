@@ -10,6 +10,7 @@ is corrected here, with the date.
 | Note | What it holds |
 |---|---|
 | [battle-switch-screen.md](battle-switch-screen.md) | The battle's screen to choose whom to send out: how to find it, its states, cursor, and what it shows. |
+| [hearthome-gym.md](hearthome-gym.md) | The Hearthome Gym's trainer rooms: the saved game's features where the blue tile and the right door are kept, the fixed doors and marks, and a trace of the real game. |
 | [bizhawk-config.md](bizhawk-config.md) | BizHawk 2.11.1's `config.ini`: how BizHawk reads and writes it, and the settings the project writes. |
 | [battle-health-box.md](battle-health-box.md) | The battle box's experience fields, and when memory runs ahead of the bar on screen. |
 | [bizhawk-input.md](bizhawk-input.md) | How a frame's input is built, and how a tool tells the player's buttons from its own. |

@@ -22,6 +22,10 @@ public sealed class SaveData
     private const uint MiscPageLocation = 0x8000;
     private const uint RivalNameOffset = 0x724;
     private const uint GenderOffset = 0x1C;
+
+    // The misc page's persisted map features: the id of the map's features (4 bytes) and their buffer (32 bytes).
+    private const uint MapFeaturesOffset = 0x700;
+    private const uint MapFeaturesBufferOffset = 0x704;
     private const int RivalNameLength = 8;
 
     private readonly FakeMemory _memory;
@@ -47,6 +51,17 @@ public sealed class SaveData
         {
             var code = i < characters.Count ? characters[i] : i == characters.Count ? (ushort)0xFFFF : FillerWord;
             _memory.WriteUInt16(address + (2 * (uint)i), code);
+        }
+    }
+
+    /// <summary>The persisted map features: their id, and the bytes the feature keeps in the buffer after it.</summary>
+    public void SetMapFeatures(int id, byte[] buffer)
+    {
+        var address = Address + BodyOffset + MiscPageLocation;
+        _memory.WriteUInt32(address + MapFeaturesOffset, (uint)id);
+        for (var i = 0; i < buffer.Length; i++)
+        {
+            _memory.Write(address + MapFeaturesBufferOffset + (uint)i, buffer[i]);
         }
     }
 

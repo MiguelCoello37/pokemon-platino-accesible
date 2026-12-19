@@ -42,6 +42,7 @@ create its file and add its row here.
 | [battle's question](battle-question.md) | The text with which the game asks, in each turn, what a Pokémon or the player should do. | prompt, command message |
 | [pocket](pocket.md) | One of the eight parts of the Bag, each with its own items and a last entry that closes the Bag. | category, section, tab |
 | [category](category.md) | The part of the map's list that J, K and L go through: everything, only the connections, only the places or only the people. | filter, group, type |
+| [blue tile](blue-tile.md) | The tile of a Hearthome Gym trainer room that shows a mark; a place of the room, heard as "Baldosa azul", with its mark only on stepping on it. | switch, pressure plate, clue |
 | [map item](map-item.md) | A Poké Ball the game shows on the ground of the map, with an item inside; heard as "Poké Ball". | object, item ball, hidden item |
 | [obstacle](obstacle.md) | A tree to cut or a rock to break or push the game shows on the map. | barrier, block, HM obstacle |
 | [sign](sign.md) | A board the game shows on the map, with a text read with A; heard as "Cartel". | board, notice, poster |

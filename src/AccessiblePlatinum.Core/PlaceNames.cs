@@ -181,6 +181,14 @@ public static class PlaceNames
             [PlaceNameId.TrophyGarden] = "Trophy Garden",
             [PlaceNameId.PalPark] = "Pal Park",
             [PlaceNameId.BattleFrontier] = "Battle Frontier",
+            [PlaceNameId.GymDoorCircle] = "Circle door",
+            [PlaceNameId.GymDoorSquare] = "Square door",
+            [PlaceNameId.GymDoorTriangle] = "Triangle door",
+            [PlaceNameId.GymDoorSun] = "Sun door",
+            [PlaceNameId.GymDoorRing] = "Ring door",
+            [PlaceNameId.GymDoorMoon] = "Moon door",
+            [PlaceNameId.GymDoorStar] = "Star door",
+            [PlaceNameId.GymDoorHeart] = "Heart door",
         },
         ["es"] = new()
         {
@@ -353,6 +361,14 @@ public static class PlaceNames
             [PlaceNameId.TrophyGarden] = "Jardín Trofeo",
             [PlaceNameId.PalPark] = "Parque Compi",
             [PlaceNameId.BattleFrontier] = "Frente de Batalla",
+            [PlaceNameId.GymDoorCircle] = "Puerta círculo",
+            [PlaceNameId.GymDoorSquare] = "Puerta cuadrado",
+            [PlaceNameId.GymDoorTriangle] = "Puerta triángulo",
+            [PlaceNameId.GymDoorSun] = "Puerta sol",
+            [PlaceNameId.GymDoorRing] = "Puerta aro",
+            [PlaceNameId.GymDoorMoon] = "Puerta luna",
+            [PlaceNameId.GymDoorStar] = "Puerta estrella",
+            [PlaceNameId.GymDoorHeart] = "Puerta corazón",
         },
     };
 
