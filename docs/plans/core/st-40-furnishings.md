@@ -13,7 +13,8 @@
   (`PointSpeech.cs:152`).
 - `PointsOfMap.Read` (`PointsOfMap.cs:13`) is the one module that lists every kind; `PointKind` (`Place.cs:7`) ends
   with `BlueTile`. `Category` has its rows in order at `Category.cs:18`, `Obstacles` last, and `All` names each kind
-  (`Category.cs:11`). ST-38 ("Carteles") and ST-39 ("Bayas") are ready, not built.
+  (`Category.cs:11`). ST-38 ("Carteles") and ST-39 ("Bayas") are ready, not built, and now come after this story's
+  category and depend on it.
 - A way ends on any tile of the point, entered from any side (`WayOfMap.cs:57`), or across a counter. `WayFinder.Find`
   already takes, per end tile, the headings the last step may take into it, and takes that step whatever the tile's
   terrain (`WayFinder.cs:22`). `WalkEnd.Facing` (`IPointOfInterest.cs:6`) makes the walk stop one step short and press
@@ -74,16 +75,15 @@ nearest the player, as a place.
 - `IPointOfInterest.LastSteps(Tile tile)`: the headings the last step of a way may take into that tile. Every other
   point gives all four; a furnishing gives its tile's sides. `WayOfMap.Ends` uses it in place of `Headings.All`. Unreachable
   furnishings stay in the list; G says "No hay camino" for them (D5).
-- `Category.Furnishings` ("Aparatos y muebles", empty "No hay aparatos ni muebles") right after `Berries`, and
+- `Category.Furnishings` ("Aparatos y muebles", empty "No hay aparatos ni muebles") right after `Obstacles` in `Category.InOrder` (D6), and
   `PointKind.Furnishing` in `All`. Names and category texts are message ids, Spanish and English in `Messages`.
 - `PointsOfMap.Read` adds the furnishings; `GameSpeech` builds `FurnishingsOfMap` with the ROM and the land data file
   and gives it to `PointSpeech`.
 
-**Built with ST-38 and ST-39** (D6). The bg events (signs and mailboxes are bg events or objects), `LastSteps` and
-`Terrain.TilesOf` (berry patches are a behaviour, 0xA0) serve those stories too. ST-40 is started only once both are
-implemented: its scenarios name "Bayas" and "Carteles". Whichever of the three is built first builds those three
-pieces as written here; a later one checks what is there, uses it, and skips the step, naming it in its
-Implementation section.
+**Built before ST-38 and ST-39** (D6). The order is Obstáculos, Aparatos y muebles, Carteles, Bayas: ST-40 inserts
+its row right after `Obstacles`, and ST-38 and ST-39 later add theirs after it, so no scenario of this story changes
+when they come. ST-40 builds the bg events, `LastSteps` and `Terrain.TilesOf` itself; ST-38 (signs and mailboxes are
+bg events or objects) and ST-39 (berry patches are a behaviour, 0xA0) reuse them.
 
 ## 3. Constitution checklist
 
@@ -116,6 +116,11 @@ Implementation section.
   and "t" a blocked 0xE4 (a bookshelf is examined from any side; in the feature's drawings the wall beside it and
   the edge above leave only below, as its header says); "the map has a fridge / sink / poster" puts the map on a number of `FurnishingEvents` and a
   bg event at its index; the display cabinet is a mart shelf, 0xE5. The fake map matrix writes each cell's header.
+- "A poster is a furnishing, a sign isn't" needs a sign on the fake map though "Carteles" isn't built: the poster is
+  map 133's bg event 2 (Veilstone's Gym, facing north), and the sign a wall-sign bg event (type 1) at an index
+  `FurnishingEvents` doesn't name, which is what a sign is in the game's data. The step that places it is ST-40's;
+  ST-38 reuses it when it reads signs. The scenario fails if the sign is taken for a furnishing ("Aparatos y
+  muebles, 2").
 - Units: `FurnishingsOfMap` — touching tiles join, apart ones don't; sides of behaviour and bg event combine, a
   non-furnishing bg event takes its sides away, a hidden item changes nothing; numbering by leftmost then topmost;
   a cell of another map isn't read. `OverworldView.ReadBgEvents` — sizes and dirs. `WayOfMap` — a PC's way never
@@ -126,12 +131,12 @@ Implementation section.
 - [ ] Step 1 — Fakes and steps: the drawn characters, bg events at an index, the cells' headers, the "the map has a
   …" steps for furnishings; every scenario red for the right reason (the category doesn't exist). `@pending` stays
   until the close.
-- [ ] Step 2 — `ReadBgEvents` in `Overworld` and `OverworldView`, with its unit test (skip if ST-38 built it).
-- [ ] Step 3 — `ReadCellMap` and `Terrain.TilesOf`, with their unit tests (skip if ST-39 built it); trace Solaceon Town
+- [ ] Step 2 — `ReadBgEvents` in `Overworld` and `OverworldView`, with its unit test.
+- [ ] Step 3 — `ReadCellMap` and `Terrain.TilesOf`, with their unit tests; trace Solaceon Town
   outdoors with `scripts/trace` and write the cells' headers into the furnishings note.
 - [ ] Step 4 — `FurnishingKinds`, `FurnishingEvents`, `Furnishing` and `FurnishingsOfMap`, with the unit tests of
   section 5.
-- [ ] Step 5 — `IPointOfInterest.LastSteps` and `WayOfMap.Ends` (skip if ST-38 or ST-39 built it).
+- [ ] Step 5 — `IPointOfInterest.LastSteps` and `WayOfMap.Ends`.
 - [ ] Step 6 — `PointKind.Furnishing`, `Category.Furnishings`, the messages, `PointsOfMap` and the wiring in
   `GameSpeech` and `PointSpeech`; the scenarios green.
 - [ ] Step 7 — By ear (criterion 10): copy the DLLs into the user's install, slot 2 (check what it holds first).
@@ -149,7 +154,9 @@ Implementation section.
 - **D4** — Only the cells whose header is the current map are scanned, so a town doesn't list the next route's.
 - **D5** — Furnishings with no way stay in the list and G says "No hay camino" (user, 2026-12-20: hiding them would
   go against criteria 2 and 8 and change the numbers with where the player stands).
-- **D6** — ST-40 is built after ST-38 and ST-39; the shared pieces are built by whichever comes first.
+- **D6** — ST-40 is built before ST-38 and ST-39, its category right after "Obstáculos" (user, 2026-12-20, through
+  the product owner, commit 77c90be), and it builds the shared pieces itself. Replaces the first D6, which built it
+  after them.
 
 ## 9. Implementation
 
@@ -161,7 +168,8 @@ Implementation section.
 
 - Corrections: the user first chose to hide unreachable furnishings, then kept them when told it changed the story.
 - Repeated questions: none.
-- Escaped: the story named a radio, which no map has; it depended on ST-38 without saying it.
+- Escaped: the story named a radio, which no map has; it depended on ST-38 without saying it, and the user then
+  moved the category before signs and berries so it is built first (D6, replanned the same day).
 - Gates: `scripts/sanchin check`.
 - Friction: none; the trace kit answered where the PC is in one run.
 
