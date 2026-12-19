@@ -151,6 +151,21 @@ What changed against this plan while implementing, and why.
 
 Findings with source, kind, `file:line`, and what was done with each.
 
+| # | Source | Kind | Where | Finding | Proposed action | Outcome |
+|---|---|---|---|---|---|---|
+| 1 | spec | hard | story, Out of scope; AC 7 | The story says the window closes with the button or B and leaves the other modes out; the code reads every mode and deposit mode asks "¿Continuar operaciones?". | Edit the story's text to match | fixed: the story's text, scope, AC 5 and AC 7 rewritten (user, 2026-12-19) |
+| 2 | spec | judgement | story AC 5 | "Heard with the word it shows": the screen says "SALIR", the tool says "Volver" (D2). | Reword AC 5 | fixed with 1 |
+| 3 | standards-core | hard | docs/glossary | "PC's team window" is a new term with no glossary entry. | Add the entry and its index row | fixed: glossary entry pc-team-window.md |
+| 4 | standards-core | hard | PcScreen.cs, PcTeamWindowView.cs, PcGame.cs | "place" and "location" are reserved or avoided by the glossary. | Rename to position | fixed: place → position, location → section |
+| 5 | generic-standards, spec | judgement | PcTeamSpeech.cs:42 | If the preview fills a frame after the cursor, the old Pokémon is said with the new position; the egg byte was never traced. | Check by ear (AC 8) | by ear (AC 8): moves, with the egg |
+| 6 | generic-standards | judgement | PcTeamSpeech.cs:42 | The same position with another Pokémon or item is not said again. | Compare the sentence too | justified: the user chose to say it only when the cursor moves (2026-12-19); T repeats it |
+| 7 | generic-standards, standards-core | judgement | PcTeamSpeech.cs:29-37 | One frame that can't be read silences and re-announces; a read failure is silent, not `MemoryUnreadable`. | Decide explicitly | justified: as TeamSpeech and the other screens do; a frame that can't be read is no window, and only a name or item reaches MemoryUnreadable |
+| 8 | generic-standards | judgement | PcTeamSpeech.cs:42, PcTeamSentence.cs:32 | `MemoryUnreadable` counts as said and isn't retried. | Retry next frame | justified: as TeamSpeech; the sentence is the same on the next frame and T repeats it |
+| 9 | generic-standards | minor | PcTeamWindowView.cs:18, OverworldApplication.cs | `OnButton` unused; `FindChild` public; `Place` on the button is the team's size. | Tidy | fixed: OnButton used by the sentence; Position says it is the team's size on the button; FindChild keeps its remark |
+| 10 | standards-core | judgement | PcScreen.cs:12-38 | Offsets cite a struct, not each field; they are not in the address table. | Cite fields | fixed: the struct and files are cited; the offsets stay with the class as in OverworldApplication |
+| 11 | generic-spec | minor | GameSpeech.cs:138 | T during "¿Continuar operaciones?" repeats the entry. | Check by ear | by ear (AC 8) |
+| 12 | standards-core | judgement | PcTeamSteps.cs, PcTeamTests.cs:23, GameSpeech.cs | Unused `word` parameter; `Mode = 2` unnamed; `GameSpeech` keeps growing. | Name the mode; flag `GameSpeech` to the architect | fixed: mode named; the unused word is explained; GameSpeech's growth goes to the architect |
+
 ## 11. Retro
 
 ### Planning

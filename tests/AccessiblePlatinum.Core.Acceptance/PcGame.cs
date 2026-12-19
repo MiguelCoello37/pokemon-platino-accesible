@@ -23,8 +23,8 @@ public sealed class PcGame
     private const byte CursorInTeamWindow = 1;
     private const byte CursorInBox = 0;
 
-    /// <summary>The place of the cursor on the button that leaves the window.</summary>
-    public const int ButtonPlace = 6;
+    /// <summary>The position of the cursor on the button that leaves the window.</summary>
+    public const int ButtonPosition = 6;
 
     private const int ItemNamesBank = 392;
     private const int TextsFile = 379;
@@ -41,8 +41,8 @@ public sealed class PcGame
     private readonly uint _partyAddress;
     private readonly uint _boxesAddress;
     private readonly Dictionary<int, uint> _nicknames = new();
-    private int _place;
-    private byte _location = CursorInTeamWindow;
+    private int _position;
+    private byte _section = CursorInTeamWindow;
     private byte _mode;
 
     public PcGame(FakeMemory memory, FakeRom rom, GameFrames frames, FieldSystem field, TeamGame team)
@@ -60,6 +60,9 @@ public sealed class PcGame
         _boxesAddress = memory.Allocate(BoxesLength);
     }
 
+    /// <summary>The PC's mode that moves Pokémon between boxes, where the window slides in and out.</summary>
+    public const byte MovePokemonMode = 2;
+
     /// <summary>Which of the PC's modes it is open in; 0 is deposit.</summary>
     public byte Mode
     {
@@ -74,20 +77,20 @@ public sealed class PcGame
         _rom.AddText(TextsFile, ItemNamesBank, number, name);
     }
 
-    /// <summary>The window is on screen, with the cursor on `place` (the button is <see cref="ButtonPlace"/>).</summary>
-    public void Appear(int place)
+    /// <summary>The window is on screen, with the cursor on `position` (the button is <see cref="ButtonPosition"/>).</summary>
+    public void Appear(int position)
     {
         _frames.ReleaseButtons();
-        _place = place;
-        _location = CursorInTeamWindow;
+        _position = position;
+        _section = CursorInTeamWindow;
         Frame();
     }
 
-    /// <summary>A button goes down and the cursor is on `place` in the same frame.</summary>
-    public void Press(ushort button, int place)
+    /// <summary>A button goes down and the cursor is on `position` in the same frame.</summary>
+    public void Press(ushort button, int position)
     {
         _frames.ReleaseButtons();
-        _place = place;
+        _position = position;
         _frames.SetButtons(button, button, button);
         Frame();
     }
@@ -97,7 +100,7 @@ public sealed class PcGame
     {
         _frames.ReleaseButtons();
         _frames.SetButtons(Pad.B, Pad.B, Pad.B);
-        _location = CursorInBox;
+        _section = CursorInBox;
         Frame();
         _frames.ReleaseButtons();
     }
@@ -144,14 +147,14 @@ public sealed class PcGame
         _memory.Fill(_applicationAddress, ApplicationLength);
         _memory.WriteUInt32(_applicationAddress + 0x00, _boxesAddress);
         _memory.WriteUInt32(_applicationAddress + 0x04, _partyAddress);
-        _memory.Write(_applicationAddress + 0x0C, _location);
-        _memory.Write(_applicationAddress + 0x10, (byte)_place);
-        _memory.Write(_applicationAddress + 0x12, (byte)(_place == ButtonPlace ? 0 : 1));
+        _memory.Write(_applicationAddress + 0x0C, _section);
+        _memory.Write(_applicationAddress + 0x10, (byte)_position);
+        _memory.Write(_applicationAddress + 0x12, (byte)(_position == ButtonPosition ? 0 : 1));
         _memory.Write(_applicationAddress + 0x48, _mode);
         _memory.WriteUInt32(_applicationAddress + 0x118, _sessionAddress);
         _memory.WriteUInt32(_applicationAddress + 0x120, _boxesAddress);
         _memory.WriteUInt32(_applicationAddress + 0x124, _partyAddress);
-        WritePreview(Math.Min(_place, _team.Count - 1));
+        WritePreview(Math.Min(_position, _team.Count - 1));
         Tamper?.Invoke(_memory);
     }
 

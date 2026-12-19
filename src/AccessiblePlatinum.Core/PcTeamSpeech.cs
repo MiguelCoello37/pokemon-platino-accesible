@@ -38,7 +38,7 @@ internal sealed class PcTeamSpeech
             return true;
         }
 
-        return previous?.Place == _view.Place || _speech.Speak(_sentence.Entry(_view), interrupt: true);
+        return previous?.Position == _view.Position || _speech.Speak(_sentence.Entry(_view), interrupt: true);
     }
 
     /// <summary>Says again the selected entry, interrupting; with no window, nothing. False when it couldn't be spoken.</summary>

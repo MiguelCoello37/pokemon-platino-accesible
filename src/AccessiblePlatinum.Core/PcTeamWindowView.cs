@@ -3,19 +3,19 @@ namespace AccessiblePlatinum.Core;
 /// <summary>What the PC's team window shows: how many Pokémon the team has, where the cursor is and the Pokémon under it.</summary>
 internal sealed class PcTeamWindowView
 {
-    public PcTeamWindowView(int count, int place, PcPokemonView? pokemon)
+    public PcTeamWindowView(int count, int position, PcPokemonView? pokemon)
     {
         Count = count;
-        Place = place;
+        Position = position;
         Pokemon = pokemon;
     }
 
     public int Count { get; }
 
-    /// <summary>The selected place from 0; the team's size, for the button that leaves.</summary>
-    public int Place { get; }
+    /// <summary>The selected position from 0; the team's size, for the button that leaves.</summary>
+    public int Position { get; }
 
-    public bool OnButton => Place >= Count;
+    public bool OnButton => Position >= Count;
 
     /// <summary>The selected Pokémon; null on the button.</summary>
     public PcPokemonView? Pokemon { get; }

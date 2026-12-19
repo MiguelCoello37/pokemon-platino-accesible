@@ -78,5 +78,6 @@ create its file and add its row here.
 | [save state](save-state.md) | A file in which the emulator keeps the running game at one moment, to resume from there; the end-to-end suite starts from one. Not the game's own save. | snapshot, savegame, save |
 | [field move](field-move.md) | A move a Pokémon knows that can be used outside a battle; an option of its menu on the team screen. | HM move, overworld move |
 | [team screen](team-screen.md) | The screen the start menu's "Pokémon" opens, with up to six Pokémon and a button to leave. | party screen, party menu |
+| [PC team window](pc-team-window.md) | The window of the PC's box screen with up to six Pokémon and a button to leave it; heard as the selected Pokémon with its position, or as the button's word. | party panel, party popup, team box |
 | [Pokémon data](pokemon-data.md) | The pages the game opens with "Datos" about one Pokémon: information, trainer's notes, stats, moves and, later, contests and ribbons. | summary, status screen, card |
 | [met location](met-location.md) | Where the game says a Pokémon was met or its egg was got, with a name in the game's texts; not a place of a map. | place (a map's) |

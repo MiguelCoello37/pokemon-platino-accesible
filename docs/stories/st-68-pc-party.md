@@ -18,8 +18,10 @@ The PC's box screen opens a window with the team (up to six Pokémon in two
 columns) and a button to leave it, while the selected Pokémon's data shows
 beside it: the name, the Pokédex number, the level, the gender and the item it
 holds, or "Ningún objeto" (`applications/pc_boxes` in `pret/pokeplatinum`).
-The window opens when the player asks for it from the box screen, and closes
-with the button or with B.
+In the deposit mode the window is open from the start, and the button or B asks
+"¿Continuar operaciones?" without closing it; in the other modes it opens when
+the player asks for it from the box screen and closes with the button or with B.
+The team window is heard in every mode (user, 2026-12-19).
 
 ## Gherkin
 
@@ -36,11 +38,12 @@ with the button or with B.
 3. An egg is heard as "Huevo" with its position, and nothing else.
 4. When the selection moves, the player hears only the new entry, interrupting
    what was being spoken. Empty places of the window are never selected.
-5. The button that leaves the window is heard with the word it shows, with no
+5. The button that leaves the window is heard as "Volver" ("Back"), a word of
+   ours because the button is a picture the game shows as "SALIR", with no
    position.
 6. T says the selected entry again, interrupting what was being spoken.
-7. When the window closes, what is being spoken of it stops and T says nothing
-   of it.
+7. When the window closes (the cursor goes back to the box, or the PC ends), what
+   is being spoken of it stops and T says nothing of it.
 8. (no scenario: checked by ear, the game's text can't enter the repository) With the player's Spanish Platinum, the team window is heard from one Pokémon to the button that leaves, with an item and with an egg, and T.
 
 ## Scenario delta
@@ -59,7 +62,7 @@ with the button or with B.
 - The menu of a Pokémon (move, summary, release…), picking one up and leaving it in a box.
 - The Pokédex number, which the screen shows beside the Pokémon.
 - The buttons of the box screen behind the window, such as closing the PC.
-- Withdrawing from, and the PC's other modes: [proposals](../proposals/index.md).
+- Withdrawing from, and the PC's other modes, beyond the team window that every mode shows: [proposals](../proposals/index.md).
 
 ## Retro
 

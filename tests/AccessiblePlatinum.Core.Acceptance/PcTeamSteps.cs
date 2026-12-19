@@ -26,8 +26,9 @@ public sealed class PcTeamSteps
     [When("the player presses {word} and the PC's team window selects the {word} Pokémon")]
     public void WhenThePlayerMoves(string key, string ordinal) => _pc.Press(Pad.Button(key), Slot(ordinal));
 
+    // The word in the scenario is ours (the button is a picture): the test only moves to the button.
     [When("the player presses {word} and the PC's team window selects the button {string}")]
-    public void WhenThePlayerMovesToTheButton(string key, string word) => _pc.Press(Pad.Button(key), PcGame.ButtonPlace);
+    public void WhenThePlayerMovesToTheButton(string key, string word) => _pc.Press(Pad.Button(key), PcGame.ButtonPosition);
 
     [When("the PC's team window closes")]
     public void WhenTheWindowCloses() => _pc.Close();

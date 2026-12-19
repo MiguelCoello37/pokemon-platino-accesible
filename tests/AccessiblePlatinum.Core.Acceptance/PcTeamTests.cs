@@ -31,7 +31,7 @@ public sealed class PcTeamTests
     [Test]
     public void TheWindowIsHeardInEveryModeOfThePc()
     {
-        _pc.Mode = 2;
+        _pc.Mode = PcGame.MovePokemonMode;
         _pc.Appear(0);
 
         Assert.That(Heard(Starly), Is.EqualTo(1));
@@ -140,7 +140,7 @@ public sealed class PcTeamTests
     [Test]
     public void TOnTheButtonSaysItsWord()
     {
-        _pc.Appear(PcGame.ButtonPlace);
+        _pc.Appear(PcGame.ButtonPosition);
 
         _tool.Press(Shortcut.RepeatPage, held: false);
 

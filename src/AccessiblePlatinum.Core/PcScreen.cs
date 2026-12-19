@@ -9,6 +9,8 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal static class PcScreen
 {
+    // Fields of pret/pokeplatinum at 79f40c4: BoxApplicationManager (include/applications/pc_boxes/application_manager.h:370),
+    // BoxApplication, BoxCursor and PCMonPreview (include/applications/pc_boxes/defs.h); offsets traced in the Spanish Platinum.
     // BoxApplicationManager: the BoxApplication first; then its session (the application's arguments), PCBoxes and Party.
     private const uint SessionOffset = 0x118;
     private const uint ManagerBoxesOffset = 0x120;
@@ -17,12 +19,12 @@ internal static class PcScreen
     // BoxApplication: its PCBoxes and Party (pointers), and the cursor.
     private const uint BoxesOffset = 0x00;
     private const uint PartyOffset = 0x04;
-    private const uint CursorLocationOffset = 0x0C;
-    private const uint PlaceOffset = 0x10;
+    private const uint CursorSectionOffset = 0x0C;
+    private const uint PositionOffset = 0x10;
     private const byte CursorInTeamWindow = 1;
 
-    // The window's places: the team's Pokémon from 0, and the button that leaves after the six.
-    private const int ButtonPlace = 6;
+    // The window's positions: the team's Pokémon from 0, and the button that leaves after the six.
+    private const int ButtonPosition = 6;
     private const int MaxTeam = 6;
 
     // Party: its room and how many Pokémon it holds (4 bytes each).
@@ -45,22 +47,22 @@ internal static class PcScreen
     {
         if (OverworldApplication.FindChild(memory, addresses) is not { } screen
             || !IsThePc(memory, screen)
-            || !memory.TryReadByte(screen.Data + CursorLocationOffset, out var location)
-            || location != CursorInTeamWindow
-            || !memory.TryReadByte(screen.Data + PlaceOffset, out var place)
+            || !memory.TryReadByte(screen.Data + CursorSectionOffset, out var section)
+            || section != CursorInTeamWindow
+            || !memory.TryReadByte(screen.Data + PositionOffset, out var position)
             || !MainRam.TryReadPointer(memory, screen.Data + PartyOffset, out var party)
             || !TryReadCount(memory, party, out var count)
-            || (place >= count && place != ButtonPlace))
+            || (position >= count && position != ButtonPosition))
         {
             return null;
         }
 
-        if (place == ButtonPlace)
+        if (position == ButtonPosition)
         {
             return new PcTeamWindowView(count, count, null);
         }
 
-        return ReadPokemon(memory, screen.Data) is { } pokemon ? new PcTeamWindowView(count, place, pokemon) : null;
+        return ReadPokemon(memory, screen.Data) is { } pokemon ? new PcTeamWindowView(count, position, pokemon) : null;
     }
 
     // Its arguments, the manager's session, and the boxes and party of both are the same (the trace of the PC found no other mark).

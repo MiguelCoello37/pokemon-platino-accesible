@@ -17,13 +17,13 @@ internal sealed class PcTeamSentence
 
     public string Entry(PcTeamWindowView view)
     {
-        if (view.Pokemon is not { } pokemon)
+        if (view.OnButton || view.Pokemon is not { } pokemon)
         {
             return Messages.Text(MessageId.PcTeamBack, _language);
         }
 
         return Of(pokemon) is { } sentence
-            ? Messages.Text(MessageId.ListOption, _language, sentence, view.Place + 1, view.Count)
+            ? Messages.Text(MessageId.ListOption, _language, sentence, view.Position + 1, view.Count)
             : Messages.Text(MessageId.MemoryUnreadable, _language);
     }
 
