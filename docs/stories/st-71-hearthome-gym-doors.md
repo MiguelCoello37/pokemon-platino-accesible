@@ -1,6 +1,6 @@
 ---
 id: ST-71
-state: planned
+state: in progress
 scenarios: tests/features/hearthome-gym.feature
 plan: docs/plans/core/st-71-hearthome-gym-doors.md
 ---
