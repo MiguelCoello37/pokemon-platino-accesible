@@ -3,6 +3,7 @@ id: ST-71
 state: ready
 holder: tech-lead
 scenarios: tests/features/hearthome-gym.feature
+plan: docs/plans/core/st-71-hearthome-gym-doors.md
 ---
 # ST-71 — Find the blue tile of the Hearthome Gym and go through the door with its mark
 
@@ -21,6 +22,8 @@ triangle in the first room; the sun, the ring, the moon, the star and the heart
 in the second. The door with the tile's mark leads on; any other sends the player
 back to the entrance. The game puts the tile, and chooses its mark, again each
 time the player comes into the room.
+
+**Plans:** [core](../plans/core/st-71-hearthome-gym-doors.md)
 
 ## Gherkin
 
