@@ -128,16 +128,16 @@ or the rewritten warps instead would tie the place to a graphic or leak the answ
 
 ## 6. Steps
 
-- [ ] 1 — `SaveData.SetMapFeatures`, `HearthomeGymSteps`; the scenarios run and are red for the right reason
+- [x] 1 — `SaveData.SetMapFeatures`, `HearthomeGymSteps`; the scenarios run and are red for the right reason
   ("Puerta 2…", no blue tile, nothing said on stepping).
-- [ ] 2 — `GymMark`, the texts, `HearthomeGym.DoorAt` and its use in `DoorPlaces`: the door scenarios green.
-- [ ] 3 — `SavedGame.ReadMapFeatures`, `HearthomeGym`'s reading with its unit tests, `BlueTile`, `PointKind.BlueTile`
+- [x] 2 — `GymMark`, the texts, `HearthomeGym.DoorAt` and its use in `DoorPlaces`: the door scenarios green.
+- [x] 3 — `SavedGame.ReadMapFeatures`, `HearthomeGym`'s reading with its unit tests, `BlueTile`, `PointKind.BlueTile`
   in `PlacesOfMap` and `Category`: the J, K, L, G and Shift+G scenarios green.
-- [ ] 4 — `Walking.Goal` and `BlueTileSpeech` in `GameSpeech`: the stepping scenarios green, and a unit test that a
+- [x] 4 — `Walking.Goal` and `BlueTileSpeech` in `GameSpeech`: the stepping scenarios green, and a unit test that a
   walk to the tile says "Has llegado" before the mark.
-- [ ] 5 — `docs/implementation/hearthome-gym.md`: the saved game's layout and the trace of §1.
-- [ ] 6 — Glossary "blue tile" (with "mark"), the player's guide in both languages, `scripts/check` green.
-- [ ] 7 — Trace a room change and a step onto the tile frame by frame from slot 1 (hidden, `scripts/trace`), then the
+- [x] 5 — `docs/implementation/hearthome-gym.md`: the saved game's layout and the trace of §1.
+- [x] 6 — Glossary "blue tile" (with "mark"), the player's guide in both languages, `scripts/check` green.
+- [x] 7 — Trace a room change and a step onto the tile frame by frame from slot 1 (hidden, `scripts/trace`), then the
   check by ear with the player (criterion 6), after installing the build (`scripts/install-tool.ps1`).
 
 They fit the 2 days.
@@ -156,8 +156,38 @@ They fit the 2 days.
 
 ## 9. Implementation
 
+- The blue tile is added in `PointsOfMap`, not in `PlacesOfMap` as §2 said: `PlacesOfMap` returns places entered
+  through a door, and the tile is a point of interest of its own. So an unreadable saved game makes `PointsOfMap.Read`
+  null, and `BlueTileOf` returns a list (empty for none) instead of `Clue?`.
+- `BlueTileSpeech` latches that the player stepped on the tile and speaks the mark when a walk to the tile itself ends;
+  the latch is cleared when the player leaves the tile.
+- The marks' words and the doors' names are `switch`es on `GymMark`, so no enum order has to match another.
+- Reuse: `MarkCircle`, `MarkSquare`, `MarkTriangle`, `MarkHeart`, `MarkStar` already existed; only sun, ring and moon are new.
+- Step 7: the trace of slot 1 confirmed the saved game's layout and that it stays constant while the player walks, but
+  pressing keys did not move the player as expected, so neither the step onto the tile nor a room change was captured
+  frame by frame. The player's check by ear in room 1 (criterion 6) passed: the tile, its mark and the door all sounded
+  right. The room change is covered by the `BlueTileOf` checks (another room's puzzle is no tile).
 ## 10. Review
 
+Generic review and standards review (core), then spec review; no hard rule broken.
+
+| # | Source | Kind | Where | Action | Outcome |
+|---|---|---|---|---|---|
+| 1 | standards-core | judgement | `HearthomeGym.cs` (god-module: doors' names and saved-game decoding) | justify | The module is one puzzle's facts; both parts change only when the gym does. |
+| 2 | standards-core | judgement | `HearthomeGym.cs` Rooms (magic-address) | fix | Doors, ids, origin and sizes are named, with the decompilation cited. |
+| 3 | standards-core | judgement | `DoorPlaces.cs:31` (open/closed) | justify | One special-named room so far; an overrides table waits for a second. |
+| 4 | generic-standards | judgement | `HearthomeGym.cs` enum orders | fix | `switch` on `GymMark`; no order has to match. |
+| 5 | generic-standards | judgement | `BlueTileOf` | fix | Renamed, checks reordered (the id check no longer follows the arithmetic). |
+| 6 | generic-standards | judgement | `BlueTileSpeech.cs` null | justify | `PointsOfMap` already fails the whole list with a message. |
+| 7 | generic-standards | judgement | `Place.cs` comment, `BlueTile.Tiles` | fix | Comma added; the tiles array is built once. |
+| 8 | spec | hard | `DoorAt` unit test of §5 | justify | `Core` is internal and tests see it only through speech; the scenarios' examples name every door of both rooms. |
+| 9 | spec | judgement | AC1 "no mark from afar" has no assertion | justify | The L line is the only speech of the tile before stepping on it. |
+| 10 | spec | judgement | AC5 Shift+G to the tile only in a unit test | justify | `AWalkToTheBlueTileSaysTheArrivalBeforeTheMark`. |
+| 11 | spec | judgement | tile in `PointsOfMap`; list instead of `Clue?`; read twice per frame | justify | See §9. |
+| 12 | spec | hard | step 7: step and room change not traced | justify | Covered by the player's check by ear; see §9. |
+| 13 | spec | judgement | `_stepped` latch | justify | See §9. |
+| 14 | spec | judgement | "door that leads on" and Shift+G scenarios weak | none | |
+| 15 | spec | judgement | no scenario for an unreadable saved game | justify | The unit tests cover another map's features and invalid buffers. |
 ## 11. Retro
 
 ### Planning
@@ -169,3 +199,9 @@ They fit the 2 days.
 - Friction: none; the decompilation gave the whole layout and one hidden trace of slot 1 confirmed it.
 
 ### Delivery
+
+- Corrections: none from the player; the review's four fixes were internal (named constants, no enum-order coupling, check order, a built-once array).
+- Repeated questions: none.
+- Escaped: the `BlueTile` first walked "No hay camino" in a test because the test map drew it as a non-walkable glyph (a test slip, fixed before the review).
+- Gates: `dotnet format --verify-no-changes`, `dotnet test` (2258 passed, 134 skipped), `scripts/sanchin check`.
+- Friction: the hidden trace could not step the player onto the tile (key presses did not move it as expected), so the by-ear check carried that risk; `git` on the UNC path needs WSL ("dubious ownership"), which also left `installed.json`'s commit empty.

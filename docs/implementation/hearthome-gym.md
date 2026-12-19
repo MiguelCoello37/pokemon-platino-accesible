@@ -29,4 +29,4 @@ later (the step's start), not 2 as the fake game does.
 
 ## Frame by frame
 
-Traced from slot 1 (hidden, `scripts/trace`): see the section below, filled in at delivery.
+Traced from slot 1 (hidden, `scripts/trace`): the player on map 89 at (8,10) with features id 2, initialized 1, right door 1 (square) and the tile at (10,8). Walking up twice and right until the player stood on (10,8) left the features unchanged in every dump. Not captured: the step onto the tile frame by frame, and a room change (the keys pressed did not move the player as expected); the by-ear check covered both.

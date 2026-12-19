@@ -11,6 +11,7 @@ internal sealed class BlueTile : IPointOfInterest
     public BlueTile(Tile tile, GymMark mark)
     {
         Tile = tile;
+        Tiles = new[] { tile };
         Mark = mark;
     }
 
@@ -20,7 +21,7 @@ internal sealed class BlueTile : IPointOfInterest
 
     public PointKey Key => new(PointKind.BlueTile, 0);
 
-    public IReadOnlyList<Tile> Tiles => new[] { Tile };
+    public IReadOnlyList<Tile> Tiles { get; }
 
     public bool ReachedAcrossCounter => false;
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace AccessiblePlatinum.Core;
 
@@ -24,41 +25,44 @@ internal static class HearthomeGym
     private const int TileXOffset = 4;
     private const int TileZOffset = 6;
 
+    // The doors' columns, and the doors' ids that run on from room 1 to room 2, are the decompilation's (see above).
+    private const int FirstRoomFirstDoorId = 0;
+    private const int SecondRoomFirstDoorId = 3;
+
+    // The origin of both rooms' floor; each room's size is its Width and Height.
+    private static readonly Tile RoomOrigin = new(1, 3);
+
     private static readonly Room[] Rooms =
     {
-        new(FirstTrainerRoom, GymMark.Circle, new[] { 4, 8, 12 }, new Tile(1, 3), 15, 8),
-        new(SecondTrainerRoom, GymMark.Sun, new[] { 4, 9, 14, 19, 24 }, new Tile(1, 3), 27, 20),
-    };
-
-    private static readonly MessageId[] Words =
-    {
-        MessageId.MarkCircle, MessageId.MarkSquare, MessageId.MarkTriangle, MessageId.MarkSun,
-        MessageId.MarkRing, MessageId.MarkMoon, MessageId.MarkStar, MessageId.MarkHeart,
-    };
-
-    private static readonly PlaceNameId[] DoorNames =
-    {
-        PlaceNameId.GymDoorCircle, PlaceNameId.GymDoorSquare, PlaceNameId.GymDoorTriangle, PlaceNameId.GymDoorSun,
-        PlaceNameId.GymDoorRing, PlaceNameId.GymDoorMoon, PlaceNameId.GymDoorStar, PlaceNameId.GymDoorHeart,
+        new(FirstTrainerRoom, FirstRoomFirstDoorId, 15, 8, new Door[] { new(4, GymMark.Circle), new(8, GymMark.Square), new(12, GymMark.Triangle) }),
+        new(SecondTrainerRoom, SecondRoomFirstDoorId, 27, 20, new Door[] { new(4, GymMark.Sun), new(9, GymMark.Ring), new(14, GymMark.Moon), new(19, GymMark.Star), new(24, GymMark.Heart) }),
     };
 
     /// <summary>The name of the red door at a tile of a trainer room, by its place and never by where it leads; null elsewhere.</summary>
     public static DoorName? DoorAt(uint map, Tile tile)
     {
-        foreach (var room in Rooms)
+        var room = System.Array.Find(Rooms, each => each.Map == map);
+        if (room is null || tile.Z != DoorRow)
         {
-            var column = System.Array.IndexOf(room.DoorColumns, tile.X);
-            if (room.Map == map && tile.Z == DoorRow && column >= 0)
-            {
-                return DoorNames[(int)room.FirstMark + column];
-            }
+            return null;
         }
 
-        return null;
+        var door = room.Doors.FirstOrDefault(each => each.Column == tile.X);
+        return door is null ? null : NameOf(door.Mark);
     }
 
     /// <summary>The word of a mark, as the blue tile says it.</summary>
-    public static MessageId Word(GymMark mark) => Words[(int)mark];
+    public static MessageId Word(GymMark mark) => mark switch
+    {
+        GymMark.Circle => MessageId.MarkCircle,
+        GymMark.Square => MessageId.MarkSquare,
+        GymMark.Triangle => MessageId.MarkTriangle,
+        GymMark.Sun => MessageId.MarkSun,
+        GymMark.Ring => MessageId.MarkRing,
+        GymMark.Moon => MessageId.MarkMoon,
+        GymMark.Star => MessageId.MarkStar,
+        _ => MessageId.MarkHeart,
+    };
 
     /// <summary>
     /// The blue tile of the view's map: none outside the trainer rooms, nor while the saved game doesn't hold this
@@ -66,11 +70,11 @@ internal static class HearthomeGym
     /// </summary>
     public static IReadOnlyList<BlueTile>? BlueTileOf(OverworldView view)
     {
-        var none = new List<BlueTile>();
+        var tiles = new List<BlueTile>();
         var room = System.Array.Find(Rooms, each => each.Map == view.Map);
         if (room is null)
         {
-            return none;
+            return tiles;
         }
 
         if (view.SavedGame.ReadMapFeatures() is not { } features)
@@ -78,21 +82,37 @@ internal static class HearthomeGym
             return null;
         }
 
-        var buffer = features.Buffer;
-        var right = LittleEndian.UInt16(buffer, RightDoorOffset) - (int)room.FirstMark;
-        var tile = new Tile(LittleEndian.UInt16(buffer, TileXOffset), LittleEndian.UInt16(buffer, TileZOffset));
-        var holdsThePuzzle = features.Id == GymFeaturesId && LittleEndian.UInt16(buffer, InitializedOffset) == 1
-            && right >= 0 && right < room.DoorColumns.Length && room.Holds(tile);
-        if (holdsThePuzzle)
+        if (features.Id != GymFeaturesId || LittleEndian.UInt16(features.Buffer, InitializedOffset) != 1)
         {
-            none.Add(new BlueTile(tile, (GymMark)((int)room.FirstMark + right)));
+            return tiles;
         }
 
-        return none;
+        var right = LittleEndian.UInt16(features.Buffer, RightDoorOffset) - room.FirstDoorId;
+        var tile = new Tile(LittleEndian.UInt16(features.Buffer, TileXOffset), LittleEndian.UInt16(features.Buffer, TileZOffset));
+        if (right >= 0 && right < room.Doors.Length && room.Holds(tile))
+        {
+            tiles.Add(new BlueTile(tile, room.Doors[right].Mark));
+        }
+
+        return tiles;
     }
 
-    private sealed record Room(uint Map, GymMark FirstMark, int[] DoorColumns, Tile Origin, int Width, int Height)
+    private static PlaceNameId NameOf(GymMark mark) => mark switch
     {
-        public bool Holds(Tile tile) => tile.X >= Origin.X && tile.X < Origin.X + Width && tile.Z >= Origin.Z && tile.Z < Origin.Z + Height;
+        GymMark.Circle => PlaceNameId.GymDoorCircle,
+        GymMark.Square => PlaceNameId.GymDoorSquare,
+        GymMark.Triangle => PlaceNameId.GymDoorTriangle,
+        GymMark.Sun => PlaceNameId.GymDoorSun,
+        GymMark.Ring => PlaceNameId.GymDoorRing,
+        GymMark.Moon => PlaceNameId.GymDoorMoon,
+        GymMark.Star => PlaceNameId.GymDoorStar,
+        _ => PlaceNameId.GymDoorHeart,
+    };
+
+    private sealed record Door(int Column, GymMark Mark);
+
+    private sealed record Room(uint Map, int FirstDoorId, int Width, int Height, Door[] Doors)
+    {
+        public bool Holds(Tile tile) => tile.X >= RoomOrigin.X && tile.X < RoomOrigin.X + Width && tile.Z >= RoomOrigin.Z && tile.Z < RoomOrigin.Z + Height;
     }
 }
