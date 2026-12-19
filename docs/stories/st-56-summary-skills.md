@@ -1,6 +1,7 @@
 ---
 id: ST-56
 state: ready
+holder: st-56-summary-skills
 scenarios: tests/features/summary.feature
 ---
 # ST-56 — Hear the stats and the ability of a Pokémon
