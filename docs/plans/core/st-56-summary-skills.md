@@ -111,7 +111,7 @@ the screen and how the abbreviated labels sound.
 - [x] 3 — `SkillsTexts` in the ROM table and the four lookups of `PokemonDataWords`, with the fake ROM's words.
 - [x] 4 — The messages and the stats' list in `PokemonDataSentence`; the scenarios green; the NUnit cases of §5.
 - [x] 5 — The user guide's two copies (what is heard on the stats page) and the by-ear note of the stack docs.
-- [ ] 6 — On Windows, build the launcher and run the end-to-end suite, copy the new files to the user's install, and
+- [x] 6 — On Windows, build the launcher and run the end-to-end suite, copy the new files to the user's install, and
   check by ear with slot 1.
 
 They fit the 2 days: ST-55 and ST-67 did the harder reading (blocks, templates); here the fields are already read
@@ -138,4 +138,42 @@ Followed the plan; the deviations:
 - **The fake game's stats** are `Datum.Stats` (Attack to Speed) and the team's HP and maximum; the ability is `Datum.Ability`
   and `SetAbilityWords` gives it words after the data open (the lines of a description are joined by the game's line break).
 - **`PokemonDataStatsTests`** has the five cases of §5, in one class.
+- **Windows:** the launcher built, the format of the three projects and the end-to-end suite (21) green; the new
+  DLLs were copied to the user's install. ST-57's session overwrote them afterwards and they were rebuilt and copied
+  again from this branch.
+- **By ear (criterion 3), 2026-12-19:** the user heard the stats page of a Pokémon of the save state in slot 1 on their
+  Spanish Platinum: "Bien". The abbreviated labels ("At. Esp.", "Def. Esp.", "Veloc.", "Habilid.") were left as the game has them.
 
+## 10. Review
+
+Done by the developer on the whole diff against the story, the plan and the constitution (no sub-agents, to spare
+the user's usage); the decompilation was checked for `DrawSkillsPageWindows`: the order of the fields, the labels and
+the two ability banks match. Findings:
+
+| # | Source | Kind | Where | Finding | Proposed action |
+|---|---|---|---|---|---|
+| 1 | spec | judgement | `PokemonDataSentence.Stats` | The page is `MemoryUnreadable` as a whole when the ability's words are missing, where the notes say only the sentence that fails | Accept: plan D3 says it |
+| 2 | standards | judgement | `PokemonDataStatsTests` | `System.Action` and `System.StringComparison` written in full | Fixed: `using System;` |
+| 3 | spec | judgement | scenarios | Only the Turtwig's stats are in scenarios; the three-digit, zero-HP and other-ability cases are NUnit | Accept: as the plan's §5 says |
+
+Outcome: 1 and 3 accepted, 2 fixed. No hard findings.
+
+## 11. Retro
+
+### Planning
+
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: none.
+- Gates: `scripts/sanchin check`.
+- Friction: the plan's push of `main` collided with another session's claim of ST-57; the second try went through.
+
+### Delivery
+
+- Corrections: none from the user; the first run of the test for another ability failed because the fake wrote a
+  raw line feed instead of the game's line break, fixed in the fake.
+- Repeated questions: none.
+- Escaped: none.
+- Reviews: one pass by the developer, three findings, no difference with the decompilation.
+- Gates: `scripts/check --no-pending`, `scripts/windows-checks.ps1` (21 end-to-end tests).
+- Friction: another story's session overwrote the DLLs of the user's install before the by-ear check; rebuilt and copied again.

@@ -44,5 +44,5 @@ Special Attack, Special Defense, Speed, and the ability with its description.
 - Corrections: none.
 - Repeated questions: none.
 - Escaped: none.
-- Gates: `scripts/sanchin check`.
-- Friction: none.
+- Gates: `scripts/sanchin check`, `scripts/check --no-pending`, `scripts\windows-checks.ps1`.
+- Friction: another story's session overwrote the DLLs of the user's install before the by-ear check.

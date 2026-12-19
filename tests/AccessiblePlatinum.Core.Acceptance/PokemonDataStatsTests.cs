@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using NUnit.Framework;
 
@@ -87,7 +88,7 @@ public sealed class PokemonDataStatsTests
         return LastSaid();
     }
 
-    private void OpenTheStatsOf(int slot, System.Action? beforeTheStats = null)
+    private void OpenTheStatsOf(int slot, Action? beforeTheStats = null)
     {
         _data.Open(slot);
         beforeTheStats?.Invoke();

@@ -129,7 +129,6 @@ Feature: Pokémon data
     And the player has not heard "nivel"
 
   # ST-56: AC 1
-  @pending
   Scenario: The stats page is heard with the ability and its description
     Given the player opens the data of the first Pokémon
     When the player presses right until the data show the stats
@@ -137,7 +136,6 @@ Feature: Pokémon data
     And what the player hears includes "Habilidad: Espesura. Potencia la hierba."
 
   # ST-56: AC 2
-  @pending
   Scenario: J, K and L go through the stats one by one
     Given the data show the stats of the first Pokémon
     When the player presses J
