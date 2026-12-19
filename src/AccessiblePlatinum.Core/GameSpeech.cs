@@ -9,6 +9,7 @@ internal sealed class GameSpeech
     private readonly NewPresses _presses;
     private readonly PokemonDataSpeech _pokemonData;
     private readonly TeamSpeech _team;
+    private readonly PcTeamSpeech _pcTeam;
     private readonly StartMenuSpeech _startMenu;
     private readonly MovesMenuSpeech _movesMenu;
     private readonly ForgetMoveSpeech _forgetMove;
@@ -57,6 +58,7 @@ internal sealed class GameSpeech
         _presses = new NewPresses(memory, addresses);
         _textBoxes = new TextBoxSpeech(memory, addresses, speech);
         _team = new TeamSpeech(memory, addresses, new TeamSentence(words, version.Rom.TeamTexts, language), _textBoxes, speech);
+        _pcTeam = new PcTeamSpeech(memory, addresses, new PcTeamSentence(itemWords, language), speech);
         _startMenu = new StartMenuSpeech(memory, addresses, speech, language);
         _question = new BattleQuestion(memory, addresses, _textBoxes);
         _partyGauges = new PartyGaugeSpeech(memory, addresses, speech, _textBoxes, language);
@@ -88,6 +90,7 @@ internal sealed class GameSpeech
         var spoken = _pokemonData.AfterFrame();
         // Before the start menu: closing the team screen never cuts the option that follows (plan core/st-52, D3).
         spoken &= _team.AfterFrame(pressed);
+        spoken &= _pcTeam.AfterFrame();
         spoken &= _startMenu.AfterFrame();
         spoken &= _movesMenu.AfterFrame();
         spoken &= _forgetMove.AfterFrame();
@@ -113,7 +116,7 @@ internal sealed class GameSpeech
     }
 
     /// <summary>
-    /// Says again what is on screen: with a Pokémon's data, the whole page (ST-54); with the team screen, its selected entry or menu option, or over a message of the screen its page (ST-52, ST-53); with the start menu, its option alone,
+    /// Says again what is on screen: with a Pokémon's data, the whole page (ST-54); with the team screen, its selected entry or menu option, or over a message of the screen its page (ST-52, ST-53); with the PC's team window, its selected entry (ST-68); with the start menu, its option alone,
     /// interrupting, even over a page left under it (plan core/st-17, D3); otherwise
     /// the page, interrupting, then the selected option and the prompt; with the Bag's list, the description of
     /// its selected entry, interrupting (ST-27); with a shop's list of items on sale, the
@@ -130,6 +133,11 @@ internal sealed class GameSpeech
         if (_team.OnScreen)
         {
             return _team.Repeat();
+        }
+
+        if (_pcTeam.OnScreen)
+        {
+            return _pcTeam.Repeat();
         }
 
         // With the Bag's list on screen, only the description of its selected entry (plan core/st-27, section 2).

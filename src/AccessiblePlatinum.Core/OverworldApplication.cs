@@ -40,20 +40,29 @@ internal sealed class OverworldApplication
     public uint State { get; }
 
     /// <summary>The one that is running and is the running screen; null when there is none, or when anything can't be read.</summary>
-    public static OverworldApplication? Find(IMemory memory, AddressTable addresses)
+    public static OverworldApplication? Find(IMemory memory, AddressTable addresses) =>
+        FindChild(memory, addresses) is { } child
+            && MainRam.TryReadPointer(memory, addresses.ScreenData, out var data)
+            && child.Data == data
+            ? child
+            : null;
+
+    /// <summary>
+    /// The child that is running, whether or not the game made its data the running screen's: the PC doesn't
+    /// (docs/implementation/pc-boxes.md), so its module tells it from the others by its own structures.
+    /// </summary>
+    public static OverworldApplication? FindChild(IMemory memory, AddressTable addresses)
     {
         var manager = new byte[ManagerLength];
-        if (!MainRam.TryReadPointer(memory, addresses.ScreenData, out var data)
-            || !MainRam.TryReadPointer(memory, addresses.FieldSystem, out var field)
+        if (!MainRam.TryReadPointer(memory, addresses.FieldSystem, out var field)
             || !MainRam.TryReadPointer(memory, field + ProcessManagerOffset, out var processes)
             || !MainRam.TryReadPointer(memory, processes + ChildOffset, out var child)
             || !memory.TryReadBytes(child + ManagerOffset, manager)
-            || LittleEndian.UInt32(manager, DataOffset) != data
             || LittleEndian.UInt32(manager, ExecStateOffset) != Running)
         {
             return null;
         }
 
-        return new OverworldApplication(field, data, LittleEndian.UInt32(manager, ArgumentsOffset), LittleEndian.UInt32(manager, ProcStateOffset));
+        return new OverworldApplication(field, LittleEndian.UInt32(manager, DataOffset), LittleEndian.UInt32(manager, ArgumentsOffset), LittleEndian.UInt32(manager, ProcStateOffset));
     }
 }

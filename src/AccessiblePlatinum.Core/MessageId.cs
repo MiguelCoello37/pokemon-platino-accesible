@@ -175,6 +175,15 @@ public enum MessageId
     HoldsItem,
     Egg,
 
+    /// <summary>The PC's team window: a Pokémon that holds nothing (ST-68).</summary>
+    NoItem,
+
+    /// <summary>Arguments: the item's name.</summary>
+    HoldsItemNamed,
+
+    /// <summary>The button that leaves the PC's team window, a picture with no text of the game's: its word is ours.</summary>
+    PcTeamBack,
+
     /// <summary>Arguments: the game's question, then what is selected of the menu under it.</summary>
     Asked,
 

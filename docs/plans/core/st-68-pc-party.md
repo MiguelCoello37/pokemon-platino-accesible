@@ -108,10 +108,10 @@ the button, T, and leaving the window.
 
 ## 6. Steps
 
-- [ ] 1 — Hidden trace of the real PC's box screen and its team window; write `docs/implementation/pc-boxes.md` (where,
+- [x] 1 — Hidden trace of the real PC's box screen and its team window; write `docs/implementation/pc-boxes.md` (where,
   states, cursor, the selected Pokémon).
-- [ ] 2 — `PcGame` and `PcTeamSteps`; the seven scenarios run and are red because nothing of the window is heard.
-- [ ] 3 — `PcScreen`, its views, the messages, `PcTeamSentence`, `PcTeamSpeech` and `GameSpeech`: every scenario green,
+- [x] 2 — `PcGame` and `PcTeamSteps`; the seven scenarios run and are red because nothing of the window is heard.
+- [x] 3 — `PcScreen`, its views, the messages, `PcTeamSentence`, `PcTeamSpeech` and `GameSpeech`: every scenario green,
   without `@pending`.
 - [ ] 4 — `PcTeamTests`, the check of §5 in `stack.md`, and the check by ear with the user.
 
@@ -133,6 +133,19 @@ None.
 ## 9. Implementation
 
 What changed against this plan while implementing, and why.
+
+- **The window is read in every mode of the PC** (user, 2026-12-19). The trace showed that in deposit mode (the save's)
+  the window is open from the start and B, or A on the button, asks "¿Continuar operaciones?" without closing it; only
+  the other modes slide it out and return the cursor to the box. Reading needs only the cursor in the window, so the
+  risk "Other modes … stay silent" does not hold: `PcScreen` ignores the mode. Closing (criterion 7) is the PC ending
+  or the cursor going back to the box.
+- **The PC is not the running screen's data** (`gSystem + 0x04` reads 0 while it runs): `OverworldApplication.FindChild`
+  (new) gives the running child without that check, and `Find` keeps it. `PcScreen` tells the PC by its structures
+  (D1 of ST-52): the manager's session equals the arguments, and its boxes and party equal the application's own.
+- **The window's state isn't read** (the plan's "settled, not sliding"): the cursor in the window is enough, as the Risks
+  say speaking at the first open frame is right. The Party's count (`Party` +0x04) tells how many Pokémon the team has.
+- The Pokémon is read from the preview as D1 planned (the trace found it apart): `docs/implementation/pc-boxes.md`.
+- The button's word on the player's screen is "SALIR"; ours is "Volver" (D2, the user's choice). To compare by ear.
 
 ## 10. Review
 
