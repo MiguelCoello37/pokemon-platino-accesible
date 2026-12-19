@@ -1,7 +1,6 @@
 ---
 id: ST-69
-state: ready
-holder: tech-lead
+state: planned
 scenarios: tests/features/battle-switch.feature
 plan: docs/plans/core/st-69-battle-switch.md
 ---
