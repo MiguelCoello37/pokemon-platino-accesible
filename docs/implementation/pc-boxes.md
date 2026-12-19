@@ -93,11 +93,28 @@ later; the window's cursor (`0x0C`, `0x10`) never moves during it, so a cursor-o
 - **Release**: the menu closes into a yes/no (action 0x021D37F9, items 54 and 55 = "Sí", "No" of the same bank; index starts
   at 1, "No"; kind 0; message 2). No (or B) ends the action and the window is back with no message. Yes shows message 3
   "{nickname} fue liberado" and waits for A or B, then message 4 "¡Adiós, {nickname}!" (the nickname comes from the
-  message's template, not from memory the core can find: the preview still holds the Pokémon until the window refreshes).
+  message's template, not from memory the core can find). Traced with Yes on 2026-12-19: when message 3 is set (action
+  state 5) the Pokémon has already left the `Party` (6 → 5) and the preview holds **the next one**, not the released one;
+  message 4 comes with state 6, and the action clears after A on it (state 9). `boxMessageID` keeps 4 after that.
 - **Store** ("Dejar"): no menu and no message of "deposited" exist. The action (0x021D3495) opens a **box selector** under
   message 19 "¿Dejar en qué caja?"; A on the box ends the action and the Pokémon leaves with no text; the window then
-  shows the next Pokémon in the same place.
-- Messages that block an action also come as `boxMessageID` (decompilation): 5 party full, 6 last Pokémon, 13 box full, 31 can't release an egg.
+  shows the next Pokémon in the same place (traced five times in a row on 2026-12-19: the `Party` drops by one and the
+  preview holds the next Pokémon; an egg is stored as any other). When the place under the cursor is left empty, the
+  cursor stays on it and the preview keeps the stored Pokémon until the cursor moves.
+- **Messages that stop an action** come as `boxMessageID`, with the action's state 8 (release) or 3 (store) while on
+  screen, and stay in `boxMessageID` after A closes them. In deposit mode (`BoxAppMan_StoreMonAction`,
+  `BoxAppMan_CheckReleaseMonValid`, `BoxAppMan_ReleaseMonAction`):
+
+  | Message | When | Seen in the game |
+  |---|---|---|
+  | 6 "last Pokémon" | storing or releasing the last Pokémon of the team that isn't an egg | yes, both (2026-12-19) |
+  | 31 "can't release an egg" | releasing an egg | yes (2026-12-19) |
+  | 30 "remove the mail" | storing or releasing a Pokémon holding mail | no: no Pokémon of slot 1 holds mail |
+  | 29 "detach the Ball Capsule" | storing or releasing a Pokémon with a Ball Capsule | no: not met in the trace |
+  | 13 "the box is full" | choosing a full box in the selector; A or B goes back to the selector | no: no full box |
+  | 32 "{nickname} came back!", then 33 "was it worried about you?" | releasing the last Pokémon that knows Surf, Rock Climb or Waterfall: it isn't released | no: not met in the trace |
+
+  Message 5 "party full" belongs to withdraw mode only.
 - **Withdraw mode has no team window to choose from** (traced: A on the "Equipo" button shows "¿Cuál eliges?" and nothing opens;
   decompilation `BoxAppMan_CursorOnPartyButtonInputHandler`): the party popup only opens by itself while a withdrawn Pokémon is
   put in the team. The "Sacar" menu belongs to a Pokémon of a box.

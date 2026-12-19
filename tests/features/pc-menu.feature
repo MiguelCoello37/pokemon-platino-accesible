@@ -61,6 +61,26 @@ Feature: Menu of a Pokémon in the PC
     Then the last thing the player hears is "Starly fue liberado"
     When the player presses T
     Then the player has heard "Starly fue liberado" 2 times
+    When the PC writes "¡Hasta pronto, Starly!"
+    Then the last thing the player hears is "¡Hasta pronto, Starly!"
+
+  # ST-70: AC 6
+  @pending
+  Scenario: A released Pokémon that comes back is heard
+    Given the PC's menu of the first Pokémon appears with "Liberar" selected
+    When the PC writes "¡Starly ha regresado!"
+    Then the last thing the player hears is "¡Starly ha regresado!"
+    When the PC writes "¿No quería irse?"
+    Then the last thing the player hears is "¿No quería irse?"
+
+  # ST-70: AC 6
+  @pending
+  Scenario: What the PC writes to stop an action is heard
+    Given the PC's menu of the first Pokémon appears with "Depositar" selected
+    When the PC writes "No puedes quedarte sin Pokémon"
+    Then the last thing the player hears is "No puedes quedarte sin Pokémon"
+    When the player presses T
+    Then the player has heard "No puedes quedarte sin Pokémon" 2 times
 
   # ST-70: AC 7
   @pending
