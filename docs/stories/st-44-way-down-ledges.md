@@ -1,6 +1,6 @@
 ---
 id: ST-44
-state: planned
+state: in progress
 scenarios: tests/features/ways.feature, tests/features/walk.feature
 plan: docs/plans/core/st-44-way-down-ledges.md
 ---
