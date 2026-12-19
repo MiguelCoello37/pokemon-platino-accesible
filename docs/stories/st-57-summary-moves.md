@@ -1,7 +1,6 @@
 ---
 id: ST-57
-state: ready
-holder: tech-lead
+state: planned
 scenarios: tests/features/summary.feature
 plan: docs/plans/core/st-57-summary-moves.md
 ---
