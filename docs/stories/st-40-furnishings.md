@@ -3,12 +3,15 @@ id: ST-40
 state: ready
 holder: tech-lead
 scenarios: tests/features/furnishings.feature
+plan: docs/plans/core/st-40-furnishings.md
 ---
 # ST-40 — Find the PC, the TV and the furniture of the map with J and L, and go to them with G and Shift+G
 
 [Docs](../index.md) · [Stories](index.md)
 
-As a player, I want J and L to go through the PCs, TVs, radios, bookshelves,
+**Plan:** [core](../plans/core/st-40-furnishings.md)
+
+As a player, I want J and L to go through the PCs, TVs, bookshelves,
 trash cans, fridges, sinks, posters and maps on the walls of the map, so that I find the PC of a Pokémon Center, and what there
 is to examine in a house, without walking along every wall pressing A; and I
 want G to say the way to the one selected and Shift+G to walk me there, so that
@@ -16,7 +19,7 @@ I end up in front of it, ready to examine it.
 
 Depends on ST-19, ST-26, ST-39, ST-43 and ST-63.
 
-A [furnishing](../glossary/furnishing.md) is a PC, a TV, a radio, a bookshelf,
+A [furnishing](../glossary/furnishing.md) is a PC, a TV, a bookshelf,
 a trash can, a fridge, a sink, a poster or a map on a wall that the game shows
 on the map, and the player examines with A.
 The vision allows pointing at the visible objects of the whole map, also out of
@@ -37,9 +40,9 @@ which trash can hides an item (principle 1).
    player is on, also out of the screen. The category keys say how many there
    are: "Aparatos y muebles, 3". With none, "Aparatos y muebles, 0", and J, K
    and L say "No hay aparatos ni muebles" ("No appliances or furniture").
-3. A furnishing is heard by what it is, "PC", "Televisión", "Radio",
+3. A furnishing is heard by what it is, "PC", "Televisión",
    "Estantería", "Papelera", "Nevera", "Fregadero", "Póster" or "Mapa" ("PC",
-   "TV", "Radio", "Bookshelf", "Trash can", "Fridge", "Sink", "Poster", "Map"), with the steps
+   "TV", "Bookshelf", "Trash can", "Fridge", "Sink", "Poster", "Map"), with the steps
    to its tile, sideways first, in a straight line, as for a place: "PC, 2 a la
    derecha, 1 arriba". A display cabinet is a "Estantería" too.
 4. Whether a trash can, or anything else, hides an item isn't said, nor is it
@@ -119,3 +122,6 @@ one: more will be added.
   the game lets the player examine from, and not pressing A; the user agreed,
   and asked to keep J, K, L and the categories as they were. Signs (ST-38) and
   berry patches (ST-39) get the same rule next.
+- Revisited in planning (2026-12-20): no radio is examined anywhere in
+  Platinum, so the tech-lead took "Radio" out of criterion 3, its scenario row
+  and the glossary, with the user's approval and without the product owner.

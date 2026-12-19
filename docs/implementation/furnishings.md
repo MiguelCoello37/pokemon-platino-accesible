@@ -1,0 +1,41 @@
+# The furnishings: what A examines
+
+[Docs](../index.md) · [Implementation notes](index.md)
+
+Where the game says what the player examines with A in front of a PC, a TV, a bookshelf or a trash can. Read in
+pret/pokeplatinum at commit `79f40c4` and traced on the user's Spanish Platinum on 2026-12-20 (planning of ST-40).
+
+## Two sources
+
+- **The map's bg events**, in RAM: the first kind of event in `MapHeaderData` (`include/map_header_data.h`), the same
+  buffer the doors are read from. A `BgEvent` (`include/struct_defs/events.h`) is 20 bytes: script 2, type 2, x 4,
+  z 4, y 4, `playerFacingDir` 2, padding 2. Type 0 facing, 1 wall sign, 2 hidden item
+  (`generated/bg_event_types.txt`). Dir 0 north, 1 east, 2 west, 3 south, 4 all, 5 west and east, 6 north and south
+  (`generated/bg_event_dirs.txt`): the way the player must face.
+- **The tile's behaviour**, in the ROM's land data (the low byte of each tile): `Field_TileBehaviorToScript`
+  (`src/overlay005/field_control.c:652`). PC 0x83 and TV 0x86 only facing north; town map 0x85; bookshelves 0xE0,
+  0xE1, 0xE2, 0xEA; trash can 0xE4; mart shelves 0xE5, 0xEB, 0xEC; all of these from any side.
+
+A tries a map object in front first, then a bg event on the tile in front whose dir allows the player's facing
+(`src/unk_0203C954.c:101`; a hidden item takes A until it is picked up), then the tile's behaviour.
+
+The ROM's bg event holds a script number of its map, not what it is: what a bg event shows is known only from the
+script's name in `res/field/maps/*/events.json`. 77 bg events in 14 maps are furnishings (TVs, PCs, three fridges,
+sinks, three posters in Veilstone's Gym, bookshelves, the Mining Museum's display cases). No radio is examined anywhere:
+no bg event, behaviour or map object.
+
+## The map matrix's cells
+
+`MapMatrix` (`include/map_matrix.h`): width 1 byte, height 1, matrix id 1, then its data — height, width, then the map
+header of each cell (2 bytes, from offset 6, 900 cells), the altitudes, and the land ids at 0xA92.
+
+## Traced: Solaceon Town's Pokémon Center
+
+A hidden BizHawk from a copy of slot 2, map 435, the player on (8,12):
+
+- No bg events (6 objects, 3 warps). The matrix is 1 by 1, matrix id 116; its cell has header 435 and land 191.
+- The PC is behaviour 0x83 on (12,2) and (12,3), both blocked (`0x8083`); (12,4) below it is floor.
+- A town map 0x85 on (13,2) and (14,2); a bookshelf 0xE1 on the 2 by 2 tiles from (3,2); a mart shelf 0xE5 on (10,2)
+  and (10,3), behind the counter (0x80).
+
+Not traced: the cells' headers outdoors, where one matrix holds the towns and the routes.

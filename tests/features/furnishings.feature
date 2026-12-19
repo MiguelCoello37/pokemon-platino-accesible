@@ -1,6 +1,6 @@
 @pending
 Feature: Furnishings
-  J, K and L go through the PCs, TVs, radios, bookshelves, trash cans, fridges,
+  J, K and L go through the PCs, TVs, bookshelves, trash cans, fridges,
   sinks, posters and maps on the walls of the map, in their own category, "Aparatos y muebles", and among everything else
   in "Todos"; G says the way to the one selected and Shift+G walks there. A map
   is drawn one tile per character, with up at the top: "@" the player, "."
@@ -23,7 +23,6 @@ Feature: Furnishings
       | what            | where                         | heard                       |
       | PC              | 2 steps right and 1 step up   | PC, 2 a la derecha, 1 arriba |
       | TV              | 1 step up                     | Televisión, 1 arriba        |
-      | radio           | 3 steps left                  | Radio, 3 a la izquierda     |
       | bookshelf       | 2 steps up                    | Estantería, 2 arriba        |
       | display cabinet | 2 steps up                    | Estantería, 2 arriba        |
       | trash can       | 1 step down                   | Papelera, 1 abajo           |

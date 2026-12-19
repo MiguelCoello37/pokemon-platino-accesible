@@ -26,3 +26,4 @@ is corrected here, with the date.
 | [pc-boxes.md](pc-boxes.md) | The PC's box screen: where it is in memory (not the running screen's data), its cursor, and the Pokémon its team window shows. |
 | [party-screen.md](party-screen.md) | The team screen: where it is in memory, its states, its cursor and each member's data. |
 | [nvda-speaking.md](nvda-speaking.md) | When NVDA says it is speaking, measured against what is heard. |
+| [furnishings.md](furnishings.md) | What A examines: the map's bg events in RAM and the tiles' behaviours in the ROM, and the PC traced in Solaceon Town's Pokémon Center. |
