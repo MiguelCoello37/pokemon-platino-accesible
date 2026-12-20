@@ -1,6 +1,6 @@
 ---
 id: ST-72
-state: pending
+state: ready
 scenarios: tests/features/battle-bag.feature
 ---
 # ST-72 — Hear the Bag in a battle and choose an item
