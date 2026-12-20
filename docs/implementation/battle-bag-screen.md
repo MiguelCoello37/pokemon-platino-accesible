@@ -50,17 +50,28 @@ to the `BattleBagContext`, whose +0x00 points back to the battle. In the trace t
   place became 1, the cursor 0 ("Usar"). B went back to the pocket with the cursor
   on 1. The sheet shows the name, "x1", the description and "USAR".
 
+Traced again on 2026-12-20 from the user's new slot 3 (a double battle against
+trainers, Staravia and Luxio against Buneary and Buizel; pockets of 0, 7, 5 and 4
+items, so "Curación estados" has a last page of 1):
+
+- **An empty pocket** opens with the cursor on place 0.
+- **Changing page:** A on the page after (cursor 7) gave state 11 for two frames,
+  state 7 for five (the page written in the third of them), then state 2 with the
+  page 1 and the cursor still on 7. A again went round to page 0, the cursor on 7.
+- **Closing:** B on the first screen gave state 14 two frames later; eight frames
+  later the task was gone and the battle's subscreen pointer (+0x19C) held a
+  `BattleSubscreen` again **at the same address** the `BattleBag` had. Telling them
+  apart is the owner check: the subscreen's +0x00 is the battle, the Bag's +0x00 is
+  its context.
+
 ## Taken from the decompilation, untraced
 
-- **Closing.** Going back from the first screen (B, or A on the arrow) and using an
-  item end in states 13 and 14 (fading out), then the task is freed.
+- **Closing by using an item** ends in states 13 and 14 too, then the task is freed.
 - **State 0** sets the Bag up; the cursor pointer is not set until it ends, and
   state 12 is the catching tutorial.
 - **Pages.** A page button does nothing when the pocket's last page is 0. Changing
-  page sets the pocket's place to 0 but leaves the cursor on the page button
-  (`BattleBagTask_ChangePocketPage` doesn't move it), and goes round both ways.
-  Only the page buttons change page: no key does. No pocket of slot 3 has more than
-  six items.
+  page sets the pocket's place to 0 (`BattleBagTask_ChangePocketPage`). Only the
+  page buttons change page: no key does.
 - **The item used last.** Its button does nothing while the context's item is 0.
   The task clears it when it opens if the item is no longer in the Bag. Choosing it
   sets the pocket, page and place of that item and opens its sheet; going back from
@@ -69,7 +80,7 @@ to the `BattleBagContext`, whose +0x00 points back to the battle. In the trace t
 - **An item that can't be used** prints into the Bag's own box on the touch screen
   through a text printer at the battle's speed (`BattleBagText_PrintToMessageBox`):
   state 9 while it prints, 10 waiting for A, B or a touch, 8 clearing, then 3 again.
-  Only the battle items and the Poké Balls can give it; the other pockets go on to
-  the team screen. Slot 3 has no item that gives it.
+  Of the pockets, only the battle items and the Poké Balls can give it; the others
+  go on to the team screen.
 - **Texts**, bank 2 (`battle_bag`): entry 8 "Item used last", 31 "USE", 34 "It
   won't do any good to use that!".

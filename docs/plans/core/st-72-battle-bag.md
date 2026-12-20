@@ -71,16 +71,18 @@
 | The first screen appears (after no Bag) | its selected button |
 | The first screen comes back from a pocket | its selected button |
 | A pocket appears from the first screen | the heading, then the selected entry, as one sentence |
-| A pocket comes back from a sheet | the selected entry |
-| A pocket comes back from the sheet of the item used last | open: Q1 |
-| The same pocket on another page | "Página n de m"; then, not interrupting, the entry if the cursor is on a place |
+| A pocket comes back from a sheet opened in it | the selected entry |
+| A pocket appears from the sheet of the item used last | the heading, then the selected entry (D4) |
+| The same pocket on another page | "Página n de m" only (the cursor stays on the page button) |
 | A sheet appears | name, quantity, description and button |
 | A sheet comes back from a message | its selected button |
 | The cursor moves on any screen | the new button or entry |
 | A message | nothing: `TextBoxSpeech` says it |
 | Closing, or the Bag gone | `Silence()` once; nothing is kept |
 
-  "Neither" frames keep the last view, so a press's animation (state 11) doesn't count as a change. A press that
+  The speech keeps whether the sheet on screen was opened from the first screen (the button of the item used last)
+  or from a pocket, to tell the two ways back apart. "Neither" frames keep the last view, so a press's animation
+  (state 11) and a page being changed (state 7) don't count as a change. A press that
   doesn't move the cursor changes nothing, so nothing is said. With the cursor hidden (the Bag opened by touch, out
   of scope) the screen is said without its selection, and the key that shows it says the selection, as ST-69's D3.
   `Repeat()`: the selected button or entry; over a message, the page; nothing when closing or gone.
@@ -103,15 +105,15 @@
 
 ## 4. Risks
 
-- **Not traced: a pocket of more than one page, an empty pocket, the item used last, the message, closing.** Slot 3
-  has none of them (2, 6, 5 and 4 items; no item used; no item that gives the message). They come from the
-  decompilation; the layout around each was traced. The check by ear needs another save (see the story's doubt).
-- **Freed memory.** Closing frees the Bag; `Find` checks the battle, the context, the state and every index, as
-  ST-69's.
+- **Not traced: the item used last, the message, closing by using an item.** They come from the decompilation; the
+  layout around each was traced. The check by ear in slot 3 covers all three.
+- **Freed memory reused.** Closing frees the Bag and, eight frames later, a `BattleSubscreen` is at the same address
+  (traced). `Find` tells them apart by the context pointing back to the battle, and checks the state and every
+  index, as ST-69's; `BattleSubscreen.Find` already fails on the Bag.
+- **A double battle**: one Bag at a time, for the Pokémon choosing; the item used last is the bag cursor's, shared.
+  Traced only on its first screen, its empty pocket and its pages.
 - **The label of the item used last** is read from the ROM; its Spanish words are checked in step 3 against the
   story's "Último objeto usado".
-- **A page change by keys always leaves the cursor on the page button**, so the entry after the page is only heard
-  by touch.
 
 ## 5. Tests
 
@@ -123,10 +125,12 @@ The scenarios of `tests/features/battle-bag.feature` (`@pending` off at close), 
 - `BattleBagSteps` — reusing the steps of speech, keys and text boxes.
 
 NUnit, `BattleBagTests`: no screen with another battle, a state or a cursor out of range; a press's animation says
-nothing; a hidden cursor; a page change on a place says the page then the entry; going round; closing silences once;
-an unreadable item name says `MemoryUnreadable`; the new messages in English.
+nothing; a page being changed (state 7) says nothing until the page is shown; a hidden cursor; going round; a pocket
+from a sheet opened in it says only the entry; a `BattleSubscreen` at the Bag's address is no Bag; closing silences
+once; an unreadable item name says `MemoryUnreadable`; the new messages in English.
 
-By ear, criterion 13, with a save that has what the story's corrected criterion asks.
+By ear, criterion 13, with the user's slot 3 (check what it holds first): the double battle against trainers, as the
+criterion lists it. "Curación estados" holds 7 items there (traced), so its pages can be heard too.
 
 ## 6. Steps
 
@@ -140,9 +144,7 @@ They fit the 2 days.
 
 ## 7. Open questions
 
-- **Q1** — What is said when the pocket appears after going back from the sheet of the item used last: waits for the
-  story's doubt (criterion 11). Recommended to the product owner: the heading and the entry, as when a pocket is
-  chosen, since the player has not heard that pocket.
+None.
 
 ## 8. Decisions
 
@@ -152,6 +154,9 @@ They fit the 2 days.
   descriptions are the game's.
 - **D3** — Opening the Bag interrupts what was being spoken, as choosing a pocket or an item does: what it replaces is
   the actions menu's option.
+- **D4** — The pocket reached from the sheet of the item used last is said as a chosen pocket, heading and entry
+  (the story's criterion 11, as the product owner settled it after the first planning); a pocket reached from a sheet
+  opened in it says only the entry.
 
 ## 9. Implementation
 
@@ -163,7 +168,9 @@ They fit the 2 days.
 
 - Corrections: the story said going back from the sheet of the item used last leads to the first screen; the game
   leads to the pocket. The check by ear named slot 3, which has no pocket of two pages, no empty pocket and no item
-  that can't be used. Sent back to the product owner (the user chose it).
+  that can't be used; and the entry after a page change can't happen with the keys. Sent back to the product owner
+  (the user chose it), who settled all three; the open question closed from the corrected criterion 11, with no
+  further question to the user.
 - Repeated questions: none.
 - Escaped: the story was refined from the decompilation's pages and item used last, but the sheet's way back was
   not read.

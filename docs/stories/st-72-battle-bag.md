@@ -3,6 +3,7 @@ id: ST-72
 state: ready
 holder: tech-lead
 scenarios: tests/features/battle-bag.feature
+plan: docs/plans/core/st-72-battle-bag.md
 ---
 # ST-72 — Hear the Bag in a battle and choose an item
 
@@ -13,6 +14,8 @@ Bag I open in a battle, so that I choose what to use knowing what I carry and wh
 it does.
 
 Depends on ST-21, ST-27 and ST-69.
+
+**Plans:** [core](../plans/core/st-72-battle-bag.md)
 
 The Bag option of the [actions menu](../glossary/actions-menu.md) opens the
 [battle Bag](../glossary/battle-bag.md) on the
