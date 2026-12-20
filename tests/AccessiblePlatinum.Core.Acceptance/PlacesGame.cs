@@ -19,6 +19,21 @@ public sealed class PlacesGame
     private const uint LandOffset = 0xA92;
     private const int CellsPerRow = 30;
 
+    // The map header of each cell (2 bytes each, from offset 6), written as the map's number where the cell has land
+    // (plan core/st-40, section 2).
+    private const uint CellMapsOffset = 6;
+    private const ushort NoLand = 0xFFFF;
+
+    // BgEvent: script, type, x, z, y, the way the player must face, padding (include/struct_defs/events.h).
+    private const uint BgTypeOffset = 0x02;
+    private const uint BgXOffset = 0x04;
+    private const uint BgZOffset = 0x08;
+    private const uint BgDirOffset = 0x10;
+
+    // The map the game shows for a frame when a scene is made up on the one it already runs: it never shows a map
+    // twice in a row without having left it, and what a map holds is read once per map.
+    private const int ElsewhereMap = 0x7FFE;
+
     // Any land but those that tell the hidden paths: the grid is the ROM's elsewhere.
     private const ushort OtherLand = 0x0101;
 
@@ -95,6 +110,7 @@ public sealed class PlacesGame
     private bool _objectsReadable = true;
     private int _map;
     private bool _inOverworld;
+    private IReadOnlyList<GameBgEvent>? _bgEvents;
 
     public PlacesGame(FakeMemory memory, GameFrames frames, FieldSystem field, SaveData save)
     {
@@ -181,7 +197,14 @@ public sealed class PlacesGame
     /// <summary>The player stands on `map` at (x, z): the overworld runs it, and a frame passes.</summary>
     public void Show(int map, IReadOnlyList<GameDoor> doors, int x, int z)
     {
+        if (_inOverworld && _map == map)
+        {
+            _map = ElsewhereMap;
+            _frames.Frame();
+        }
+
         _map = map;
+        _bgEvents = null;
         _doors = doors;
         X = x;
         Z = z;
@@ -241,6 +264,21 @@ public sealed class PlacesGame
         _frames.Frame();
     }
 
+    /// <summary>A cell of the matrix belongs to another map, as an outdoor matrix holds several, and a frame passes.</summary>
+    public void SetCellMap(int cellX, int cellZ, int map)
+    {
+        _memory.WriteUInt16(_mapMatrixAddress + CellMapsOffset + (2 * (uint)((cellZ * CellsPerRow) + cellX)), (ushort)map);
+        _frames.Frame();
+    }
+
+    /// <summary>The map has these bg events, in this order, and a frame passes.</summary>
+    public void SetBgEvents(IReadOnlyList<GameBgEvent> events)
+    {
+        _bgEvents = events;
+        WriteEvents();
+        _frames.Frame();
+    }
+
     /// <summary>The matrix becomes one of this size holding these lands, by rows, and a frame passes.</summary>
     public void SetMatrix(int width, int height, IReadOnlyList<int> lands)
     {
@@ -249,6 +287,7 @@ public sealed class PlacesGame
         for (var cell = 0; cell < lands.Count; cell++)
         {
             _memory.WriteUInt16(_mapMatrixAddress + LandOffset + (2 * (uint)cell), (ushort)lands[cell]);
+            _memory.WriteUInt16(_mapMatrixAddress + CellMapsOffset + (2 * (uint)cell), lands[cell] == NoLand ? NoLand : (ushort)_map);
         }
 
         _frames.Frame();
@@ -490,7 +529,7 @@ public sealed class PlacesGame
 
     private void WriteEvents()
     {
-        var counts = new[] { BgEvents, ObjectEvents, _doors.Count, CoordEvents };
+        var counts = new[] { _bgEvents?.Count ?? BgEvents, ObjectEvents, _doors.Count, CoordEvents };
         var sizes = new[] { BgEventSize, ObjectEventSize, WarpEventSize, CoordEventSize };
         var offset = EventsOffset;
         for (var kind = 0; kind < counts.Length; kind++)
@@ -504,6 +543,18 @@ public sealed class PlacesGame
                 for (uint b = 0; b < sizes[kind]; b++)
                 {
                     _memory.Write(_mapHeaderDataAddress + offset + b, FakeMemory.Filler);
+                }
+
+                if (kind == 0 && _bgEvents is not null)
+                {
+                    var bg = _bgEvents[i];
+                    _memory.WriteUInt16(_mapHeaderDataAddress + offset + 0, 0);
+                    _memory.WriteUInt16(_mapHeaderDataAddress + offset + BgTypeOffset, (ushort)bg.Type);
+                    _memory.WriteUInt32(_mapHeaderDataAddress + offset + BgXOffset, (uint)bg.X);
+                    _memory.WriteUInt32(_mapHeaderDataAddress + offset + BgZOffset, (uint)bg.Z);
+                    _memory.WriteUInt32(_mapHeaderDataAddress + offset + 0x0C, 0);
+                    _memory.WriteUInt16(_mapHeaderDataAddress + offset + BgDirOffset, (ushort)bg.Dir);
+                    _memory.WriteUInt16(_mapHeaderDataAddress + offset + 0x12, 0);
                 }
 
                 if (kind == 1 && i == 0 && _person is { } person)

@@ -36,6 +36,10 @@ public sealed class DrawnMap
         [','] = 0x02,
         ['~'] = 0x10,
         ['#'] = Wall,
+        // Furnishings, blocked: a PC examined from the north side only, a bookshelf, a trash can (plan core/st-40, section 5).
+        ['P'] = Wall | 0x83,
+        ['b'] = Wall | 0xE1,
+        ['t'] = Wall | 0xE4,
         ['v'] = Wall | 0x3B,
         ['D'] = Wall | 0x69,
         ['M'] = Wall | 0x69,

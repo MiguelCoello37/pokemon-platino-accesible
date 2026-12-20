@@ -38,14 +38,16 @@ public sealed class PeopleSteps
     private readonly PlacesSteps _placesSteps;
     private readonly MapItemSteps _mapItems;
     private readonly ObstacleSteps _obstacles;
+    private readonly FurnishingSteps _furnishings;
     private readonly SaveData _save;
     private readonly ToolSession _tool;
     private readonly Dictionary<string, List<int>> _byName = new();
 
-    public PeopleSteps(PlacesGame places, PlacesSteps placesSteps, MapItemSteps mapItems, ObstacleSteps obstacles, SaveData save, ToolSession tool)
+    public PeopleSteps(PlacesGame places, PlacesSteps placesSteps, MapItemSteps mapItems, ObstacleSteps obstacles, FurnishingSteps furnishings, SaveData save, ToolSession tool)
     {
         _mapItems = mapItems;
         _obstacles = obstacles;
+        _furnishings = furnishings;
         _places = places;
         _placesSteps = placesSteps;
         _save = save;
@@ -53,13 +55,17 @@ public sealed class PeopleSteps
     }
 
     // A list of buildings and people, or of people alone: "a girl 2 steps up and a scientist 6 steps up", "no other person".
-    [Given(@"^the map has (?=.*(?:girl|scientist|hiker|Psyduck|rival|mother|Rowan|assistant|Roark|Cynthia|Cyrus|Saturn|person|Poké Ball|obstacle|tree to cut|rock to break|rock to push))(.+)$")]
+    [Given(@"^the map has (?=.*(?:girl|scientist|hiker|Psyduck|rival|mother|Rowan|assistant|Roark|Cynthia|Cyrus|Saturn|person|Poké Ball|obstacle|tree to cut|rock to break|rock to push|PC|TV|bookshelf|display cabinet|trash can|fridge|sink|poster|map on a wall|exit|furnishing))(.+)$")]
     public void GivenTheMapHas(string list)
     {
         var buildings = Regex.Matches(list, @"(a (?:Pokémon Center|Poké Mart|house)) (" + PlacesSteps.Where + ")")
             .Select(item => (item.Groups[1].Value, PlacesSteps.Offset(item.Groups[2].Value).Dx, PlacesSteps.Offset(item.Groups[2].Value).Dz))
             .ToList();
-        if (buildings.Count > 0 || !_places.InOverworld)
+        if (FurnishingSteps.Names(list))
+        {
+            _furnishings.Show(list);
+        }
+        else if (buildings.Count > 0 || !_places.InOverworld)
         {
             _placesSteps.ShowMadeUp("people", buildings);
         }
