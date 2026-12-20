@@ -159,6 +159,50 @@ internal sealed class Terrain
         return from.OnBridge ? behaviour == BridgeEnd || IsBridge(behaviour) : behaviour != BridgeEnd;
     }
 
+    /// <summary>
+    /// The tiles of the map's own cells whose behaviour is one of these, with it. A cell belongs to a map when its header
+    /// says so, and an outdoor matrix holds several (plan core/st-40, D4). Null when a cell can't be read.
+    /// </summary>
+    public IReadOnlyList<(Tile Tile, int Behaviour)>? TilesOf(uint map, IReadOnlyCollection<int> behaviours)
+    {
+        if (_view.ReadCellMaps() is not { } owners)
+        {
+            return null;
+        }
+
+        var found = new List<(Tile, int)>();
+        for (var cell = 0; cell < owners.Count; cell++)
+        {
+            if (owners[cell] != map)
+            {
+                continue;
+            }
+
+            var cellX = cell % _width;
+            var cellZ = cell / _width;
+            if (Cell(cellX, cellZ) is not { } tiles)
+            {
+                if (Unreadable)
+                {
+                    return null;
+                }
+
+                continue;
+            }
+
+            for (var i = 0; i < tiles.Length; i++)
+            {
+                var behaviour = tiles[i] & BehaviourMask;
+                if (behaviours.Contains(behaviour))
+                {
+                    found.Add((new Tile((cellX * LandData.TilesPerSide) + (i % LandData.TilesPerSide), (cellZ * LandData.TilesPerSide) + (i / LandData.TilesPerSide)), behaviour));
+                }
+            }
+        }
+
+        return found;
+    }
+
     public bool IsCounter(Tile tile) => Read(tile) is { } found && (found & BehaviourMask) == Counter;
 
     private static bool IsBridge(int behaviour) => behaviour >= FirstBridge && behaviour <= LastBridge;
@@ -173,6 +217,12 @@ internal sealed class Terrain
             return null;
         }
 
+        return Cell(cellX, cellZ)?[((tile.Z % LandData.TilesPerSide) * LandData.TilesPerSide) + (tile.X % LandData.TilesPerSide)];
+    }
+
+    // The tiles of a cell, read once; null in a cell with no land and when it can't be read.
+    private ushort[]? Cell(int cellX, int cellZ)
+    {
         var cell = (cellZ * _width) + cellX;
         if (!_cells.TryGetValue(cell, out var tiles))
         {
@@ -182,6 +232,6 @@ internal sealed class Terrain
             _cells[cell] = tiles;
         }
 
-        return tiles?[((tile.Z % LandData.TilesPerSide) * LandData.TilesPerSide) + (tile.X % LandData.TilesPerSide)];
+        return tiles;
     }
 }

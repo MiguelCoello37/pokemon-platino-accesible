@@ -38,6 +38,7 @@ internal static class Overworld
 
     // Bg, object, warp and coord events, in the order the game reads them, and the size of each.
     private const int Kinds = 4;
+    private const int BgKind = 0;
     private const int WarpKind = 2;
     private static readonly uint[] EventSizes = { 0x14, 0x20, 0x0C, 0x10 };
 
@@ -78,7 +79,7 @@ internal static class Overworld
         }
 
         var place = new byte[LocationLength];
-        if (!memory.TryReadBytes(location, place) || !TryReadDoors(memory, mapHeaderData, out var doors))
+        if (!memory.TryReadBytes(location, place) || !TryReadDoors(memory, mapHeaderData, out var doors, out var bgEvents))
         {
             return false;
         }
@@ -91,6 +92,8 @@ internal static class Overworld
                 new Tile((int)LittleEndian.UInt32(place, XOffset), (int)LittleEndian.UInt32(place, ZOffset)),
                 found.Address,
                 found.Count,
+                bgEvents.Address,
+                bgEvents.Count,
                 LittleEndian.UInt32(pointers, MapMatrixOffset),
                 mapObjects,
                 new SavedGame(memory, saveData),
@@ -102,10 +105,11 @@ internal static class Overworld
     }
 
     // False when the events can't be read. With them read, `doors` is where the doors are and how many,
-    // or null unless every kind of event is where the counts before it put it.
-    private static bool TryReadDoors(IMemory memory, uint mapHeaderData, out (uint Address, int Count)? doors)
+    // or null unless every kind of event is where the counts before it put it; `bgEvents` is the same for the first kind.
+    private static bool TryReadDoors(IMemory memory, uint mapHeaderData, out (uint Address, int Count)? doors, out (uint Address, int Count) bgEvents)
     {
         doors = null;
+        bgEvents = default;
         var header = new byte[HeaderLength];
         if (!memory.TryReadBytes(mapHeaderData, header))
         {
@@ -130,6 +134,11 @@ internal static class Overworld
                 || events > EventsRoom / EventSizes[kind])
             {
                 return true;
+            }
+
+            if (kind == BgKind)
+            {
+                bgEvents = (start, (int)events);
             }
 
             if (kind == WarpKind)

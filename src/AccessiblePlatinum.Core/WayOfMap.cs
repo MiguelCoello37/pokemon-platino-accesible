@@ -75,7 +75,7 @@ internal sealed class WayOfMap
         var ends = new Dictionary<Tile, IReadOnlyCollection<Heading>>();
         foreach (var tile in point.Tiles)
         {
-            ends[tile] = Headings.All;
+            ends[tile] = point.LastSteps(tile);
             if (!point.ReachedAcrossCounter)
             {
                 continue;

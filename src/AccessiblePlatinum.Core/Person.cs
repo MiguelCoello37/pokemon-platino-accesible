@@ -28,6 +28,8 @@ internal sealed class Person : IPointOfInterest
 
     public IReadOnlyList<Tile> Tiles => new[] { _tile };
 
+    public IReadOnlyCollection<Heading> LastSteps(Tile tile) => Headings.All;
+
     public bool ReachedAcrossCounter => true;
 
     public WalkEnd WalkEnd => WalkEnd.Facing;

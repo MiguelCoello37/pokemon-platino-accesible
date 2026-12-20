@@ -97,6 +97,26 @@ public enum MessageId
     RockToBreak,
     RockToPush,
 
+    FurnishingsCategory,
+
+    NoFurnishings,
+
+    FurnishingPc,
+
+    FurnishingTv,
+
+    FurnishingBookshelf,
+
+    FurnishingTrashCan,
+
+    FurnishingFridge,
+
+    FurnishingSink,
+
+    FurnishingPoster,
+
+    FurnishingWallMap,
+
     LookingUp,
 
     LookingDown,

@@ -10,18 +10,19 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal static class PointsOfMap
 {
-    public static IReadOnlyList<IPointOfInterest>? Read(OverworldView view, PersonSentence people, VisitNumbers numbers)
+    public static IReadOnlyList<IPointOfInterest>? Read(OverworldView view, PersonSentence people, VisitNumbers numbers, FurnishingsOfMap furnishings)
     {
         if (PlacesOfMap.Read(view) is not { } places
             || PeopleOfMap.Read(view, people) is not { } persons
             || MapItemsOfMap.Read(view, numbers) is not { } items
             || ObstaclesOfMap.Read(view, numbers) is not { } obstacles
+            || furnishings.Read(view) is not { } furniture
             || HearthomeGym.BlueTileOf(view) is not { } blueTile)
         {
             return null;
         }
 
-        return places.Cast<IPointOfInterest>().Concat(persons).Concat(items).Concat(obstacles).Concat(blueTile).ToList();
+        return places.Cast<IPointOfInterest>().Concat(persons).Concat(items).Concat(obstacles).Concat(furniture).Concat(blueTile).ToList();
     }
 
     /// <summary>Shows the numbers every numbered thing of the map as it is now, between presses.</summary>

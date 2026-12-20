@@ -23,6 +23,8 @@ internal sealed class BlueTile : IPointOfInterest
 
     public IReadOnlyList<Tile> Tiles { get; }
 
+    public IReadOnlyCollection<Heading> LastSteps(Tile tile) => Headings.All;
+
     public bool ReachedAcrossCounter => false;
 
     public WalkEnd WalkEnd => WalkEnd.On;

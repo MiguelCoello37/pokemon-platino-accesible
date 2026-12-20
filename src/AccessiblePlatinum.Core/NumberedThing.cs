@@ -24,6 +24,8 @@ internal sealed class NumberedThing : IPointOfInterest
 
     public IReadOnlyList<Tile> Tiles => new[] { _tile };
 
+    public IReadOnlyCollection<Heading> LastSteps(Tile tile) => Headings.All;
+
     public bool ReachedAcrossCounter => false;
 
     public WalkEnd WalkEnd => WalkEnd.Facing;

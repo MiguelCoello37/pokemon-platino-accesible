@@ -31,6 +31,9 @@ internal interface IPointOfInterest
     /// <summary>How a walk to it ends.</summary>
     WalkEnd WalkEnd { get; }
 
+    /// <summary>The headings the last step of a way may take into one of its tiles: every one unless the point is examined from some sides only.</summary>
+    IReadOnlyCollection<Heading> LastSteps(Tile tile);
+
     /// <summary>Its name alone, numbered when the map repeats it; null when what it needs can't be read.</summary>
     string? Name(SavedGame savedGame, string language);
 

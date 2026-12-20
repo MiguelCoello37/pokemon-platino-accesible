@@ -17,13 +17,15 @@ internal sealed class PointSpeech
     private readonly PersonSentence _people;
     private readonly WayOfMap _ways;
     private readonly Walking _walking;
+    private readonly FurnishingsOfMap _furnishings;
     private readonly VisitNumbers _numbers = new();
     private uint? _map;
     private PointKey? _selected;
     private Category _category = Category.All;
 
-    public PointSpeech(IMemory memory, AddressTable addresses, SpeciesWords species, ISpeech speech, string language, WayOfMap ways, Walking walking)
+    public PointSpeech(IMemory memory, AddressTable addresses, SpeciesWords species, ISpeech speech, string language, WayOfMap ways, Walking walking, FurnishingsOfMap furnishings)
     {
+        _furnishings = furnishings;
         _walking = walking;
         _ways = ways;
         _memory = memory;
@@ -149,7 +151,7 @@ internal sealed class PointSpeech
             return Say(Messages.Text(MessageId.WayHere, _language));
         }
 
-        _walking.Start(selected.Key, read => PointsOfMap.Read(read, _people, _numbers), view.Map, view.Player);
+        _walking.Start(selected.Key, read => PointsOfMap.Read(read, _people, _numbers, _furnishings), view.Map, view.Player);
         return Say(Messages.Text(MessageId.WalkingTo, _language, name));
     }
 
@@ -209,7 +211,7 @@ internal sealed class PointSpeech
         }
 
         Follow(read);
-        if (PointsOfMap.Read(read, _people, _numbers) is not { } found)
+        if (PointsOfMap.Read(read, _people, _numbers, _furnishings) is not { } found)
         {
             refusal = Messages.Text(MessageId.MemoryUnreadable, _language);
             return false;
@@ -236,6 +238,7 @@ internal sealed class PointSpeech
             _map = view.Map;
             _selected = null;
             _numbers.Reset();
+            _furnishings.Forget();
         }
     }
 

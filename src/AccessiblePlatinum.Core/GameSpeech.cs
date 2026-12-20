@@ -54,7 +54,7 @@ internal sealed class GameSpeech
         var ways = new WayOfMap(rom, version.Rom.LandDataFile);
         _walking = new Walking(memory, addresses, pad, ways, speech, language);
         _blueTile = new BlueTileSpeech(memory, addresses, speech, language, _walking);
-        _places = new PointSpeech(memory, addresses, new SpeciesWords(words, version.Rom.SpeciesNamesBank), speech, language, ways, _walking);
+        _places = new PointSpeech(memory, addresses, new SpeciesWords(words, version.Rom.SpeciesNamesBank), speech, language, ways, _walking, new FurnishingsOfMap(rom, version.Rom.LandDataFile));
         _opposing = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Opposing);
         _player = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Player);
         _experience = new ExperienceSpeech(memory, addresses, speech, language);
