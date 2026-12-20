@@ -133,24 +133,18 @@ Feature: The Bag in a battle
     Then "Superpoción, 2 unidades, 2 de 8" interrupts "Restaurar PS y PP, 8 objetos. Superpoción, 2 unidades, 2 de 8"
 
   # ST-72: AC 7
-  Scenario Outline: Changing page says the page and the selected entry
-    Given the pocket "Restaurar PS/PP" appears on page <from> with <before> selected
-    When the page changes to page <to> with <after> selected
-    Then "<heard>" is heard
-    And "<entry>" is heard after "<heard>"
+  Scenario Outline: Changing page says only the page
+    Given the pocket "Restaurar PS/PP" appears on page <from> with <button> selected
+    And the player is still hearing "<before>"
+    When the player chooses it and the page changes to page <to> with <button> selected
+    Then "<heard>" interrupts "<before>"
+    And the last thing the player hears is "<heard>"
 
     Examples:
-      | from | before        | to | after         | heard          | entry                            |
-      | 1    | "Poción"      | 2  | "Agua Fresca" | Página 2 de 2  | Agua Fresca, 6 unidades, 7 de 8  |
-      | 2    | "Agua Fresca" | 1  | "Poción"      | Página 1 de 2  | Poción, 3 unidades, 1 de 8       |
-
-  # ST-72: AC 7
-  Scenario: Changing page on a button says only the page
-    Given the pocket "Restaurar PS/PP" appears on page 1 with the next page button selected
-    And the player is still hearing "Página siguiente"
-    When the player chooses it and the page changes to page 2 with the next page button selected
-    Then "Página 2 de 2" interrupts "Página siguiente"
-    And the last thing the player hears is "Página 2 de 2"
+      | from | button                   | before           | to | heard         |
+      | 1    | the next page button     | Página siguiente | 2  | Página 2 de 2 |
+      | 2    | the next page button     | Página siguiente | 1  | Página 1 de 2 |
+      | 1    | the previous page button | Página anterior  | 2  | Página 2 de 2 |
 
   # ST-72: AC 7
   Scenario: A page button that does nothing says nothing
@@ -196,7 +190,7 @@ Feature: The Bag in a battle
 
   # ST-72: AC 10
   Scenario: An item that can't be used says why
-    Given the sheet of "Poción" appears with "Usar" selected
+    Given the sheet of "Ataque X" appears with "Usar" selected
     When the player chooses it and the game writes "Eso no serviría de nada ahora."
     Then the last thing the player hears is "Eso no serviría de nada ahora."
     When the sheet is back with "Usar" selected
@@ -216,12 +210,12 @@ Feature: The Bag in a battle
     Then the last thing the player hears is "Curación estados"
 
   # ST-72: AC 11
-  Scenario: Going back from the sheet of the item used last says its button
-    Given the item used last in this battle is "Poción"
+  Scenario: Going back from the sheet of the item used last says its pocket
+    Given the item used last in this battle is "Superpoción"
     And the battle Bag appears with the button of the item used last selected
-    And the player chooses it and the sheet of "Poción" appears with "Usar" selected
-    When the player goes back and the battle Bag is back with the button of the item used last selected
-    Then the last thing the player hears is "Último objeto usado, Poción"
+    And the player chooses it and the sheet of "Superpoción" appears with "Usar" selected
+    When the player goes back and the pocket "Restaurar PS/PP" appears on page 1 with "Superpoción" selected
+    Then the last thing the player hears is "Restaurar PS y PP, 8 objetos. Superpoción, 2 unidades, 2 de 8"
 
   # ST-72: AC 12
   Scenario: Using an item stops the battle Bag being spoken

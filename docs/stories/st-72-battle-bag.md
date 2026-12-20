@@ -57,9 +57,9 @@ and leaves it open (`src/battle_sub_menus/battle_bag*.c` in `pret/pokeplatinum`)
    that doesn't move the selection says nothing and doesn't interrupt. T says the
    selected entry again, interrupting what was being spoken.
 7. When the page changes, the player hears the new page and how many there are,
-   "Página 2 de 3", interrupting what was being spoken, and after it, when the
-   selection is on an item, that entry: "Poción, 3 unidades, 8 de 14". Also when it
-   goes round. Choosing a page button that does nothing says nothing.
+   "Página 2 de 3", interrupting what was being spoken, and nothing else, since the
+   selection stays on the page button. Also when it goes round. Choosing a page
+   button that does nothing says nothing.
 8. When the player chooses an item, or the button of the item used last, the player
    hears, interrupting what was being spoken, the item, its quantity, its description
    and the selected button: "Poción, 3 unidades. Restaura 20 PS de un Pokémon. Usar".
@@ -70,35 +70,24 @@ and leaves it open (`src/battle_sub_menus/battle_bag*.c` in `pret/pokeplatinum`)
 10. When the item can't be used, the player hears what the game writes. When the
     sheet is back, the player hears its selected button again.
 11. When the player goes back from a sheet opened from a pocket, the player hears the
-    selected entry of the pocket, without the pocket's name; when the player goes
-    back from a pocket, or from a sheet opened with the item used last, the selected
-    button of the battle Bag.
-    [DOUBT: the game doesn't go back to the first screen from the sheet of the item
-    used last: the sheet's arrow always goes to the pocket, here the item's pocket on
-    its page, with the item selected (`BattleBagTask_UseItemScreen`). What does the
-    player hear then? The tech-lead recommends the pocket, its items and the selected
-    entry, as when a pocket is chosen, since the player hasn't heard that pocket. The
-    scenario "Going back from the sheet of the item used last says its button" asserts
-    the first screen.]
+    selected entry of the pocket, without the pocket's name. From a sheet opened with
+    the item used last, the game goes to that item's pocket, with the item selected,
+    and the player hears it as in criterion 4: "Objetos de combate, 4 objetos. Ataque
+    X, 2 unidades, 1 de 4". When the player goes back from a pocket, the player hears
+    the selected button of the battle Bag.
 12. When the item is used, or the player goes back to the actions menu, what is
     being spoken of the battle Bag stops, and T says nothing of it.
 13. (no scenario: checked by ear, the game's text can't enter the repository)
-    With the player's Spanish Platinum, from the save state in BizHawk's slot 3
-    (Grotle against a wild Bibarel, with the battle Bag open), the four pockets, the
-    empty button of the item used last and the arrow are heard; then a pocket with
-    more than one page and its pages, an empty pocket, an item's sheet with its
-    description, an item that can't be used and the way back, with T on each screen;
-    and, after using an item in a later turn, the button of the item used last with
-    its name.
-    [DOUBT: slot 3 can't give this check. Its pockets hold 2, 6, 5 and 4 items: none
-    has a second page and none is empty. Only a battle item or a Poké Ball gives the
-    message of an item that can't be used (the others go on to the team screen), and
-    none it carries can give it there (a battle item already in effect, a second
-    one of it, would). Which save, or what to get first?]
-    [DOUBT: with the keys, a page change always leaves the selection on the page
-    button (the game doesn't move it), so the entry after the page (criterion 7, and
-    the scenario "Changing page says the page and the selected entry") is only heard
-    after touching the screen, which is out of scope. Keep it, or drop it?]
+    With the player's Spanish Platinum, from the save state in BizHawk's slot 3 (a
+    double battle against trainers, Staravia and Luxio against Buneary and Buizel, with
+    the battle Bag open and "Restaurar PS/PP" empty), the four pockets, the empty button
+    of the item used last and the arrow are heard; then the empty pocket, the page
+    buttons that do nothing, an item's sheet with its description, a Poké Ball that
+    can't be thrown with two Pokémon in front and the way back, with T on each screen;
+    then a battle item used by Staravia, and in Luxio's Bag the button of the item used
+    last with its name, its sheet and the way back to its pocket. Changing page is
+    checked by ear once the player carries more than six items of one battle pocket;
+    until then the scenarios check it.
 
 ## Scenario delta
 
@@ -115,8 +104,7 @@ and leaves it open (`src/battle_sub_menus/battle_bag*.c` in `pret/pokeplatinum`)
 - + tests/features/battle-bag.feature: The page buttons say when they do nothing
 - + tests/features/battle-bag.feature: A press at the edge of a battle pocket says nothing
 - + tests/features/battle-bag.feature: T says the selected entry of a battle pocket again
-- + tests/features/battle-bag.feature: Changing page says the page and the selected entry
-- + tests/features/battle-bag.feature: Changing page on a button says only the page
+- + tests/features/battle-bag.feature: Changing page says only the page
 - + tests/features/battle-bag.feature: A page button that does nothing says nothing
 - + tests/features/battle-bag.feature: Choosing an item says its sheet
 - + tests/features/battle-bag.feature: The button of the item used last opens its sheet
@@ -125,7 +113,7 @@ and leaves it open (`src/battle_sub_menus/battle_bag*.c` in `pret/pokeplatinum`)
 - + tests/features/battle-bag.feature: An item that can't be used says why
 - + tests/features/battle-bag.feature: Going back from an item's sheet says the entry of the pocket
 - + tests/features/battle-bag.feature: Going back from a pocket says the button of the battle Bag
-- + tests/features/battle-bag.feature: Going back from the sheet of the item used last says its button
+- + tests/features/battle-bag.feature: Going back from the sheet of the item used last says its pocket
 - + tests/features/battle-bag.feature: Using an item stops the battle Bag being spoken
 - + tests/features/battle-bag.feature: Going back to the actions menu stops the battle Bag being spoken
 
@@ -148,7 +136,13 @@ and leaves it open (`src/battle_sub_menus/battle_bag*.c` in `pret/pokeplatinum`)
   "no disponible" for what does nothing, and the reason then the button when an item
   can't be used.
 - Repeated questions: none.
-- Escaped: none yet.
+- Escaped: the tech-lead's trace sent the story back with three doubts the product
+  owner should have found in the decompilation: the sheet of the item used last goes
+  back to its pocket, a page change with the keys leaves the selection on the page
+  button, and slot 3 had neither an empty pocket nor an item that can't be used. The
+  user saved a double battle against trainers with an empty pocket, where any Poké
+  Ball gives the message. Reading how each screen exits, not only what it shows,
+  would have caught the first two.
 - Gates: `scripts/sanchin check`.
 - Friction: the save state's picture showed the screen without opening BizHawk, and
   the decompilation answered how the pages, the empty places and the item used last
