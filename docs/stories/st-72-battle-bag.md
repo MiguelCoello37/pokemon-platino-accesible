@@ -1,7 +1,6 @@
 ---
 id: ST-72
-state: ready
-holder: tech-lead
+state: planned
 scenarios: tests/features/battle-bag.feature
 plan: docs/plans/core/st-72-battle-bag.md
 ---
