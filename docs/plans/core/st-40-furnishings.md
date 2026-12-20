@@ -139,7 +139,7 @@ bg events or objects) and ST-39 (berry patches are a behaviour, 0xA0) reuse them
 - [x] Step 5 — `IPointOfInterest.LastSteps` and `WayOfMap.Ends`.
 - [x] Step 6 — `PointKind.Furnishing`, `Category.Furnishings`, the messages, `PointsOfMap` and the wiring in
   `GameSpeech` and `PointSpeech`; the scenarios green.
-- [ ] Step 7 — By ear (criterion 10): copy the DLLs into the user's install, slot 2 (check what it holds first).
+- [x] Step 7 — By ear (criterion 10): copy the DLLs into the user's install, slot 2 (check what it holds first).
 
 ## 7. Open questions
 
@@ -209,8 +209,8 @@ Generic review (`generic-*`) and the sanchin reviewer (`project-*`), over 17143a
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none from the user. The reviews changed the code's shape (`FurnishingBlocks` split out) and the tests, not what is heard.
+- Repeated questions: none.
+- Escaped: none by the user's ear (criterion 10 checked on slot 2 and heard right). One generic finding was a false alarm (empty bg events when the counts don't check: no view exists then).
+- Gates: `dotnet format`, `dotnet test` (with and without `@pending`), `scripts/sanchin check`, `scripts/dated-rules`.
+- Friction: the same map number reused by a scenario's drawing after its Background showed the cache a stale list (the fake now leaves the map for a frame); `ref/st40` helper scripts of the planning kept the 77-entry table reproducible; the worktree has no ROM, so the trace kit ran from the main checkout.

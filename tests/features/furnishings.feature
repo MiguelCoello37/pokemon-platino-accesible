@@ -1,4 +1,3 @@
-@pending
 Feature: Furnishings
   J, K and L go through the PCs, TVs, bookshelves, trash cans, fridges,
   sinks, posters and maps on the walls of the map, in their own category, "Aparatos y muebles", and among everything else

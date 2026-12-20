@@ -1,6 +1,7 @@
 ---
 id: ST-40
-state: in progress
+state: implemented
+date: 2026-12-20
 scenarios: tests/features/furnishings.feature
 plan: docs/plans/core/st-40-furnishings.md
 ---
