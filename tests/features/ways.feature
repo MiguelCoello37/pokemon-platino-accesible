@@ -260,7 +260,6 @@ Feature: Ways
     Then the last thing the player hears is "3 arriba"
 
   # ST-44: AC 1
-  @pending
   Scenario: The way jumps down a ledge and says where
     Given the map is:
       """
@@ -275,7 +274,6 @@ Feature: Ways
     Then the last thing the player hears is "1 abajo, salta abajo, 1 abajo"
 
   # ST-44: AC 2
-  @pending
   Scenario: A ledge is never climbed
     Given the map is:
       """
@@ -290,7 +288,6 @@ Feature: Ways
     Then the last thing the player hears is "No hay camino"
 
   # ST-44: AC 3
-  @pending
   Scenario: A jump counts as one step
     Given the map is:
       """

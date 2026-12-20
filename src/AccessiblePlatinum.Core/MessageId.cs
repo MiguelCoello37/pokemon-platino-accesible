@@ -58,13 +58,16 @@ public enum MessageId
     /// <summary>Arguments: how many steps.</summary>
     StepsDown,
 
-    /// <summary>A jump down a ledge in the way (ST-44).</summary>
+    /// <summary>A jump over a ledge to the left, said as a stretch of the way (ST-44); no arguments.</summary>
     JumpLeft,
 
+    /// <summary>A jump over a ledge to the right, said as a stretch of the way (ST-44); no arguments.</summary>
     JumpRight,
 
+    /// <summary>A jump over a ledge going up, said as a stretch of the way (ST-44); no arguments.</summary>
     JumpUp,
 
+    /// <summary>A jump over a ledge going down, said as a stretch of the way (ST-44); no arguments.</summary>
     JumpDown,
     Here,
     NoPlaces,

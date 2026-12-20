@@ -231,7 +231,6 @@ Feature: Walk
     Then the character is inside the Pokémon Center
 
   # ST-44: AC 4
-  @pending
   Scenario: The walk jumps down a ledge
     Given the map is:
       """

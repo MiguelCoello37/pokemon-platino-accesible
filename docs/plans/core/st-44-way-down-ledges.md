@@ -113,7 +113,7 @@ heading of a jump being held is the jump, not a load (D3).
 - [x] Step 5 — `WalkingGame` jumps; the walk scenario green; the load check only if D3 says so.
 - [x] Step 6 — User guides, both copies: G's way and the walk jump down ledges; trees still not.
 - [x] Step 7 — Glossary: "ledge" (a tile jumped over one way, a wall from the others) and its row in the index.
-- [ ] Step 8 — Copy the new DLLs into the user's install and ask them to check criterion 5 by ear.
+- [x] Step 8 — Copy the new DLLs into the user's install and ask them to check criterion 5 by ear.
 
 ## 7. Open questions
 
@@ -135,7 +135,22 @@ heading of a jump being held is the jump, not a load (D3).
 - Step 3: `WayOfMap.MoveOf` builds the `Move`: the terrain's step, or its jump onto a tile nobody stands on (D2). `WayFinder` keys the layer's ways by spot, heading and jump, and a jump landing on an end ends the way.
 - Step 5: `WalkingGame` jumps as the trace shows, except that the jump takes 18 frames in all (16 and the location's 2) so the next push starts after the location has landed.
 
+- Step 8: installed with `scripts/install-tool.ps1`; by ear (criterion 5) the user heard the way jump in Solaceon Town towards Solaceon Ruins and Shift+G got there, on 2026-12-20.
+- `@pending` comes off at close, not in step 1.
+
 ## 10. Review
+
+| Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|
+| generic-spec | judgement | `ways.feature`, `walk.feature`, `WalkingGame.cs` | Only jumps down are drawn; left, right and up (`LedgeOf`, `Jumping`, the three messages) have no scenario, and `WalkingGame` only jumps down. | Kept, user's decision (2026-12-20): noted, not added; the story's delta stays at four scenarios. |
+| generic-spec | judgement | `Terrain.cs` `Jump`, `WayOfMap.cs` `MoveOf` | No test of a landing on a bridge, a wall, water or a person, nor a jump from a bridge. | Kept: the acceptance project is the only test project and `Terrain` is internal; the rules reuse `Step`'s, which ST-43's scenarios cover. Noted in section 9. |
+| generic-spec | judgement | `WayFinder.cs` | A jump landing on an end sets `best` without `canEnd`. | Kept: the landing can't be a door or a person (`MoveOf` refuses a blocked landing), and `canEnd` only guards bridge levels, which a jump never changes. |
+| generic-standards | judgement | `MessageId.cs` | `JumpRight`, `JumpUp` and `JumpDown` lacked a doc comment. | Fixed: each has one. |
+| generic-standards | judgement | `Terrain.cs`, `WaySentence.cs` | A four-way switch repeated in `Wording`, `Jumping` and `LedgeOf`. | Kept: each maps a heading to a different thing (message, behaviour); a shared table would couple them. |
+| generic-standards | judgement | `Messages.cs` | Jump texts take no `{0}`, so `Stretch.Steps` is ignored for a jump. | Kept: a jump is always one step by design (D1). |
+| generic-standards | judgement | `scripts/trace/actions.lua` | Offsets duplicated from the core's reader. | Kept: Lua can't use the core; the offsets are documented in `map-objects.md`. |
+| project-spec | judgement | the four scenarios | Still `@pending` at the time of review. | Per process: the tag comes off in the close commit; the scenarios were run red and green with `ACCESSIBLE_PLATINUM_RUN_PENDING=1`. |
+| project-standards | judgement | `Terrain.cs` | `FirstLedge`/`LastLedge` live beside `LedgeOf`. | Kept: the first pair is the range `Step` refuses, the table is each heading's own. |
 
 ## 11. Retro
 
@@ -149,8 +164,8 @@ heading of a jump being held is the jump, not a load (D3).
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none from the user. The first trace attempts swept for the ledge blind and missed it (a jump moves 2 tiles in 16 frames, not what my filter looked for); the user then saved a state at the ledge.
+- Repeated questions: none.
+- Escaped: the plan read the decompilation as the landing 8 frames in; the trace showed 16.
+- Gates: `dotnet test`, `dotnet format`, `scripts/sanchin check`, by ear.
+- Friction: finding the ledge in the user's town cost several hidden sweeps; the tile's behaviour should be readable from the ROM before tracing. `Terrain` is internal and the only test project is acceptance, so unit tests promised by the plan were not possible.
