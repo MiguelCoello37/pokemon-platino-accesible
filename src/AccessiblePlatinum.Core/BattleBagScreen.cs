@@ -19,16 +19,21 @@ internal static class BattleBagScreen
     private const uint ItemsOffset = 0x3C;
     private const uint StateOffset = 0x114A;
     private const int StateLength = 15;
+    private const int StateIndex = 0;
     private const int ScreenIndex = 2;
     private const int PocketIndex = 3;
     private const int CountsIndex = 5;
     private const int LastPagesIndex = 10;
     private const int SlotsPerPocket = 36;
     private const int SlotLength = 4;
+    private const int QuantityOffset = 2;
     private const int PagesPerPocket = SlotsPerPocket / BattleBagView.PlacesPerPage;
 
     // The cursor: whether it shows (+0x08, a byte), and its position (+0x09).
     private const uint CursorOffset = 0x08;
+    private const int CursorLength = 2;
+    private const int CursorShownIndex = 0;
+    private const int CursorPositionIndex = 1;
 
     // BattleBagContext: the battle (a pointer); the item used last (a u16); each pocket's selected place and page.
     private const uint BattleOffset = 0x00;
@@ -76,7 +81,7 @@ internal static class BattleBagScreen
             return Unreadable;
         }
 
-        var current = state[0];
+        var current = state[StateIndex];
         var shown = (current, state[ScreenIndex]) switch
         {
             (FirstState, FirstScreen) => BattleBagShown.First,
@@ -103,7 +108,7 @@ internal static class BattleBagScreen
     {
         view = Unreadable;
         var pocket = state[PocketIndex];
-        var lastUsed = new byte[2];
+        var lastUsed = new byte[sizeof(ushort)];
         if (!TryReadCursor(memory, bag, shown, out var cursor) || !memory.TryReadBytes(context + LastUsedItemOffset, lastUsed))
         {
             return false;
@@ -147,7 +152,7 @@ internal static class BattleBagScreen
 
         for (var place = 0; place < BattleBagView.PlacesPerPage; place++)
         {
-            items.Add(new BattleBagItem(LittleEndian.UInt16(bytes, place * SlotLength), LittleEndian.UInt16(bytes, (place * SlotLength) + 2)));
+            items.Add(new BattleBagItem(LittleEndian.UInt16(bytes, place * SlotLength), LittleEndian.UInt16(bytes, (place * SlotLength) + QuantityOffset)));
         }
 
         return true;
@@ -156,19 +161,19 @@ internal static class BattleBagScreen
     private static bool TryReadCursor(IMemory memory, uint bag, BattleBagShown shown, out int? cursor)
     {
         cursor = null;
-        var bytes = new byte[2];
+        var bytes = new byte[CursorLength];
         if (!MainRam.TryReadPointer(memory, bag + CursorPointerOffset, out var address)
             || !memory.TryReadBytes(address + CursorOffset, bytes))
         {
             return false;
         }
 
-        if (bytes[0] == 0)
+        if (bytes[CursorShownIndex] == 0)
         {
             return true;
         }
 
-        cursor = bytes[1];
+        cursor = bytes[CursorPositionIndex];
         return cursor <= shown switch
         {
             BattleBagShown.First => BattleBagView.FirstScreenGoBack,

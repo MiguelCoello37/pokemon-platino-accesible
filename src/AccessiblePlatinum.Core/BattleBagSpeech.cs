@@ -72,7 +72,7 @@ internal sealed class BattleBagSpeech
     /// <summary>The player asked to hear it again: the button or the entry, or over a message its page. False when it couldn't be spoken.</summary>
     public bool Repeat() => _latest switch
     {
-        { Shown: BattleBagShown.First, Cursor: { } position } => Say(_sentence.FirstButton(_latest, position)),
+        { Shown: BattleBagShown.First, Cursor: { } position } => Say(_sentence.FirstButton(_latest.LastUsedItem, position)),
         { Shown: BattleBagShown.Pocket, Cursor: { } position } => Say(_sentence.PocketEntry(_latest, position)),
         { Shown: BattleBagShown.Sheet, Cursor: { } position } => Say(_sentence.SheetButton(position)),
         { Shown: BattleBagShown.Message } => _textBoxes.RepeatPage(),
@@ -86,7 +86,7 @@ internal sealed class BattleBagSpeech
             return true;
         }
 
-        return Say(_sentence.FirstButton(view, position));
+        return Say(_sentence.FirstButton(view.LastUsedItem, position));
     }
 
     private bool SayPocket(BattleBagView view, BattleBagView? previous)
@@ -97,7 +97,7 @@ internal sealed class BattleBagSpeech
             // The cursor stays on the page button, so the page is all there is to say.
             if (previous.Page != view.Page)
             {
-                return Say(_sentence.Page(view));
+                return Say(_sentence.Page(view.Page, view.LastPage));
             }
 
             return view.Cursor is { } position && previous.Cursor != position ? Say(_sentence.PocketEntry(view, position)) : true;
@@ -123,7 +123,7 @@ internal sealed class BattleBagSpeech
         }
 
         _sheetFromLastUsed = previous?.Shown == BattleBagShown.First;
-        return Say(_sentence.Sheet(view, view.Cursor));
+        return Say(_sentence.Sheet(view.SheetItem, view.Cursor));
     }
 
     private void Forget()

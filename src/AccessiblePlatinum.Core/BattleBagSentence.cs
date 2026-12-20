@@ -16,16 +16,16 @@ internal sealed class BattleBagSentence
     }
 
     /// <summary>What the cursor is on, on the first screen: a pocket, the item used last or the arrow.</summary>
-    public string FirstButton(BattleBagView view, int position) => position switch
+    public string FirstButton(int lastUsedItem, int position) => position switch
     {
-        BattleBagView.LastUsedButton => LastUsed(view),
+        BattleBagView.LastUsedButton => LastUsed(lastUsedItem),
         BattleBagView.FirstScreenGoBack => _words.GoBack() ?? Unreadable(),
         _ => Pocket(position),
     };
 
     /// <summary>The pocket, its items and the selected entry: what is heard when the pocket appears.</summary>
     public string Opening(BattleBagView view, int? position) =>
-        position is { } selected ? Messages.Text(MessageId.Sentences, _language, Heading(view), PocketEntry(view, selected)) : Heading(view);
+        position is { } selected ? Messages.Text(MessageId.Sentences, _language, Heading(view.Pocket, view.ItemCount), PocketEntry(view, selected)) : Heading(view.Pocket, view.ItemCount);
 
     /// <summary>What the cursor is on, in a pocket: an entry with its place, an empty place, a page button or the arrow.</summary>
     public string PocketEntry(BattleBagView view, int position)
@@ -33,9 +33,9 @@ internal sealed class BattleBagSentence
         switch (position)
         {
             case BattleBagView.PreviousPageButton:
-                return PageButton(view, MessageId.PreviousPage);
+                return PageButton(view.LastPage, MessageId.PreviousPage);
             case BattleBagView.NextPageButton:
-                return PageButton(view, MessageId.NextPage);
+                return PageButton(view.LastPage, MessageId.NextPage);
             case BattleBagView.PocketGoBack:
                 return _words.GoBack() ?? Unreadable();
         }
@@ -50,16 +50,16 @@ internal sealed class BattleBagSentence
         return Messages.Text(MessageId.ListOption, _language, NameAndUnits(item), place, view.ItemCount);
     }
 
-    public string Page(BattleBagView view) => Messages.Text(MessageId.PageOfPages, _language, view.Page + 1, view.LastPage + 1);
+    public string Page(int page, int lastPage) => Messages.Text(MessageId.PageOfPages, _language, page + 1, lastPage + 1);
 
     /// <summary>An item's sheet: its name and quantity, its description and, when a button is selected, the button.</summary>
-    public string Sheet(BattleBagView view, int? position)
+    public string Sheet(BattleBagItem item, int? position)
     {
-        var description = _words.ItemDescription(view.SheetItem.Number) ?? Unreadable();
+        var description = _words.ItemDescription(item.Number) ?? Unreadable();
         var details = position is { } selected
             ? Messages.Text(EndsASentence(description) ? MessageId.StoppedSentences : MessageId.Sentences, _language, description, SheetButton(selected))
             : description;
-        return Messages.Text(MessageId.Sentences, _language, NameAndUnits(view.SheetItem), details);
+        return Messages.Text(MessageId.Sentences, _language, NameAndUnits(item), details);
     }
 
     public string SheetButton(int position) =>
@@ -67,22 +67,22 @@ internal sealed class BattleBagSentence
 
     private string Pocket(int pocket) => Messages.Text(PocketName(pocket), _language);
 
-    private string Heading(BattleBagView view) => view.ItemCount == 1
-        ? Messages.Text(MessageId.BagOneItem, _language, Pocket(view.Pocket))
-        : Messages.Text(MessageId.BagItemsCount, _language, Pocket(view.Pocket), view.ItemCount);
+    private string Heading(int pocket, int itemCount) => itemCount == 1
+        ? Messages.Text(MessageId.BagOneItem, _language, Pocket(pocket))
+        : Messages.Text(MessageId.BagItemsCount, _language, Pocket(pocket), itemCount);
 
-    private string LastUsed(BattleBagView view)
+    private string LastUsed(int lastUsedItem)
     {
-        var item = view.LastUsedItem == 0
+        var item = lastUsedItem == 0
             ? Messages.Text(MessageId.LastUsedItemNone, _language)
-            : _words.ItemName(view.LastUsedItem) ?? Unreadable();
+            : _words.ItemName(lastUsedItem) ?? Unreadable();
         return _words.LastUsedLabel() is { } label ? Messages.Text(MessageId.Joined, _language, label, item) : Unreadable();
     }
 
-    private string PageButton(BattleBagView view, MessageId button)
+    private string PageButton(int lastPage, MessageId button)
     {
         var name = Messages.Text(button, _language);
-        return view.LastPage == 0 ? Messages.Text(MessageId.Unavailable, _language, name) : name;
+        return lastPage == 0 ? Messages.Text(MessageId.Unavailable, _language, name) : name;
     }
 
     private string NameAndUnits(BattleBagItem item)

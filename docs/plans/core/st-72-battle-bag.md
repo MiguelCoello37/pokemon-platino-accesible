@@ -137,7 +137,7 @@ criterion lists it. "Curación estados" holds 7 items there (traced), so its pag
 - [x] 1 — `BattleBagGame` and `BattleBagSteps`; the scenarios run and are red because nothing is said.
 - [x] 2 — `BattleBagScreen` and `BattleBagView`: the states, the cursor, the pockets, the page, the item used last.
 - [x] 3 — `BattleBagTexts`, `BattleBagWords`, the messages and `BattleBagSentence`.
-- [x] 4 — `BattleBagSpeech` and `GameSpeech`: every scenario green, without `@pending`.
+- [x] 4 — `BattleBagSpeech` and `GameSpeech`: every scenario green (the `@pending` tag comes off at the close).
 - [ ] 5 — `BattleBagTests`, the implementation note's untraced rows, and the check by ear with the user.
 
 They fit the 2 days.
@@ -171,8 +171,52 @@ Built as planned, with these deviations:
 - Traced per frame on 2026-12-20 (docs/implementation/battle-bag-screen.md): closing by using an item goes straight
   to state 14 and the Bag is gone thirteen frames later. Neither the item used last nor the can't-use message could
   be reached in slot 3: a ball thrown at a trainer's Pokémon sets no item used last, and no item there can be refused.
+- `RomTable`'s constructor gained `battleBagTexts`. A frame whose state or screen is outside the table is `Neither`, one
+  with a pocket or cursor out of range is `Unreadable`; neither forgets the screen, as ST-69's.
 
 ## 10. Review
+
+Four reviews over the first commit: the generic one (standards, spec) and the project's (standards-core, spec). Every finding
+was internal, none changes what the player hears; the user asked me to decide them (2026-12-20).
+
+- **generic-spec** — the first frame of a new screen could carry the old screen's cursor. *Traced, not a defect*: per
+  frame, from the pocket to the sheet and back the cursor is already the new one when the state shows the screen
+  (docs/implementation/battle-bag-screen.md).
+- **generic-spec** — the message of an item that can't be used was never traced. *Kept for the ear*: slot 3 holds no
+  item the game refuses (§9).
+- **generic-spec** — hidden-cursor branches aren't in the story. *Justified*: decision D3 of ST-69, the same here; a Bag
+  opened by touch shows no cursor.
+- **generic-spec** — `_sheetFromLastUsed` after `Forget()`, a reopened pocket landing on another page, T over the frames
+  between screens, and a message's speech when closing from it. *Justified*: the Bag starts from no previous view on
+  its first screen, so the flag is always set again; T between screens is ST-69's; the message's speech is
+  `TextBoxSpeech`'s and goes to the ear.
+- **generic-standards** — `PocketName` maps any other number to the battle items. *Justified*: `BattleBagScreen` rejects a
+  pocket of 4 or more before any sentence sees it.
+- **generic-standards** — `EndsASentence` duplicates `PcMenuSentence`'s. *Justified*: they differ on purpose (the PC's
+  also takes ":" because it ends a question about a menu).
+- **generic-standards** — `BattleBagView` takes ten arguments and its cursor means three things by screen; the speech
+  holds three screens' rules; `BattleBagWords` mostly delegates; `RomTable` grew to fifteen. *Not changed*: the same
+  shape as ST-69's, a trend for a later architecture story rather than this story's defect.
+- **standards-core (hard, interfaces)** — `BattleBagSentence` took the whole view for one or two of its fields.
+  *Fixed*: `FirstButton`, `Page`, `Sheet`, `Heading`, `LastUsed` and `PageButton` take what they use; `PocketEntry` and
+  `Opening` keep the view, as they use four fields.
+- **standards-core (hard, open/closed)** — `BattleMessageSteps` branches on which screen is on. *Justified*: two screens
+  share the step; a third becomes a list when it exists.
+- **standards-core (magic-address)** — loose literals in `BattleBagScreen`. *Fixed*: named (state index, cursor
+  bytes, quantity offset, the last-used item's length).
+- **standards-core** — the glossary didn't say "first screen". *Fixed*; the pockets' order there is the screen's reading
+  order, kept.
+- **standards-core (judgement)** — `TheNewMessagesAreSaidInEnglishToo` pins table text; `BattleBagGame` has three reasons
+  to change. *Justified*: the message test is the project's way of checking a language's table, and the fake keeps its
+  own plain numbers like every fake.
+- **spec** — the previous page button on a one-page pocket has no scenario of its own; "Objetos de combate, 4 objetos"
+  isn't shown as heard. *Justified*: the same code path as the next page button and the pocket heading, covered by the
+  scenarios of criteria 6 and 4.
+- **spec** — "An item that can't be used says why" holds its first Then without the change (the text boxes say it); only
+  the sheet coming back is new. *Justified*: the scenario is the story's; the second Then guards the Bag.
+- **spec** — step 4's text said "without `@pending`" and the tag stays until the close. *Fixed*: the step says so.
+- **spec** — deviations not recorded: `RomTable`'s constructor gained `battleBagTexts`; a frame outside the table is
+  `Neither` and one out of range is `Unreadable`, neither forgets the screen. *Fixed*: recorded in §9.
 
 ## 11. Retro
 
