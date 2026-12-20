@@ -1,6 +1,7 @@
 ---
 id: ST-72
 state: ready
+holder: tech-lead
 scenarios: tests/features/battle-bag.feature
 ---
 # ST-72 — Hear the Bag in a battle and choose an item
