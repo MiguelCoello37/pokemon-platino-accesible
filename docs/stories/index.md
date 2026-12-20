@@ -44,7 +44,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-57](st-57-summary-moves.md) — Hear the moves of a Pokémon in its data | functional | implemented |
 | [ST-38](st-38-signs.md) — Find the signs and mailboxes of the map with J and L, and go to them with G and Shift+G | functional | ready |
 | [ST-39](st-39-berry-patches.md) — Find the berry patches of the map with J and L, hear how they are, and go to them with G and Shift+G | functional | ready |
-| [ST-40](st-40-furnishings.md) — Find the PC, the TV and the furniture of the map with J and L, and go to them with G and Shift+G | functional | planned |
+| [ST-40](st-40-furnishings.md) — Find the PC, the TV and the furniture of the map with J and L, and go to them with G and Shift+G | functional | in progress |
 | [ST-41](st-41-party-gauge.md) — Hear how many Pokémon the trainer has, and how many are still standing | functional | implemented |
 | [ST-42](st-42-conversation-lists.md) — Hear the option lists of conversations, in columns or longer than the screen | functional | implemented |
 | [ST-43](st-43-way-to-selected.md) — Hear with G the way to what J and L have selected | functional | implemented |

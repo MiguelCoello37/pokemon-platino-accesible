@@ -1,6 +1,6 @@
 ---
 id: ST-40
-state: planned
+state: in progress
 scenarios: tests/features/furnishings.feature
 plan: docs/plans/core/st-40-furnishings.md
 ---
