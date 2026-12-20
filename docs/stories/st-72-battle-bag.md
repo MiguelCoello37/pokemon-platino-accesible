@@ -1,6 +1,6 @@
 ---
 id: ST-72
-state: planned
+state: in progress
 scenarios: tests/features/battle-bag.feature
 plan: docs/plans/core/st-72-battle-bag.md
 ---
