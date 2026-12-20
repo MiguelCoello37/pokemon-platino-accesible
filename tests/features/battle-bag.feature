@@ -1,4 +1,3 @@
-@pending
 Feature: The Bag in a battle
   The player hears the pockets of the battle Bag, the items of each and the sheet of the item
   they choose. The game's sentences here are invented: its own text never enters the repository.

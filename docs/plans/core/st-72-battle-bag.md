@@ -138,7 +138,7 @@ criterion lists it. "Curación estados" holds 7 items there (traced), so its pag
 - [x] 2 — `BattleBagScreen` and `BattleBagView`: the states, the cursor, the pockets, the page, the item used last.
 - [x] 3 — `BattleBagTexts`, `BattleBagWords`, the messages and `BattleBagSentence`.
 - [x] 4 — `BattleBagSpeech` and `GameSpeech`: every scenario green (the `@pending` tag comes off at the close).
-- [ ] 5 — `BattleBagTests`, the implementation note's untraced rows, and the check by ear with the user.
+- [x] 5 — `BattleBagTests`, the implementation note's untraced rows, and the check by ear with the user.
 
 They fit the 2 days.
 
@@ -235,3 +235,14 @@ was internal, none changes what the player hears; the user asked me to decide th
   this share, so scripts there go through a heredoc.
 
 ### Delivery
+
+- Corrections: none from the user. The review found only internal points, decided by the developer and recorded in §10.
+- Repeated questions: none.
+- Escaped: the fake printer had no hyphen ("Leche Mu-mu"), found only when the scenario ran; the shared "game writes"
+  step was bound twice. Both surfaced at the first green run.
+- Check by ear (criterion 13), 2026-12-20, slot 3: the user heard the first screen, the pockets, the pages, the sheets
+  and the way back, and answered "Todo bien". Not heard: the can't-use message (slot 3 holds no item the game
+  refuses); the item used last was checked with a status healer the player still held several of.
+- Gates: `scripts/sanchin check`, `dotnet format --verify-no-changes`, `dotnet test`.
+- Friction: three hidden traces settled the stale-cursor and closing questions before the ear check; the Write tool
+  refuses scratchpad paths on drive letters, so temporary files went inside the worktree.

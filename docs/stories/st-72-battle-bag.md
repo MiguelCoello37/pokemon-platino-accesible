@@ -1,6 +1,7 @@
 ---
 id: ST-72
-state: in progress
+state: implemented
+date: 2026-12-20
 scenarios: tests/features/battle-bag.feature
 plan: docs/plans/core/st-72-battle-bag.md
 ---
@@ -150,7 +151,9 @@ and leaves it open (`src/battle_sub_menus/battle_bag*.c` in `pret/pokeplatinum`)
   the ball is thrown and the trainer blocks it, since the message is only for two wild
   Pokémon with a partner (`battle_controller.c`). Reading how each screen exits, and
   where each flag is set, not only what the screen shows, would have caught all three.
-- Gates: `scripts/sanchin check`.
+  Delivery: the check by ear passed ("Todo bien"); the can't-use message could not be
+  heard, since slot 3 holds no item the game refuses.
+- Gates: `scripts/sanchin check`, `scripts/check --no-pending`.
 - Friction: the save state's picture showed the screen without opening BizHawk, and
   the decompilation answered how the pages, the empty places and the item used last
   behave before asking.
