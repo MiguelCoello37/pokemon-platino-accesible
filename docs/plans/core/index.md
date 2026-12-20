@@ -61,3 +61,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-70-pc-pokemon-menu](st-70-pc-pokemon-menu.md) | [ST-70](../../stories/st-70-pc-pokemon-menu.md) |
 | [st-71-hearthome-gym-doors](st-71-hearthome-gym-doors.md) | [ST-71](../../stories/st-71-hearthome-gym-doors.md) |
 | [st-40-furnishings](st-40-furnishings.md) | [ST-40](../../stories/st-40-furnishings.md) |
+| [st-72-battle-bag](st-72-battle-bag.md) | [ST-72](../../stories/st-72-battle-bag.md) |

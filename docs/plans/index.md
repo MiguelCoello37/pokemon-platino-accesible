@@ -63,3 +63,4 @@ Per-component indexes: [core](core/index.md), [tool](tool/index.md),
 | [st-69-battle-switch](core/st-69-battle-switch.md) | core | [ST-69](../stories/st-69-battle-switch.md) |
 | [st-70-pc-pokemon-menu](core/st-70-pc-pokemon-menu.md) | core | [ST-70](../stories/st-70-pc-pokemon-menu.md) |
 | [st-71-hearthome-gym-doors](core/st-71-hearthome-gym-doors.md) | core | [ST-71](../stories/st-71-hearthome-gym-doors.md) |
+| [st-72-battle-bag](core/st-72-battle-bag.md) | core | [ST-72](../stories/st-72-battle-bag.md) |

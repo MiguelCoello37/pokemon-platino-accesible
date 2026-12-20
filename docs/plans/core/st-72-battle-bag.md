@@ -1,0 +1,174 @@
+# Plan — the core says the battle Bag's three screens (ST-72)
+
+[Docs](../../index.md) · [Plans](../index.md)
+
+**Story:** [ST-72 — Hear the Bag in a battle and choose an item](../../stories/st-72-battle-bag.md)
+
+## 1. Current state
+
+- Nothing reads the battle Bag. While it is open the battle's subscreen pointer points to it, not to a
+  `BattleSubscreen`, so `BattleSubscreen.Find` (`src/AccessiblePlatinum.Core/BattleSubscreen.cs:57`) is null and the
+  actions menu says nothing (traced).
+- The screen in memory, traced on 2026-12-20: [the battle's Bag](../../implementation/battle-bag-screen.md). It is
+  found through the battle (`BattleSystem` +0x19C) and its context pointing back to it; `BattlePartyTask`
+  (`src/AccessiblePlatinum.Core/BattlePartyTask.cs:38`) finds the switch screen through the task list instead.
+- `BattleSwitchSpeech` (ST-69) is the closest model: a screen of buttons with a cursor, a message that
+  `TextBoxSpeech` says, `Silence()` once on closing. `BagSentence` (`src/AccessiblePlatinum.Core/BagSentence.cs:22`)
+  says the Bag's pocket with its count and an entry with its quantity and position (`BagItemsCount`, `BagOneItem`,
+  `BagUnits`, `BagOneUnit`, `ListOption`). `ItemWords` (`src/AccessiblePlatinum.Core/ItemWords.cs:19`) reads an
+  item's name and description from the ROM; `MoveWords.GoBack` (`src/AccessiblePlatinum.Core/MoveWords.cs:51`) is the
+  arrow's word.
+- The message of an item that can't be used is a text printer at the battle's speed in the Bag's own box, as the
+  switch screen's is; `TextBoxSpeech` (`src/AccessiblePlatinum.Core/TextBoxSpeech.cs:89`) says that one and holds
+  its page.
+
+**The tool doesn't change**: T is already `Shortcut.RepeatPage`.
+
+## 2. Design
+
+### Finding and reading the screen
+
+- `BattleBagScreen.Find` (new, static) returns a `BattleBagView`, or null: the pointer at `BattleSystem` +0x19C
+  whose +0x00 is a context whose +0x00 is the battle on screen, with a state in the table below.
+  - **What is shown**, from the state (+0x114A) and the screen (+0x114C): the first screen (1, 0); a pocket (2, 1);
+    an item's sheet (3, 2); a message over the sheet (9 and 10); neither (0, 4 to 8, 11, 12: setting up, changing,
+    a button being pressed, the catching tutorial); closing (13, 14). Another pair is no view.
+  - **The cursor**, through the pointer at +0x34: whether it shows (+0x08) and its position (+0x09). A position out
+    of the screen's range is no view.
+  - **The pocket** (+0x114D, 0 to 3), its item count (+0x114F + pocket) and last page (+0x1154 + pocket); its page
+    (context +0x2C + pocket); the six items of the page from +0x3C (pocket × 36 + page × 6 + place, 4 bytes:
+    number, quantity), and on a sheet the item at the context's place (+0x27 + pocket).
+  - **The item used last**: context +0x20, 0 none.
+- The view holds plain numbers; the words come in the sentence.
+
+### What is said
+
+- `BattleBagWords` (new; `BattleBagTexts` in `RomTable`): bank 2 — "Usar" (entry 31) and the label of the item used
+  last (entry 8). Names and descriptions through `ItemWords`, the arrow through `MoveWords.GoBack`.
+- `BattleBagSentence` (new), from the messages:
+
+| New `MessageId` | es | en |
+|---|---|---|
+| `BattlePocketRecoverHpPp` | Restaurar PS y PP | HP and PP restore |
+| `BattlePocketRecoverStatus` | Curación estados | Status healers |
+| `BattlePocketPokeBalls` | Poké Balls | Poké Balls |
+| `BattlePocketBattleItems` | Objetos de combate | Battle items |
+| `LastUsedItemNone` | ninguno | none |
+| `PreviousPage`, `NextPage` | Página anterior, Página siguiente | Previous page, Next page |
+| `Unavailable` | {0}, no disponible | {0}, unavailable |
+| `PageOfPages` | Página {0} de {1} | Page {0} of {1} |
+| `BattleBagEmptyPlace` | Vacío | Empty |
+
+  The pocket's heading is `BagItemsCount` or `BagOneItem` (0 is plural, "0 objetos"); an entry is the name, `BagUnits`
+  or `BagOneUnit`, and its place in the whole pocket (`ListOption`, page × 6 + place + 1 of the count); an empty
+  place is `BattleBagEmptyPlace` with no position; the sheet is the name and quantity, the description, then the
+  selected button. The last-used button joins the game's label and the name, or `LastUsedItemNone`. The pocket names
+  are the project's words, said whole (as ST-27's, and the story's criterion 2).
+- `BattleBagSpeech` (new), keeping the view of the last frame shown:
+
+| Frame | Said, interrupting |
+|---|---|
+| The first screen appears (after no Bag) | its selected button |
+| The first screen comes back from a pocket | its selected button |
+| A pocket appears from the first screen | the heading, then the selected entry, as one sentence |
+| A pocket comes back from a sheet | the selected entry |
+| A pocket comes back from the sheet of the item used last | open: Q1 |
+| The same pocket on another page | "Página n de m"; then, not interrupting, the entry if the cursor is on a place |
+| A sheet appears | name, quantity, description and button |
+| A sheet comes back from a message | its selected button |
+| The cursor moves on any screen | the new button or entry |
+| A message | nothing: `TextBoxSpeech` says it |
+| Closing, or the Bag gone | `Silence()` once; nothing is kept |
+
+  "Neither" frames keep the last view, so a press's animation (state 11) doesn't count as a change. A press that
+  doesn't move the cursor changes nothing, so nothing is said. With the cursor hidden (the Bag opened by touch, out
+  of scope) the screen is said without its selection, and the key that shows it says the selection, as ST-69's D3.
+  `Repeat()`: the selected button or entry; over a message, the page; nothing when closing or gone.
+- `GameSpeech`: `BattleBagSpeech.AfterFrame` beside the switch screen, before the text boxes; `Repeat` asks it
+  before the actions menu.
+
+## 3. Constitution checklist
+
+- atdd: ok — the story's scenarios
+- core-puro: ok — only `IMemory`, `IRom` and `ISpeech`
+- adaptadores-finos: n/a — the tool and the launcher don't change
+- lenguaje-del-dominio: ok — "battle Bag", "pocket" and "touch screen" are in the glossary; the reading keeps the
+  game's `BattleBag`
+- fallos-esperados-sin-excepciones: ok — a screen that can't be read is no screen; a word that can't is
+  `MemoryUnreadable`
+- solid: ok — new modules; `GameSpeech`, the composition point, and `RomVersions` are edited
+- god-module: ok — reading, words, sentences and what is said are apart
+- magic-address: ok — offsets, states and positions named and cited from the implementation note
+- literal-speech-text: ok — message ids; item names, descriptions, "Usar", the label and the arrow are the game's
+
+## 4. Risks
+
+- **Not traced: a pocket of more than one page, an empty pocket, the item used last, the message, closing.** Slot 3
+  has none of them (2, 6, 5 and 4 items; no item used; no item that gives the message). They come from the
+  decompilation; the layout around each was traced. The check by ear needs another save (see the story's doubt).
+- **Freed memory.** Closing frees the Bag; `Find` checks the battle, the context, the state and every index, as
+  ST-69's.
+- **The label of the item used last** is read from the ROM; its Spanish words are checked in step 3 against the
+  story's "Último objeto usado".
+- **A page change by keys always leaves the cursor on the page button**, so the entry after the page is only heard
+  by touch.
+
+## 5. Tests
+
+The scenarios of `tests/features/battle-bag.feature` (`@pending` off at close), with:
+
+- `BattleBagGame` — the battle with its subscreen pointer on a `BattleBag`, its context, the four pockets' items,
+  counts and pages, the cursor, the states, the item used last, and a message printer in the Bag's box; the other
+  bytes not zero.
+- `BattleBagSteps` — reusing the steps of speech, keys and text boxes.
+
+NUnit, `BattleBagTests`: no screen with another battle, a state or a cursor out of range; a press's animation says
+nothing; a hidden cursor; a page change on a place says the page then the entry; going round; closing silences once;
+an unreadable item name says `MemoryUnreadable`; the new messages in English.
+
+By ear, criterion 13, with a save that has what the story's corrected criterion asks.
+
+## 6. Steps
+
+- [ ] 1 — `BattleBagGame` and `BattleBagSteps`; the scenarios run and are red because nothing is said.
+- [ ] 2 — `BattleBagScreen` and `BattleBagView`: the states, the cursor, the pockets, the page, the item used last.
+- [ ] 3 — `BattleBagTexts`, `BattleBagWords`, the messages and `BattleBagSentence`.
+- [ ] 4 — `BattleBagSpeech` and `GameSpeech`: every scenario green, without `@pending`.
+- [ ] 5 — `BattleBagTests`, the implementation note's untraced rows, and the check by ear with the user.
+
+They fit the 2 days.
+
+## 7. Open questions
+
+- **Q1** — What is said when the pocket appears after going back from the sheet of the item used last: waits for the
+  story's doubt (criterion 11). Recommended to the product owner: the heading and the entry, as when a pocket is
+  chosen, since the player has not heard that pocket.
+
+## 8. Decisions
+
+- **D1** — The Bag is found through the battle's subscreen pointer, not the task list: it points to the Bag while
+  it is open (traced), and needs no walk.
+- **D2** — The pocket names are message ids, said whole; "Usar", the label of the item used last, item names and
+  descriptions are the game's.
+- **D3** — Opening the Bag interrupts what was being spoken, as choosing a pocket or an item does: what it replaces is
+  the actions menu's option.
+
+## 9. Implementation
+
+## 10. Review
+
+## 11. Retro
+
+### Planning
+
+- Corrections: the story said going back from the sheet of the item used last leads to the first screen; the game
+  leads to the pocket. The check by ear named slot 3, which has no pocket of two pages, no empty pocket and no item
+  that can't be used. Sent back to the product owner (the user chose it).
+- Repeated questions: none.
+- Escaped: the story was refined from the decompilation's pages and item used last, but the sheet's way back was
+  not read.
+- Gates: `scripts/sanchin check`.
+- Friction: the trace kit answered everything the save holds in one run; the Write tool refuses the scratchpad on
+  this share, so scripts there go through a heredoc.
+
+### Delivery

@@ -74,6 +74,13 @@ and leaves it open (`src/battle_sub_menus/battle_bag*.c` in `pret/pokeplatinum`)
     selected entry of the pocket, without the pocket's name; when the player goes
     back from a pocket, or from a sheet opened with the item used last, the selected
     button of the battle Bag.
+    [DOUBT: the game doesn't go back to the first screen from the sheet of the item
+    used last: the sheet's arrow always goes to the pocket, here the item's pocket on
+    its page, with the item selected (`BattleBagTask_UseItemScreen`). What does the
+    player hear then? The tech-lead recommends the pocket, its items and the selected
+    entry, as when a pocket is chosen, since the player hasn't heard that pocket. The
+    scenario "Going back from the sheet of the item used last says its button" asserts
+    the first screen.]
 12. When the item is used, or the player goes back to the actions menu, what is
     being spoken of the battle Bag stops, and T says nothing of it.
 13. (no scenario: checked by ear, the game's text can't enter the repository)
@@ -84,6 +91,15 @@ and leaves it open (`src/battle_sub_menus/battle_bag*.c` in `pret/pokeplatinum`)
     description, an item that can't be used and the way back, with T on each screen;
     and, after using an item in a later turn, the button of the item used last with
     its name.
+    [DOUBT: slot 3 can't give this check. Its pockets hold 2, 6, 5 and 4 items: none
+    has a second page and none is empty. Only a battle item or a Poké Ball gives the
+    message of an item that can't be used (the others go on to the team screen), and
+    none it carries can give it there (a battle item already in effect, a second
+    one of it, would). Which save, or what to get first?]
+    [DOUBT: with the keys, a page change always leaves the selection on the page
+    button (the game doesn't move it), so the entry after the page (criterion 7, and
+    the scenario "Changing page says the page and the selected entry") is only heard
+    after touching the screen, which is out of scope. Keep it, or drop it?]
 
 ## Scenario delta
 

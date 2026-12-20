@@ -1,0 +1,75 @@
+# The battle's Bag in memory
+
+[Docs](../index.md) · [Implementation notes](index.md)
+
+The Bag opened from a battle's actions menu, on the touch screen
+(`src/battle_sub_menus/battle_bag*.c` in pret/pokeplatinum, commit 79f40c4). Traced
+in the Spanish Platinum on 2026-12-20, on a hidden BizHawk 2.11.1, from a copy of
+the user's slot 3 (Grotle against a wild Bibarel, the Bag open on its first screen).
+
+## Finding it
+
+The battle's subscreen pointer, `BattleSystem` +0x19C (the one `BattleSubscreen`
+reads), points to the `BattleBag` while the Bag is open, so `BattleSubscreen.Find`
+finds nothing then (its owner check fails). The `BattleBag` is also the argument of
+a task of the main task manager. It is told by its context: `BattleBag` +0x00 points
+to the `BattleBagContext`, whose +0x00 points back to the battle. In the trace the
+`BattleBag` was at `0x022D3A50` and the context at `0x022CE84C`.
+
+## What the trace showed
+
+| `BattleBag` | Values |
+|---|---|
+| +0x34 cursor (a pointer) | +0x08 whether it shows (1), +0x09 its position, +0x0A the one before (255 none) |
+| +0x3C items | 5 battle pockets × 36 `BagItem`s of 4 bytes: item number (u16), quantity (u16); 0 is no item |
+| +0x114A state | 1 first screen, 2 a pocket, 3 an item's sheet, 4 to 7 setting a screen up or changing page, 11 a button being pressed (the screen before still shown) |
+| +0x114B | the state it goes to after a press (stale between presses) |
+| +0x114C screen | 0 first screen, 1 a pocket, 2 an item's sheet |
+| +0x114D pocket | the pocket shown: 0 "Restaurar PS/PP", 1 "Curación estados", 2 "Poké Balls", 3 "Obj. combate" |
+| +0x114F | how many items each pocket holds, one byte each (traced: 2, 6, 5, 4, 0) |
+| +0x1154 | each pocket's last page, from 0 (one page is 0) |
+
+| `BattleBagContext` | Values |
+|---|---|
+| +0x00 | the battle (a pointer) |
+| +0x1F, +0x20 | the pocket of the item used last, and its number (u16; 0 none) |
+| +0x25 | whether the cursor shows when the Bag opens |
+| +0x26 | set when the Bag has finished |
+| +0x27 | each pocket's selected place on its page, 0 to 5, one byte each (written on choosing an item, not on moving) |
+| +0x2C | each pocket's page, from 0, one byte each |
+
+- **The cursor is the selection.** Its position is the button: on the first screen
+  0 to 3 the pockets as numbered above (0 top left, 2 top right, 1 and 3 under
+  them), 4 the item used last, 5 the arrow; in a pocket 0 to 5 the places, two by
+  two from the top left, 6 the page before, 7 the page after, 8 the arrow; on a
+  sheet 0 "Usar", 1 the arrow. Traced: right from 0 went to 2, down from 2 to 3;
+  in a pocket of six, down twice from 1 went to 5 and down again to 8; A on 8 went
+  back to the first screen with the cursor on that pocket. Every place can be
+  selected, empty or not (no position is disabled).
+- **An item's sheet** opened from place 1 of the first pocket: the context's
+  place became 1, the cursor 0 ("Usar"). B went back to the pocket with the cursor
+  on 1. The sheet shows the name, "x1", the description and "USAR".
+
+## Taken from the decompilation, untraced
+
+- **Closing.** Going back from the first screen (B, or A on the arrow) and using an
+  item end in states 13 and 14 (fading out), then the task is freed.
+- **State 0** sets the Bag up; the cursor pointer is not set until it ends, and
+  state 12 is the catching tutorial.
+- **Pages.** A page button does nothing when the pocket's last page is 0. Changing
+  page sets the pocket's place to 0 but leaves the cursor on the page button
+  (`BattleBagTask_ChangePocketPage` doesn't move it), and goes round both ways.
+  Only the page buttons change page: no key does. No pocket of slot 3 has more than
+  six items.
+- **The item used last.** Its button does nothing while the context's item is 0.
+  The task clears it when it opens if the item is no longer in the Bag. Choosing it
+  sets the pocket, page and place of that item and opens its sheet; going back from
+  that sheet goes to **the pocket**, not the first screen: the sheet's arrow always
+  goes to the pocket (`BattleBagTask_UseItemScreen`).
+- **An item that can't be used** prints into the Bag's own box on the touch screen
+  through a text printer at the battle's speed (`BattleBagText_PrintToMessageBox`):
+  state 9 while it prints, 10 waiting for A, B or a touch, 8 clearing, then 3 again.
+  Only the battle items and the Poké Balls can give it; the other pockets go on to
+  the team screen. Slot 3 has no item that gives it.
+- **Texts**, bank 2 (`battle_bag`): entry 8 "Item used last", 31 "USE", 34 "It
+  won't do any good to use that!".
