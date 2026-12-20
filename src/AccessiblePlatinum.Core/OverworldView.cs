@@ -27,7 +27,9 @@ internal sealed class OverworldView
     private const int MatrixSizeLength = 2;
     private const int WidthOffset = 0x00;
     private const int HeightOffset = 0x01;
+    // The map header of each cell, 2 bytes each, from offset 6 (include/map_matrix.h).
     private const uint CellMapsOffset = 6;
+    private const int CellMapSize = 2;
     private const uint LandOffset = 0xA92;
     private const uint LandSize = 2;
 
@@ -137,13 +139,16 @@ internal sealed class OverworldView
             return null;
         }
 
-        var bytes = new byte[2 * size.Width * size.Height];
-        if (!_memory.TryReadBytes(_mapMatrix + CellMapsOffset, bytes))
+        var cells = size.Width * size.Height;
+        var bytes = new byte[CellMapSize * cells];
+        if (cells == 0)
         {
-            return null;
+            return new List<ushort>();
         }
 
-        return Enumerable.Range(0, size.Width * size.Height).Select(cell => LittleEndian.UInt16(bytes, 2 * cell)).ToList();
+        return _memory.TryReadBytes(_mapMatrix + CellMapsOffset, bytes)
+            ? Enumerable.Range(0, cells).Select(cell => LittleEndian.UInt16(bytes, CellMapSize * cell)).ToList()
+            : null;
     }
 
     /// <summary>The land of a cell of the map matrix; null when it can't be read, also when the map matrix is outside main RAM.</summary>

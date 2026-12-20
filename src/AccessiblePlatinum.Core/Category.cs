@@ -14,7 +14,6 @@ internal sealed class Category
     public static readonly Category People = new(MessageId.PeopleCategory, MessageId.NoPeople, PointKind.Person);
     public static readonly Category MapItems = new(MessageId.MapItemsCategory, MessageId.NoMapItems, PointKind.MapItem);
     public static readonly Category Obstacles = new(MessageId.ObstaclesCategory, MessageId.NoObstacles, PointKind.Obstacle);
-
     public static readonly Category Furnishings = new(MessageId.FurnishingsCategory, MessageId.NoFurnishings, PointKind.Furnishing);
 
     private static readonly Category[] InOrder = { All, Connections, Places, People, MapItems, Obstacles, Furnishings };

@@ -49,9 +49,9 @@
   (`generated/bg_event_types.txt`); dir 0 north, 1 east, 2 west, 3 south, 4 all, 5 west-east, 6 north-south
   (`generated/bg_event_dirs.txt`); a side is the heading the player faces, north `Up`. `Overworld.TryReadDoors` keeps
   the bg events' address and count, as it keeps the warps'.
-- `OverworldView.ReadCellMap(cellX, cellZ)`: the map header of a cell, `MapMatrix` + 6, 2 bytes each, by rows
-  (`include/map_matrix.h`; 900 cells, so the land ids at 0xA92 follow). `Terrain.TilesOf(uint map)`: every tile of
-  the cells whose header is the map, with its value; null when a cell can't be read (D4).
+- `OverworldView.ReadCellMaps()`: the map header of every cell in one read, `MapMatrix` + 6, 2 bytes each, by rows
+  (`include/map_matrix.h`; 900 cells, so the land ids at 0xA92 follow). `Terrain.TilesOf(uint map, behaviours)`: every tile of
+  the cells whose header is the map and whose behaviour is one of those, with it; null when a cell can't be read (D4).
 - `FurnishingKinds` (a static table): by behaviour, its name and sides — 0x83 PC and 0x86 TV `Up` only; 0x85 map;
   0xE0, 0xE1, 0xE2, 0xEA and the mart shelves 0xE5, 0xEB, 0xEC bookshelf; 0xE4 trash can, all from any side.
 - `FurnishingEvents` (a static table, as `NamedPeople`): by map number and bg event index, its name — the 77 entries
@@ -128,16 +128,16 @@ bg events or objects) and ST-39 (berry patches are a behaviour, 0xA0) reuse them
 
 ## 6. Steps
 
-- [ ] Step 1 — Fakes and steps: the drawn characters, bg events at an index, the cells' headers, the "the map has a
+- [x] Step 1 — Fakes and steps: the drawn characters, bg events at an index, the cells' headers, the "the map has a
   …" steps for furnishings; every scenario red for the right reason (the category doesn't exist). `@pending` stays
   until the close.
-- [ ] Step 2 — `ReadBgEvents` in `Overworld` and `OverworldView`, with its unit test.
-- [ ] Step 3 — `ReadCellMap` and `Terrain.TilesOf`, with their unit tests; trace Solaceon Town
+- [x] Step 2 — `ReadBgEvents` in `Overworld` and `OverworldView`, with its unit test.
+- [x] Step 3 — `ReadCellMap` and `Terrain.TilesOf`, with their unit tests; trace Solaceon Town
   outdoors with `scripts/trace` and write the cells' headers into the furnishings note.
-- [ ] Step 4 — `FurnishingKinds`, `FurnishingEvents`, `Furnishing` and `FurnishingsOfMap`, with the unit tests of
+- [x] Step 4 — `FurnishingKinds`, `FurnishingEvents`, `Furnishing` and `FurnishingsOfMap`, with the unit tests of
   section 5.
-- [ ] Step 5 — `IPointOfInterest.LastSteps` and `WayOfMap.Ends`.
-- [ ] Step 6 — `PointKind.Furnishing`, `Category.Furnishings`, the messages, `PointsOfMap` and the wiring in
+- [x] Step 5 — `IPointOfInterest.LastSteps` and `WayOfMap.Ends`.
+- [x] Step 6 — `PointKind.Furnishing`, `Category.Furnishings`, the messages, `PointsOfMap` and the wiring in
   `GameSpeech` and `PointSpeech`; the scenarios green.
 - [ ] Step 7 — By ear (criterion 10): copy the DLLs into the user's install, slot 2 (check what it holds first).
 
@@ -160,7 +160,41 @@ bg events or objects) and ST-39 (berry patches are a behaviour, 0xA0) reuse them
 
 ## 9. Implementation
 
+Deviations from the design:
+
+- `Terrain.TilesOf(map, behaviours)` takes the behaviours to list, instead of every tile: a town is up to 900 cells of
+  1024 tiles, and only the furnishings' behaviours are wanted.
+- `OverworldView.ReadCellMaps()` reads every cell's header in one read, instead of `ReadCellMap(cellX, cellZ)` per cell.
+- `IPointOfInterest.LastSteps` is a plain interface member, with the same line in `Place`, `NumberedThing`, `Person` and
+  `BlueTile`: the target runtime has no default interface methods.
+- `FurnishingBlocks` (joining and numbering) is its own class, apart from `FurnishingsOfMap` (reading and keeping the list).
+- `FurnishingsOfMap` keeps its list until `Forget`, which `PointSpeech.Follow` calls on a map change; there is no other
+  invalidation.
+- The fake game shows another map for a frame when a scene is made on the map it already runs (`PlacesGame.Show`): the
+  game never shows one map twice in a row, and the furnishings are read once per map.
+- Traced on 2026-12-20 (hidden BizHawk, slot 2 walked out of the Pokémon Center): Solaceon Town is map 433, 30 by 30
+  cells, the player's cell has header 433 (note furnishings.md). The Core run over those dumps says "Aparatos y muebles, 4"
+  inside (two bookshelves, the PC, a map), "0" outside, and G to the PC ends below it.
+
 ## 10. Review
+
+Generic review (`generic-*`) and the sanchin reviewer (`project-*`), over 17143aa..HEAD.
+
+- `generic-standards`: unreadable furnishings fail every category ("memory unreadable"). Kept: a part missing would make
+  the list wrong without saying so (plan core/st-35, D6). Not changed.
+- `generic-spec`: bg events default to an empty list when the events' counts don't check. Not a bug: then `Overworld.TryRead`
+  gives no view at all, so nothing is read. Not changed.
+- `generic-standards`: `FurnishingKinds.Of(...)!.Value`; `Category.Furnishings` declared apart; `ReadCellMaps` on a 0 by 0
+  matrix. Fixed (a skip, the declaration with the others, an empty list).
+- `generic-spec`: no test of the cache on a map change, none of several bg events. Fixed (`FurnishingTests`). Unreadable
+  memory returning null stays covered by the other categories' tests of the same chain.
+- `generic-spec`: mart shelves behind a counter are listed and G says "No hay camino" for them. Already D2 (user).
+- `project-spec`: deviations not recorded, steps unticked. Fixed (section 9, section 2, steps).
+- `project-standards` (god-module): `FurnishingsOfMap` read, cache, sides and joining. Fixed: `FurnishingBlocks` split out and
+  one invalidation. `Terrain.TilesOf` knowing the cells' owners: kept, it is a listing of tiles of a map.
+- `project-standards` (magic-address, lenguaje-del-dominio, fallos-esperados): `CellMapSize` named, the local `furniture`
+  renamed `furnishings`, the `!` removed; the fake's bg event offsets named.
+- `project-spec`: `ReadBgEvents` stride with several events. Fixed (a test with five).
 
 ## 11. Retro
 

@@ -84,6 +84,38 @@ public sealed class FurnishingTests
     }
 
     [Test]
+    public void TheFurnishingsAreReadAgainOnAnotherMapWithTheirNumbersStartingAgain()
+    {
+        Show("..b\n...\n..b\n...\n.@.");
+        Choose();
+        Assert.That(Press(Shortcut.NextPlace), Does.StartWith("Estantería 2"));
+
+        Show("b@");
+        _places.GoTo(GameDoors.Maps["ROUTE_205_SOUTH"].Number, System.Array.Empty<GameDoor>(), X, Z);
+        Show("..b\n.@.", GameDoors.Maps["CANALAVE_CITY"].Number);
+        Assert.That(Press(Shortcut.CurrentCategory), Is.EqualTo("Aparatos y muebles, 1"));
+        Assert.That(Press(Shortcut.NextPlace), Is.EqualTo("Estantería, 1 a la derecha, 1 arriba"));
+    }
+
+    [Test]
+    public void SeveralBgEventsAreReadEachAtItsOwnIndex()
+    {
+        // Veilstone's Gym names its bg events 2, 3 and 4 as posters; the ones before are hidden items of nowhere.
+        Show("###\n.@.", GameDoors.Maps["VEILSTONE_CITY_GYM"].Number);
+        _places.SetBgEvents(new[]
+        {
+            new GameBgEvent(0, 0, HiddenItem, Facing),
+            new GameBgEvent(0, 0, HiddenItem, Facing),
+            new GameBgEvent(X - 1, Z - 1, Facing, Facing),
+            new GameBgEvent(X, Z - 1, WallSign, Facing),
+            new GameBgEvent(X + 1, Z - 1, Facing, Facing),
+        });
+        // The three posters touch, so they are one furnishing, heard at the middle one, the nearest tile.
+        Assert.That(Choose(), Is.EqualTo("Aparatos y muebles, 1"));
+        Assert.That(Press(Shortcut.NextPlace), Is.EqualTo("Póster, 1 arriba"));
+    }
+
+    [Test]
     public void ACellOfAnotherMapIsNotRead()
     {
         Show("P@");

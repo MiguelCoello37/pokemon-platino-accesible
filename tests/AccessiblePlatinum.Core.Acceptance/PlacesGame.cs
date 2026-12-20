@@ -25,10 +25,13 @@ public sealed class PlacesGame
     private const ushort NoLand = 0xFFFF;
 
     // BgEvent: script, type, x, z, y, the way the player must face, padding (include/struct_defs/events.h).
+    private const uint BgScriptOffset = 0x00;
     private const uint BgTypeOffset = 0x02;
     private const uint BgXOffset = 0x04;
     private const uint BgZOffset = 0x08;
+    private const uint BgYOffset = 0x0C;
     private const uint BgDirOffset = 0x10;
+    private const uint BgPaddingOffset = 0x12;
 
     // The map the game shows for a frame when a scene is made up on the one it already runs: it never shows a map
     // twice in a row without having left it, and what a map holds is read once per map.
@@ -548,13 +551,13 @@ public sealed class PlacesGame
                 if (kind == 0 && _bgEvents is not null)
                 {
                     var bg = _bgEvents[i];
-                    _memory.WriteUInt16(_mapHeaderDataAddress + offset + 0, 0);
+                    _memory.WriteUInt16(_mapHeaderDataAddress + offset + BgScriptOffset, 0);
                     _memory.WriteUInt16(_mapHeaderDataAddress + offset + BgTypeOffset, (ushort)bg.Type);
                     _memory.WriteUInt32(_mapHeaderDataAddress + offset + BgXOffset, (uint)bg.X);
                     _memory.WriteUInt32(_mapHeaderDataAddress + offset + BgZOffset, (uint)bg.Z);
-                    _memory.WriteUInt32(_mapHeaderDataAddress + offset + 0x0C, 0);
+                    _memory.WriteUInt32(_mapHeaderDataAddress + offset + BgYOffset, 0);
                     _memory.WriteUInt16(_mapHeaderDataAddress + offset + BgDirOffset, (ushort)bg.Dir);
-                    _memory.WriteUInt16(_mapHeaderDataAddress + offset + 0x12, 0);
+                    _memory.WriteUInt16(_mapHeaderDataAddress + offset + BgPaddingOffset, 0);
                 }
 
                 if (kind == 1 && i == 0 && _person is { } person)

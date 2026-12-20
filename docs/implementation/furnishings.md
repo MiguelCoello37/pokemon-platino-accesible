@@ -38,4 +38,9 @@ A hidden BizHawk from a copy of slot 2, map 435, the player on (8,12):
 - A town map 0x85 on (13,2) and (14,2); a bookshelf 0xE1 on the 2 by 2 tiles from (3,2); a mart shelf 0xE5 on (10,2)
   and (10,3), behind the counter (0x80).
 
-Not traced: the cells' headers outdoors, where one matrix holds the towns and the routes.
+## Traced: Solaceon Town outdoors
+
+The same copy of slot 2, walked out of the Pokémon Center (2026-12-20, delivery of ST-40): the map is 433 and the player
+is on (566, 657). The matrix is 30 by 30 cells; the cell the player stands in has header 433, and the other cells hold the
+neighbouring routes' numbers (472, 373, 340, ...) or 0 where there is no land (731 of 900). So a map's own cells are the
+ones whose header is its number, and a town doesn't list the next route's furnishings (plan core/st-40, D4).
