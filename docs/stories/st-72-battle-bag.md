@@ -82,8 +82,10 @@ and leaves it open (`src/battle_sub_menus/battle_bag*.c` in `pret/pokeplatinum`)
     double battle against trainers, Staravia and Luxio against Buneary and Buizel, with
     the battle Bag open and "Restaurar PS/PP" empty), the four pockets, the empty button
     of the item used last and the arrow are heard; then the empty pocket, the page
-    buttons that do nothing, an item's sheet with its description, a Poké Ball that
-    can't be thrown with two Pokémon in front and the way back, with T on each screen;
+    buttons that do nothing, an item's sheet with its description, a battle item that
+    can't be used (a Poké Doll or a Fluffy Tail, which can't be used against a trainer,
+    or a Dire Hit used a second time by the same Pokémon) and the way back, with T on
+    each screen;
     then a battle item used by Staravia, and in Luxio's Bag the button of the item used
     last with its name, its sheet and the way back to its pocket. Changing page is
     checked by ear once the player carries more than six items of one battle pocket;
@@ -140,9 +142,11 @@ and leaves it open (`src/battle_sub_menus/battle_bag*.c` in `pret/pokeplatinum`)
   owner should have found in the decompilation: the sheet of the item used last goes
   back to its pocket, a page change with the keys leaves the selection on the page
   button, and slot 3 had neither an empty pocket nor an item that can't be used. The
-  user saved a double battle against trainers with an empty pocket, where any Poké
-  Ball gives the message. Reading how each screen exits, not only what it shows,
-  would have caught the first two.
+  user saved a double battle against trainers with an empty pocket. The product owner
+  then said a Poké Ball gives the message there; the user corrected it from playing:
+  the ball is thrown and the trainer blocks it, since the message is only for two wild
+  Pokémon with a partner (`battle_controller.c`). Reading how each screen exits, and
+  where each flag is set, not only what the screen shows, would have caught all three.
 - Gates: `scripts/sanchin check`.
 - Friction: the save state's picture showed the screen without opening BizHawk, and
   the decompilation answered how the pages, the empty places and the item used last
