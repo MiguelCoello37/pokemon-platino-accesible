@@ -64,9 +64,27 @@ items, so "Curación estados" has a last page of 1):
   apart is the owner check: the subscreen's +0x00 is the battle, the Bag's +0x00 is
   its context.
 
+Traced a third time on 2026-12-20, one dump per frame, from the same slot 3 (pockets
+of 0, 7, 5 and 4 items; the battle items are four, each ×1; the Poké Balls hold
+Poké Ball ×2 and four more):
+
+- **Closing by using an item** (a Poké Ball thrown from its sheet with "Usar"): the
+  state went to 14 within the three frames the press takes, stayed there thirteen
+  frames and then the task was gone, the subscreen pointer holding a
+  `BattleSubscreen` at the Bag's address again. The battle went on to Luxio's actions
+  menu. No message came, in a trainer battle too (the ball was thrown).
+- **The item used last** stayed 0 after that: a ball thrown at a trainer's Pokémon
+  doesn't set it, and Luxio's Bag showed its button empty. An item that is used
+  and was the last one of its kind leaves nothing to show: the task clears it when
+  the Bag opens (`BattleBag_CanUseLastUsedItem`). So hearing it with a name takes a
+  battle item or healer the player holds at least twice.
+- **The message of an item that can't be used** was not reached: slot 3 holds no
+  Poké Doll, Fluffy Tail or battle item that can be refused.
+
 ## Taken from the decompilation, untraced
 
-- **Closing by using an item** ends in states 13 and 14 too, then the task is freed.
+- **Closing by using an item** ends in states 13 and 14 too, then the task is freed
+  (the trace above went straight to 14).
 - **State 0** sets the Bag up; the cursor pointer is not set until it ends, and
   state 12 is the catching tutorial.
 - **Pages.** A page button does nothing when the pocket's last page is 0. Changing

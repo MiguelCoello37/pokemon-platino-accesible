@@ -165,6 +165,15 @@ public static class Messages
             [MessageId.PocketKeyItems] = "Key items",
             [MessageId.Money] = "You have {0} Pokédollars",
             [MessageId.ItemOnSale] = "{0}, {1} Pokédollars",
+            [MessageId.BattlePocketRecoverHpPp] = "HP and PP restore",
+            [MessageId.BattlePocketRecoverStatus] = "Status healers",
+            [MessageId.BattlePocketBattleItems] = "Battle items",
+            [MessageId.LastUsedItemNone] = "none",
+            [MessageId.PreviousPage] = "Previous page",
+            [MessageId.NextPage] = "Next page",
+            [MessageId.Unavailable] = "{0}, unavailable",
+            [MessageId.PageOfPages] = "Page {0} of {1}",
+            [MessageId.BattleBagEmptyPlace] = "Empty",
         },
         ["es"] = new()
         {
@@ -324,6 +333,15 @@ public static class Messages
             [MessageId.PocketKeyItems] = "Objetos clave",
             [MessageId.Money] = "Tienes {0} pokédólares",
             [MessageId.ItemOnSale] = "{0}, {1} pokédólares",
+            [MessageId.BattlePocketRecoverHpPp] = "Restaurar PS y PP",
+            [MessageId.BattlePocketRecoverStatus] = "Curación estados",
+            [MessageId.BattlePocketBattleItems] = "Objetos de combate",
+            [MessageId.LastUsedItemNone] = "ninguno",
+            [MessageId.PreviousPage] = "Página anterior",
+            [MessageId.NextPage] = "Página siguiente",
+            [MessageId.Unavailable] = "{0}, no disponible",
+            [MessageId.PageOfPages] = "Página {0} de {1}",
+            [MessageId.BattleBagEmptyPlace] = "Vacío",
         },
     };
 

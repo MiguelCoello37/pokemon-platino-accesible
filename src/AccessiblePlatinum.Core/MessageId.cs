@@ -321,4 +321,24 @@ public enum MessageId
     MarkSun,
     MarkRing,
     MarkMoon,
+
+    /// <summary>The battle Bag's pockets, in the words the story chose (ST-72).</summary>
+    BattlePocketRecoverHpPp,
+    BattlePocketRecoverStatus,
+    BattlePocketBattleItems,
+
+    /// <summary>Said after the label of the button of the item used last while no item has been used.</summary>
+    LastUsedItemNone,
+
+    PreviousPage,
+    NextPage,
+
+    /// <summary>A button that does nothing. Arguments: the button's name.</summary>
+    Unavailable,
+
+    /// <summary>Arguments: the page, how many pages there are.</summary>
+    PageOfPages,
+
+    /// <summary>A place of a pocket with no item.</summary>
+    BattleBagEmptyPlace,
 }

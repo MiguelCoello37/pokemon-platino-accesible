@@ -134,10 +134,10 @@ criterion lists it. "Curación estados" holds 7 items there (traced), so its pag
 
 ## 6. Steps
 
-- [ ] 1 — `BattleBagGame` and `BattleBagSteps`; the scenarios run and are red because nothing is said.
-- [ ] 2 — `BattleBagScreen` and `BattleBagView`: the states, the cursor, the pockets, the page, the item used last.
-- [ ] 3 — `BattleBagTexts`, `BattleBagWords`, the messages and `BattleBagSentence`.
-- [ ] 4 — `BattleBagSpeech` and `GameSpeech`: every scenario green, without `@pending`.
+- [x] 1 — `BattleBagGame` and `BattleBagSteps`; the scenarios run and are red because nothing is said.
+- [x] 2 — `BattleBagScreen` and `BattleBagView`: the states, the cursor, the pockets, the page, the item used last.
+- [x] 3 — `BattleBagTexts`, `BattleBagWords`, the messages and `BattleBagSentence`.
+- [x] 4 — `BattleBagSpeech` and `GameSpeech`: every scenario green, without `@pending`.
 - [ ] 5 — `BattleBagTests`, the implementation note's untraced rows, and the check by ear with the user.
 
 They fit the 2 days.
@@ -159,6 +159,18 @@ None.
   opened in it says only the entry.
 
 ## 9. Implementation
+
+Built as planned, with these deviations:
+
+- The pocket "Poké Balls" reuses `PocketPokeBalls` (same words); only the three other pockets got new messages.
+- `BattleBagGame.AppearPocket` opens on place 0 and moves to a page button with a press, as the game does: a
+  scenario that starts on a page button would otherwise say the heading with it, which the game never does.
+- The step "the player chooses it and the game writes …" is now one binding in `BattleMessageSteps`, shared by the
+  switch screen and the Bag (two bindings of one text are ambiguous).
+- The fake text printer learned the hyphen (0x01BE) for "Leche Mu-mu"; `GameText` already read it.
+- Traced per frame on 2026-12-20 (docs/implementation/battle-bag-screen.md): closing by using an item goes straight
+  to state 14 and the Bag is gone thirteen frames later. Neither the item used last nor the can't-use message could
+  be reached in slot 3: a ball thrown at a trainer's Pokémon sets no item used last, and no item there can be refused.
 
 ## 10. Review
 

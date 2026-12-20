@@ -7,8 +7,9 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 public sealed class RomTable
 {
-    public RomTable(int textsFile, int moveDataFile, int moveNamesBank, int typeNamesBank, int speciesNamesBank, BattleTexts battleTexts, ItemTexts itemTexts, int landDataFile, int itemDataFile, TeamTexts teamTexts, int moveDescriptionsBank, ForgetMoveTexts forgetMoveTexts, BattleSwitchTexts battleSwitchTexts, PokemonDataTexts pokemonDataTexts)
+    public RomTable(int textsFile, int moveDataFile, int moveNamesBank, int typeNamesBank, int speciesNamesBank, BattleTexts battleTexts, ItemTexts itemTexts, int landDataFile, int itemDataFile, TeamTexts teamTexts, int moveDescriptionsBank, ForgetMoveTexts forgetMoveTexts, BattleSwitchTexts battleSwitchTexts, BattleBagTexts battleBagTexts, PokemonDataTexts pokemonDataTexts)
     {
+        BattleBagTexts = battleBagTexts;
         BattleSwitchTexts = battleSwitchTexts;
         PokemonDataTexts = pokemonDataTexts;
         MoveDescriptionsBank = moveDescriptionsBank;
@@ -60,6 +61,9 @@ public sealed class RomTable
 
     /// <summary>The battle's switch screen's words.</summary>
     public BattleSwitchTexts BattleSwitchTexts { get; }
+
+    /// <summary>The battle Bag's words.</summary>
+    public BattleBagTexts BattleBagTexts { get; }
 
     /// <summary>The words of a Pokémon's data.</summary>
     public PokemonDataTexts PokemonDataTexts { get; }

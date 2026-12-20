@@ -14,6 +14,7 @@ internal sealed class GameSpeech
     private readonly MovesMenuSpeech _movesMenu;
     private readonly ForgetMoveSpeech _forgetMove;
     private readonly BattleSwitchSpeech _battleSwitch;
+    private readonly BattleBagSpeech _battleBag;
     private readonly ActionsMenuSpeech _actionsMenu;
     private readonly BagSpeech _bag;
     private readonly ShopSpeech _shop;
@@ -64,6 +65,8 @@ internal sealed class GameSpeech
         _team = new TeamSpeech(memory, addresses, teamSentence, _textBoxes, speech);
         var switchWords = new BattleSwitchWords(version.Rom.BattleSwitchTexts, words, moveWords);
         _battleSwitch = new BattleSwitchSpeech(memory, addresses, new BattleSwitchSentence(teamSentence, switchWords, language), _textBoxes, speech);
+        var battleBagWords = new BattleBagWords(version.Rom.BattleBagTexts, words, itemWords, moveWords);
+        _battleBag = new BattleBagSpeech(memory, addresses, new BattleBagSentence(battleBagWords, language), _textBoxes, speech);
         _pcTeam = new PcTeamSpeech(memory, addresses, new PcTeamSentence(itemWords, language), new PcMenuSpeech(new PcMenuSentence(words, language), speech, language), speech);
         _startMenu = new StartMenuSpeech(memory, addresses, speech, language);
         _question = new BattleQuestion(memory, addresses, _textBoxes);
@@ -102,6 +105,8 @@ internal sealed class GameSpeech
         spoken &= _forgetMove.AfterFrame();
         // Before the text boxes: its messages are theirs, and its entry goes after the question it said itself (plan core/st-69, section 2).
         spoken &= _battleSwitch.AfterFrame();
+        // Likewise: the Bag's message is the text boxes', and it replaces the actions menu's option (plan core/st-72, D3).
+        spoken &= _battleBag.AfterFrame();
         // Before the actions menu: the question goes before its option (plan core/st-22, section 2).
         spoken &= _question.AfterFrame();
         // Before the actions menu and the text boxes: a gauge that appears with a text is heard first (plan core/st-41, D3).
@@ -142,6 +147,11 @@ internal sealed class GameSpeech
         if (_battleSwitch.OnScreen)
         {
             return _battleSwitch.Repeat();
+        }
+
+        if (_battleBag.OnScreen)
+        {
+            return _battleBag.Repeat();
         }
 
         if (_team.OnScreen)

@@ -57,9 +57,6 @@ public sealed class BattleSwitchSteps
     public void WhenThePlayerStaysInTheMenu(string key) =>
         _screen.Press(Pad.Button(key), _screen.Cursor ?? throw new ArgumentException("A hidden cursor has no position to keep"));
 
-    [When("the player chooses it and the game writes {string}")]
-    public void WhenTheGameWrites(string message) => _screen.Say(message);
-
     [When("the switch menu is back with {string} selected")]
     public void WhenTheMenuIsBack(string button) => _screen.CloseMessage(_screen.ButtonPosition(button));
 
