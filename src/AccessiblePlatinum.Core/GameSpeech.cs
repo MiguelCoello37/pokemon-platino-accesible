@@ -8,6 +8,7 @@ internal sealed class GameSpeech
 {
     private readonly NewPresses _presses;
     private readonly PokemonDataSpeech _pokemonData;
+    private readonly RegionMapSpeech _regionMap;
     private readonly TeamSpeech _team;
     private readonly PcTeamSpeech _pcTeam;
     private readonly StartMenuSpeech _startMenu;
@@ -51,6 +52,7 @@ internal sealed class GameSpeech
         var pokemonDataWords = new PokemonDataWords(rom, words, version.Rom.PokemonDataTexts, itemWords, version.Rom.TypeNamesBank);
         var metWords = new MetWords(rom, version.Rom.TextsFile, version.Rom.PokemonDataTexts.Bank, words, version.Rom.PokemonDataTexts.Met);
         _pokemonData = new PokemonDataSpeech(memory, addresses, new PokemonDataSentence(pokemonDataWords, metWords, new MovesPageSentence(moveSentence, pokemonDataWords, language), language), speech, language);
+        _regionMap = new RegionMapSpeech(memory, addresses, new RegionMapSentence(version.Rom.RegionMapTexts, words, language), speech);
         _bag = new BagSpeech(memory, addresses, itemWords, speech, language);
         _shop = new ShopSpeech(memory, addresses, new ShopSentence(new ItemPrices(rom, version.Rom.ItemDataFile), language), itemWords, speech, language);
         _clerkMenu = new ListSpeech(() => ShopScreen.Find(memory, addresses)?.ClerkMenu, speech, language);
@@ -102,6 +104,8 @@ internal sealed class GameSpeech
         var meaning = _battlePresses.AfterFrame(pressed);
         // Before the team screen: it comes back once the data are gone, so stopping them never cuts its entry (plan core/st-54, section 2).
         var spoken = _pokemonData.AfterFrame();
+        // Likewise, for the team screen Fly's map goes back to.
+        spoken &= _regionMap.AfterFrame();
         // Before the start menu: closing the team screen never cuts the option that follows (plan core/st-52, D3).
         spoken &= _team.AfterFrame(pressed);
         spoken &= _pcTeam.AfterFrame();
@@ -136,7 +140,7 @@ internal sealed class GameSpeech
     }
 
     /// <summary>
-    /// Says again what is on screen: with a Pokémon's data, the whole page (ST-54); with the battle's switch screen, its selected entry or button, or over a message its page (ST-69); with the team screen, its selected entry or menu option, or over a message of the screen its page (ST-52, ST-53); with the PC's team window, its selected entry (ST-68); with the start menu, its option alone,
+    /// Says again what is on screen: with the region map, the square of its cursor (ST-75); with a Pokémon's data, the whole page (ST-54); with the battle's switch screen, its selected entry or button, or over a message its page (ST-69); with the team screen, its selected entry or menu option, or over a message of the screen its page (ST-52, ST-53); with the PC's team window, its selected entry (ST-68); with the start menu, its option alone,
     /// interrupting, even over a page left under it (plan core/st-17, D3); otherwise
     /// the page, interrupting, then the selected option and the prompt; with the Bag's list, the description of
     /// its selected entry, interrupting (ST-27); with a shop's list of items on sale, the
@@ -145,6 +149,11 @@ internal sealed class GameSpeech
     /// </summary>
     public bool Repeat()
     {
+        if (_regionMap.OnScreen)
+        {
+            return _regionMap.Repeat();
+        }
+
         if (_pokemonData.OnScreen)
         {
             return _pokemonData.Repeat();

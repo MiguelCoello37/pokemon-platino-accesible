@@ -65,7 +65,10 @@ public static class RomVersions
                         firstSentenceEntry: 49, mysteryZoneEntry: 12, unknownEventEntry: 2),
                     // The stats page: its labels are entries 110 to 116 of the same bank, and the abilities' names and
                     // descriptions are the banks of generated/text_banks.txt minus one (docs/implementation/pokemon-data-screen.md).
-                    skills: new SkillsTexts(labelFirstEntry: 110, abilityNamesBank: 610, abilityDescriptionsBank: 612)))),
+                    skills: new SkillsTexts(labelFirstEntry: 110, abilityNamesBank: 610, abilityDescriptionsBank: 612)),
+                // Fly's question, entry 0 of the region map's bank, read in the Spanish ROM on 2026-12-26
+                // (docs/implementation/region-map.md).
+                regionMapTexts: new RegionMapTexts(bank: 615, flyQuestion: 0))),
     };
 
     /// <summary>The supported version with this game code and revision; null when there is none.</summary>

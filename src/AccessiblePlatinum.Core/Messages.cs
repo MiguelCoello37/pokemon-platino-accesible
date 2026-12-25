@@ -191,6 +191,10 @@ public static class Messages
             [MessageId.Unavailable] = "{0}, unavailable",
             [MessageId.PageOfPages] = "Page {0} of {1}",
             [MessageId.BattleBagEmptyPlace] = "Empty",
+            [MessageId.RegionMapNotVisited] = "{0}, not visited",
+            [MessageId.RegionMapCanFly] = "{0}, you can fly",
+            [MessageId.RegionMapYouAreHere] = "{0}, you are here",
+            [MessageId.RegionMapYouAreHereUnnamed] = "You are here",
         },
         ["es"] = new()
         {
@@ -376,6 +380,10 @@ public static class Messages
             [MessageId.Unavailable] = "{0}, no disponible",
             [MessageId.PageOfPages] = "Página {0} de {1}",
             [MessageId.BattleBagEmptyPlace] = "Vacío",
+            [MessageId.RegionMapNotVisited] = "{0}, sin visitar",
+            [MessageId.RegionMapCanFly] = "{0}, puedes volar",
+            [MessageId.RegionMapYouAreHere] = "{0}, estás aquí",
+            [MessageId.RegionMapYouAreHereUnnamed] = "Estás aquí",
         },
     };
 

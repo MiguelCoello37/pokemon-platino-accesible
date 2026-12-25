@@ -128,6 +128,11 @@ now").
 - The PC's team window: each Pokémon of your team with its level, gender,
   the item it holds and its position, and the button that leaves, "Volver".
 - Shops: the clerk's menu, the items with their price, and your money.
+- The map of Sinnoh, with Fly, with the Map in the Bag or on the wall of a
+  Pokémon Center: when it opens and when the cursor moves you hear the place it
+  is on ("Ciudad Rocavelo, estás aquí", "Veilstone City, you are here"), and
+  for a city you can't fly to yet, "sin visitar" ("not visited"). T says it
+  again.
 - The map: the places, the exits to other routes, the people, the objects
   on the ground, and the trees and rocks, with J, K and L, and the way to
   them with G.
@@ -154,6 +159,8 @@ now").
 - Buying several units in a shop, and selling.
 - The other pages of a Pokémon's data (condition, contest moves,
   ribbons…).
+- On the map of Sinnoh, finding a place with J, K and L, and the descriptions
+  of the places.
 - Signs, mailboxes, berries and furniture with J and L.
 - G's way doesn't cut trees yet, and on bridges it can
   mistake what is on top for what is underneath.

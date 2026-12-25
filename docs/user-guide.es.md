@@ -126,6 +126,10 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   sexo, el objeto que lleva y su posición, y el botón para salir, «Volver».
 - Las tiendas: el menú del dependiente, los objetos con su precio y tu
   dinero.
+- El mapa de Sinnoh, con Vuelo, con el Mapa de la Mochila o en la pared de un
+  Centro Pokémon: al abrirlo y al mover el cursor oyes el lugar en el que está
+  («Ciudad Rocavelo, estás aquí»), y si es una ciudad a la que aún no se puede
+  volar, «sin visitar». T lo repite.
 - El mapa: los lugares, las salidas a otras rutas, las personas, los
   objetos del suelo y los árboles y rocas, con J, K y L, y el camino hasta
   ellos con G.
@@ -153,6 +157,8 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
 - Comprar varias unidades en una tienda y vender.
 - El resto de páginas de los datos de un Pokémon (condición,
   movimientos de concurso, cintas…).
+- En el mapa de Sinnoh, buscar un lugar con J, K y L y las descripciones de
+  los lugares.
 - Carteles, buzones, bayas y muebles con J y L.
 - El camino de G todavía no corta árboles, y en los
   puentes puede confundir lo que está encima con lo que está debajo.

@@ -361,4 +361,15 @@ public enum MessageId
     TowardsUp,
     TowardsDown,
     LeaderInReach,
+
+    /// <summary>Arguments: the name of a town that can't be flown to yet.</summary>
+    RegionMapNotVisited,
+
+    /// <summary>Arguments: the name of a route with a square that can be flown to.</summary>
+    RegionMapCanFly,
+
+    /// <summary>Arguments: what is said of the player's square.</summary>
+    RegionMapYouAreHere,
+
+    RegionMapYouAreHereUnnamed,
 }
