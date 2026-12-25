@@ -79,7 +79,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-74](st-74-veilstone-gym-hint.md) — Ask for a hint in the Veilstone Gym | functional | implemented |
 | [ST-75](st-75-region-map-cursor.md) — Hear the region map under its cursor, and fly to a city | functional | ready |
 | [ST-76](st-76-region-map-places.md) — Find a place of the region map with J and L, and take the cursor to it | functional | ready |
-| [ST-77](st-77-region-map-descriptions.md) — Hear the descriptions of the region map | functional | pending |
+| [ST-77](st-77-region-map-descriptions.md) — Hear the descriptions of the region map | functional | ready |
 | [ST-28](st-28-honest-fake-speech.md) — The acceptance suite's speech behaves like the real one | technical | implemented |
 | [ST-29](st-29-shortcuts-as-intents.md) — A new shortcut is added at its key and at what it does | technical | implemented |
 | [ST-30](st-30-places-of-a-map.md) — Which places a map has is found apart from how they are said | technical | implemented |

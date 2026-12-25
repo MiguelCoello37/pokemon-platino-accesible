@@ -1,6 +1,6 @@
 ---
 id: ST-77
-state: pending
+state: ready
 scenarios: tests/features/region-map.feature
 ---
 # ST-77 — Hear the descriptions of the region map
