@@ -47,6 +47,7 @@ create its file and add its row here.
 | [blue tile](blue-tile.md) | The tile of a Hearthome Gym trainer room that shows a mark; a place of the room, heard as "Baldosa azul", with its mark only on stepping on it. | switch, pressure plate, clue |
 | [map item](map-item.md) | A Poké Ball the game shows on the ground of the map, with an item inside; heard as "Poké Ball". | object, item ball, hidden item |
 | [obstacle](obstacle.md) | A tree to cut or a rock to break or push the game shows on the map. | barrier, block, HM obstacle |
+| [punching bag](punching-bag.md) | Each bag hanging from rails in the Veilstone Gym, which slides when hit and knocks down the stacks of tyres it runs into. | sandbag, sack |
 | [sign](sign.md) | A board the game shows on the map, with a text read with A; heard as "Cartel". | board, notice, poster |
 | [berry patch](berry-patch.md) | A patch of soft soil on the map where berries are planted and picked; heard by its state. | berry tree, berry plant, soil |
 | [furnishing](furnishing.md) | A PC, TV, bookshelf, trash can, fridge, sink, poster or wall map on the map, examined with A. | furniture, appliance, interactable |
