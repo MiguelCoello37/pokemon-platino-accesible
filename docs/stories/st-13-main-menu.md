@@ -1,6 +1,7 @@
 ---
 id: ST-13
 state: ready
+holder: tech-lead
 scenarios: tests/features/main-menu.feature
 ---
 # ST-13 — Hear the title screen and the main menu
