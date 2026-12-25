@@ -1,7 +1,6 @@
 ---
 id: ST-75
-state: ready
-holder: tech-lead-st75
+state: planned
 scenarios: tests/features/region-map.feature
 plan: docs/plans/core/st-75-region-map-cursor.md
 ---
