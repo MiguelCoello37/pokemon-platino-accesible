@@ -1,6 +1,7 @@
 ---
 id: ST-73
-state: in progress
+state: implemented
+date: 2026-12-25
 scenarios: tests/features/veilstone-gym.feature
 plan: docs/plans/core/st-73-veilstone-gym-bags.md
 ---

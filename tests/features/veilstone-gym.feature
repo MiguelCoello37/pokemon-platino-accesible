@@ -9,7 +9,6 @@ Feature: Veilstone Gym
     And the tool has started
 
   # ST-73: AC 1, 2
-  @pending
   Scenario Outline: The bags and the tyres are obstacles of the gym
     Given the player is in the Veilstone Gym as it is on coming in, at 14,26 by the entrance
     And the player has chosen the category "<category>"
@@ -25,7 +24,6 @@ Feature: Veilstone Gym
       | Todos      | tyres at 20,26        | Neumáticos 9, 6 a la derecha                                                   |
 
   # ST-73: AC 1
-  @pending
   Scenario: The bags and the tyres are numbered and counted
     Given the player is in the Veilstone Gym as it is on coming in, at 14,26 by the entrance
     And the player has chosen the category "Obstáculos"
@@ -33,7 +31,6 @@ Feature: Veilstone Gym
     Then the last thing the player hears is "Obstáculos, 20"
 
   # ST-73: AC 2
-  @pending
   Scenario Outline: A bag says where a hit would send it
     Given the player is in the Veilstone Gym, 1 step left of a punching bag, the only one
     And the bag's rail lets it go <rail>
@@ -49,7 +46,6 @@ Feature: Veilstone Gym
       | 2 tiles up, up to a stack of tyres, and 1 right   | Se mueve: derecha 1, arriba 2 hasta neumáticos |
 
   # ST-73: AC 3
-  @pending
   Scenario: A bag that no hit would move says so
     Given the player is in the Veilstone Gym, 1 step left of a punching bag, the only one
     And the bag's rail lets it go nowhere
@@ -58,7 +54,6 @@ Feature: Veilstone Gym
     Then the last thing the player hears is "Saco de boxeo, 1 a la derecha. No se mueve"
 
   # ST-73: AC 4
-  @pending
   Scenario Outline: A bag that stops says what it travelled
     Given the player is in the Veilstone Gym, 1 step left of a punching bag, the only one
     And the bag's rail lets it go <rail>
@@ -72,7 +67,6 @@ Feature: Veilstone Gym
       | 4 tiles right, up to a stack of tyres | Saco de boxeo, 4 a la derecha, neumáticos derribados  |
 
   # ST-73: AC 5
-  @pending
   Scenario: Hitting a bag towards where it can't go
     Given the player is in the Veilstone Gym, 1 step left of a punching bag, the only one
     And the bag's rail lets it go 3 tiles up
@@ -80,7 +74,6 @@ Feature: Veilstone Gym
     Then the last thing the player hears is "No se mueve"
 
   # ST-73: AC 6
-  @pending
   Scenario: A bag is heard where it stopped
     Given the player is in the Veilstone Gym as it is on coming in, at 14,26 by the entrance
     And the player has chosen the category "Obstáculos"
@@ -91,7 +84,6 @@ Feature: Veilstone Gym
     Then the last thing the player hears is "Saco de boxeo 5, 5 a la derecha. Se mueve: izquierda 4"
 
   # ST-73: AC 6
-  @pending
   Scenario: Tyres knocked down are no longer heard
     Given the player is in the Veilstone Gym as it is on coming in, at 14,26 by the entrance
     And the player has chosen the category "Obstáculos"
@@ -103,7 +95,6 @@ Feature: Veilstone Gym
     And the last thing the player hears is "Saco de boxeo 5, 5 a la derecha. Se mueve: izquierda 4"
 
   # ST-73: AC 7
-  @pending
   Scenario Outline: The way goes round bags and tyres
     Given the player is in the Veilstone Gym, on this floor, where S is a <obstacle>:
       """
@@ -121,7 +112,6 @@ Feature: Veilstone Gym
       | stack of tyres |
 
   # ST-73: AC 7
-  @pending
   Scenario Outline: Bags and tyres can close the way
     Given the player is in the Veilstone Gym, on this floor, where S is a <obstacle>:
       """
@@ -139,7 +129,6 @@ Feature: Veilstone Gym
       | stack of tyres |
 
   # ST-73: AC 8
-  @pending
   Scenario: Shift+G ends next to a bag without hitting it
     Given the player is in the Veilstone Gym, 3 steps left of a punching bag, the only one, with nothing in between
     And the bag's rail lets it go 4 tiles right

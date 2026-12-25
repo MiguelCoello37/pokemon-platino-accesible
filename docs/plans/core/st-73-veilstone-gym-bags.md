@@ -141,14 +141,14 @@ It doesn't interrupt, as everything said after a frame (plan core/st-63, D7). A 
 
 ## 6. Steps
 
-- [ ] 1 — The fakes and `VeilstoneGymSteps`; the scenarios red for the right reason ("No hay obstáculos", a way
+- [x] 1 — The fakes and `VeilstoneGymSteps`; the scenarios red for the right reason ("No hay obstáculos", a way
   through the bag, nothing said on a hit). `@pending` stays until the close.
-- [ ] 2 — `VisitThing` in `VisitNumbers`, made by `GameSpeech`: the whole suite green, nothing heard changes.
-- [ ] 3 — `VeilstoneGym` (rails, `Reach`, obstacles), `PunchingBag`, the texts, `PointsOfMap`: criteria 1, 2, 3.
-- [ ] 4 — `WayOfMap` and `WalkEnd.FacingFromRest`: criteria 7 and 8, with the units of the turn.
-- [ ] 5 — `ReadTaskData`, `HitOf`, `BagHitSpeech`: criteria 4, 5, 6.
-- [ ] 6 — Glossary (`obstacle`), the player's guide in both languages, `scripts/check` green.
-- [ ] 7 — On the player's game, hidden, from slot 1: the core over the real memory says the hits and walks to the bag
+- [x] 2 — `VisitThing` in `VisitNumbers`, made by `GameSpeech`: the whole suite green, nothing heard changes.
+- [x] 3 — `VeilstoneGym` (rails, `Reach`, obstacles), `PunchingBag`, the texts, `PointsOfMap`: criteria 1, 2, 3.
+- [x] 4 — `WayOfMap` and `WalkEnd.FacingFromRest`: criteria 7 and 8, with the units of the turn.
+- [x] 5 — `ReadTaskData`, `HitOf`, `BagHitSpeech`: criteria 4, 5, 6.
+- [x] 6 — Glossary (`obstacle`), the player's guide in both languages, `scripts/check` green.
+- [x] 7 — On the player's game, hidden, from slot 1: the core over the real memory says the hits and walks to the bag
   at 15,26 from below-left, turning, without hitting it. Then the build installed (`scripts/install-tool.ps1`) and
   criterion 9 by ear.
 
@@ -169,7 +169,38 @@ They fit the 2 days.
 
 ## 9. Implementation
 
+Built as designed, in one session without sub-agents, on 2026-12-25. Deviations:
+
+- `OverworldView.TryReadTaskData(length, out data)` and `VeilstoneGym.TryReadHit(view, out hit)` instead of
+  `ReadTaskData` and `HitOf`: a null couldn't tell "no task" from "memory unreadable", and a frame that can't be read
+  is let go without forgetting the hit.
+- The reach's unit test goes over every tile against a table generated from the decompilation, apart from the core's;
+  the note doesn't hold the numbers.
+- Step 7 ran a throwaway copy of the tool, in a hidden and silent BizHawk, over a copy of slot 1: the hits and
+  their sentences, the way past the fallen tyres and the walk that turns to the bag without hitting it.
+- Criterion 9: the player checked it by ear on 2026-12-25 and it was as written. Playing on, they couldn't clear the
+  gym without help, which is another story.
+- Known and left: a saved state loaded in the middle of a hit, taken in the middle of the same hit, keeps what was
+  travelled by the first one, or its silence.
+
 ## 10. Review
+
+Two sub-agents for the generic review (standards and spec), then the project's review in the session.
+
+| Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|
+| generic-spec | hard | `BagHitSpeech.cs` | A frame that can't be read in the middle of a hit wasn't let go: "No se mueve" twice, or the result lost. | Fixed, with a unit test. |
+| generic-spec | judgement | `BagHitSpeech.cs` | A state loaded mid-hit, saved mid-hit of the same bag, keeps the old travel or its silence. | Kept, noted in Implementation (the user's choice). |
+| generic-spec | judgement | `VeilstoneGymTests.cs` | The unit of another task didn't exercise D3. | Fixed. |
+| generic-standards | judgement | `src/`, tests | Three comments saying what the code does. | Fixed. |
+| generic-standards | judgement | `PunchingBag.cs`, `BagHitSpeech.cs` | The numbered name built twice. | Fixed: `NumberedThing.Named`. |
+| generic-standards | judgement | `VeilstoneGym.cs` | `Rails.Length` used as the width; the data word compared in several places; a brace's format. | Fixed. |
+| generic-standards | judgement | `WayOfMap.cs` | The gym's own condition in the way's filter. | Kept: declared in the constitution checklist. |
+| generic-standards | judgement | `VeilstoneGym.cs` | Offsets and rails outside the version's table. | Kept: named and cited, as `HearthomeGym`. |
+| generic-standards | judgement | `VeilstoneGym.cs` | The module may hold too much. | Kept: one reason to change, the gym (plan's design). |
+| generic-spec | judgement | `tests/` | The turn, a hit cut short and a second hit only in units. | Kept: the scenarios are the product owner's. |
+| standards-core | judgement | `Walking.cs` | solid: a new kind of walk end would edit `Walking`. | Kept: `WalkEnd` is what every new way of ending a walk touches. |
+| standards-core | judgement | `VeilstoneGym.cs` | lenguaje-del-dominio: `IsBag`, `BagHit`, `BagReach` shorten "punching bag", near the player's Bag. | Kept: inside the gym's module the bag is only the punching one. |
 
 ## 11. Retro
 
@@ -186,8 +217,9 @@ They fit the 2 days.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none from the user. After the check by ear they asked for help to solve the puzzle, outside this story.
+- Repeated questions: none.
+- Escaped: the frame that can't be read during a hit, found by the review.
+- Gates: `scripts/check --no-pending`, `scripts/sanchin check`, the dated rules.
+- Friction: the test of the unreadable frame first passed for the wrong reason (nothing left to wait for without
+  tyres); the project's review was nearly skipped, the two generic sub-agents having read the standards and the story.
