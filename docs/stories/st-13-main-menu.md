@@ -1,8 +1,7 @@
 ---
 id: ST-13
-state: pending
+state: ready
 scenarios: tests/features/main-menu.feature
-holder: po-st-13
 ---
 # ST-13 — Hear the title screen and the main menu
 
