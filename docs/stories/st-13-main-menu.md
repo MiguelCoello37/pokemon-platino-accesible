@@ -3,6 +3,7 @@ id: ST-13
 state: ready
 holder: tech-lead
 scenarios: tests/features/main-menu.feature
+plan: docs/plans/core/st-13-main-menu.md
 ---
 # ST-13 — Hear the title screen and the main menu
 
@@ -13,6 +14,8 @@ know when the game is ready and choose between continuing my game and
 starting another.
 
 Depends on ST-09.
+
+**Plans:** [core](../plans/core/st-13-main-menu.md)
 
 The title screen writes only "PULSA START", which blinks; Start or A leave it.
 If nothing is pressed for a while the game shows the opening again and comes
