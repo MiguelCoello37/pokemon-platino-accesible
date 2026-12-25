@@ -1,6 +1,6 @@
 ---
 id: ST-74
-state: pending
+state: ready
 scenarios: tests/features/veilstone-gym.feature
 ---
 # ST-74 — Ask for a hint in the Veilstone Gym
