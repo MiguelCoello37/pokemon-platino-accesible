@@ -1,6 +1,6 @@
 ---
 id: ST-76
-state: pending
+state: ready
 scenarios: tests/features/region-map.feature
 ---
 # ST-76 — Find a place of the region map with J and L, and take the cursor to it
