@@ -76,6 +76,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-70](st-70-pc-pokemon-menu.md) — Hear the menu of a Pokémon of the team in the PC | functional | implemented |
 | [ST-71](st-71-hearthome-gym-doors.md) — Find the blue tile of the Hearthome Gym and go through the door with its mark | functional | implemented |
 | [ST-73](st-73-veilstone-gym-bags.md) — Find the punching bags and tyres of the Veilstone Gym and hear where each bag goes | functional | implemented |
+| [ST-74](st-74-veilstone-gym-hint.md) — Ask for a hint in the Veilstone Gym | functional | pending |
 | [ST-28](st-28-honest-fake-speech.md) — The acceptance suite's speech behaves like the real one | technical | implemented |
 | [ST-29](st-29-shortcuts-as-intents.md) — A new shortcut is added at its key and at what it does | technical | implemented |
 | [ST-30](st-30-places-of-a-map.md) — Which places a map has is found apart from how they are said | technical | implemented |

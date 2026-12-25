@@ -40,6 +40,9 @@ The game is made accessible incrementally, each step playable on its own:
    because a sighted player finds them with a short walk, and walking blind
    to find out whether there is something is not the same game. What the
    screen never shows, such as hidden items, stays out.
+   A second exception: the player may ask for a hint to a puzzle of the map
+   that a sighted player solves by looking at it, such as which punching bag
+   of the Veilstone Gym to hit next (ST-74). It is said only when asked.
    An aid may also move the character for the player, such as walking them to
    what they selected, only when they ask for it and can stop it.
 3. **The original ROM stays intact.** The project never modifies or
