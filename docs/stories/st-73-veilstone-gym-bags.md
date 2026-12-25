@@ -3,6 +3,7 @@ id: ST-73
 state: ready
 holder: tech-lead
 scenarios: tests/features/veilstone-gym.feature
+plan: docs/plans/core/st-73-veilstone-gym-bags.md
 ---
 # ST-73 — Find the punching bags and tyres of the Veilstone Gym and hear where each bag goes
 
@@ -13,6 +14,8 @@ Veilstone Gym, hear where each bag can go and what happened when I hit it, so
 that I can clear the tyres out of the way and reach the Gym Leader.
 
 Depends on ST-37, ST-43 and ST-63.
+
+**Plans:** [core](../plans/core/st-73-veilstone-gym-bags.md)
 
 The Veilstone Gym has nine punching bags hanging from rails and eleven stacks of
 tyres that block the way. Walking against a bag hits it, and it slides away from

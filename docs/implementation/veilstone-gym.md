@@ -30,6 +30,34 @@ move and they stay.
 - Walking against a bag hits it, in the direction the player faces. A does nothing; a tap that only turns the
   player towards the bag doesn't hit it. The player stays where they are.
 - Traced: (15,26) hit to the right went to (19,26) and the tyres at (20,26) were gone; (8,20) hit up went to (8,17),
-  knocking nothing down; (15,26) hit down stayed. Not traced: the swing of a bag that doesn't move, frame by frame.
+  knocking nothing down; (15,26) hit down stayed.
 - Leaving to Veilstone City and coming back put the bag and the tyres where they started.
 - With these rules and the ROM's terrain (land 235), a search opens the way to Maylene in 12 hits at least.
+
+## A hit, frame by frame
+
+Traced on 2026-12-25 from slot 1, planning ST-73. Frames count from the one the direction is first held.
+
+- The running task (`FieldSystem + 0x10`) is set on frame 8: the character faces the bag on frame 2 and the hit comes 6
+  frames later. The task's data are at the pointer in task `+ 0x0C`, a `VeilstoneGym_BagAnimation`: state `0x00`,
+  direction `0x08` (as `facingDir`), the bag's tile at the start `0x0C` and `0x10`, the tiles it will travel `0x1C`
+  (from the decompilation, not looked at). The direction and the tile are right from the first frame of the task, also
+  for a bag that doesn't move.
+- (15,26) hit to the right: its current tile became (19,26) on frame 131, the tyres' record was free on 229 and the
+  task was over on 237. (23,11) hit down went 16 tiles, to (23,27): 323, 421 and later than 458.
+- A hit that sends a bag far (over 4 tiles, 3 upwards) adds an object for the camera, invisible and hidden, with
+  `localID` 0, which moves while the task runs.
+- A bag that doesn't move (hit down): the task lasts 107 frames. With the direction still held, the next hit starts 3
+  frames later.
+- Opening a screen from the start menu and coming back left the bags and tyres as they were, the moved bag with its
+  initial tile.
+
+## Getting next to a bag without hitting it
+
+- Turning to the bag **in motion** hits it: walking up to (14,26) and holding right, the character faces the bag at the
+  end of the step and the hit comes in the next frame, with the direction already let go. The same running.
+- With nothing held between the two for 16 frames walking, or 8 running, the turn doesn't hit it; with 14 and 6 it does.
+- Arriving already facing the bag (up to (15,27)) and letting go as the last step starts doesn't hit it, walking or
+  running.
+- Writing the character's tile in memory before walking (the kit's `put`) breaks collisions: the character walked into
+  the bag's tile. Walk there from the slot's own place, (14,26).
