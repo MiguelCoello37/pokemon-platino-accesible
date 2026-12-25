@@ -75,18 +75,38 @@ internal sealed class OverworldView
     /// <summary>Whether the overworld runs a task, which takes the character from the player: a conversation, a menu, a door, an event.</summary>
     public bool Busy => _task != 0;
 
-    /// <summary>The first bytes of the running task's own data; null with no task or when they can't be read.</summary>
-    public byte[]? ReadTaskData(int length)
+    /// <summary>
+    /// The first bytes of the running task's own data, null with no task or a task with none; false when the memory
+    /// can't be read.
+    /// </summary>
+    public bool TryReadTaskData(int length, out byte[]? data)
     {
-        var pointer = new byte[MainRam.PointerSize];
-        if (!MainRam.Contains(_task) || !_memory.TryReadBytes(_task + TaskDataOffset, pointer))
+        data = null;
+        if (!MainRam.Contains(_task))
         {
-            return null;
+            return true;
         }
 
-        var data = LittleEndian.UInt32(pointer, 0);
+        var pointer = new byte[MainRam.PointerSize];
+        if (!_memory.TryReadBytes(_task + TaskDataOffset, pointer))
+        {
+            return false;
+        }
+
+        var address = LittleEndian.UInt32(pointer, 0);
+        if (!MainRam.Contains(address))
+        {
+            return true;
+        }
+
         var bytes = new byte[length];
-        return MainRam.Contains(data) && _memory.TryReadBytes(data, bytes) ? bytes : null;
+        if (!_memory.TryReadBytes(address, bytes))
+        {
+            return false;
+        }
+
+        data = bytes;
+        return true;
     }
 
     /// <summary>Whether the player walks, rather than ride or surf; null when it can't be read.</summary>

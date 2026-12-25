@@ -32,10 +32,12 @@ internal sealed class NumberedThing : IPointOfInterest
 
     public Tile NearestTile(Tile player) => _tile;
 
-    public string? Name(SavedGame savedGame, string language)
+    public string? Name(SavedGame savedGame, string language) => Named(_name, _number, language);
+
+    public static string Named(MessageId name, int? number, string language)
     {
-        var name = Messages.Text(_name, language);
-        return _number is { } number ? Messages.Text(MessageId.PlaceNumbered, language, name, number) : name;
+        var alone = Messages.Text(name, language);
+        return number is { } n ? Messages.Text(MessageId.PlaceNumbered, language, alone, n) : alone;
     }
 
     public string? Say(OverworldView view, string language) =>

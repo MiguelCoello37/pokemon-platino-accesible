@@ -98,7 +98,6 @@ public sealed class VeilstoneGymGame
         return true;
     }
 
-    /// <summary>One frame of the hit under way.</summary>
     public void Tick()
     {
         _frame++;

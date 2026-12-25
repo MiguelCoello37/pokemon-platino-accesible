@@ -130,10 +130,35 @@ public sealed class VeilstoneGymTests
     public void AnotherTaskInTheGymSaysNothing()
     {
         ShowOneBag();
+        _gym.AddBag(18, 26);
+        _places.PlayerFacing = 3;
         var said = _tool.Speech.Said.Count;
-        _places.Busy = true;
+        // A task with data like a hit's, but of a tile that isn't the one in front of the player.
+        _gym.TryHit(18, 26, Heading.Right);
         _walking.Frames(10);
         Assert.That(_tool.Speech.Said.Count, Is.EqualTo(said));
+    }
+
+    [TestCase(20)]
+    [TestCase(150)]
+    public void AFrameThatCantBeReadDuringAHitIsLetGo(int after)
+    {
+        ShowOneBag();
+        // With tyres, what the bag travelled waits for them to go, after the bag has left its tile.
+        _gym.AddTyres(20, 26);
+        _gym.Sends((15, 26), Heading.Right, 4);
+        _places.PlayerFacing = 3;
+        _walking.Frames(3);
+        _gym.TryHit(15, 26, Heading.Right);
+        _walking.Frames(after);
+        _places.SetObjectsReadable(false);
+        _places.SetObjectsReadable(true);
+        while (_gym.Hitting)
+        {
+            _walking.Frame();
+        }
+
+        Assert.That(_tool.Speech.Said.Count(said => said.Text == "Saco de boxeo, 4 a la derecha, neumáticos derribados"), Is.EqualTo(1));
     }
 
     [Test]

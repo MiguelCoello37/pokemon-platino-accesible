@@ -22,6 +22,9 @@ internal static class VeilstoneGym
     private const int ObjectLocalId = 253;
     private const int BagData = 1;
 
+    // The gym is one land of 32 by 32 tiles.
+    private const int Side = 32;
+
     // Above every local id, a byte: what a bag or a stack is remembered by comes from the tile the game put it on.
     private const int FirstId = 0x100;
 
@@ -71,19 +74,22 @@ internal static class VeilstoneGym
         "11111111111111111111111111111111",
         "11111111111111111111111111111111",
         "11111111111111111111111111111111",
-        "11111111111111111111111111111111",    };
+        "11111111111111111111111111111111",
+    };
 
     /// <summary>Whether an object is one of the gym's bags or stacks of tyres, which the game draws although it marks them hidden.</summary>
     public static bool Stands(MapObjectRecord each) => each.InUse && each.Map == Map && each.LocalId == ObjectLocalId;
 
     public static bool IsBag(MapObjectRecord each) => Stands(each) && each.Data == BagData;
 
+    private static bool IsTyres(MapObjectRecord each) => Stands(each) && each.Data != BagData;
+
     public static HashSet<Tile> TyresOf(IReadOnlyList<MapObjectRecord> objects) =>
-        new(objects.Where(each => Stands(each) && each.Data != BagData).Select(each => each.Tile));
+        new(objects.Where(IsTyres).Select(each => each.Tile));
 
     public static VisitThing Thing(MapObjectRecord each) => new(
-        each.Data == BagData ? MessageId.PunchingBag : MessageId.Tyres,
-        FirstId + (each.Initial.Z * Rails.Length) + each.Initial.X,
+        IsBag(each) ? MessageId.PunchingBag : MessageId.Tyres,
+        FirstId + (each.Initial.Z * Side) + each.Initial.X,
         each.Initial);
 
     /// <summary>The game's rule (VeilstoneGym_CalculateDistanceBagWillTravel).</summary>
@@ -125,17 +131,34 @@ internal static class VeilstoneGym
 
     /// <summary>
     /// The hit under way: the overworld's task whose data are the way the player faces and the tile in front of them
-    /// (plan core/st-73, D3); null with none, also when it can't be read.
+    /// (plan core/st-73, D3); null with none. False when the memory can't be read.
     /// </summary>
-    public static BagHit? HitOf(OverworldView view)
+    public static bool TryReadHit(OverworldView view, out BagHit? hit)
     {
-        if (view.Map != Map
-            || view.ReadTaskData(HitDataLength) is not { } data
-            || view.ReadMapObjects() is not { } objects
-            || MapObjects.Player(objects) is not { } player
-            || LittleEndian.UInt32(data, HitDirectionOffset) != (uint)player.Facing)
+        hit = null;
+        if (view.Map != Map)
         {
-            return null;
+            return true;
+        }
+
+        if (!view.TryReadTaskData(HitDataLength, out var data))
+        {
+            return false;
+        }
+
+        if (data is null)
+        {
+            return true;
+        }
+
+        if (view.ReadMapObjects() is not { } objects || MapObjects.Player(objects) is not { } player)
+        {
+            return false;
+        }
+
+        if (LittleEndian.UInt32(data, HitDirectionOffset) != (uint)player.Facing)
+        {
+            return true;
         }
 
         var tile = new Tile((int)LittleEndian.UInt32(data, HitXOffset), (int)LittleEndian.UInt32(data, HitZOffset));
@@ -143,11 +166,11 @@ internal static class VeilstoneGym
         {
             if (heading.Facing() == player.Facing && view.Player.Step(heading) == tile)
             {
-                return new BagHit(tile, heading);
+                hit = new BagHit(tile, heading);
             }
         }
 
-        return null;
+        return true;
     }
 
     private static IPointOfInterest PointOf(MapObjectRecord each, VisitNumbers numbers, ICollection<Tile> tyres)
@@ -166,7 +189,6 @@ internal static class VeilstoneGym
         return new PunchingBag(obstacle, moves);
     }
 
-    // One tile more: the rail lets the bag leave this one that way, the next is a rail and has no tyres.
     private static bool Goes(Tile from, Heading heading, ICollection<Tile> tyres)
     {
         var rail = Rail(from);

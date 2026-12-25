@@ -172,7 +172,6 @@ public sealed class VeilstoneGymSteps
         Assert.That(_gym.BagTile(_bag), Is.EqualTo(_bag));
     }
 
-    // J and L go through the map's points until the one named is the selected.
     private void Select(string start)
     {
         _placesSteps.Press("K", held: false);

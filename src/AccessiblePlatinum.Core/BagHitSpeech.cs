@@ -35,7 +35,13 @@ internal sealed class BagHitSpeech
             return true;
         }
 
-        if (view is null || VeilstoneGym.HitOf(view) is not { } hit)
+        BagHit? read = null;
+        if (view is not null && !VeilstoneGym.TryReadHit(view, out read))
+        {
+            return true;
+        }
+
+        if (view is null || read is not { } hit)
         {
             _seen = null;
             _travel = null;
@@ -71,8 +77,7 @@ internal sealed class BagHitSpeech
         }
 
         var thing = VeilstoneGym.Thing(bag);
-        var number = _numbers.Of(thing);
-        var name = number is { } n ? Messages.Text(MessageId.PlaceNumbered, _language, Messages.Text(thing.Name, _language), n) : Messages.Text(thing.Name, _language);
+        var name = NumberedThing.Named(thing.Name, _numbers.Of(thing), _language);
         var target = hit.Bag.Step(hit.Heading, reach.Tiles);
         _travel = new Travel(thing.Id, name, hit.Bag, target, reach.UpToTyres ? target.Step(hit.Heading) : null);
         return true;
