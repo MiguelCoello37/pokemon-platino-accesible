@@ -44,9 +44,8 @@ internal sealed class WayOfMap
             return false;
         }
 
-        var onBridge = objects.Any(each => each.InUse && each.LocalId == MapObjects.PlayerLocalId && each.OnBridge);
         way = WayFinder.Find(
-            new Spot(from, onBridge),
+            new Spot(from, PlayerOnBridge(objects)),
             Ends(point, terrain),
             (from, heading) => MoveOf(terrain, blocked, from, heading),
             (from, heading) => terrain.KeepsLevel(from, from.Tile.Step(heading)));
@@ -63,20 +62,19 @@ internal sealed class WayOfMap
         floor = walked;
         if (Terrain.Of(view, _rom, _landDataFile, new LandCells()) is not { } terrain
             || view.ReadMapObjects() is not { } objects
-            || Closed(view, Standing(objects).Where(each => !VeilstoneGym.Stands(each))) is not { } closed)
+            || TilesShutBy(view, Standing(objects).Where(each => !VeilstoneGym.Stands(each))) is not { } shut)
         {
             return false;
         }
 
-        var onBridge = objects.Any(each => each.InUse && each.LocalId == MapObjects.PlayerLocalId && each.OnBridge);
         var pending = new Queue<Spot>();
-        pending.Enqueue(new Spot(view.Player, onBridge));
+        pending.Enqueue(new Spot(view.Player, PlayerOnBridge(objects)));
         while (pending.Count > 0)
         {
             var from = pending.Dequeue();
             foreach (var heading in Headings.All)
             {
-                if (!closed.Contains(from.Tile.Step(heading))
+                if (!shut.Contains(from.Tile.Step(heading))
                     && terrain.Step(from, heading) is { } next
                     && walked.Add(next.Tile))
                 {
@@ -131,12 +129,15 @@ internal sealed class WayOfMap
 
     // What stands on the map, and every door and access: a way goes through none but the one it goes to (D2, D5).
     private static HashSet<Tile>? Blocked(OverworldView view, IReadOnlyList<MapObjectRecord> objects) =>
-        Closed(view, Standing(objects));
+        TilesShutBy(view, Standing(objects));
+
+    private static bool PlayerOnBridge(IReadOnlyList<MapObjectRecord> objects) =>
+        objects.Any(each => each.InUse && each.LocalId == MapObjects.PlayerLocalId && each.OnBridge);
 
     private static IEnumerable<MapObjectRecord> Standing(IReadOnlyList<MapObjectRecord> objects) => objects
         .Where(each => each.InUse && (!each.Hidden || VeilstoneGym.Stands(each)) && each.LocalId != MapObjects.PlayerLocalId);
 
-    private static HashSet<Tile>? Closed(OverworldView view, IEnumerable<MapObjectRecord> standing)
+    private static HashSet<Tile>? TilesShutBy(OverworldView view, IEnumerable<MapObjectRecord> standing)
     {
         if (view.ReadDoors() is not { } doors)
         {

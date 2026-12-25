@@ -64,6 +64,24 @@ public sealed class VeilstoneGymGame
         _places.Show(Map, System.Array.Empty<GameDoor>(), x, z);
     }
 
+    /// <summary>The whole gym as it is on coming in, over the suite's floor, with the player on a tile.</summary>
+    public void ShowAsOnComingIn(DrawnMap drawn, int x, int z)
+    {
+        Show(x, z);
+        drawn.Show(VeilstoneGymFloor.WithThePlayerAt(x, z), Map, (x, z), (x, z));
+        foreach (var (bagX, bagZ) in VeilstoneGymSteps.Bags)
+        {
+            AddBag(bagX, bagZ);
+        }
+
+        foreach (var (tyresX, tyresZ) in VeilstoneGymSteps.Tyres)
+        {
+            AddTyres(tyresX, tyresZ);
+        }
+
+        SendsByTheRails();
+    }
+
     public void AddBag(int x, int z) => _bags[(x, z)] = Add(x, z, BagData);
 
     public void AddTyres(int x, int z) => _tyres[(x, z)] = Add(x, z, TyresData);

@@ -272,19 +272,7 @@ public sealed class VeilstoneGymTests
 
     private void ShowTheGymOnComingIn(int x, int z)
     {
-        _gym.Show(x, z);
-        _map.Show(VeilstoneGymFloor.WithThePlayerAt(x, z), VeilstoneGymGame.Map, (x, z), (x, z));
-        foreach (var (bagX, bagZ) in VeilstoneGymSteps.Bags)
-        {
-            _gym.AddBag(bagX, bagZ);
-        }
-
-        foreach (var (tyresX, tyresZ) in VeilstoneGymSteps.Tyres)
-        {
-            _gym.AddTyres(tyresX, tyresZ);
-        }
-
-        _gym.SendsByTheRails();
+        _gym.ShowAsOnComingIn(_map, x, z);
         _walking.Frames(1);
     }
 

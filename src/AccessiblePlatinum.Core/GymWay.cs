@@ -14,10 +14,10 @@ internal readonly record struct GymHint(bool Open, BagHit? Hit);
 internal static class GymWay
 {
     // The gym is one land, so a tile is 10 bits.
-    private const int Side = 32;
+    private const int Side = VeilstoneGym.Side;
     private const int TileBits = 10;
 
-    // What a state's two words hold: the first six bags, then the rest, the tyres left and the part of the floor.
+    // Nine bags, eleven stacks and a tile don't fit in one word of 64 bits: they are split so that both do.
     private const int BagsInFirst = 6;
     private const int MostBags = 9;
     private const int MostTyres = 11;

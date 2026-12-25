@@ -152,7 +152,7 @@ abierto" / "The way to the Leader is open").
 - [x] 2 — `Shortcut.Hint`, the texts and `HintSpeech` up to point 3: no hint outside the gym nor while a bag moves.
 - [x] 3 — `WayOfMap.TryReadFloor`, with the ways' suite still green.
 - [x] 4 — `GymWay` and the rest of `HintSpeech`: every scenario of ST-74 green, and the units.
-- [ ] 5 — With the [tool's plan](../tool/st-74-veilstone-gym-hint.md) done: a hidden and silent BizHawk over a copy of the
+- [x] 5 — With the [tool's plan](../tool/st-74-veilstone-gym-hint.md) done: a hidden and silent BizHawk over a copy of the
   player's slot in the gym, asking them first. The hint is the one the search gave, following the hints opens the way,
   and the first press is timed.
 - [ ] 6 — The player's guide in both languages, `scripts/check` green, the build installed
@@ -174,12 +174,34 @@ They fit the 2 days.
 
 ## 9. Implementation
 
+- Step 5, 2026-12-25, over the player's slot 1 (half cleared): the six hints were the scenarios' answers and opened
+  the way, moving the player behind each bag; from 58 to 90 ms the first press of each run, on .NET Framework.
+  The core was run over dumps of the game's memory, not inside BizHawk.
+
 - `GymWay` gives `GymHint(Open, Hit)`. A bag is 10 bits of a state (its tile), not 7 (its place on the rails): the
   search needs no table of the rails of its own.
 - "A hint leaves the selection as it was" passed in red, V saying nothing: the step "the player presses the keys … one
   after another" now asks every key to say something.
 
 ## 10. Review
+
+| Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|
+| generic-standards | judgement | HintSpeech.cs | naming and numbering a bag repeated | fixed: VeilstoneGym.Named and Number |
+| generic-standards | judgement | HintSpeech.cs | one more switch from a heading to a text | kept: other texts ("hacia …") |
+| generic-standards | judgement | WayOfMap.cs | it now reads the floor for the gym | kept: section 2 decided it |
+| generic-standards | judgement | WayOfMap.cs | the player's bridge read twice | fixed |
+| generic-standards | judgement | WayOfMap.cs | Blocked and Closed read alike | fixed: TilesShutBy |
+| generic-standards | judgement | GymWay.cs | the gym's side written twice | fixed |
+| generic-standards | judgement | GymWay.cs | GymHint holds three outcomes in two fields | kept: one reader |
+| generic-standards | judgement | VeilstoneGym.cs | the Leader's tile isn't in the address table | kept: a tile of the map, not an address |
+| generic-standards | judgement | acceptance suite | showing the whole gym written twice | fixed: VeilstoneGymGame.ShowAsOnComingIn |
+| generic-standards | judgement | VeilstoneGymTests.cs | unit tests of what the player hears | kept: section 5 asks for them |
+| generic-standards | judgement | GymWay.cs | a comment said what | fixed |
+| generic-spec | hard | HintSpeech.cs | section 2 puts "a hit moves its bag" in VeilstoneGym | fixed: MovesItsBag |
+| generic-spec | judgement | GymWay.cs | more limits than section 2, and one-way terrain is lost in the floor's bits | kept: the game has 9 bags and 11 stacks; the hints opened the way on the real gym |
+
+The project's review added none.
 
 ## 11. Retro
 
@@ -194,8 +216,9 @@ They fit the 2 days.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: none yet; criterion 7 by ear is pending.
+- Gates: `scripts/check`, `scripts/sanchin git-hook pre-push`.
+- Friction: a fill that moved diagonally was found by the scenarios at once; a hit isn't over for some seconds after
+  the bag has stopped moving on screen, which looked like a bug in the trace.

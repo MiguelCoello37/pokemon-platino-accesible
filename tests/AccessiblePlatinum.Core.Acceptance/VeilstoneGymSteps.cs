@@ -60,14 +60,14 @@ public sealed class VeilstoneGymSteps
     [Given("the player is in the Veilstone Gym as it is on coming in, at 14,26 by the entrance")]
     public void GivenTheGymOnComingIn()
     {
-        ShowTheGym(EntranceX, EntranceZ);
+        _gym.ShowAsOnComingIn(_drawn, EntranceX, EntranceZ);
         _bag = (15, 26);
     }
 
     [Given(@"^the player is in the Veilstone Gym half cleared, at (\d+),(\d+)$")]
     public void GivenTheGymHalfCleared(int x, int z)
     {
-        ShowTheGym(x, z);
+        _gym.ShowAsOnComingIn(_drawn, x, z);
         _gym.MoveBag((3, 10), 3, 14);
         _gym.MoveBag((16, 10), 9, 10);
         _gym.MoveBag((21, 24), 21, 16);
@@ -259,23 +259,6 @@ public sealed class VeilstoneGymSteps
     {
         var parts = written.Split(',');
         return (int.Parse(parts[0]), int.Parse(parts[1]));
-    }
-
-    private void ShowTheGym(int x, int z)
-    {
-        _gym.Show(x, z);
-        _drawn.Show(VeilstoneGymFloor.WithThePlayerAt(x, z), VeilstoneGymGame.Map, (x, z), (x, z));
-        foreach (var (bagX, bagZ) in Bags)
-        {
-            _gym.AddBag(bagX, bagZ);
-        }
-
-        foreach (var (tyresX, tyresZ) in Tyres)
-        {
-            _gym.AddTyres(tyresX, tyresZ);
-        }
-
-        _gym.SendsByTheRails();
     }
 
     // A fill of the suite's own over its floor, not the core's.

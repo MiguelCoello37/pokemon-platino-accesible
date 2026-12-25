@@ -76,10 +76,9 @@ internal sealed class BagHitSpeech
             return Say(Messages.Text(MessageId.DoesntMove, _language));
         }
 
-        var thing = VeilstoneGym.Thing(bag);
-        var name = NumberedThing.Named(thing.Name, _numbers.Of(thing), _language);
+        var name = VeilstoneGym.Named(bag, _numbers, _language);
         var target = hit.Bag.Step(hit.Heading, reach.Tiles);
-        _travel = new Travel(thing.Id, name, hit.Bag, target, reach.UpToTyres ? target.Step(hit.Heading) : null);
+        _travel = new Travel(VeilstoneGym.Thing(bag).Id, name, hit.Bag, target, reach.UpToTyres ? target.Step(hit.Heading) : null);
         return true;
     }
 

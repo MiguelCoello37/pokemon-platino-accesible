@@ -47,7 +47,7 @@ internal sealed class HintSpeech
 
         var tyres = VeilstoneGym.TyresOf(objects);
         // A hit that leaves the bag where it is changes nothing, so it doesn't silence the hint (plan core/st-74, D3).
-        if (underWay is { } hit && VeilstoneGym.Reach(hit.Bag, hit.Heading, tyres).Tiles > 0)
+        if (underWay is { } hit && VeilstoneGym.MovesItsBag(hit, tyres))
         {
             return Text(MessageId.NotNow);
         }
@@ -69,9 +69,8 @@ internal sealed class HintSpeech
             return Text(MessageId.NotNow);
         }
 
-        _numbers.Remember(objects.Where(VeilstoneGym.Stands).Select(VeilstoneGym.Thing));
-        var thing = VeilstoneGym.Thing(bags.First(each => each.Tile == next.Bag));
-        var name = NumberedThing.Named(thing.Name, _numbers.Of(thing), _language);
+        VeilstoneGym.Number(objects, _numbers);
+        var name = VeilstoneGym.Named(bags.First(each => each.Tile == next.Bag), _numbers, _language);
         return Messages.Text(MessageId.GymHint, _language, name, Text(Towards(next.Heading)));
     }
 

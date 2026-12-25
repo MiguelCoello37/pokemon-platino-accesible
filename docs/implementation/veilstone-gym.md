@@ -73,3 +73,8 @@ A state is where the bags are, which tyres are left and which part of the floor 
 - The trainers walk up to the player and stay there: (15,23) up to 2 tiles right or up, (16,14) 1 any way, (2,9) 1 down
   or left, (11,13) up to 3 down. None of those moves alone, nor 135 of the 300 combinations, leaves a state without a way.
 - The walkable floor has only two behaviours: 0 and the exit mat's (`0x65`).
+
+## Following the hints (ST-74)
+
+Traced on 2026-12-25 from slot 1, half cleared. `put` behind the bag, hold the direction 30 frames and wait 600: with
+260, a bag that travels 5 tiles is still in the game's task and V rightly says "Ahora no".

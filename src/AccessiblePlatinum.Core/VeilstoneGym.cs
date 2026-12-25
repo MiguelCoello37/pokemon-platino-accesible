@@ -26,7 +26,7 @@ internal static class VeilstoneGym
     private const int BagData = 1;
 
     // The gym is one land of 32 by 32 tiles.
-    private const int Side = 32;
+    public const int Side = 32;
 
     // Above every local id, a byte: what a bag or a stack is remembered by comes from the tile the game put it on.
     private const int FirstId = 0x100;
@@ -95,6 +95,19 @@ internal static class VeilstoneGym
         FirstId + (each.Initial.Z * Side) + each.Initial.X,
         each.Initial);
 
+    /// <summary>A bag's or a stack's name with the number it has on this visit.</summary>
+    public static string Named(MapObjectRecord each, VisitNumbers numbers, string language)
+    {
+        var thing = Thing(each);
+        return NumberedThing.Named(thing.Name, numbers.Of(thing), language);
+    }
+
+    /// <summary>Numbers what hasn't been numbered yet on this visit, all at once so the order is the gym's.</summary>
+    public static void Number(IReadOnlyList<MapObjectRecord> objects, VisitNumbers numbers) =>
+        numbers.Remember(objects.Where(Stands).Select(Thing));
+
+    public static bool MovesItsBag(BagHit hit, ICollection<Tile> tyres) => Reach(hit.Bag, hit.Heading, tyres).Tiles > 0;
+
     /// <summary>The game's rule (VeilstoneGym_CalculateDistanceBagWillTravel).</summary>
     public static BagReach Reach(Tile bag, Heading heading, ICollection<Tile> tyres) => Reach(bag, heading, tyres.Contains);
 
@@ -129,10 +142,9 @@ internal static class VeilstoneGym
             return null;
         }
 
-        var standing = objects.Where(Stands).ToList();
-        numbers.Remember(standing.Select(Thing));
+        Number(objects, numbers);
         var tyres = TyresOf(objects);
-        return standing.Select(each => PointOf(each, numbers, tyres)).ToList();
+        return objects.Where(Stands).Select(each => PointOf(each, numbers, tyres)).ToList();
     }
 
     /// <summary>

@@ -46,7 +46,11 @@ None.
 
 ## 9. Implementation
 
+As designed.
+
 ## 10. Review
+
+No findings of its own; the story's are in the [core's plan](../core/st-74-veilstone-gym-hint.md).
 
 ## 11. Retro
 
@@ -60,8 +64,8 @@ None.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: none.
+- Gates: `scripts/check`.
+- Friction: none.
