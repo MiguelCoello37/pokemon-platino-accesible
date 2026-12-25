@@ -8,6 +8,9 @@ internal enum WalkEnd
     On,
     Through,
     Facing,
+
+    // Next to it and facing it without pushing it: turning while still in motion would (ST-73).
+    FacingFromRest,
 }
 
 /// <summary>

@@ -46,6 +46,12 @@ public sealed class WalkingGame
 
     public bool HasRunningShoes { get; set; }
 
+    /// <summary>The punching bags and tyres of the map, when it is the Veilstone Gym.</summary>
+    internal VeilstoneGymGame? Gym { get; set; }
+
+    // A direction held when a step ended: the character turns and walks into what is there without coming to rest.
+    private Heading? _inMotion;
+
     /// <summary>A door that doesn't open: pushing into it sets the task, which ends on the same map.</summary>
     public bool DoorsLocked { get; set; }
 
@@ -104,14 +110,39 @@ public sealed class WalkingGame
         {
             Enter();
         }
+        else if (Gym is { Hitting: true })
+        {
+            Gym.Tick();
+        }
         else if (_stepLength > 0)
         {
             Step();
+            if (_stepLength == 0)
+            {
+                _inMotion = _pad.GameDirection;
+            }
+        }
+        else if (_inMotion is { } turned && TurnsInMotionInto(turned))
+        {
+            _inMotion = null;
         }
         else if (_places.InOverworld && !_places.Busy && !Stuck && _pad.GameDirection is { } heading)
         {
             Move(heading);
         }
+    }
+
+    // Turning to a bag without having come to rest hits it at once, whatever the pad holds by then (traced, ST-73).
+    private bool TurnsInMotionInto(Heading heading)
+    {
+        var (x, z) = Next(_places.PlayerObject.X, _places.PlayerObject.Z, heading);
+        if (_places.PlayerFacing == Facing(heading) || Gym?.TryHit(x, z, heading) != true)
+        {
+            return false;
+        }
+
+        _places.PlayerFacing = Facing(heading);
+        return true;
     }
 
     private void Move(Heading heading)
@@ -131,6 +162,11 @@ public sealed class WalkingGame
 
         var from = _places.PlayerObject;
         var (x, z) = Next(from.X, from.Z, heading);
+        if (Gym is not null && (Gym.TryHit(x, z, heading) || Gym.Blocks(x, z)))
+        {
+            return;
+        }
+
         var here = _map.At(from.X, from.Z);
         var there = _map.At(x, z);
         if (here == 'X' && heading == Heading.Down)

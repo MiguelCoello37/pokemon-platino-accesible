@@ -39,6 +39,9 @@ internal sealed class OverworldView
     private const int AvatarStateSize = 4;
     private const uint OnFootState = 0;
 
+    // FieldTask: the data of its own, a pointer (include/field_task.h).
+    private const uint TaskDataOffset = 0x0C;
+
     private readonly IMemory _memory;
     private readonly uint _doors;
     private readonly int _doorCount;
@@ -47,10 +50,11 @@ internal sealed class OverworldView
     private readonly uint _mapMatrix;
     private readonly uint _mapObjects;
     private readonly uint _avatar;
+    private readonly uint _task;
 
-    public OverworldView(IMemory memory, uint map, Tile player, uint doors, int doorCount, uint bgEvents, int bgEventCount, uint mapMatrix, uint mapObjects, SavedGame savedGame, bool busy, uint avatar)
+    public OverworldView(IMemory memory, uint map, Tile player, uint doors, int doorCount, uint bgEvents, int bgEventCount, uint mapMatrix, uint mapObjects, SavedGame savedGame, uint task, uint avatar)
     {
-        Busy = busy;
+        _task = task;
         _avatar = avatar;
         _memory = memory;
         Map = map;
@@ -69,7 +73,21 @@ internal sealed class OverworldView
     public Tile Player { get; }
 
     /// <summary>Whether the overworld runs a task, which takes the character from the player: a conversation, a menu, a door, an event.</summary>
-    public bool Busy { get; }
+    public bool Busy => _task != 0;
+
+    /// <summary>The first bytes of the running task's own data; null with no task or when they can't be read.</summary>
+    public byte[]? ReadTaskData(int length)
+    {
+        var pointer = new byte[MainRam.PointerSize];
+        if (!MainRam.Contains(_task) || !_memory.TryReadBytes(_task + TaskDataOffset, pointer))
+        {
+            return null;
+        }
+
+        var data = LittleEndian.UInt32(pointer, 0);
+        var bytes = new byte[length];
+        return MainRam.Contains(data) && _memory.TryReadBytes(data, bytes) ? bytes : null;
+    }
 
     /// <summary>Whether the player walks, rather than ride or surf; null when it can't be read.</summary>
     public bool? ReadOnFoot()

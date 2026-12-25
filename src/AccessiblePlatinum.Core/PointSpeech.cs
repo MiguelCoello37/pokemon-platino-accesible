@@ -18,13 +18,14 @@ internal sealed class PointSpeech
     private readonly WayOfMap _ways;
     private readonly Walking _walking;
     private readonly FurnishingsOfMap _furnishings;
-    private readonly VisitNumbers _numbers = new();
+    private readonly VisitNumbers _numbers;
     private uint? _map;
     private PointKey? _selected;
     private Category _category = Category.All;
 
-    public PointSpeech(IMemory memory, AddressTable addresses, SpeciesWords species, ISpeech speech, string language, WayOfMap ways, Walking walking, FurnishingsOfMap furnishings)
+    public PointSpeech(IMemory memory, AddressTable addresses, SpeciesWords species, ISpeech speech, string language, WayOfMap ways, Walking walking, FurnishingsOfMap furnishings, VisitNumbers numbers)
     {
+        _numbers = numbers;
         _furnishings = furnishings;
         _walking = walking;
         _ways = ways;

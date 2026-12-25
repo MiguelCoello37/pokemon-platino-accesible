@@ -133,6 +133,11 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   sala, y al pisarla oyes su marca («Baldosa azul: triángulo»). Las puertas
   rojas se oyen por su marca («Puerta triángulo»), todas igual: la que sigue
   es la que tiene la marca de la baldosa.
+- El gimnasio de Ciudad Rocavelo: los sacos de boxeo y las pilas de
+  neumáticos son obstáculos. Tras los pasos hasta un saco oyes a dónde lo
+  mandaría un golpe («Se mueve: derecha 4 hasta neumáticos») o que no se
+  mueve. Camina contra un saco para golpearlo: cuando se para oyes cuánto ha
+  recorrido y si ha derribado neumáticos.
 
 ## Lo que todavía no se oye
 

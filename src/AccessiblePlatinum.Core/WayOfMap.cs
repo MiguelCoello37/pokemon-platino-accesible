@@ -103,7 +103,7 @@ internal sealed class WayOfMap
         }
 
         var standing = objects
-            .Where(each => each.InUse && !each.Hidden && each.LocalId != MapObjects.PlayerLocalId)
+            .Where(each => each.InUse && (!each.Hidden || VeilstoneGym.Stands(each)) && each.LocalId != MapObjects.PlayerLocalId)
             .Select(each => each.Tile);
         return new HashSet<Tile>(standing
             .Concat(doors.Select(door => door.Tile))

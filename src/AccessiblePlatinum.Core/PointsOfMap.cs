@@ -16,13 +16,14 @@ internal static class PointsOfMap
             || PeopleOfMap.Read(view, people) is not { } persons
             || MapItemsOfMap.Read(view, numbers) is not { } items
             || ObstaclesOfMap.Read(view, numbers) is not { } obstacles
+            || VeilstoneGym.ObstaclesOf(view, numbers) is not { } gym
             || furnishingsOfMap.Read(view) is not { } furnishings
             || HearthomeGym.BlueTileOf(view) is not { } blueTile)
         {
             return null;
         }
 
-        return places.Cast<IPointOfInterest>().Concat(persons).Concat(items).Concat(obstacles).Concat(furnishings).Concat(blueTile).ToList();
+        return places.Cast<IPointOfInterest>().Concat(persons).Concat(items).Concat(obstacles).Concat(gym).Concat(furnishings).Concat(blueTile).ToList();
     }
 
     /// <summary>Shows the numbers every numbered thing of the map as it is now, between presses.</summary>
@@ -30,5 +31,6 @@ internal static class PointsOfMap
     {
         MapItemsOfMap.Read(view, numbers);
         ObstaclesOfMap.Read(view, numbers);
+        VeilstoneGym.ObstaclesOf(view, numbers);
     }
 }

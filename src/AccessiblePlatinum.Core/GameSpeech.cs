@@ -30,6 +30,7 @@ internal sealed class GameSpeech
     private readonly PointSpeech _places;
     private readonly Walking _walking;
     private readonly BlueTileSpeech _blueTile;
+    private readonly BagHitSpeech _bagHits;
     private readonly BattlePokemonSpeech _opposing;
     private readonly BattlePokemonSpeech _player;
     private readonly ExperienceSpeech _experience;
@@ -55,7 +56,9 @@ internal sealed class GameSpeech
         var ways = new WayOfMap(rom, version.Rom.LandDataFile);
         _walking = new Walking(memory, addresses, pad, ways, speech, language);
         _blueTile = new BlueTileSpeech(memory, addresses, speech, language, _walking);
-        _places = new PointSpeech(memory, addresses, new SpeciesWords(words, version.Rom.SpeciesNamesBank), speech, language, ways, _walking, new FurnishingsOfMap(rom, version.Rom.LandDataFile));
+        var numbers = new VisitNumbers();
+        _places = new PointSpeech(memory, addresses, new SpeciesWords(words, version.Rom.SpeciesNamesBank), speech, language, ways, _walking, new FurnishingsOfMap(rom, version.Rom.LandDataFile), numbers);
+        _bagHits = new BagHitSpeech(memory, addresses, speech, language, numbers);
         _opposing = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Opposing);
         _player = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Player);
         _experience = new ExperienceSpeech(memory, addresses, speech, language);
@@ -126,6 +129,7 @@ internal sealed class GameSpeech
         _places.AfterFrame();
         spoken &= _walking.AfterFrame();
         spoken &= _blueTile.AfterFrame();
+        spoken &= _bagHits.AfterFrame();
         return _pokeBall.AfterFrame() && spoken;
     }
 

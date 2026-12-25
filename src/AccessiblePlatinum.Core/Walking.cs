@@ -13,6 +13,9 @@ internal sealed class Walking
     // About a second without moving or turning: whatever holds the character, there is no way (plan core/st-63, D5).
     private const int MostStillFrames = 60;
 
+    // Before turning to what a walk in motion would push: longer than a step, 16 frames walking (traced, ST-73).
+    private const int TurnRestFrames = 24;
+
     private enum Phase
     {
         None,
@@ -41,6 +44,7 @@ internal sealed class Walking
     private Tile _tile;
     private int _facing;
     private int _still;
+    private int _sinceStep;
     private IReadOnlyList<MapObjectRecord> _seen = Array.Empty<MapObjectRecord>();
     private IPointOfInterest? _point;
     private IReadOnlyList<Stretch> _way = Array.Empty<Stretch>();
@@ -69,7 +73,7 @@ internal sealed class Walking
 
     /// <summary>Whether a character looking this way, with this way left, is already where a walk to the point ends.</summary>
     public static bool IsAtEnd(IPointOfInterest point, IReadOnlyList<Stretch> way, int facing) =>
-        way.Count == 0 || (point.WalkEnd == WalkEnd.Facing && OneStepLeft(way) && facing == way[0].Heading.Facing());
+        way.Count == 0 || (EndsFacing(point) && OneStepLeft(way) && facing == way[0].Heading.Facing());
 
     /// <summary>Walks to the point with this key from the next frame on, among the points `points` reads each time.</summary>
     public void Start(PointKey key, Func<OverworldView, IReadOnlyList<IPointOfInterest>?> points, uint map, Tile player)
@@ -83,6 +87,7 @@ internal sealed class Walking
         _map = map;
         _location = player;
         _still = 0;
+        _sinceStep = 0;
         _point = null;
         _seen = Array.Empty<MapObjectRecord>();
         _lastStep = false;
@@ -203,6 +208,7 @@ internal sealed class Walking
         // The player's object takes the tile it goes to as the step starts; the location follows (plan core/st-63, section 1).
         var moved = player.Tile != _tile || player.Facing != _facing;
         _still = moved || _point is null ? 0 : _still + 1;
+        _sinceStep = player.Tile != _tile ? 0 : _sinceStep + 1;
         _tile = player.Tile;
         _facing = player.Facing;
 
@@ -250,11 +256,16 @@ internal sealed class Walking
             _lastStep = OneStepLeft(_way);
             _entering = _lastStep && point.WalkEnd == WalkEnd.Through;
             heading = _way[0].Heading;
+            if (point.WalkEnd == WalkEnd.FacingFromRest && _lastStep && _sinceStep < TurnRestFrames)
+            {
+                _pad.Hold(null);
+                return true;
+            }
         }
         else
         {
             Heading? push = null;
-            if (point.WalkEnd != WalkEnd.Facing && !_ways.TryReadWarpPush(view, _tile, _cells, out push))
+            if (!EndsFacing(point) && !_ways.TryReadWarpPush(view, _tile, _cells, out push))
             {
                 return Unreadable();
             }
@@ -277,6 +288,8 @@ internal sealed class Walking
         _pad.Hold(heading);
         return true;
     }
+
+    private static bool EndsFacing(IPointOfInterest point) => point.WalkEnd is WalkEnd.Facing or WalkEnd.FacingFromRest;
 
     private static bool OneStepLeft(IReadOnlyList<Stretch> way) => way.Count == 1 && way[0].Steps == 1;
 

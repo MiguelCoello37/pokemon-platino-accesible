@@ -35,6 +35,16 @@ internal static class Headings
         _ => new Tile(tile.X, tile.Z + 1),
     };
 
+    public static Tile Step(this Tile tile, Heading heading, int tiles)
+    {
+        for (var each = 0; each < tiles; each++)
+        {
+            tile = tile.Step(heading);
+        }
+
+        return tile;
+    }
+
     public static Heading Opposite(this Heading heading) => heading switch
     {
         Heading.Left => Heading.Right,

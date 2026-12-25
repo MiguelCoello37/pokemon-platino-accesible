@@ -96,6 +96,17 @@ public enum MessageId
     TreeToCut,
     RockToBreak,
     RockToPush,
+    PunchingBag,
+    Tyres,
+    ItMoves,
+    ItDoesntMove,
+    DoesntMove,
+    GoesLeft,
+    GoesRight,
+    GoesUp,
+    GoesDown,
+    UpToTyres,
+    TyresKnockedDown,
 
     FurnishingsCategory,
 

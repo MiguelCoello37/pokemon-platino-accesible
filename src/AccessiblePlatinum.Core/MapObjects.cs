@@ -28,6 +28,8 @@ internal static class MapObjects
     private const int InitialZOffset = 0x54;
     private const int XOffset = 0x64;
     private const int ZOffset = 0x6C;
+    // The first word of the object's own data, which a map's features fill (MapObject_GetDataAt).
+    private const int DataOffset = 0x38;
     private const uint InUseBit = 0x1;
     private const uint HiddenBit = 0x200;
     // MAP_OBJ_STATUS_ON_ELEVATED_BRIDGE (include/constants/map_object.h).
@@ -72,7 +74,8 @@ internal static class MapObjects
                 (int)LittleEndian.UInt32(bytes, FacingOffset),
                 new Tile((int)LittleEndian.UInt32(bytes, InitialXOffset), (int)LittleEndian.UInt32(bytes, InitialZOffset)),
                 new Tile((int)LittleEndian.UInt32(bytes, XOffset), (int)LittleEndian.UInt32(bytes, ZOffset)),
-                (status & OnBridgeBit) != 0));
+                (status & OnBridgeBit) != 0,
+                (int)LittleEndian.UInt32(bytes, DataOffset)));
         }
 
         return objects;

@@ -135,6 +135,10 @@ now").
   says its mark ("Blue tile: triangle"). The red doors are heard by their
   mark ("Triangle door"), all alike: the one that leads on is the one with the
   tile's mark.
+- The Veilstone Gym: the punching bags and the stacks of tyres are obstacles.
+  After the steps to a bag you hear where a hit would send it ("It moves:
+  right 4 up to tyres") or that it doesn't move. Walk against a bag to hit it:
+  when it stops you hear how far it went, and whether it knocked tyres down.
 
 ## What isn't heard yet
 

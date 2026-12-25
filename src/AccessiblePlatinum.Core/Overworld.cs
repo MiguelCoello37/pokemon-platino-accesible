@@ -97,7 +97,7 @@ internal static class Overworld
                 LittleEndian.UInt32(pointers, MapMatrixOffset),
                 mapObjects,
                 new SavedGame(memory, saveData),
-                LittleEndian.UInt32(pointers, TaskOffset) != 0,
+                LittleEndian.UInt32(pointers, TaskOffset),
                 LittleEndian.UInt32(pointers, AvatarOffset));
         }
 

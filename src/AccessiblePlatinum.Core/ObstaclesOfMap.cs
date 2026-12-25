@@ -26,9 +26,11 @@ internal static class ObstaclesOfMap
             }
         }
 
-        numbers.Remember(shown.Select(each => each.Record));
+        numbers.Remember(shown.Select(each => Thing(each.Record, each.Name)));
         return shown
-            .Select(each => new NumberedThing(new PointKey(PointKind.Obstacle, each.Record.LocalId), each.Name, numbers.Of(each.Record), each.Record.Tile))
+            .Select(each => new NumberedThing(new PointKey(PointKind.Obstacle, each.Record.LocalId), each.Name, numbers.Of(Thing(each.Record, each.Name)), each.Record.Tile))
             .ToList();
     }
+
+    private static VisitThing Thing(MapObjectRecord each, MessageId name) => new(name, each.LocalId, each.Initial);
 }

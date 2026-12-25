@@ -68,7 +68,8 @@ public sealed class PlacesGame
 
     // MapObjectManager: the room for objects at 0x04 and the array at 0x124; a MapObject is 0x128 bytes. Its fields (docs/implementation/map-objects.md).
     private const uint ManagerLength = 0x130;
-    private const int ObjectRoom = 16;
+    private const uint ObjectDataOffset = 0x38;
+    private const int ObjectRoom = 64;
     private const uint ObjectLength = 0x128;
     private const uint PlayerLocalId = 255;
     private const uint StatusInUse = 0x1;
@@ -176,8 +177,10 @@ public sealed class PlacesGame
 
     public bool Occupied(int x, int z) => _objects.Any(each => each.InUse && each.Shown && each.X == x && each.Z == z);
 
+    public bool InUse(int id) => _objects[id - 1].InUse;
+
     /// <summary>Where an object stands now.</summary>
-    public (int X, int Z) ObjectTile(int id) => _objects.Where(each => each.LocalId == id).Select(each => (each.X, each.Z)).Single();
+    public (int X, int Z) ObjectTile(int id) => (_objects[id - 1].X, _objects[id - 1].Z);
 
     /// <summary>The location catches up with the player's object; no frame passes.</summary>
     public void MoveLocation(int x, int z)
@@ -400,19 +403,34 @@ public sealed class PlacesGame
         _memory.WriteUInt32(_locationAddress + 0x10, 0);
     }
 
-    /// <summary>A person or a thing of the map appears at a tile, looking the way (0 up, 1 down, 2 left, 3 right), and a frame passes; its id.</summary>
-    public int AddObject(int looks, int x, int z, int facing, bool shown = true, int? localId = null)
+    /// <summary>
+    /// A person or a thing of the map appears at a tile, looking the way (0 up, 1 down, 2 left, 3 right), and a frame passes;
+    /// the handle the other calls take, its place among the map's objects. `data` is the word the map keeps with it.
+    /// </summary>
+    public int AddObject(int looks, int x, int z, int facing, bool shown = true, int? localId = null, int data = 0)
     {
-        var added = new FakeObject(localId ?? _objects.Count + 1, looks, x, z, facing, shown);
-        _objects.Add(added);
+        _objects.Add(new FakeObject(localId ?? _objects.Count + 1, looks, x, z, facing, shown, data));
         _frames.Frame();
-        return added.LocalId;
+        return _objects.Count;
+    }
+
+    /// <summary>An object is on another tile from the next frame on, where it began unchanged.</summary>
+    public void MoveObjectTo(int id, int x, int z) => (_objects[id - 1].X, _objects[id - 1].Z) = (x, z);
+
+    /// <summary>The game stops using an object from the next frame on.</summary>
+    public void FreeObject(int id) => _objects[id - 1].InUse = false;
+
+    /// <summary>The overworld runs the task at this address.</summary>
+    public void RunTask(uint address)
+    {
+        Busy = true;
+        _memory.WriteUInt32(_field.Address + TaskOffset, address);
     }
 
     /// <summary>An object walks, and a frame passes.</summary>
     public void WalkObject(int id, int dx, int dz)
     {
-        var each = _objects.Single(o => o.LocalId == id);
+        var each = _objects[id - 1];
         each.X += dx;
         each.Z += dz;
         _frames.Frame();
@@ -421,14 +439,14 @@ public sealed class PlacesGame
     /// <summary>An object turns to look a way, and a frame passes.</summary>
     public void TurnObject(int id, int facing)
     {
-        _objects.Single(o => o.LocalId == id).Facing = facing;
+        _objects[id - 1].Facing = facing;
         _frames.Frame();
     }
 
     /// <summary>The game uses an object again, where it left it, and a frame passes.</summary>
     public void ReturnObject(int id)
     {
-        _objects.Single(o => o.LocalId == id).InUse = true;
+        _objects[id - 1].InUse = true;
         _frames.Frame();
     }
 
@@ -449,7 +467,7 @@ public sealed class PlacesGame
     /// <summary>The game stops using an object (its slot is free), and a frame passes.</summary>
     public void RemoveObject(int id)
     {
-        _objects.Single(o => o.LocalId == id).InUse = false;
+        _objects[id - 1].InUse = false;
         _frames.Frame();
     }
 
@@ -459,14 +477,14 @@ public sealed class PlacesGame
         _memory.WriteUInt32(_managerAddress + 0x04, ObjectRoom);
         _memory.WriteUInt32(_managerAddress + 0x124, _objectsAddress);
         var (playerX, playerZ) = PlayerObject;
-        WriteObject(0, StatusInUse | (_onBridge ? StatusOnBridge : 0), PlayerLocalId, 1, 0, PlayerFacing, X, Z, playerX, playerZ);
+        WriteObject(0, StatusInUse | (_onBridge ? StatusOnBridge : 0), PlayerLocalId, 1, 0, PlayerFacing, X, Z, playerX, playerZ, 0);
         for (var slot = 1; slot < ObjectRoom; slot++)
         {
             if (slot - 1 < _objects.Count)
             {
                 var each = _objects[slot - 1];
                 var status = (each.InUse ? StatusInUse : 0) | (each.Shown ? 0 : StatusHidden);
-                WriteObject(slot, status, (uint)each.LocalId, (uint)_map, each.Looks, each.Facing, each.InitialX, each.InitialZ, each.X, each.Z);
+                WriteObject(slot, status, (uint)each.LocalId, (uint)_map, each.Looks, each.Facing, each.InitialX, each.InitialZ, each.X, each.Z, each.Data);
             }
             else
             {
@@ -485,7 +503,7 @@ public sealed class PlacesGame
         }
     }
 
-    private void WriteObject(int slot, uint status, uint localId, uint map, int looks, int facing, int initialX, int initialZ, int x, int z)
+    private void WriteObject(int slot, uint status, uint localId, uint map, int looks, int facing, int initialX, int initialZ, int x, int z, int data)
     {
         var address = _objectsAddress + (ObjectLength * (uint)slot);
         _memory.WriteUInt32(address + 0x00, status);
@@ -493,6 +511,7 @@ public sealed class PlacesGame
         _memory.WriteUInt32(address + 0x0C, map);
         _memory.WriteUInt32(address + 0x10, (uint)looks);
         _memory.WriteUInt32(address + 0x28, (uint)facing);
+        _memory.WriteUInt32(address + ObjectDataOffset, (uint)data);
         _memory.WriteUInt32(address + 0x4C, (uint)initialX);
         _memory.WriteUInt32(address + 0x54, (uint)initialZ);
         _memory.WriteUInt32(address + 0x64, (uint)x);
@@ -501,8 +520,9 @@ public sealed class PlacesGame
 
     private sealed class FakeObject
     {
-        public FakeObject(int localId, int looks, int x, int z, int facing, bool shown)
+        public FakeObject(int localId, int looks, int x, int z, int facing, bool shown, int data)
         {
+            Data = data;
             LocalId = localId;
             Looks = looks;
             InitialX = X = x;
@@ -514,6 +534,8 @@ public sealed class PlacesGame
         public int LocalId { get; }
 
         public int Looks { get; }
+
+        public int Data { get; }
 
         public int InitialX { get; }
 
