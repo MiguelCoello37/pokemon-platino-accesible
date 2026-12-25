@@ -1,6 +1,7 @@
 ---
 id: ST-75
 state: ready
+holder: tech-lead-st75
 scenarios: tests/features/region-map.feature
 ---
 # ST-75 — Hear the region map under its cursor, and fly to a city
