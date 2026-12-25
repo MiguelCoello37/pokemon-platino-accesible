@@ -1,6 +1,6 @@
 ---
 id: ST-75
-state: pending
+state: ready
 scenarios: tests/features/region-map.feature
 ---
 # ST-75 — Hear the region map under its cursor, and fly to a city
