@@ -41,3 +41,21 @@ address was `0x022BFC5C` in every trace. What was read there:
 - Sunyshore City, not visited: name and signpost, no description; A does nothing.
 - A on Hearthome City (14,21): the flight, and the character in front of its Pokémon Center.
 - B goes back to the team screen from Fly's map, to the Bag from the Map, and to the overworld from the wall map.
+
+## Traced per frame (planning of ST-75, 2026-12-26)
+
+The same in the three maps, from slot 1, Hearthome City's Pokémon Center and its Bag:
+
+- The map is the child of the `FieldSystem`'s process manager; its arguments are the `TownMapContext`, which its data
+  point to at `0x2C`. The manager's own state (`procState`) isn't used.
+- More fields. `TownMapAppData`: `0x88` the name under the cursor, a `String`. `TownMapGraphicsManager`: `0x13` the stage
+  of the cursor's movement, `0x9C` the fly destinations, `0xA0` the cursor's block, 0 for none.
+- The fly destinations: the count (2 bytes), at `0x08` a pointer to 0x1C-byte entries — map header at `0x00`, special
+  number at `0x0A` (1 Pal Park, 2 and 3 the two squares of the Pokémon League), whether it can be flown to at `0x14`.
+- Opening: state 0, 1 (the cursor is set, then the block, then the name), 3 while it fades in, with everything
+  written, and 4. Closing: 6 from the frame after A or B, 8, 7, and the map is gone some thirty frames after the press.
+- Moving: a square every six frames with the arrow held. In the first frame the cursor, the header and the block are the
+  new ones, the stage is 2 and **the name is empty**; it is written in the next. Then stages 1 and 0, two frames each.
+  When the arrow is released the name is emptied for one frame and written again, with the stage at 0.
+- Fly's question is entry 0 of bank 615 of the Spanish ROM, the bank's place in `generated/text_banks.txt` counted from 0.
+- The Pokémon League's header is only on its two fly squares, and Route 221's on (7,28), (8,28) and (9,28).

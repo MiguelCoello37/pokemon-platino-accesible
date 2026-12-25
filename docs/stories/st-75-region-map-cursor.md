@@ -3,6 +3,7 @@ id: ST-75
 state: ready
 holder: tech-lead-st75
 scenarios: tests/features/region-map.feature
+plan: docs/plans/core/st-75-region-map-cursor.md
 ---
 # ST-75 — Hear the region map under its cursor, and fly to a city
 
@@ -13,6 +14,8 @@ know where I am in Sinnoh and fly to the city I choose.
 
 Depends on ST-53, which opens Fly from the team screen, and ST-27, which finds
 the Map in the Bag.
+
+**Plans:** [core](../plans/core/st-75-region-map-cursor.md)
 
 The [region map](../glossary/region-map.md) is one screen the game opens in three
 ways: with Fly, with the Map of the Bag and with the map on the wall of a Pokémon
