@@ -155,7 +155,7 @@ abierto" / "The way to the Leader is open").
 - [x] 5 — With the [tool's plan](../tool/st-74-veilstone-gym-hint.md) done: a hidden and silent BizHawk over a copy of the
   player's slot in the gym, asking them first. The hint is the one the search gave, following the hints opens the way,
   and the first press is timed.
-- [ ] 6 — The player's guide in both languages, `scripts/check` green, the build installed
+- [x] 6 — The player's guide in both languages, `scripts/check` green, the build installed
   (`scripts/install-tool.ps1`) and criterion 7 by ear.
 
 They fit the 2 days.
@@ -218,7 +218,7 @@ The project's review added none.
 
 - Corrections: none.
 - Repeated questions: none.
-- Escaped: none yet; criterion 7 by ear is pending.
+- Escaped: none; criterion 7 passed by ear on 2026-12-26.
 - Gates: `scripts/check`, `scripts/sanchin git-hook pre-push`.
 - Friction: a fill that moved diagonally was found by the scenarios at once; a hit isn't over for some seconds after
   the bag has stopped moving on screen, which looked like a bug in the trace.

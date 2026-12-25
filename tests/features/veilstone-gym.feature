@@ -143,14 +143,12 @@ Feature: Veilstone Gym
   # 8,14, 12,10, 19,10, 20,11 and 20,26 are gone.
 
   # ST-74: AC 1
-  @pending
   Scenario: A hint names the bag to hit and the way
     Given the player is in the Veilstone Gym as it is on coming in, at 14,26 by the entrance
     When the player presses V
     Then the last thing the player hears is "Pista: Saco de boxeo 5, golpéalo hacia la derecha"
 
   # ST-74: AC 1, 2
-  @pending
   Scenario Outline: A hint is worked out from the gym as it is
     Given the player is in the Veilstone Gym half cleared, at <player>
     And since then <changes>
@@ -167,7 +165,6 @@ Feature: Veilstone Gym
       | 3,12   | the bag from 8,20 is at 3,20, the bag from 4,22 is at 7,12 and the tyres at 3,21 and 8,12 are gone  | Saco de boxeo 3, golpéalo hacia la derecha   |
 
   # ST-74: AC 2
-  @pending
   Scenario: Following every hint from coming in opens the way
     Given the player is in the Veilstone Gym as it is on coming in, at 14,26 by the entrance
     When the player follows each hint until the way to the Leader is open
@@ -175,7 +172,6 @@ Feature: Veilstone Gym
     And the last thing the player hears is "El camino a la líder está abierto"
 
   # ST-74: AC 3
-  @pending
   Scenario: The next hint is heard only when asked
     Given the player is in the Veilstone Gym half cleared, at 8,21
     And the player has pressed V
@@ -186,7 +182,6 @@ Feature: Veilstone Gym
     Then the last thing the player hears is "Pista: Saco de boxeo 4, golpéalo hacia la izquierda"
 
   # ST-74: AC 4
-  @pending
   Scenario: With the Leader in reach there is no hint
     Given the player is in the Veilstone Gym half cleared, at 7,7
     And since then the bag from 8,20 is at 3,20, the bag from 4,22 is at 7,12, the bag from 8,7 is at 11,7 and the tyres at 3,21, 8,12 and 12,7 are gone
@@ -194,14 +189,12 @@ Feature: Veilstone Gym
     Then the last thing the player hears is "El camino a la líder está abierto"
 
   # ST-74: AC 5
-  @pending
   Scenario: No hint outside the gym
     Given the player is on a map that isn't the Veilstone Gym
     When the player presses V
     Then the last thing the player hears is "Ahora no"
 
   # ST-74: AC 5
-  @pending
   Scenario: No hint while a bag is moving
     Given the player is in the Veilstone Gym half cleared, at 8,21
     When the player hits the bag by walking up
@@ -209,7 +202,6 @@ Feature: Veilstone Gym
     Then the last thing the player hears is "Ahora no"
 
   # ST-74: AC 6
-  @pending
   Scenario: A hint leaves the selection as it was
     Given the player is in the Veilstone Gym as it is on coming in, at 14,26 by the entrance
     And the player has chosen the category "Obstáculos"
