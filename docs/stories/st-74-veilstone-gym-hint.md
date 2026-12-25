@@ -1,6 +1,6 @@
 ---
 id: ST-74
-state: ready
+state: planned
 scenarios: tests/features/veilstone-gym.feature
 plan: docs/plans/core/st-74-veilstone-gym-hint.md, docs/plans/tool/st-74-veilstone-gym-hint.md
 ---
