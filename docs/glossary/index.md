@@ -38,6 +38,7 @@ create its file and add its row here.
 | [navigation aid](navigation-aid.md) | Speech that helps move around the overworld without sight, pointing only at what is on screen and at the places, connections, people and visible objects of the current map. | cheat, hint |
 | [place](place.md) | Something on the map the player can enter or leave by walking into it: a building, a cave, a gate and, indoors, the exit, the stairs or the lift. | warp, location |
 | [map](map.md) | One area of the overworld the game loads at a time: a town, a route, a floor, a cave's level. | location, zone, level (alone) |
+| [region map](region-map.md) | The game's map of the whole of Sinnoh, a grid of squares with a cursor, opened with Fly, the Map of the Bag or a map on a wall. | Town Map, world map, map (alone) |
 | [door](door.md) | A tile that takes the player to another map: a building's door, a cave's mouth, the stairs, a lift; a place has one or several. | warp, entrance, exit (a place's name) |
 | [connection](connection.md) | Where the player walks or surfs from one map into the next with no door; heard in the same list as the places. | exit, border, warp |
 | [access](access.md) | One gap through which a connection is crossed; separate ones are numbered. | entrance, gap, opening |
