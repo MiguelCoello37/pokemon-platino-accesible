@@ -1,7 +1,6 @@
 ---
 id: ST-13
-state: ready
-holder: tech-lead
+state: planned
 scenarios: tests/features/main-menu.feature
 plan: docs/plans/core/st-13-main-menu.md
 ---
