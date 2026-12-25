@@ -1,6 +1,7 @@
 ---
 id: ST-73
 state: ready
+holder: tech-lead
 scenarios: tests/features/veilstone-gym.feature
 ---
 # ST-73 — Find the punching bags and tyres of the Veilstone Gym and hear where each bag goes
