@@ -61,3 +61,15 @@ Traced on 2026-12-25 from slot 1, planning ST-73. Frames count from the one the 
   running.
 - Writing the character's tile in memory before walking (the kit's `put`) breaks collisions: the character walked into
   the bag's tile. Walk there from the slot's own place, (14,26).
+
+## The puzzle as a search
+
+A throwaway search on 2026-12-25, planning ST-74, over the rails, the ROM's terrain (land 235) and who stands in the gym.
+A state is where the bags are, which tyres are left and which part of the floor the player can walk.
+
+- From coming in: 12 hits, found after 7,326 states. 23,377 states can be reached, the furthest 13 hits from the open
+  way, and all of them have a way: no order of hits shuts it.
+- The first hit is the bag at (15,26) to the right, the only best one; later on, 5 of the 12 have more than one.
+- The trainers walk up to the player and stay there: (15,23) up to 2 tiles right or up, (16,14) 1 any way, (2,9) 1 down
+  or left, (11,13) up to 3 down. None of those moves alone, nor 135 of the 300 combinations, leaves a state without a way.
+- The walkable floor has only two behaviours: 0 and the exit mat's (`0x65`).

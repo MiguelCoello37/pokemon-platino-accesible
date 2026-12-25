@@ -64,3 +64,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-72-battle-bag](st-72-battle-bag.md) | [ST-72](../../stories/st-72-battle-bag.md) |
 | [st-13-main-menu](st-13-main-menu.md) | [ST-13](../../stories/st-13-main-menu.md) |
 | [st-73-veilstone-gym-bags](st-73-veilstone-gym-bags.md) | [ST-73](../../stories/st-73-veilstone-gym-bags.md) |
+| [st-74-veilstone-gym-hint](st-74-veilstone-gym-hint.md) | [ST-74](../../stories/st-74-veilstone-gym-hint.md) |

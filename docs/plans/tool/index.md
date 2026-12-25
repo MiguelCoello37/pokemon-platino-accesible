@@ -24,3 +24,4 @@ BizHawk tool; one plan per story, named after it.
 | [st-48-shop-items](st-48-shop-items.md) | [ST-48](../../stories/st-48-shop-items.md) |
 | [st-51-battle-experience](st-51-battle-experience.md) | [ST-51](../../stories/st-51-battle-experience.md) |
 | [st-63-walk-to-selected](st-63-walk-to-selected.md) | [ST-63](../../stories/st-63-walk-to-selected.md) |
+| [st-74-veilstone-gym-hint](st-74-veilstone-gym-hint.md) | [ST-74](../../stories/st-74-veilstone-gym-hint.md) |

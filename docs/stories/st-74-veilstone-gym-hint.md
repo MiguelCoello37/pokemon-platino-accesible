@@ -2,6 +2,7 @@
 id: ST-74
 state: ready
 scenarios: tests/features/veilstone-gym.feature
+plan: docs/plans/core/st-74-veilstone-gym-hint.md, docs/plans/tool/st-74-veilstone-gym-hint.md
 ---
 # ST-74 — Ask for a hint in the Veilstone Gym
 
@@ -11,6 +12,8 @@ As a player, I want to ask which punching bag to hit next and which way, so that
 I can clear the Veilstone Gym and reach its Leader when I am stuck.
 
 Depends on [ST-73](st-73-veilstone-gym-bags.md).
+
+**Plans:** [core](../plans/core/st-74-veilstone-gym-hint.md), [tool](../plans/tool/st-74-veilstone-gym-hint.md)
 
 A sighted player sees the rails and the tyres and works the puzzle out by looking.
 A player who hears them one by one can get lost in it. The gym can always be
