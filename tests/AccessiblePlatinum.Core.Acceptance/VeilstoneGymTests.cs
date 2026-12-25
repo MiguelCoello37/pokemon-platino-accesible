@@ -7,39 +7,6 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// <summary>What the Veilstone Gym's bags and tyres may do that the scenarios don't show (plan core/st-73, section 5).</summary>
 public sealed class VeilstoneGymTests
 {
-    // Where a hit sends a bag from each tile, with no tyres, as left, right, up and down: the game's rule over its own
-    // table (sVeilstoneTileBehaviors). A tile not listed has a bag that doesn't move.
-    private static readonly string[] Reaches =
-    {
-        "8,6:0,0,0,1 9,6:0,0,0,1 10,6:0,0,0,1 11,6:0,0,0,1 12,6:0,0,0,1 13,6:0,0,0,1 14,6:0,0,0,1 15,6:0,0,0,1 16,6:0,0,0,1 17,6:0,0,0,1",
-        "18,6:0,0,0,1 19,6:0,0,0,1 20,6:0,0,0,1 21,6:0,0,0,1 7,7:0,4,0,0 8,7:0,3,0,0 9,7:1,2,0,0 10,7:2,1,0,0 11,7:3,10,0,0 12,7:1,9,0,0",
-        "13,7:2,8,0,0 14,7:3,7,0,0 15,7:4,6,0,0 16,7:5,5,0,0 17,7:6,4,0,0 18,7:7,3,0,0 19,7:8,2,0,0 20,7:9,1,0,0 21,7:10,0,0,0 22,7:11,0,0,0",
-        "8,8:0,0,1,0 9,8:0,0,1,0 10,8:0,0,1,0 11,8:0,0,1,0 12,8:0,0,1,0 13,8:0,0,1,0 14,8:0,0,1,0 15,8:0,0,1,0 16,8:0,0,1,0 17,8:0,0,1,0",
-        "18,8:0,0,1,0 19,8:0,0,1,0 20,8:0,0,1,0 21,8:0,0,1,0 3,9:0,0,0,5 9,9:0,0,0,1 10,9:0,0,0,1 11,9:0,0,0,1 12,9:0,0,0,1 13,9:0,0,0,1",
-        "14,9:0,0,0,1 15,9:0,0,0,1 16,9:0,0,0,1 17,9:0,0,0,1 18,9:0,0,0,1 2,10:0,1,0,0 3,10:0,0,0,4 4,10:1,0,0,0 8,10:0,5,0,0 9,10:0,4,0,0",
-        "10,10:1,3,0,0 11,10:2,2,0,0 12,10:3,1,0,0 13,10:4,3,0,0 14,10:1,2,0,0 15,10:2,1,0,0 16,10:3,2,0,0 17,10:1,1,0,0 18,10:2,0,0,0 19,10:3,0,0,0",
-        "23,10:0,0,0,17 2,11:0,1,0,0 3,11:0,0,1,3 4,11:1,0,0,11 5,11:0,0,0,1 6,11:0,0,0,1 7,11:0,0,0,1 9,11:0,0,1,0 10,11:0,0,1,0 11,11:0,0,1,0",
-        "12,11:0,0,1,0 13,11:0,0,1,0 14,11:0,0,1,0 15,11:0,0,1,0 16,11:0,0,1,0 17,11:0,0,1,0 18,11:0,0,1,0 20,11:0,0,0,6 22,11:0,1,0,0 23,11:0,0,0,16",
-        "24,11:1,0,0,0 2,12:0,1,0,0 3,12:0,0,2,2 4,12:0,3,0,10 5,12:1,2,0,0 6,12:2,1,0,0 7,12:3,0,0,0 8,12:4,0,0,0 19,12:0,1,0,0 20,12:0,0,0,5",
-        "21,12:1,0,0,0 22,12:0,1,0,0 23,12:0,0,1,15 24,12:1,0,0,0 2,13:0,1,0,0 3,13:0,0,3,1 4,13:1,0,1,9 5,13:2,0,1,1 6,13:0,0,1,1 7,13:0,0,1,1",
-        "19,13:0,1,0,0 20,13:0,0,1,4 21,13:1,0,0,0 22,13:0,1,0,0 23,13:0,0,2,14 24,13:1,0,0,0 2,14:0,5,0,0 3,14:0,4,4,0 4,14:1,3,2,8 5,14:2,2,0,0",
-        "6,14:3,1,0,0 7,14:4,0,0,0 8,14:5,0,0,0 19,14:0,1,0,0 20,14:0,0,2,3 21,14:1,0,0,0 22,14:0,1,0,0 23,14:0,0,3,13 24,14:1,0,0,0 3,15:0,1,5,0",
-        "4,15:0,0,3,7 5,15:1,0,1,0 6,15:0,0,1,0 7,15:0,0,1,0 19,15:0,1,0,0 20,15:0,0,3,2 21,15:1,0,0,5 22,15:0,1,0,0 23,15:0,0,4,12 24,15:1,0,0,0",
-        "3,16:0,1,0,4 4,16:0,0,4,6 5,16:1,0,0,1 6,16:0,0,0,1 7,16:0,0,0,1 8,16:0,0,0,4 19,16:0,1,0,0 20,16:0,0,4,1 21,16:1,0,0,4 22,16:2,1,0,0",
-        "23,16:0,0,5,11 24,16:1,0,0,0 2,17:0,6,0,0 3,17:0,5,0,3 4,17:1,4,5,5 5,17:2,3,0,0 6,17:3,2,0,0 7,17:4,1,0,0 8,17:5,0,0,3 9,17:6,0,0,0",
-        "19,17:0,1,0,0 20,17:0,0,5,0 21,17:1,0,1,3 22,17:2,1,0,0 23,17:0,0,6,10 24,17:1,0,0,0 2,18:0,2,0,0 3,18:0,1,1,2 4,18:1,0,6,4 5,18:2,0,1,0",
-        "6,18:0,0,1,0 7,18:0,1,1,0 8,18:0,0,1,2 9,18:1,0,0,0 20,18:0,1,6,0 21,18:0,0,2,2 22,18:1,1,0,0 23,18:0,0,7,9 24,18:1,0,0,0 2,19:0,2,0,0",
-        "3,19:0,1,2,1 4,19:1,0,7,3 5,19:2,0,0,1 6,19:0,0,0,1 7,19:0,1,0,1 8,19:0,0,2,1 9,19:1,0,0,0 20,19:0,1,0,0 21,19:0,0,3,1 22,19:1,1,0,0",
-        "23,19:0,0,8,8 24,19:1,0,0,0 2,20:0,6,0,0 3,20:0,5,3,0 4,20:1,4,8,2 5,20:2,3,0,0 6,20:3,2,0,0 7,20:4,1,0,0 8,20:5,0,3,0 9,20:6,0,0,0",
-        "20,20:0,1,0,0 21,20:0,0,4,4 22,20:1,1,0,0 23,20:0,0,9,7 24,20:1,0,0,0 3,21:0,1,4,0 4,21:0,0,9,1 5,21:1,0,1,0 6,21:0,0,1,0 7,21:0,0,1,0",
-        "8,21:0,0,4,0 20,21:0,1,0,0 21,21:0,0,1,3 22,21:1,1,0,0 23,21:0,0,10,6 24,21:1,0,0,0 3,22:0,1,0,0 4,22:0,0,10,0 5,22:1,0,0,0 20,22:0,1,0,0",
-        "21,22:0,0,2,2 22,22:1,1,0,0 23,22:0,0,11,5 24,22:1,0,0,0 4,23:0,0,11,0 20,23:0,1,0,0 21,23:0,0,3,1 22,23:1,1,0,0 23,23:0,0,12,4 24,23:1,0,0,0",
-        "20,24:0,1,0,0 21,24:0,0,4,0 22,24:1,1,0,0 23,24:0,0,13,3 24,24:1,0,0,0 15,25:0,0,0,1 16,25:0,0,0,1 17,25:0,0,0,1 18,25:0,0,0,1 19,25:0,0,0,1",
-        "21,25:0,0,5,0 22,25:0,1,0,0 23,25:0,0,14,2 24,25:1,0,0,0 14,26:0,5,0,0 15,26:0,4,0,0 16,26:1,3,0,0 17,26:2,2,0,0 18,26:3,1,0,0 19,26:4,0,0,0",
-        "20,26:5,0,0,0 22,26:0,1,0,0 23,26:0,0,15,1 24,26:1,0,0,0 15,27:0,0,1,0 16,27:0,0,1,0 17,27:0,0,1,0 18,27:0,0,1,0 19,27:0,0,1,0 22,27:0,1,0,0",
-        "23,27:0,0,16,0 24,27:1,0,0,0 23,28:0,0,17,0",
-    };
-
     private ToolSession _tool = null!;
     private PlacesGame _places = null!;
     private DrawnMap _map = null!;
@@ -52,9 +19,6 @@ public sealed class VeilstoneGymTests
     [Test]
     public void EveryTileSendsABagAsFarAsTheGameDoes()
     {
-        var expected = Reaches.SelectMany(line => line.Split(' ')).ToDictionary(
-            each => each.Split(':')[0],
-            each => each.Split(':')[1].Split(',').Select(int.Parse).ToArray());
         var wrong = new List<string>();
         for (var z = 0; z < 32; z++)
         {
@@ -62,7 +26,7 @@ public sealed class VeilstoneGymTests
             {
                 _gym.Show(x - 1, z);
                 _gym.AddBag(x, z);
-                var reach = expected.GetValueOrDefault($"{x},{z}", new int[4]);
+                var reach = VeilstoneGymRails.ReachFrom(x, z);
                 var moves = string.Join(", ", new[] { "izquierda", "derecha", "arriba", "abajo" }
                     .Select((way, i) => reach[i] == 0 ? null : $"{way} {reach[i]}")
                     .Where(move => move is not null));
@@ -195,6 +159,85 @@ public sealed class VeilstoneGymTests
         Assert.That(_tool.Speech.Said.Count(said => said.Text == "No se mueve"), Is.EqualTo(2));
     }
 
+    [Test]
+    public void AHitThatLeavesTheBagStillDoesntSilenceTheHint()
+    {
+        // Its rail doesn't let the bag on 15,26 go left.
+        ShowTheGymOnComingIn(16, 26);
+        _places.PlayerFacing = 2;
+        var before = Press(Shortcut.Hint);
+        _walking.Frames(3);
+        Assert.That(_gym.TryHit(15, 26, Heading.Left), Is.True);
+        _walking.Frames(20);
+
+        Assert.That(Press(Shortcut.Hint), Is.EqualTo(before));
+        Assert.That(before, Does.StartWith("Pista: "));
+    }
+
+    // The bag stops before the tyres it ran into go, and the game's task ends later still.
+    [TestCase(150)]
+    [TestCase(225)]
+    public void NoHintUntilAHitIsOver(int after)
+    {
+        ShowTheGymOnComingIn(14, 26);
+        _places.PlayerFacing = 3;
+        _walking.Frames(3);
+        _gym.TryHit(15, 26, Heading.Right);
+        _walking.Frames(after);
+
+        Assert.That(Press(Shortcut.Hint), Is.EqualTo(Messages.Text(MessageId.NotNow, "es")));
+    }
+
+    [Test]
+    public void SomeoneInTheOnlyCorridorShutsTheWay()
+    {
+        _map.Show(".\n.\n.\n@", VeilstoneGymGame.Map, (0, 3), (12, 8));
+        Assert.That(Press(Shortcut.Hint), Is.EqualTo(Messages.Text(MessageId.LeaderInReach, "es")));
+
+        _map.Show(".\nG\n.\n@", VeilstoneGymGame.Map, (0, 3), (12, 8));
+        Assert.That(Press(Shortcut.Hint), Is.EqualTo(Messages.Text(MessageId.NotNow, "es")));
+    }
+
+    [Test]
+    public void TheFloorIsWalkedFromTheExitsOwnTile()
+    {
+        _map.Show(".\n@\nX", VeilstoneGymGame.Map, (0, 1), (12, 6));
+        _places.PlayerObject = (12, 7);
+        _places.MoveLocation(12, 7);
+        _walking.Frames(1);
+
+        Assert.That(Press(Shortcut.Hint), Is.EqualTo(Messages.Text(MessageId.LeaderInReach, "es")));
+    }
+
+    [Test]
+    public void ObjectsThatCantBeReadAreSaidSo()
+    {
+        ShowTheGymOnComingIn(14, 26);
+        _places.SetObjectsReadable(false);
+
+        Assert.That(Press(Shortcut.Hint), Is.EqualTo(Messages.Text(MessageId.MemoryUnreadable, "es")));
+    }
+
+    [Test]
+    public void ACartridgeThatCantBeReadIsSaidSo()
+    {
+        ShowTheGymOnComingIn(14, 26);
+        _tool.Rom.Readable = false;
+
+        Assert.That(Press(Shortcut.Hint), Is.EqualTo(Messages.Text(MessageId.MemoryUnreadable, "es")));
+    }
+
+    [Test]
+    public void TheSameGymGivesTheSameHintWithOrWithoutTheLeader()
+    {
+        ShowTheGymOnComingIn(14, 26);
+        var first = Press(Shortcut.Hint);
+        Assert.That(Press(Shortcut.Hint), Is.EqualTo(first));
+
+        _places.AddObject(VeilstoneGymGame.Looks, 12, 4, facing: 1);
+        Assert.That(Press(Shortcut.Hint), Is.EqualTo(first));
+    }
+
     // The scenarios hear the gym in Spanish.
     [TestCase(MessageId.PunchingBag, "Punching bag")]
     [TestCase(MessageId.Tyres, "Tyres")]
@@ -207,6 +250,12 @@ public sealed class VeilstoneGymTests
     [TestCase(MessageId.GoesDown, "down {0}")]
     [TestCase(MessageId.UpToTyres, "{0} up to tyres")]
     [TestCase(MessageId.TyresKnockedDown, "{0}, tyres knocked down")]
+    [TestCase(MessageId.GymHint, "Hint: {0}, hit it {1}")]
+    [TestCase(MessageId.TowardsLeft, "left")]
+    [TestCase(MessageId.TowardsRight, "right")]
+    [TestCase(MessageId.TowardsUp, "up")]
+    [TestCase(MessageId.TowardsDown, "down")]
+    [TestCase(MessageId.LeaderInReach, "The way to the Leader is open")]
     public void TheWordingInEnglish(MessageId message, string expected) =>
         Assert.That(Messages.Text(message, "en", "{0}", "{1}"), Is.EqualTo(expected));
 
@@ -219,6 +268,24 @@ public sealed class VeilstoneGymTests
         _walking = new WalkingGame(_places, _map, _tool.Pad, frames);
         _gym = new VeilstoneGymGame(_places, _tool.Memory, _walking);
         _tool.Start();
+    }
+
+    private void ShowTheGymOnComingIn(int x, int z)
+    {
+        _gym.Show(x, z);
+        _map.Show(VeilstoneGymFloor.WithThePlayerAt(x, z), VeilstoneGymGame.Map, (x, z), (x, z));
+        foreach (var (bagX, bagZ) in VeilstoneGymSteps.Bags)
+        {
+            _gym.AddBag(bagX, bagZ);
+        }
+
+        foreach (var (tyresX, tyresZ) in VeilstoneGymSteps.Tyres)
+        {
+            _gym.AddTyres(tyresX, tyresZ);
+        }
+
+        _gym.SendsByTheRails();
+        _walking.Frames(1);
     }
 
     private void ShowOneBag()

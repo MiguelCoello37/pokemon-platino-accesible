@@ -53,6 +53,41 @@ internal sealed class WayOfMap
         return !terrain.Unreadable;
     }
 
+    /// <summary>
+    /// The tiles that can be walked to from the player's, their own included, through the gym's bags and tyres but
+    /// not through anyone standing, a door or an access. False when the map's memory or the cartridge can't be read.
+    /// </summary>
+    public bool TryReadFloor(OverworldView view, out IReadOnlyCollection<Tile> floor)
+    {
+        var walked = new HashSet<Tile> { view.Player };
+        floor = walked;
+        if (Terrain.Of(view, _rom, _landDataFile, new LandCells()) is not { } terrain
+            || view.ReadMapObjects() is not { } objects
+            || Closed(view, Standing(objects).Where(each => !VeilstoneGym.Stands(each))) is not { } closed)
+        {
+            return false;
+        }
+
+        var onBridge = objects.Any(each => each.InUse && each.LocalId == MapObjects.PlayerLocalId && each.OnBridge);
+        var pending = new Queue<Spot>();
+        pending.Enqueue(new Spot(view.Player, onBridge));
+        while (pending.Count > 0)
+        {
+            var from = pending.Dequeue();
+            foreach (var heading in Headings.All)
+            {
+                if (!closed.Contains(from.Tile.Step(heading))
+                    && terrain.Step(from, heading) is { } next
+                    && walked.Add(next.Tile))
+                {
+                    pending.Enqueue(next);
+                }
+            }
+        }
+
+        return !terrain.Unreadable;
+    }
+
     // The terrain's step, or where that is none, its jump: onto a tile nobody stands on, as a step must (plan core/st-44, D2).
     private static Move? MoveOf(Terrain terrain, HashSet<Tile> blocked, Spot from, Heading heading)
     {
@@ -95,17 +130,21 @@ internal sealed class WayOfMap
     }
 
     // What stands on the map, and every door and access: a way goes through none but the one it goes to (D2, D5).
-    private static HashSet<Tile>? Blocked(OverworldView view, IReadOnlyList<MapObjectRecord> objects)
+    private static HashSet<Tile>? Blocked(OverworldView view, IReadOnlyList<MapObjectRecord> objects) =>
+        Closed(view, Standing(objects));
+
+    private static IEnumerable<MapObjectRecord> Standing(IReadOnlyList<MapObjectRecord> objects) => objects
+        .Where(each => each.InUse && (!each.Hidden || VeilstoneGym.Stands(each)) && each.LocalId != MapObjects.PlayerLocalId);
+
+    private static HashSet<Tile>? Closed(OverworldView view, IEnumerable<MapObjectRecord> standing)
     {
         if (view.ReadDoors() is not { } doors)
         {
             return null;
         }
 
-        var standing = objects
-            .Where(each => each.InUse && (!each.Hidden || VeilstoneGym.Stands(each)) && each.LocalId != MapObjects.PlayerLocalId)
-            .Select(each => each.Tile);
         return new HashSet<Tile>(standing
+            .Select(each => each.Tile)
             .Concat(doors.Select(door => door.Tile))
             .Concat(Connections.Of(view.Map).SelectMany(access => access.Tiles)));
     }

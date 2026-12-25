@@ -63,6 +63,8 @@ public sealed class GameSession
     /// interrupting; with none, says it isn't the moment.</item>
     /// <item><see cref="Shortcut.PlayerExperience"/> says how full the experience bar of the player's Pokémon is,
     /// interrupting; with no bar on screen, says it isn't the moment.</item>
+    /// <item><see cref="Shortcut.Hint"/> says which punching bag of the Veilstone Gym to hit next and which way,
+    /// interrupting; elsewhere and while a bag moves, says it isn't the moment.</item>
     /// </list>
     /// </summary>
     public void Press(Shortcut shortcut, bool held)
@@ -88,6 +90,7 @@ public sealed class GameSession
             Shortcut.Money => _speech.Money(),
             Shortcut.PlayerExperience => _speech.PlayerExperience(),
             Shortcut.Walk => _speech.Walk(),
+            Shortcut.Hint => _speech.Hint(),
             _ => throw new System.ArgumentOutOfRangeException(nameof(shortcut), shortcut, "Not a shortcut"),
         };
         if (!spoken)

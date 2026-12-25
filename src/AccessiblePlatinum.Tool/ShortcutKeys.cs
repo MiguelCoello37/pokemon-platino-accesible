@@ -11,7 +11,8 @@ namespace AccessiblePlatinum.Tool;
 /// tool/st-08), C for the screen to be touched (plan tool/st-10), J, K and L for the
 /// places of the map (plan tool/st-19), G for the way to the selected one (plan tool/st-43), Shift+G to walk it or stop walking (plan tool/st-63), Shift+J, Shift+K and Shift+L for their category
 /// (plan tool/st-26), H for the opposing Pokémon in battle (plan
-/// tool/st-24), Shift+H for the player's (plan tool/st-23), and N for the money (plan tool/st-48). The key goes no further:
+/// tool/st-24), Shift+H for the player's (plan tool/st-23), N for the money (plan tool/st-48) and V for a hint in the
+/// Veilstone Gym (plan tool/st-74). The key goes no further:
 /// neither the game nor the screen reader's echo of typed characters gets it (plan
 /// tool/st-08, D1). Windows' key repeats are passed on as held, and the core ignores them
 /// (plan core/st-10, D4). A key is bound with its modifiers: with any other, in another
@@ -44,6 +45,7 @@ internal sealed class ShortcutKeys : IMessageFilter, IDisposable
         [Keys.Shift | Keys.H] = Shortcut.PlayerPokemon,
         [Keys.Shift | Keys.E] = Shortcut.PlayerExperience,
         [Keys.N] = Shortcut.Money,
+        [Keys.V] = Shortcut.Hint,
     };
 
     private readonly Action<Shortcut, bool> _press;

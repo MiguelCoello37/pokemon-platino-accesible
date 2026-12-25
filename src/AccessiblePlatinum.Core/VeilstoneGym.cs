@@ -16,7 +16,10 @@ internal readonly record struct BagHit(Tile Bag, Heading Heading);
 /// </summary>
 internal static class VeilstoneGym
 {
-    private const uint Map = 133;
+    public const uint Map = 133;
+
+    /// <summary>The Leader's tile (events.json of the gym). Her object isn't read: she is away for a part of the game.</summary>
+    public static readonly Tile Leader = new(12, 4);
 
     // VEILSTONE_GYM_OBJECT_LOCALID, of every bag and stack; the word the map keeps with each is 1 for a bag.
     private const int ObjectLocalId = 253;
@@ -93,11 +96,14 @@ internal static class VeilstoneGym
         each.Initial);
 
     /// <summary>The game's rule (VeilstoneGym_CalculateDistanceBagWillTravel).</summary>
-    public static BagReach Reach(Tile bag, Heading heading, ICollection<Tile> tyres)
+    public static BagReach Reach(Tile bag, Heading heading, ICollection<Tile> tyres) => Reach(bag, heading, tyres.Contains);
+
+    /// <summary>The same rule with the tyres asked tile by tile, so a search doesn't build a set for each state.</summary>
+    public static BagReach Reach(Tile bag, Heading heading, System.Func<Tile, bool> isTyres)
     {
         var tiles = 0;
         var at = bag;
-        while (Goes(at, heading, tyres))
+        while (Goes(at, heading, isTyres))
         {
             at = at.Step(heading);
             tiles++;
@@ -107,7 +113,7 @@ internal static class VeilstoneGym
             }
         }
 
-        return new BagReach(tiles, tiles > 0 && tyres.Contains(at.Step(heading)));
+        return new BagReach(tiles, tiles > 0 && isTyres(at.Step(heading)));
     }
 
     /// <summary>The bags and tyres of the view's map, none elsewhere; null when the map objects can't be read.</summary>
@@ -189,14 +195,14 @@ internal static class VeilstoneGym
         return new PunchingBag(obstacle, moves);
     }
 
-    private static bool Goes(Tile from, Heading heading, ICollection<Tile> tyres)
+    private static bool Goes(Tile from, Heading heading, System.Func<Tile, bool> isTyres)
     {
         var rail = Rail(from);
         var next = from.Step(heading);
         return !(rail == NotSideways && heading is Heading.Left or Heading.Right)
             && !(rail == NotLeft && heading == Heading.Left)
             && Rail(next) != NoRail
-            && !tyres.Contains(next);
+            && !isTyres(next);
     }
 
     private static char Rail(Tile tile) =>

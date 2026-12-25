@@ -44,4 +44,7 @@ public enum Shortcut
 
     /// <summary>Walk to the selected place by the way, selecting the nearest when none is; with a walk under way, stop it.</summary>
     Walk,
+
+    /// <summary>Say which punching bag of the Veilstone Gym to hit next, and which way.</summary>
+    Hint,
 }

@@ -147,11 +147,11 @@ abierto" / "The way to the Leader is open").
 
 ## 6. Steps
 
-- [ ] 1 — The fakes, the floor and the steps; the scenarios of ST-74 red for the right reason (V says nothing).
+- [x] 1 — The fakes, the floor and the steps; the scenarios of ST-74 red for the right reason (V says nothing).
   `@pending` stays until the close.
-- [ ] 2 — `Shortcut.Hint`, the texts and `HintSpeech` up to point 3: no hint outside the gym nor while a bag moves.
-- [ ] 3 — `WayOfMap.TryReadFloor`, with the ways' suite still green.
-- [ ] 4 — `GymWay` and the rest of `HintSpeech`: every scenario of ST-74 green, and the units.
+- [x] 2 — `Shortcut.Hint`, the texts and `HintSpeech` up to point 3: no hint outside the gym nor while a bag moves.
+- [x] 3 — `WayOfMap.TryReadFloor`, with the ways' suite still green.
+- [x] 4 — `GymWay` and the rest of `HintSpeech`: every scenario of ST-74 green, and the units.
 - [ ] 5 — With the [tool's plan](../tool/st-74-veilstone-gym-hint.md) done: a hidden and silent BizHawk over a copy of the
   player's slot in the gym, asking them first. The hint is the one the search gave, following the hints opens the way,
   and the first press is timed.
@@ -173,6 +173,11 @@ They fit the 2 days.
 - **D5** — No player-facing choice was open after the story; the technical ones were the tech-lead's.
 
 ## 9. Implementation
+
+- `GymWay` gives `GymHint(Open, Hit)`. A bag is 10 bits of a state (its tile), not 7 (its place on the rails): the
+  search needs no table of the rails of its own.
+- "A hint leaves the selection as it was" passed in red, V saying nothing: the step "the player presses the keys … one
+  after another" now asks every key to say something.
 
 ## 10. Review
 

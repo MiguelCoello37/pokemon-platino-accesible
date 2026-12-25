@@ -352,4 +352,13 @@ public enum MessageId
 
     /// <summary>A place of a pocket with no item.</summary>
     BattleBagEmptyPlace,
+
+    /// <summary>Arguments: the punching bag's name, the way to hit it.</summary>
+    GymHint,
+
+    TowardsLeft,
+    TowardsRight,
+    TowardsUp,
+    TowardsDown,
+    LeaderInReach,
 }

@@ -36,7 +36,7 @@ By ear, with the core's checks: V in the gym and out of it, with no letter heard
 
 ## 6. Steps
 
-- [ ] 1 — The binding, after the core's step 4. The tool builds.
+- [x] 1 — The binding, after the core's step 4. The tool builds.
 
 ## 7. Open questions
 

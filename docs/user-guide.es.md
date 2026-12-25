@@ -95,6 +95,7 @@ Funcionan con la ventana del juego delante.
 | Mayúsculas+H | En un combate, dice tu Pokémon: nombre, nivel, sexo, vida y estado. |
 | Mayúsculas+E | En un combate, dice cuánta experiencia tiene tu Pokémon para el siguiente nivel. |
 | N | En una tienda, dice tu dinero. |
+| V | En el Gimnasio de Rocavelo, dice qué saco de boxeo golpear ahora y hacia dónde. |
 
 En la pantalla de datos de un Pokémon, y al olvidar un movimiento, J, K y L
 recorren sus datos de uno en uno.
@@ -138,6 +139,9 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   mandaría un golpe («Se mueve: derecha 4 hasta neumáticos») o que no se
   mueve. Camina contra un saco para golpearlo: cuando se para oyes cuánto ha
   recorrido y si ha derribado neumáticos.
+  ¿Te atascas? V dice el siguiente golpe de un camino más corto hasta la
+  líder: «Pista: Saco de boxeo 8, golpéalo hacia arriba», y cuando ya puedes
+  llegar, «El camino a la líder está abierto».
 
 ## Lo que todavía no se oye
 

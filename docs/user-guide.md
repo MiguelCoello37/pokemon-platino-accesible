@@ -98,6 +98,7 @@ They work with the game's window in front.
 | Shift+H | In a battle, says your Pokémon: name, level, gender, HP and status. |
 | Shift+E | In a battle, says how much experience your Pokémon has toward its next level. |
 | N | In a shop, says your money. |
+| V | In the Veilstone Gym, says which punching bag to hit next and which way. |
 
 On a Pokémon's data screen, and when forgetting a move, J, K and L go
 through its data one by one.
@@ -139,6 +140,9 @@ now").
   After the steps to a bag you hear where a hit would send it ("It moves:
   right 4 up to tyres") or that it doesn't move. Walk against a bag to hit it:
   when it stops you hear how far it went, and whether it knocked tyres down.
+  Stuck? V says the next hit of a shortest way to the Leader: "Pista: Saco de
+  boxeo 8, golpéalo hacia arriba" ("Hint: Punching bag 8, hit it up"), and
+  when you can already reach her, "El camino a la líder está abierto".
 
 ## What isn't heard yet
 

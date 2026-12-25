@@ -40,6 +40,7 @@ public sealed class VeilstoneGymGame
     private (int X, int Z) _from;
     private (int X, int Z) _to;
     private int _travels;
+    private bool _byTheRails;
 
     public VeilstoneGymGame(PlacesGame places, FakeMemory memory, WalkingGame walking)
     {
@@ -58,6 +59,7 @@ public sealed class VeilstoneGymGame
         _bags.Clear();
         _tyres.Clear();
         _reach.Clear();
+        _byTheRails = false;
         Hitting = false;
         _places.Show(Map, System.Array.Empty<GameDoor>(), x, z);
     }
@@ -68,6 +70,15 @@ public sealed class VeilstoneGymGame
 
     /// <summary>A hit sends the bag on this tile so many tiles; none otherwise, and tyres right past its end fall.</summary>
     public void Sends((int X, int Z) bag, Heading heading, int tiles) => _reach[(bag, heading)] = tiles;
+
+    /// <summary>Every bag goes as far as the game's rails let it, up to the tyres in the way.</summary>
+    public void SendsByTheRails() => _byTheRails = true;
+
+    public void MoveBag((int X, int Z) initial, int x, int z) => _places.MoveObjectTo(_bags[initial], x, z);
+
+    public void KnockDown(int x, int z) => _places.FreeObject(_tyres[(x, z)]);
+
+    public bool Occupied(int x, int z) => Blocks(x, z) || _bags.Values.Any(id => _places.ObjectTile(id) == (x, z));
 
     public (int X, int Z) BagTile((int X, int Z) initial) => _places.ObjectTile(_bags[initial]);
 
@@ -83,8 +94,8 @@ public sealed class VeilstoneGymGame
 
         var initial = _bags.Single(each => _places.ObjectTile(each.Value) == (x, z)).Key;
         _from = (x, z);
-        _travels = _reach.TryGetValue(((x, z), heading), out var tiles) ? tiles : 0;
         var (dx, dz) = Delta(heading);
+        _travels = _byTheRails ? RailsReach(x, z, heading) : _reach.GetValueOrDefault(((x, z), heading));
         _to = (x + (dx * _travels), z + (dz * _travels));
         _frame = 0;
         Hitting = true;
@@ -128,6 +139,19 @@ public sealed class VeilstoneGymGame
 
     /// <summary>A loaded state takes the hit away, unfinished.</summary>
     public void CutShort() => End();
+
+    private int RailsReach(int x, int z, Heading heading)
+    {
+        var (dx, dz) = Delta(heading);
+        var reach = VeilstoneGymRails.ReachFrom(x, z, heading);
+        var tiles = 0;
+        while (tiles < reach && !Blocks(x + (dx * (tiles + 1)), z + (dz * (tiles + 1))))
+        {
+            tiles++;
+        }
+
+        return tiles;
+    }
 
     private void End()
     {

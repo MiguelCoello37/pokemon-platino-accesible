@@ -207,13 +207,16 @@ public sealed class PlacesSteps
         Press(key, held: true);
     }
 
-    [Given(@"^the player presses the keys ((?:Shift\+)?[JKLG](?:, (?:Shift\+)?[JKLG])*) one after another$")]
-    [When(@"^the player presses the keys ((?:Shift\+)?[JKLG](?:, (?:Shift\+)?[JKLG])*) one after another$")]
+    [Given(@"^the player presses the keys ((?:Shift\+)?[JKLGV](?:, (?:Shift\+)?[JKLGV])*) one after another$")]
+    [When(@"^the player presses the keys ((?:Shift\+)?[JKLGV](?:, (?:Shift\+)?[JKLGV])*) one after another$")]
     public void WhenThePlayerPressesTheKeys(string keys)
     {
         foreach (var key in keys.Split(", "))
         {
+            // Every key says something: without this, one that is deaf passes for leaving the selection alone (ST-74).
+            var said = _tool.Speech.Said.Count;
             Press(key, held: false);
+            Assert.That(_tool.Speech.Said.Count, Is.GreaterThan(said), $"{key} said nothing");
         }
     }
 
@@ -409,6 +412,7 @@ public sealed class PlacesSteps
             "L" => Shortcut.NextPlace,
             "G" => Shortcut.Way,
             "Shift+G" => Shortcut.Walk,
+            "V" => Shortcut.Hint,
             "Shift+J" => Shortcut.PreviousCategory,
             "Shift+K" => Shortcut.CurrentCategory,
             "Shift+L" => Shortcut.NextCategory,
