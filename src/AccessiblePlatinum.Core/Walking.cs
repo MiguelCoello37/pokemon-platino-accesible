@@ -55,7 +55,7 @@ internal sealed class Walking
     // Whether the push under way goes into a door or out of a warp, so the game taking the character is the way's end.
     private bool _entering;
 
-    // The landing the push under way causes; null for any other push.
+    // Kept from the push that goes ashore, so the busy frames it causes don't end the walk.
     private Landing? _landing;
 
     public Walking(IMemory memory, AddressTable addresses, IPad pad, WayOfMap ways, ISpeech speech, string language)

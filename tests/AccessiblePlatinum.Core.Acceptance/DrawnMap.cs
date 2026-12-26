@@ -18,7 +18,7 @@ public sealed class DrawnMap
     private const ushort Wall = 0x8000;
     private const ushort Water = 0x10;
     private const ushort Waterfall = 0x13;
-    private const ushort LandingStage = 0x71;
+    internal const ushort LandingStage = 0x71;
 
     private readonly Dictionary<(int X, int Z), char> _drawn = new();
 
@@ -73,10 +73,10 @@ public sealed class DrawnMap
     // The ground's heights of a surfing player's drawing, as the game has them: the water and the land beside it, and
     // the two of a bridge over water.
     private const int WaterHeight = 8;
-    private const int LandHeight = 16;
+    internal const int LandHeight = 16;
     private const int DeckHeight = 48;
 
-    private const int Surfing = 2;
+    internal const int Surfing = 2;
 
     private readonly PlacesGame _places;
     private readonly FakeRom _rom;

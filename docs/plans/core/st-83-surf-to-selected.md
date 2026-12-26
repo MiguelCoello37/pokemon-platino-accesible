@@ -160,13 +160,13 @@ player already trusts ([ISSUE-06](../../issues/issue-06-other-level-of-a-bridge.
 
 ## 6. Steps
 
-- [ ] `MoveKind` in place of the `bool`, with `lastStep` in `WayFinder`; nothing heard changes.
-- [ ] `ReadAvatarState`; Shift+G still refuses surfing until the walk step.
-- [ ] The fakes' water, heights and surfing player; the 7 scenarios of `ways.feature` red for the right reason.
-- [ ] `Spot.OnWater`, `Terrain.Float`, `IsWater` and `MapOf`, `WaterGround`; the messages; the 7 scenarios and `WayTests`.
-- [ ] `WalkingGame` on the water; `Landing`; Shift+G accepts surfing; the 2 scenarios of `walk.feature` and `WalkTests`.
-- [ ] `docs/user-guide.md` and `docs/user-guide.es.md`: what G and Shift+G do while surfing, and "a tierra".
-- [ ] On the player's game, hidden (`surf.State`, [the trace kit](../../implementation/trace-kit.md)): the core walks from
+- [x] `MoveKind` in place of the `bool`, with `lastStep` in `WayFinder`; nothing heard changes.
+- [x] `ReadAvatarState`; Shift+G still refuses surfing until the walk step.
+- [x] The fakes' water, heights and surfing player; the 7 scenarios of `ways.feature` red for the right reason.
+- [x] `Spot.OnWater`, `Terrain.Float`, `IsWater` and `MapOf`, `WaterGround`; the messages; the 7 scenarios and `WayTests`.
+- [x] `WalkingGame` on the water; `Landing`; Shift+G accepts surfing; the 2 scenarios of `walk.feature` and `WalkTests`.
+- [x] `docs/user-guide.md` and `docs/user-guide.es.md`: what G and Shift+G do while surfing, and "a tierra".
+- [x] On the player's game, hidden (`surf.State`, [the trace kit](../../implementation/trace-kit.md)): the core walks from
   the water onto the landing stage and on. Then by ear, criterion 7.
 
 ## 7. Open questions
@@ -185,7 +185,43 @@ player already trusts ([ISSUE-06](../../issues/issue-06-other-level-of-a-bridge.
 
 ## 9. Implementation
 
+- The scenario "the way goes round what stands out of the water" is drawn mirrored: the access to Route 201 covers the
+  tiles west of the marked one too, so water there ended the way sooner. Same behaviour, east of it.
+- D3 applies to every step taken from the water, the one ashore too.
+- Fakes: `DrawnMap` puts the player surfing and floods the connection by drawing the map again; a test can give a
+  character a height, or none.
+- Hidden BizHawk, 2026-12-26, `surf.State`, a throwaway copy of the tool and of BizHawk that pressed the shortcuts
+  itself and wrote the speech to a file: on Route 218 G said "4 a la derecha, a tierra a la derecha, 10 abajo, 18 a la
+  derecha, 1 abajo" and Shift+G surfed to (102,747), went ashore onto the landing stage (the task 15 frames, the tile on
+  the second) and walked on into the gatehouse, "Has llegado". A walk the other way was ended, silently, by a wild
+  Shellos on the water. The two fishermen with "No hay camino" stand by a pond shut off by rocks.
+- `@pending` comes off at close.
+- Section 4, the door straight from the water: it holds for a door the character enters without its object taking the
+  door's tile; if it takes it, `Landing` holds the direction until the map changes or 60 busy frames, then the walk
+  passes through as from land. The walk ends the same either way.
+- `Terrain.TooHigh` is the one collision height, for `WaterGround` and `PastoriaGround`.
+
 ## 10. Review
+
+| Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|
+| generic-standards | judgement | glossary/way.md | "going ashore" not in the glossary | fixed |
+| generic-standards | judgement | Landing.cs | "landing" also names a ledge jump's end; `CanStillBe` counts | kept: the plan's name, which ST-84 builds on; the counting is said in its doc |
+| generic-standards | judgement | Walking.cs | the player's object is read as in `Go` | kept: two lines, and `Go` needs the objects too |
+| generic-standards | judgement | tests | numbers repeated between `DrawnMap`, `WalkingGame`, `WayTests` | fixed |
+| generic-standards | judgement | WaySentence, WayFinder, Walking | `MoveKind` branched on in three places | kept: each asks its own question of the kind |
+| generic-standards | judgement | Walking.cs, WaterGround.cs, WalkingGame.cs | comments saying what | fixed |
+| generic-standards | judgement | Walking.cs | objects unreadable as a battle starts would say so | kept: the traced battle ended the walk in silence |
+| generic-standards | judgement | tests | no case at 19 and 20 of height, nor a blocked water tile | fixed |
+| generic-spec | judgement | story AC1 | waters joined only through the next map say "No hay camino" | kept: D3, the user's decision |
+| generic-spec | hard | AC7 | not yet evidenced | hidden run recorded in section 9; by ear before closing |
+| generic-spec | judgement | WayOfMap.TryReadFloor | the Veilstone hint reads the avatar's state too | kept: one ground picker; the failure is said |
+| generic-spec | judgement | WayOfMap.MoveOf | someone on a bridge deck shuts the water below | kept: tiles are shut by tile on land too (ISSUE-06's family) |
+| generic-spec | judgement | plan section 4 | the door from the water and `Landing` | fixed: section 9 |
+| standards-core | hard | WayOfMap.LastStepOf | took a point for one of its values (solid, I) | fixed |
+| standards-core | judgement | WaterGround, PastoriaGround | `TooHigh` twice | fixed |
+| standards-core | judgement | WaySentence.Wording | switch on `MoveKind` (solid, O) | kept: the sentence's own table of kinds, as the plan has it |
+| spec | — | — | nothing beyond the above | — |
 
 ## 11. Retro
 

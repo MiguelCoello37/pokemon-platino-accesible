@@ -202,15 +202,26 @@ public sealed class WayTests
 
     [TestCase("#D#\n#H#\n#@#", 'H', 48, "No hay camino", TestName = "Surfing, a raised bridge beside water is a wall")]
     [TestCase("#D#\n#H#\n#@#", 'H', 16, "a tierra arriba, 1 arriba", TestName = "Surfing, a landing stage is gone ashore onto")]
+    [TestCase("#D#\n#H#\n#@#", 'H', 27, "a tierra arriba, 1 arriba", TestName = "Surfing, a change of height of 19 is stepped")]
+    [TestCase("#D#\n#H#\n#@#", 'H', 28, "No hay camino", TestName = "Surfing, a change of height of 20 is a collision")]
     [TestCase("#D#\n#.#\n#@#", '.', 48, "No hay camino", TestName = "Surfing, a cliff above the water is a wall")]
     [TestCase("D\n~\n@", '~', null, "1 arriba, a tierra arriba", TestName = "Surfing, water with no height is at height 0")]
     public void SurfingAmongHeights(string drawing, char character, int? height, string heard)
     {
-        Show(drawing, new Dictionary<char, ushort> { ['H'] = 0x71 });
+        Show(drawing, new Dictionary<char, ushort> { ['H'] = DrawnMap.LandingStage });
         _map.Heights[character] = height;
         _map.PutThePlayerSurfing();
 
         Assert.That(PressG(), Is.EqualTo(heard));
+    }
+
+    [Test]
+    public void SurfingABlockedWaterTileIsAWall()
+    {
+        Show("#D#\n#x#\n#@#", new Dictionary<char, ushort> { ['x'] = 0x8015 });
+        _map.PutThePlayerSurfing();
+
+        Assert.That(PressG(), Is.EqualTo("No hay camino"));
     }
 
     [TestCase("D\nF\n@", TestName = "A waterfall isn't gone up")]

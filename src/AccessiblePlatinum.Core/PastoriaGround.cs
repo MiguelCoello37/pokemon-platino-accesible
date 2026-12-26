@@ -17,9 +17,6 @@ internal sealed class PastoriaGround : IGround
     private static readonly Tile PlateFrom = new(1, 2);
     private static readonly Tile PlateTo = new(25, 39);
 
-    // TerrainCollisionManager_WillPlayerCollide turns back a change of height this big (GetVerticalDirection).
-    private const int TooHigh = 20;
-
     // TILE_BEHAVIOR_DYNAMIC_HEIGHT_COLLISION is under water where its height is the water's, not its own: a walkway
     // level with the water is dry (TerrainCollisionManager_WillPlayerCollide). 0x56, 0x57 and 0x58, where walkways cross, are walked
     // only from the height of the low, middle and high water (PastoriaGym_DynamicMapFeaturesCheckCollision).
@@ -50,7 +47,7 @@ internal sealed class PastoriaGround : IGround
 
     private int? Reached(Spot from, Tile next)
     {
-        if (HeightOf(next, from.Height) is not { } found || Math.Abs(found.Height - from.Height) >= TooHigh)
+        if (HeightOf(next, from.Height) is not { } found || Math.Abs(found.Height - from.Height) >= Terrain.TooHigh)
         {
             return null;
         }

@@ -47,7 +47,7 @@ internal sealed class WayOfMap
             ground.Start(from, PlayerOnBridge(objects), PlayerHeight(objects)),
             Ends(point, terrain),
             (from, heading) => MoveOf(ground, blocked, from, heading),
-            (from, heading) => LastStepOf(ground, terrain, point, from, heading));
+            (from, heading) => LastStepOf(ground, terrain, point.WalkEnd is WalkEnd.On or WalkEnd.Through, from, heading));
         return !ground.Unreadable;
     }
 
@@ -153,14 +153,13 @@ internal sealed class WayOfMap
     }
 
     // The step onto the end. From the water onto land it goes ashore, unless the point is faced: that is only a press.
-    private static MoveKind? LastStepOf(IGround ground, Terrain terrain, IPointOfInterest point, Spot from, Heading heading)
+    private static MoveKind? LastStepOf(IGround ground, Terrain terrain, bool stepsOnto, Spot from, Heading heading)
     {
         if (!ground.CanEnd(from, heading))
         {
             return null;
         }
 
-        var stepsOnto = point.WalkEnd is WalkEnd.On or WalkEnd.Through;
         return from.OnWater && stepsOnto && !terrain.IsWater(from.Tile.Step(heading)) ? MoveKind.Ashore : MoveKind.Step;
     }
 

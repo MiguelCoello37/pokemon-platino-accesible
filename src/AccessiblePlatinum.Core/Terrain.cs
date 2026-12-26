@@ -26,6 +26,9 @@ internal sealed class Terrain : IGround
     private const ushort BlockedBit = 0x8000;
     private const int BehaviourMask = 0xFF;
 
+    /// <summary>The change of height the game turns back a step at (TerrainCollisionManager_WillPlayerCollide, GetVerticalDirection).</summary>
+    public const int TooHigh = 20;
+
     // A cell of the matrix with no land.
     private const int NoLand = 0xFFFF;
 

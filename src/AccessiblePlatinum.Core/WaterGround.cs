@@ -11,9 +11,6 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal sealed class WaterGround : IGround
 {
-    // TerrainCollisionManager_WillPlayerCollide turns back a change of height this big (GetVerticalDirection).
-    private const int TooHigh = 20;
-
     private readonly Terrain _terrain;
     private readonly uint _map;
 
@@ -45,7 +42,7 @@ internal sealed class WaterGround : IGround
         }
 
         var next = Nearest(tile, from.Height) ?? 0;
-        if (Math.Abs(next - from.Height) >= TooHigh)
+        if (Math.Abs(next - from.Height) >= Terrain.TooHigh)
         {
             return null;
         }
@@ -60,9 +57,8 @@ internal sealed class WaterGround : IGround
         // A tile with no height may be the wall the way ends at.
         && (!from.OnWater
             || Nearest(from.Tile.Step(heading), from.Height) is not { } height
-            || Math.Abs(height - from.Height) < TooHigh);
+            || Math.Abs(height - from.Height) < Terrain.TooHigh);
 
-    // Of the tile's own heights, the nearest to the walker's; null when it has none.
     private int? Nearest(Tile tile, int walker) =>
         _terrain.HeightsAt(tile).OrderBy(each => Math.Abs(each - walker)).Cast<int?>().FirstOrDefault();
 }

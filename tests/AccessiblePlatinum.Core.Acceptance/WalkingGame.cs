@@ -17,9 +17,7 @@ public sealed class WalkingGame
     // Going ashore is a task of the game's: the character takes the shore's tile on the next frame and the task is over
     // this long after it began (traced, ST-83).
     private const int AshoreFrames = 15;
-    private const int Surfing = 2;
     private const int OnFoot = 0;
-    private const int ShoreHeight = 16;
     private const int JumpFrames = 16;
     private const int TurnFrames = 6;
     private const char LedgeDown = 'v';
@@ -185,9 +183,8 @@ public sealed class WalkingGame
         return CanGo(x, z) && !_places.Occupied(x, z);
     }
 
-    // On foot the water is shut; surfing, the water and the shore are open.
     private bool CanGo(int x, int z) => _map.At(x, z) is { } there
-        && (_places.AvatarState == Surfing
+        && (_places.AvatarState == DrawnMap.Surfing
             ? _map.IsWater(x, z) || IsShore(there)
             : Floor.Contains(there) && !_map.IsWater(x, z));
 
@@ -198,7 +195,7 @@ public sealed class WalkingGame
         _ashoreFrames++;
         if (_ashoreFrames == 1)
         {
-            _places.PlayerHeight = ShoreHeight;
+            _places.PlayerHeight = DrawnMap.LandHeight;
             _places.PlayerObject = shore;
             _places.MoveLocation(shore.X, shore.Z);
         }
@@ -262,7 +259,7 @@ public sealed class WalkingGame
             Steps.Add(heading);
             Ran.Add(false);
         }
-        else if (_places.AvatarState == Surfing && !_map.IsWater(x, z) && there is { } land && IsShore(land) && !_places.Occupied(x, z))
+        else if (_places.AvatarState == DrawnMap.Surfing && !_map.IsWater(x, z) && there is { } land && IsShore(land) && !_places.Occupied(x, z))
         {
             _places.Busy = true;
             _shore = (x, z);
@@ -272,7 +269,7 @@ public sealed class WalkingGame
         else if ((allowed == true || CanGo(x, z)) && !_places.Occupied(x, z))
         {
             _places.PlayerObject = (x, z);
-            _stepLength = _places.AvatarState == Surfing ? SurfFrames : _pad.Holding && HasRunningShoes ? RunFrames : WalkFrames;
+            _stepLength = _places.AvatarState == DrawnMap.Surfing ? SurfFrames : _pad.Holding && HasRunningShoes ? RunFrames : WalkFrames;
             _stepFrames = 0;
             Steps.Add(heading);
             Ran.Add(_stepLength == RunFrames);
