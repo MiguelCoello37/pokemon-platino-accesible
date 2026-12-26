@@ -125,3 +125,14 @@ Feature: Forgetting a move
     And the player presses L
     Then what was being spoken has stopped
     And the player hasn't heard "Viento"
+
+  # ST-80: AC 8
+  @pending
+  Scenario: Back from a sheet, L goes through the Pokémon in battle
+    Given a battle between the player's "Hojas" and the opposing "Brasa"
+    And the player has opened the sheet of "top left"
+    When the player presses K
+    Then the last thing the player hears is "Soplido"
+    When the forget-move screen closes
+    And the player presses L
+    Then the last thing the player hears is "Rival: Brasa, nivel 5, macho, 50 por ciento"

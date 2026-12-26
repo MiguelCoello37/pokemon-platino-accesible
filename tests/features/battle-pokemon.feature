@@ -355,3 +355,285 @@ Feature: Pokémon in battle
     And the tool has started
     When the player presses H
     Then the player has heard "Ahora no" 1 time
+
+  # In the scenarios of ST-80, a battle between "Hojas" and "Brasa" is a single one: both level 5
+  # and male, "Hojas" with 17 of 23 HP and "Brasa" with 24 filled pixels of its HP bar.
+
+  # ST-80: AC 1, 2, 4
+  @pending
+  Scenario: J, K and L go through the Pokémon of a double battle
+    Given a double battle against a trainer where the opposing side shows, from left to right:
+      | name  | level | gender | filled pixels of the HP bar | condition |
+      | Brasa | 15    | male   | 24                          | none      |
+      | Pico  | 14    | female | 48                          | asleep    |
+    And the second Pokémon of the side is the player's
+    And the player's side shows:
+      | name   | level | gender | HP | maximum HP | condition |
+      | Hojas  | 15    | male   | 17 | 43         | none      |
+      | Bolita | 14    | female | 40 | 40         | none      |
+    When the player presses L
+    Then the last thing the player hears is "Rival: Brasa, nivel 15, macho, 50 por ciento"
+    When the player presses L
+    Then the last thing the player hears is "Rival: Pico, nivel 14, hembra, 100 por ciento, dormido"
+    When the player presses L
+    Then the last thing the player hears is "Tuyo: Hojas, nivel 15, macho, 17 de 43 PS"
+    When the player presses L
+    Then the last thing the player hears is "Tuyo: Bolita, nivel 14, hembra, 40 de 40 PS"
+    When the player presses L
+    Then the last thing the player hears is "Rival: Brasa, nivel 15, macho, 50 por ciento"
+    When the player presses J
+    Then the last thing the player hears is "Tuyo: Bolita, nivel 14, hembra, 40 de 40 PS"
+    When the player presses J
+    Then the last thing the player hears is "Tuyo: Hojas, nivel 15, macho, 17 de 43 PS"
+    When the player presses K
+    Then the player has heard "Tuyo: Hojas, nivel 15, macho, 17 de 43 PS" 3 times
+
+  # ST-80: AC 1, 3
+  @pending
+  Scenario Outline: The first press says the first Pokémon or the last
+    Given a battle between the player's "Hojas" and the opposing "Brasa"
+    When the player presses <key>
+    Then the last thing the player hears is "<speech>"
+
+    Examples:
+      | key | speech                                      |
+      | L   | Rival: Brasa, nivel 5, macho, 50 por ciento |
+      | K   | Rival: Brasa, nivel 5, macho, 50 por ciento |
+      | J   | Tuyo: Hojas, nivel 5, macho, 17 de 23 PS    |
+
+  # ST-80: AC 2, 4
+  @pending
+  Scenario: The partner's Pokémon is heard as the partner's
+    Given a double battle where the player's own Pokémon is "Hojas" and the partner's is "Bolita"
+    And "Bolita" is shown to the left of "Hojas"
+    And the player's side shows:
+      | name   | level | gender | HP | maximum HP | condition |
+      | Bolita | 14    | female | 40 | 40         | none      |
+      | Hojas  | 15    | male   | 17 | 43         | none      |
+    When the player presses J
+    Then the last thing the player hears is "Aliado: Bolita, nivel 14, hembra, 40 de 40 PS"
+    When the player presses J
+    Then the last thing the player hears is "Tuyo: Hojas, nivel 15, macho, 17 de 43 PS"
+
+  # ST-80: AC 5
+  @pending
+  Scenario: K says the selected Pokémon as it is after a hit
+    Given a battle between the player's "Hojas" and the opposing "Brasa"
+    And the player presses L
+    And the game shows the HP bar of "Brasa" at 12 pixels
+    When the player presses K
+    Then the last thing the player hears is "Rival: Brasa, nivel 5, macho, 25 por ciento"
+
+  # ST-80: AC 6
+  @pending
+  Scenario: J and L skip a Pokémon that has fainted and left
+    Given a double battle against a trainer where the opposing side shows, from left to right:
+      | name  | level | gender | filled pixels of the HP bar | condition |
+      | Brasa | 15    | male   | 24                          | none      |
+      | Pico  | 14    | female | 0                           | none      |
+    And the second Pokémon of the side is the player's
+    And the player's side shows:
+      | name   | level | gender | HP | maximum HP | condition |
+      | Hojas  | 15    | male   | 17 | 43         | none      |
+      | Bolita | 14    | female | 40 | 40         | none      |
+    And the player presses the keys L, L one after another
+    And "Pico" has fainted and left the battle
+    When the player presses K
+    Then the last thing the player hears is "Rival: Brasa, nivel 15, macho, 50 por ciento"
+    When the player presses L
+    Then the last thing the player hears is "Tuyo: Hojas, nivel 15, macho, 17 de 43 PS"
+    When the player presses J
+    Then the last thing the player hears is "Rival: Brasa, nivel 15, macho, 50 por ciento"
+
+  # ST-80: AC 6
+  @pending
+  Scenario: The Pokémon that comes out in the place of the selected one is selected
+    Given a battle between the player's "Hojas" and the opposing "Brasa"
+    And the player presses J
+    And "Hojas" has fainted and left the battle
+    And "Bolita" comes out in its place with level 14, female and 40 of 40 HP
+    When the player presses K
+    Then the last thing the player hears is "Tuyo: Bolita, nivel 14, hembra, 40 de 40 PS"
+
+  # ST-80: AC 3
+  @pending
+  Scenario: A new battle starts with no Pokémon selected
+    Given a battle between the player's "Hojas" and the opposing "Brasa"
+    And the player presses J
+    And the last thing the player hears is "Tuyo: Hojas, nivel 5, macho, 17 de 23 PS"
+    When the battle ends and another one starts with the same Pokémon
+    And the player presses K
+    Then the last thing the player hears is "Rival: Brasa, nivel 5, macho, 50 por ciento"
+
+  # ST-80: AC 7
+  @pending
+  Scenario Outline: J, K and L go through the Pokémon on the screens opened from the battle
+    Given a battle between the player's "Hojas" and the opposing "Brasa"
+    And the player has opened <screen> from the battle
+    When the player presses L
+    Then the last thing the player hears is "Rival: Brasa, nivel 5, macho, 50 por ciento"
+    When the player presses L
+    Then the last thing the player hears is "Tuyo: Hojas, nivel 5, macho, 17 de 23 PS"
+
+    Examples:
+      | screen                       |
+      | the Bag                      |
+      | the screen to change Pokémon |
+
+  # ST-80: AC 7
+  @pending
+  Scenario: In the Safari Zone only the opposing Pokémon is gone through
+    Given a battle in the Safari Zone where the opposing side shows:
+      | name | level | gender | filled pixels of the HP bar | condition |
+      | Pico | 20    | female | 48                          | none      |
+    When the player presses the keys L, L one after another
+    Then the player has heard "Rival: Pico, nivel 20, hembra, 100 por ciento" 2 times
+
+  # ST-80: AC 9
+  @pending
+  Scenario: J, K and L leave "Not now" behind when the first Pokémon comes out
+    Given a battle has started and the opposing Pokémon hasn't come out yet
+    And the player presses L
+    And the last thing the player hears is "Ahora no"
+    When the opposing "Brasa" comes out with level 5, male and 24 filled pixels of the HP bar
+    And the player presses L
+    Then the last thing the player hears is "Rival: Brasa, nivel 5, macho, 50 por ciento"
+
+  # ST-80: AC 9
+  @pending
+  Scenario: The place selected on the map is kept after going through the Pokémon
+    Given the map has a Pokémon Center 2 steps up, a Poké Mart 5 steps up and a house 9 steps up
+    And the player presses the keys L, L one after another
+    And a battle between the player's "Hojas" and the opposing "Brasa"
+    And the player presses L
+    And the last thing the player hears is "Rival: Brasa, nivel 5, macho, 50 por ciento"
+    When the game goes back to the same map
+    And the player presses K
+    Then the last thing the player hears is "Tienda Pokémon, 5 arriba"
+
+  # ST-80: AC 1
+  @pending
+  Scenario: L interrupts what is being spoken
+    Given a battle between the player's "Hojas" and the opposing "Brasa"
+    And the player is still hearing the page "Hoy hace sol"
+    When the player presses L
+    Then "Rival: Brasa, nivel 5, macho, 50 por ciento" interrupts "Hoy hace sol"
+
+  # ST-80: AC 1
+  @pending
+  Scenario: Holding L goes on by one Pokémon
+    Given a battle between the player's "Hojas" and the opposing "Brasa"
+    When the player holds L
+    Then the last thing the player hears is "Rival: Brasa, nivel 5, macho, 50 por ciento"
+    And the player has heard "Rival: Brasa, nivel 5, macho, 50 por ciento" 1 time
+
+  # ST-80: AC 10
+  @pending
+  Scenario: L says the memory can't be read in a battle
+    Given a battle between the player's "Hojas" and the opposing "Brasa"
+    And the player presses L
+    And the game's memory can't be read
+    When the player presses L
+    Then "No puedo leer la memoria del juego" interrupts "Rival: Brasa, nivel 5, macho, 50 por ciento"
+
+  # ST-81: AC 1, 2
+  @pending
+  Scenario Outline: A Pokémon is heard when it comes out
+    Given <battle> has started and no Pokémon has come out yet
+    When <whose> "<name>" comes out with level 15, male and <HP>
+    And time passes and the player presses nothing
+    Then the player has heard "<speech>" 1 time
+
+    Examples:
+      | battle                     | whose         | name  | HP                              | speech                                        |
+      | a battle against a trainer | the opposing  | Brasa | 48 filled pixels of the HP bar  | Rival: Brasa, nivel 15, macho, 100 por ciento |
+      | a battle with a wild one   | the opposing  | Brasa | 48 filled pixels of the HP bar  | Rival: Brasa, nivel 15, macho, 100 por ciento |
+      | a battle against a trainer | the player's  | Hojas | 17 of 43 HP                     | Tuyo: Hojas, nivel 15, macho, 17 de 43 PS     |
+      | a battle with a partner    | the partner's | Hojas | 17 of 43 HP                     | Aliado: Hojas, nivel 15, macho, 17 de 43 PS   |
+
+  # ST-81: AC 2
+  @pending
+  Scenario: A wild Pokémon is heard when it comes out in the Safari Zone
+    Given a battle in the Safari Zone has started and no Pokémon has come out yet
+    When the opposing "Pico" comes out with level 20, female and 48 filled pixels of the HP bar
+    Then the last thing the player hears is "Rival: Pico, nivel 20, hembra, 100 por ciento"
+
+  # ST-81: AC 2
+  @pending
+  Scenario: The Pokémon that takes the place of another is heard
+    Given a battle between the player's "Hojas" and the opposing "Brasa"
+    And "Hojas" has fainted and left the battle
+    When "Bolita" comes out in its place with level 14, female and 40 of 40 HP
+    Then the last thing the player hears is "Tuyo: Bolita, nivel 14, hembra, 40 de 40 PS"
+
+  # ST-81: AC 2
+  @pending
+  Scenario: A Pokémon that comes out again is heard again
+    Given a battle against a trainer has started and no Pokémon has come out yet
+    And the player's "Hojas" comes out with level 15, male and 17 of 43 HP
+    And the player changes "Hojas" for "Bolita"
+    When the player changes "Bolita" for "Hojas"
+    Then the player has heard "Tuyo: Hojas, nivel 15, macho, 17 de 43 PS" 2 times
+
+  # ST-81: AC 3
+  @pending
+  Scenario: Two Pokémon that come out at once are heard from left to right
+    Given a double battle against a trainer has started and no Pokémon has come out yet
+    When the opposing side comes out, from left to right:
+      | name  | level | gender | filled pixels of the HP bar | condition |
+      | Brasa | 15    | male   | 48                          | none      |
+      | Pico  | 14    | female | 48                          | none      |
+    Then the player hears "Rival: Pico, nivel 14, hembra, 100 por ciento" after "Rival: Brasa, nivel 15, macho, 100 por ciento"
+    And nothing interrupted "Rival: Brasa, nivel 15, macho, 100 por ciento"
+
+  # ST-81: AC 4
+  @pending
+  Scenario: A Pokémon that comes out waits for the text being spoken
+    Given a battle against a trainer has started and no Pokémon has come out yet
+    And the player is still hearing the page "Ahora sale Brasa"
+    When the opposing "Brasa" comes out with level 15, male and 48 filled pixels of the HP bar
+    Then the player hears "Rival: Brasa, nivel 15, macho, 100 por ciento" after "Ahora sale Brasa"
+    And nothing interrupted "Ahora sale Brasa"
+
+  # ST-81: AC 4, 7
+  @pending
+  Scenario: The battle's question waits for the Pokémon that came out
+    Given a battle against a trainer has started and no Pokémon has come out yet
+    And the player's "Hojas" comes out with level 15, male and 17 of 43 HP
+    And the player is still hearing "Tuyo: Hojas, nivel 15, macho, 17 de 43 PS"
+    When the battle asks "¿Qué hacemos?"
+    Then the player hears "¿Qué hacemos?" after "Tuyo: Hojas, nivel 15, macho, 17 de 43 PS"
+    And nothing interrupted "Tuyo: Hojas, nivel 15, macho, 17 de 43 PS"
+    When the player presses T
+    Then the last thing the player hears is "¿Qué hacemos?"
+
+  # ST-81: AC 5
+  @pending
+  Scenario: Moving in the actions menu cuts the Pokémon that came out
+    Given a battle against a trainer has started and no Pokémon has come out yet
+    And the player's "Hojas" comes out with level 15, male and 17 of 43 HP
+    And the player is still hearing "Tuyo: Hojas, nivel 15, macho, 17 de 43 PS"
+    When the player moves to another option of the actions menu
+    Then that option interrupts "Tuyo: Hojas, nivel 15, macho, 17 de 43 PS"
+    And the player has heard "Tuyo: Hojas, nivel 15, macho, 17 de 43 PS" 1 time
+
+  # ST-81: AC 6
+  @pending
+  Scenario: A box that comes back with the same Pokémon isn't heard again
+    Given a battle against a trainer has started and no Pokémon has come out yet
+    And the player's "Hojas" comes out with level 15, male and 17 of 43 HP
+    When the box of "Hojas" goes away and comes back
+    Then the player has heard "Tuyo: Hojas, nivel 15, macho, 17 de 43 PS" 1 time
+    When the player opens the Bag from the battle and closes it
+    Then the player has heard "Tuyo: Hojas, nivel 15, macho, 17 de 43 PS" 1 time
+
+  # ST-81: AC 7
+  @pending
+  Scenario: A Pokémon that comes out doesn't change the selected one
+    Given a battle between the player's "Hojas" and the opposing "Brasa"
+    And the player presses L
+    And "Hojas" has fainted and left the battle
+    When "Bolita" comes out in its place with level 14, female and 40 of 40 HP
+    Then the last thing the player hears is "Tuyo: Bolita, nivel 14, hembra, 40 de 40 PS"
+    When the player presses K
+    Then the last thing the player hears is "Rival: Brasa, nivel 5, macho, 50 por ciento"

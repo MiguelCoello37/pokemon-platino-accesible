@@ -22,3 +22,11 @@ a story through the product owner.
 | Feeding Poffins, which shows how the condition changes. | [ST-58](../stories/st-58-summary-condition.md) |
 | Giving an item from the team screen: the Bag it opens, and hearing the team screen on the way back. | [ST-53](../stories/st-53-party-pokemon-menu.md) |
 | The Yes/No the team screen asks when taking or reading mail. | [ST-53](../stories/st-53-party-pokemon-menu.md) |
+| The Pokédex: its list, the page of each Pokémon and the map of where it lives. | Product review, 2026-12-26 |
+| The boxes of the PC: going through them, and withdrawing, depositing and moving Pokémon. | Product review, 2026-12-26 |
+| The puzzles of the gyms of Eterna, Canalave, Snowpoint (its ice) and Sunyshore. | Product review, 2026-12-26 |
+| The Pokétch: hearing the application it shows, and changing it. | Product review, 2026-12-26 |
+| What is heard when a Pokémon evolves, when a new one is registered in the Pokédex and when it is given a nickname, which needs [ST-12](../stories/st-12-write-a-name.md). | Product review, 2026-12-26 |
+| Finding the way in the Distortion World, where gravity changes. | Product review, 2026-12-26 |
+| The game's options screen. | Product review, 2026-12-26 |
+| The trainer card. | Product review, 2026-12-26 |

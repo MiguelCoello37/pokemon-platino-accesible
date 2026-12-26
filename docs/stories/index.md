@@ -42,6 +42,8 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-67](st-67-summary-met.md) — Hear when and where a Pokémon was met | functional | implemented |
 | [ST-56](st-56-summary-skills.md) — Hear the stats and the ability of a Pokémon | functional | implemented |
 | [ST-57](st-57-summary-moves.md) — Hear the moves of a Pokémon in its data | functional | implemented |
+| [ST-80](st-80-battle-pokemon-one-by-one.md) — Go through the Pokémon in battle one by one with J and L | functional | pending |
+| [ST-81](st-81-pokemon-comes-out.md) — Hear how a Pokémon is when it comes out in a battle | functional | pending |
 | [ST-38](st-38-signs.md) — Find the signs and mailboxes of the map with J and L, and go to them with G and Shift+G | functional | ready |
 | [ST-39](st-39-berry-patches.md) — Find the berry patches of the map with J and L, hear how they are, and go to them with G and Shift+G | functional | ready |
 | [ST-40](st-40-furnishings.md) — Find the PC, the TV and the furniture of the map with J and L, and go to them with G and Shift+G | functional | implemented |
@@ -64,7 +66,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-59](st-59-summary-contest-moves.md) — Hear the contest moves of a Pokémon | functional | ready |
 | [ST-60](st-60-summary-ribbons.md) — Hear the ribbons of a Pokémon | functional | ready |
 | [ST-66](st-66-summary-egg.md) — Hear how an egg is doing | functional | ready |
-| [ST-69](st-69-battle-switch.md) — Hear the team in a battle and change Pokémon | functional | in progress |
+| [ST-69](st-69-battle-switch.md) — Hear the team in a battle and change Pokémon | functional | implemented |
 | [ST-72](st-72-battle-bag.md) — Hear the Bag in a battle and choose an item | functional | implemented |
 | [ST-51](st-51-battle-experience.md) — Hear how much experience my Pokémon has toward its next level | functional | implemented |
 | [ST-11](st-11-boy-or-girl.md) — Hear whether the boy or the girl is selected | functional | pending |
