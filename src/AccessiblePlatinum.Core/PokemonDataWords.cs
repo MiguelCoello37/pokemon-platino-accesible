@@ -3,13 +3,11 @@ namespace AccessiblePlatinum.Core;
 /// <summary>The game's words and numbers of a Pokémon's data, read from the cartridge each time they are asked for.</summary>
 internal sealed class PokemonDataWords
 {
-    private const int NumbersMember = 0;
-    private const int NumberSize = 2;
     private const int NatureCount = 25;
     private const int FlavourCount = 5;
     private const int StatCount = 6;
 
-    private readonly IRom _rom;
+    private readonly SinnohNumbers _sinnohNumbers;
     private readonly RomWords _words;
     private readonly PokemonDataTexts _texts;
     private readonly ItemWords _items;
@@ -17,7 +15,7 @@ internal sealed class PokemonDataWords
 
     public PokemonDataWords(IRom rom, RomWords words, PokemonDataTexts texts, ItemWords items, int typeNamesBank)
     {
-        _rom = rom;
+        _sinnohNumbers = new SinnohNumbers(rom, texts.SinnohNumbersFile);
         _words = words;
         _texts = texts;
         _items = items;
@@ -70,16 +68,5 @@ internal sealed class PokemonDataWords
     public string? Type(int type) => _words.Text(_typeNamesBank, type);
 
     /// <summary>The number of a species in Sinnoh's Pokédex, 0 for none; null when it can't be read.</summary>
-    public int? SinnohNumber(int species)
-    {
-        var bytes = new byte[NumberSize];
-        if (!RomArchive.TryFindMember(_rom, _texts.SinnohNumbersFile, NumbersMember, out var offset, out var length)
-            || (species + 1) * NumberSize > length
-            || !_rom.TryReadBytes(offset + (uint)(species * NumberSize), bytes))
-        {
-            return null;
-        }
-
-        return LittleEndian.UInt16(bytes, 0);
-    }
+    public int? SinnohNumber(int species) => _sinnohNumbers.Of(species);
 }

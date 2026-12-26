@@ -21,6 +21,7 @@ create its file and add its row here.
 | [menu](menu.md) | A list of options on screen with one selected; includes battle menus. | panel |
 | [option list](option-list.md) | A menu whose options are texts, one under another or in columns, with one selected that moves with the arrows; heard as the option and its position. | list (alone), list menu, choice box, cursor |
 | [start menu](start-menu.md) | The menu that X opens in the overworld; heard as the selected option's name, without its position. | X menu, pause menu; not the main menu |
+| [title screen](title-screen.md) | The screen that asks for Start, at start and after the opening; heard as "Pulsa Start". | start screen, press-start screen |
 | [main menu](main-menu.md) | The menu after the title screen, only with a saved game: Continue, New Game and settings; heard as the selected option with its position. | title menu, start menu (the one X opens) |
 | [actions menu](actions-menu.md) | The first battle menu of each turn: Fight, Bag, Pokémon and Run; heard as the option's own word. | battle menu, main menu, command menu |
 | [moves menu](moves-menu.md) | The battle menu where the player chooses a move: four slots and the button to go back; a move is heard with its type and its PP. | attack menu, fight menu |

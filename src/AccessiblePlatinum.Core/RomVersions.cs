@@ -20,7 +20,9 @@ public static class RomVersions
             MessageId.GamePlatinum,
             MessageId.LanguageSpanish,
             "es",
-            new AddressTable(textPrinterSlots: 0x021C06E0, pressedButtons: 0x021BF8C4, screenData: 0x021BF880, rowanHeap: 82, pokeBallWaitState: 48, fieldSystem: 0x021C09DC, mainTaskManager: 0x021BF894),
+            new AddressTable(textPrinterSlots: 0x021C06E0, pressedButtons: 0x021BF8C4, screenData: 0x021BF880, rowanHeap: 82, pokeBallWaitState: 48, fieldSystem: 0x021C09DC, mainTaskManager: 0x021BF894,
+                // Traced on 2026-12-25 (docs/implementation/main-menu.md): the opening shares the title screen's overlay, so the function tells them apart.
+                runningApplication: 0x02101F28, titleScreen: new GameApplication(overlay: 77, main: 0x021D103D), mainMenu: new GameApplication(overlay: 97, main: 0x0222C025)),
             // Its cartridge's numbers were found on 2026-12-08 by a script over the user's ROM (plan core/st-20, section 1):
             // msgdata/pl_msg.narc is file 379 and poketool/waza/pl_waza_tbl.narc file 420; the banks decode right as src/message.c says.
             // The actions menu's words were read the same day in the same way (plan core/st-21, section 1).
@@ -50,6 +52,8 @@ public static class RomVersions
                 // The battle Bag's button that uses an item and the label of the item used last: entries 31 and 8 of bank 2
                 // (docs/implementation/battle-bag-screen.md).
                 battleBagTexts: new BattleBagTexts(bank: 2, use: 31, lastUsed: 8),
+                // New Game's warning (docs/implementation/main-menu.md).
+                mainMenuTexts: new MainMenuTexts(bank: 14, warning: 5),
                 // The data screen's words and Sinnoh's Pokédex numbers (docs/implementation/pokemon-data-screen.md); the titles
                 // of the pages and the words of the unknown number and of no item are entries of its bank.
                 new PokemonDataTexts(bank: 455, informationTitle: 7, notesTitle: 23, statsTitle: 109, conditionTitle: 126, movesTitle: 128,

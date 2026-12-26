@@ -7,8 +7,11 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 public sealed class AddressTable
 {
-    public AddressTable(uint textPrinterSlots, uint pressedButtons, uint screenData, uint rowanHeap, uint pokeBallWaitState, uint fieldSystem, uint mainTaskManager)
+    public AddressTable(uint textPrinterSlots, uint pressedButtons, uint screenData, uint rowanHeap, uint pokeBallWaitState, uint fieldSystem, uint mainTaskManager, uint runningApplication, GameApplication titleScreen, GameApplication mainMenu)
     {
+        RunningApplication = runningApplication;
+        TitleScreen = titleScreen;
+        MainMenu = mainMenu;
         TextPrinterSlots = textPrinterSlots;
         PressedButtons = pressedButtons;
         ScreenData = screenData;
@@ -58,4 +61,13 @@ public sealed class AddressTable
     /// (docs/implementation/forget-move-screen.md).
     /// </summary>
     public uint MainTaskManager { get; }
+
+    /// <summary>The running application: its overlay, then the pointer to its manager (`sApplication` in pret/pokeplatinum's src/main.c).</summary>
+    public uint RunningApplication { get; }
+
+    /// <summary>The title screen's application (docs/implementation/main-menu.md).</summary>
+    public GameApplication TitleScreen { get; }
+
+    /// <summary>The main menu's application (docs/implementation/main-menu.md).</summary>
+    public GameApplication MainMenu { get; }
 }

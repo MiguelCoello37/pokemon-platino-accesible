@@ -108,6 +108,12 @@ now").
 
 ## What is heard
 
+- The title screen: "Pulsa Start" ("Press Start"), when the screen asks for
+  it.
+- The menu to start or continue a game: the selected option and its
+  position; "Continuar" ("Continue") with the name, the time played, the
+  badges and the Pokédex. On choosing "Partida nueva" ("New game") you hear
+  the game's whole warning.
 - The texts of conversations, signs and Professor Rowan, page by page, as
   they appear.
 - The option lists of conversations, and the Yes/No questions, with their
@@ -151,7 +157,6 @@ now").
 
 ## What isn't heard yet
 
-- The title screen and the menu to start or continue a game.
 - The beginning of a new game: choosing boy or girl, writing the name on
   the game's keyboard, the full-screen texts and the Yes/No answered by
   touching the screen. To begin, ask a sighted person for help or use a

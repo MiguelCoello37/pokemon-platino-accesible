@@ -372,4 +372,24 @@ public enum MessageId
     RegionMapYouAreHere,
 
     RegionMapYouAreHereUnnamed,
+
+    PressStart,
+
+    /// <summary>Arguments: the player, the time played, the badges, the Pokémon seen, the position, how many options.</summary>
+    MainMenuContinue,
+
+    /// <summary>Arguments: the player, the time played, the badges, the position, how many options.</summary>
+    MainMenuContinueWithoutPokedex,
+
+    MainMenuNewGame,
+    MainMenuMysteryGift,
+    MainMenuRanger,
+    MainMenuMigrateRuby,
+    MainMenuMigrateSapphire,
+    MainMenuMigrateLeafGreen,
+    MainMenuMigrateFireRed,
+    MainMenuMigrateEmerald,
+    MainMenuConnectToWii,
+    MainMenuWfcSettings,
+    MainMenuWiiMessages,
 }

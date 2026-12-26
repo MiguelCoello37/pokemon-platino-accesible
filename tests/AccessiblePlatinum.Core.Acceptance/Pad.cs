@@ -11,6 +11,7 @@ public static class Pad
     public const ushort A = 0x01;
     public const ushort B = 0x02;
     public const ushort Select = 0x04;
+    public const ushort Start = 0x08;
     public const ushort Right = 0x10;
     public const ushort Left = 0x20;
     public const ushort Up = 0x40;

@@ -7,6 +7,8 @@ namespace AccessiblePlatinum.Core;
 internal sealed class GameSpeech
 {
     private readonly NewPresses _presses;
+    private readonly TitleScreenSpeech _titleScreen;
+    private readonly MainMenuSpeech _mainMenu;
     private readonly PokemonDataSpeech _pokemonData;
     private readonly RegionMapSpeech _regionMap;
     private readonly TeamSpeech _team;
@@ -53,6 +55,9 @@ internal sealed class GameSpeech
         var metWords = new MetWords(rom, version.Rom.TextsFile, version.Rom.PokemonDataTexts.Bank, words, version.Rom.PokemonDataTexts.Met);
         _pokemonData = new PokemonDataSpeech(memory, addresses, new PokemonDataSentence(pokemonDataWords, metWords, new MovesPageSentence(moveSentence, pokemonDataWords, language), language), speech, language);
         _regionMap = new RegionMapSpeech(memory, addresses, new RegionMapSentence(version.Rom.RegionMapTexts, words, language), speech);
+        _titleScreen = new TitleScreenSpeech(memory, addresses, speech, language);
+        var sinnohNumbers = new SinnohNumbers(rom, version.Rom.PokemonDataTexts.SinnohNumbersFile);
+        _mainMenu = new MainMenuSpeech(memory, addresses, new MainMenuSentence(memory, rom, version.Rom.TextsFile, version.Rom.MainMenuTexts, sinnohNumbers, language), speech);
         _bag = new BagSpeech(memory, addresses, itemWords, speech, language);
         _shop = new ShopSpeech(memory, addresses, new ShopSentence(new ItemPrices(rom, version.Rom.ItemDataFile), language), itemWords, speech, language);
         _clerkMenu = new ListSpeech(() => ShopScreen.Find(memory, addresses)?.ClerkMenu, speech, language);
@@ -102,8 +107,11 @@ internal sealed class GameSpeech
 
         var pressed = _presses.AfterFrame();
         var meaning = _battlePresses.AfterFrame(pressed);
+        // Before everything else, so stopping them never cuts what follows (plan core/st-13, section 2).
+        var spoken = _titleScreen.AfterFrame();
+        spoken &= _mainMenu.AfterFrame(pressed);
         // Before the team screen: it comes back once the data are gone, so stopping them never cuts its entry (plan core/st-54, section 2).
-        var spoken = _pokemonData.AfterFrame();
+        spoken &= _pokemonData.AfterFrame();
         // Likewise, for the team screen Fly's map goes back to.
         spoken &= _regionMap.AfterFrame();
         // Before the start menu: closing the team screen never cuts the option that follows (plan core/st-52, D3).
@@ -149,6 +157,17 @@ internal sealed class GameSpeech
     /// </summary>
     public bool Repeat()
     {
+        // First: other readers look at the running screen's data, which under these is something else (plan core/st-13, section 4).
+        if (_titleScreen.OnScreen)
+        {
+            return _titleScreen.Repeat();
+        }
+
+        if (_mainMenu.OnScreen)
+        {
+            return _mainMenu.Repeat();
+        }
+
         if (_regionMap.OnScreen)
         {
             return _regionMap.Repeat();

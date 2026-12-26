@@ -104,6 +104,10 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
 
 ## Lo que se oye
 
+- La pantalla de título: «Pulsa Start», cuando la pantalla lo pide.
+- El menú de empezar o continuar partida: la opción elegida y su posición;
+  «Continuar» con el nombre, el tiempo de juego, las medallas y la Pokédex.
+  Al elegir «Partida nueva» oyes entero el aviso del juego.
 - Los textos de las conversaciones, carteles y del profesor Rowan, página
   a página, según aparecen.
 - Las listas de opciones de las conversaciones, y los Sí/No, con su
@@ -149,7 +153,6 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
 
 ## Lo que todavía no se oye
 
-- La pantalla de título y el menú de empezar o continuar partida.
 - El principio de una partida nueva: elegir chico o chica, escribir el
   nombre en el teclado del juego, los textos a pantalla completa y el Sí/No
   que se responde tocando la pantalla. Para empezar, pide ayuda a alguien

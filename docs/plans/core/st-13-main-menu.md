@@ -131,12 +131,12 @@ By ear, criterion 10, with the user's slot 3 (the main menu on 2026-12-25; check
 
 ## 6. Steps
 
-- [ ] 1 — The two fakes and their steps; the scenarios run and are red because nothing is said.
-- [ ] 2 — `RunningApplication`, the addresses, `TitleScreen` and `TitleScreenSpeech`: the title screen's scenarios green.
-- [ ] 3 — `SinnohNumbers`, `SeenPokemon`, `ContinueData`, `MainMenuScreen`, the messages, `MainMenuSentence` and
+- [x] 1 — The two fakes and their steps; the scenarios run and are red because nothing is said.
+- [x] 2 — `RunningApplication`, the addresses, `TitleScreen` and `TitleScreenSpeech`: the title screen's scenarios green.
+- [x] 3 — `SinnohNumbers`, `SeenPokemon`, `ContinueData`, `MainMenuScreen`, the messages, `MainMenuSentence` and
   `MainMenuSpeech` for the options: their scenarios green.
-- [ ] 4 — `MainMenuTexts`, `NewGameWarning` and the warning: every scenario green (`@pending` comes off at the close).
-- [ ] 5 — The user guide in both languages (what is heard, and the line of what isn't yet), "title screen" in the
+- [x] 4 — `MainMenuTexts`, `NewGameWarning` and the warning: every scenario green (`@pending` comes off at the close).
+- [x] 5 — The user guide in both languages (what is heard, and the line of what isn't yet), "title screen" in the
   glossary, and the check by ear with the user.
 
 They fit the 2 days.
