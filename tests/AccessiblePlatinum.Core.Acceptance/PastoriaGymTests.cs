@@ -54,8 +54,8 @@ public sealed class PastoriaGymTests
     public void ATileOnTheEdgeOfTwoStripsIsTheSecondOnes()
     {
         var heights = new LandBdhc().StripEndsAt(Z, (Z * 16) + 8)
-            .Flat(X, Z, 0, strip: Z + 1).Flat(X + 1, Z, 0, strip: Z + 1).Flat(X + 2, Z, 0, strip: Z + 1);
-        Show("@.G", heights);
+            .Flat(X, Z, 64, strip: Z + 1).Flat(X + 1, Z, 64, strip: Z + 1).Flat(X + 2, Z, 64, strip: Z + 1);
+        Show("@.G", heights, height: 64);
 
         Assert.That(WayToTheGirl(), Is.EqualTo("2 a la derecha"));
     }
@@ -112,6 +112,29 @@ public sealed class PastoriaGymTests
     }
 
     [Test]
+    public void AWalkerOverACrossingGoesOnAlongTheUpperWalkway()
+    {
+        var heights = new LandBdhc().Flat(X, Z, 64).Flat(X + 1, Z, 0).Flat(X + 1, Z, 64).Flat(X + 2, Z, 64);
+        Show("@.G", heights, height: 64);
+
+        Assert.That(WayToTheGirl(), Is.EqualTo("2 a la derecha"));
+    }
+
+    // With the water at the middle, a tile with no plate is walked at its height inside the water's plate, from
+    // (1, 2) to (25, 39), and not at all past it.
+    [TestCase(X, "2 a la derecha")]
+    [TestCase(25, "No hay camino")]
+    public void ATileWithNoHeightTakesTheWatersInsideItsPlate(int column, string way)
+    {
+        var heights = new LandBdhc().Flat(column, Z, 32).Flat(column + 2, Z, 32);
+        SetWater(1);
+        _places.PlayerHeight = 32;
+        _map.Show("@.G", PastoriaGymGame.Map, (0, 0), (column, Z), ground: heights.After);
+
+        Assert.That(WayToTheGirl(), Is.EqualTo(way));
+    }
+
+    [Test]
     public void AStatueOnAWallHasAWay()
     {
         Show("@.#", new LandBdhc().Flat(X, Z, 0).Flat(X + 1, Z, 0).Flat(X + 2, Z, 0));
@@ -132,10 +155,43 @@ public sealed class PastoriaGymTests
     [Test]
     public void TheWaterOfALoadedStateSaysNothing()
     {
-        Show("@.G", new LandBdhc().Flat(X, Z, 0));
+        var gym = new PastoriaGymGame(_places, _save, _map, _walking);
+        gym.Show(PastoriaGymGame.Middle, 3, 34);
         var heard = _tool.Speech.Said.Count;
 
+        SetWater(0);
+        _walking.Frames(5);
+
+        Assert.That(_tool.Speech.Said, Has.Count.EqualTo(heard));
+    }
+
+    [Test]
+    public void ComingInSaysNothingOfTheWater()
+    {
+        var heard = _tool.Speech.Said.Count;
+
+        new PastoriaGymGame(_places, _save, _map, _walking).Show(PastoriaGymGame.Middle, 3, 34);
+        _walking.Frames(5);
+
+        Assert.That(_tool.Speech.Said, Has.Count.EqualTo(heard));
+    }
+
+    // The state loaded while the water moves has the other button pressed and no task running.
+    [Test]
+    public void AStateLoadedWhileTheWaterMovesDropsThePress()
+    {
+        var gym = new PastoriaGymGame(_places, _save, _map, _walking);
+        gym.Show(PastoriaGymGame.Middle, 3, 33);
+        _tool.Pad.PlayerDirection = Heading.Down;
+        _walking.WalkSteps(1);
+        _tool.Pad.PlayerDirection = null;
+        _walking.Frames(20);
+        Assert.That(gym.Water, Is.EqualTo(PastoriaGymGame.Down), "the water is moving");
+        var heard = _tool.Speech.Said.Count;
+
+        _walking.Gym = null;
         SetWater(2);
+        _places.Busy = false;
         _walking.Frames(5);
 
         Assert.That(_tool.Speech.Said, Has.Count.EqualTo(heard));

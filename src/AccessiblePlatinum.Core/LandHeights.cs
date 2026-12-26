@@ -20,6 +20,16 @@ internal sealed class LandHeights
     private const int CountsOffset = 4;
     private const int Counts = 6;
     private const int TablesOffset = CountsOffset + (2 * Counts);
+    // A point is its x and z, a normal its x, y and z, a plate four indices (its two points, its normal and its
+    // constant) and a strip its end, how many plates it lists and where its list starts.
+    private const int PointZ = 4;
+    private const int NormalYOffset = 4;
+    private const int NormalZOffset = 8;
+    private const int SecondPoint = 2;
+    private const int PlateNormal = 4;
+    private const int PlateConstant = 6;
+    private const int StripCount = 4;
+    private const int StripFirst = 6;
     private const int PointSize = 8;
     private const int NormalSize = 12;
     private const int ConstantSize = 4;
@@ -87,7 +97,7 @@ internal sealed class LandHeights
             var plate = _plates[index];
             if (centreX >= plate.Left && centreX <= plate.Right && centreZ >= plate.Up && centreZ <= plate.Down)
             {
-                // The plane's equation, solved for the height.
+                // As the game does, a slope too: the plane's equation solved for y.
                 var height = -((plate.NormalX * centreX) + (plate.NormalZ * centreZ) + plate.Constant) / plate.NormalY;
                 heights.Add((int)Math.Round(height));
                 if (heights.Count == MostCandidates)
@@ -170,33 +180,33 @@ internal sealed class LandHeights
         {
             var at = platesAt + (i * PlateSize);
             int first = LittleEndian.UInt16(bytes, at);
-            int second = LittleEndian.UInt16(bytes, at + 2);
-            int normal = LittleEndian.UInt16(bytes, at + 4);
-            int constant = LittleEndian.UInt16(bytes, at + 6);
+            int second = LittleEndian.UInt16(bytes, at + SecondPoint);
+            int normal = LittleEndian.UInt16(bytes, at + PlateNormal);
+            int constant = LittleEndian.UInt16(bytes, at + PlateConstant);
             if (first >= points || second >= points || normal >= normals || constant >= constants)
             {
                 return null;
             }
 
-            var (x1, z1) = (Fixed(TablesOffset + (first * PointSize)), Fixed(TablesOffset + (first * PointSize) + 4));
-            var (x2, z2) = (Fixed(TablesOffset + (second * PointSize)), Fixed(TablesOffset + (second * PointSize) + 4));
+            var (x1, z1) = (Fixed(TablesOffset + (first * PointSize)), Fixed(TablesOffset + (first * PointSize) + PointZ));
+            var (x2, z2) = (Fixed(TablesOffset + (second * PointSize)), Fixed(TablesOffset + (second * PointSize) + PointZ));
             var normalAt = normalsAt + (normal * NormalSize);
-            var normalY = Fixed(normalAt + 4);
+            var normalY = Fixed(normalAt + NormalYOffset);
             if (normalY == 0)
             {
                 return null;
             }
 
             read[i] = new Plate(Math.Min(x1, x2), Math.Max(x1, x2), Math.Min(z1, z2), Math.Max(z1, z2),
-                Fixed(normalAt), normalY, Fixed(normalAt + 8), Fixed(constantsAt + (constant * ConstantSize)));
+                Fixed(normalAt), normalY, Fixed(normalAt + NormalZOffset), Fixed(constantsAt + (constant * ConstantSize)));
         }
 
         var readStrips = new Strip[strips];
         for (var i = 0; i < strips; i++)
         {
             var at = stripsAt + (i * StripSize);
-            int count = LittleEndian.UInt16(bytes, at + 4);
-            int first = LittleEndian.UInt16(bytes, at + 6);
+            int count = LittleEndian.UInt16(bytes, at + StripCount);
+            int first = LittleEndian.UInt16(bytes, at + StripFirst);
             if (first + count > list)
             {
                 return null;

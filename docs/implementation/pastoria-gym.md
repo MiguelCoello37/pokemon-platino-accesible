@@ -50,7 +50,9 @@ The ground's height decides it, with the tile's behaviour (`src/terrain_collisio
   order: 8, 12, 4, 8, 8 and 2 bytes. The points are from the middle of the land. Stairs are sloping plates: 56 and 40
   at the middle of their two tiles, 24 and 8 on the lower ones. A character standing there is at 56.03 or 23.98.
 - A step can't change the height by 20 or more.
-- A tile with behaviour `0x59` can't be walked at the water's height: it is under water.
+- A tile with behaviour `0x59` (`TILE_BEHAVIOR_DYNAMIC_HEIGHT_COLLISION`) can't be walked where its height is the
+  water's, that is, where the water is over its own: it is under water. A walkway level with the water is dry
+  (`TerrainCollisionManager_WillPlayerCollide` asks it only of a height that came from the water).
 - `0x56`, `0x57` and `0x58` are walked only by a walker at height 0, 32 and 64 exactly; from any other height they are a
   wall. They are where walkways cross over or under another.
 - The rest is as anywhere: bit 15 is a wall.

@@ -150,6 +150,13 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   ¿Te atascas? V dice el siguiente golpe de un camino más corto hasta la
   líder: «Pista: Saco de boxeo 8, golpéalo hacia arriba», y cuando ya puedes
   llegar, «El camino a la líder está abierto».
+- El gimnasio de Ciudad Pradera: sus botones son lugares del mapa, «Botón
+  naranja 1», naranjas, verdes y azules, numerados de izquierda a derecha.
+  Pisa uno y, cuando el agua se para, lo oyes: «Botón naranja, agua baja»; el
+  naranja baja el agua, el verde la deja a media altura y el azul la sube, y
+  un botón del color ya pulsado no hace nada. G y Shift+G solo dan un camino
+  que puedes andar con el agua como está, y que no pisa ningún botón que la
+  mueva; «No hay camino» significa que antes hay que cambiar el agua.
 
 ## Lo que todavía no se oye
 

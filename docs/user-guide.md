@@ -154,6 +154,14 @@ now").
   Stuck? V says the next hit of a shortest way to the Leader: "Pista: Saco de
   boxeo 8, golpéalo hacia arriba" ("Hint: Punching bag 8, hit it up"), and
   when you can already reach her, "El camino a la líder está abierto".
+- The Pastoria Gym: its buttons are places of the map, "Botón naranja 1"
+  ("Orange button 1"), orange, green and blue, numbered from left to right.
+  Step on one and, once the water stops, you hear it: "Botón naranja, agua
+  baja" ("Orange button, low water"); orange takes the water down, green to
+  the middle and blue up, and a button of the colour already pressed does
+  nothing. G and Shift+G only give a way you can walk with the water as it is,
+  which never steps on a button that would move it; "No hay camino" means the
+  water has to change first.
 
 ## What isn't heard yet
 

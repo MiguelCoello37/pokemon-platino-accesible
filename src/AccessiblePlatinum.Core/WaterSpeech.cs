@@ -42,20 +42,19 @@ internal sealed class WaterSpeech
             _pressed = button;
         }
 
+        // A state loaded while the water moves leaves another level: the press is gone with it.
+        if (_pressed is not null && _pressed.Colour != level)
+        {
+            _pressed = null;
+        }
+
         if (_pressed is null || view.Busy)
         {
             return true;
         }
 
-        var sentence = Messages.Text(MessageId.Joined, _language, Messages.Text(_pressed.ColourName, _language), Messages.Text(Word(_pressed.Colour), _language));
+        var sentence = Messages.Text(MessageId.Joined, _language, Messages.Text(_pressed.ColourName, _language), Messages.Text(_pressed.LevelName, _language));
         _pressed = null;
         return _speech.Speak(sentence, interrupt: false);
     }
-
-    private static MessageId Word(WaterLevel level) => level switch
-    {
-        WaterLevel.Low => MessageId.LowWater,
-        WaterLevel.Middle => MessageId.MiddleWater,
-        _ => MessageId.HighWater,
-    };
 }

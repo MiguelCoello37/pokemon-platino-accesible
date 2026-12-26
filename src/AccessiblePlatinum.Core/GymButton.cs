@@ -29,6 +29,14 @@ internal sealed class GymButton : IPointOfInterest
         _ => MessageId.BlueButton,
     };
 
+    /// <summary>The words of the level the button leaves.</summary>
+    public MessageId LevelName => Colour switch
+    {
+        WaterLevel.Low => MessageId.LowWater,
+        WaterLevel.Middle => MessageId.MiddleWater,
+        _ => MessageId.HighWater,
+    };
+
     public PointKey Key { get; }
 
     public IReadOnlyList<Tile> Tiles { get; }

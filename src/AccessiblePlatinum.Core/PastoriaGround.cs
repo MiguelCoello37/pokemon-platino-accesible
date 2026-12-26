@@ -10,14 +10,14 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal sealed class PastoriaGround : IGround
 {
-    // The height of the water at each level.
+    // The water's heights are 0, 32 and 64 (PASTORIA_WATER_HEIGHT_LOW, _MIDDLE and _HIGH, in the game's units).
     private const int HeightPerLevel = 32;
 
     // The tiles the water's plate covers, traced in memory: from (1, 2), 25 by 38.
     private static readonly Tile PlateFrom = new(1, 2);
     private static readonly Tile PlateTo = new(25, 39);
 
-    // A step can't change the height by this or more.
+    // TerrainCollisionManager_WillPlayerCollide turns back a change of height this big (GetVerticalDirection).
     private const int TooHigh = 20;
 
     // TILE_BEHAVIOR_DYNAMIC_HEIGHT_COLLISION is under water where its height is the water's, not its own: a walkway
@@ -48,7 +48,6 @@ internal sealed class PastoriaGround : IGround
     public bool CanEnd(Spot from, Heading heading) =>
         _terrain.CanEnd(from, heading) && Reached(from, from.Tile.Step(heading)) is not null;
 
-    // The height the walker ends at on the next tile; null when the heights don't let them in.
     private int? Reached(Spot from, Tile next)
     {
         if (HeightOf(next, from.Height) is not { } found || Math.Abs(found.Height - from.Height) >= TooHigh)

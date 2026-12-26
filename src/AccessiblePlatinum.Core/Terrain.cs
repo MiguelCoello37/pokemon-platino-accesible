@@ -122,7 +122,7 @@ internal sealed class Terrain : IGround
             return System.Array.Empty<int>();
         }
 
-        var (cellX, cellZ) = (tile.X / LandData.TilesPerSide, tile.Z / LandData.TilesPerSide);
+        var (cellX, cellZ) = CellOf(tile);
         var cell = (cellZ * _width) + cellX;
         if (!_cells.Heights.TryGetValue(cell, out var heights))
         {
@@ -240,11 +240,12 @@ internal sealed class Terrain : IGround
 
     private static bool IsBridge(int behaviour) => behaviour >= FirstBridge && behaviour <= LastBridge;
 
+    private static (int X, int Z) CellOf(Tile tile) => (tile.X / LandData.TilesPerSide, tile.Z / LandData.TilesPerSide);
+
     // Null outside the matrix, in a cell with no land, and when the land can't be read.
     private ushort? Read(Tile tile)
     {
-        var cellX = tile.X / LandData.TilesPerSide;
-        var cellZ = tile.Z / LandData.TilesPerSide;
+        var (cellX, cellZ) = CellOf(tile);
         if (tile.X < 0 || tile.Z < 0 || cellX >= _width || cellZ >= _height)
         {
             return null;

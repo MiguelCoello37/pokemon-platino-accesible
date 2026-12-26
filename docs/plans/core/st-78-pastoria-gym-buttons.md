@@ -224,7 +224,23 @@ They fit the 2 days.
 
 ## 9. Implementation
 
+- `0x59` shuts a tile only where its height comes from the water, not whenever it equals the water's: a walkway level
+  with it is dry (`TerrainCollisionManager_WillPlayerCollide`). The plan's "not at the water's height" left no way
+  over the middle walkways in the scenarios' floor.
+- The floor of the scenarios writes `m` for the plan's `M`: `DrawnMap` reads `M` as the Mart's door.
+
 ## 10. Review
+
+| Source | Kind | Finding | Outcome |
+|---|---|---|---|
+| generic-spec | hard | A state loaded while the water moves kept the press and said it (`WaterSpeech`). | Fixed, with its unit. |
+| generic-spec | judgement | A state with a menu open on a button, from another level, would speak. | Kept: the same memory as a press. |
+| generic-spec | judgement | A person or statue with no plate inside the water's plate would take the water's height. | Compared with the real game in step 7. |
+| generic-spec | hard | Units weak or missing: the edge of two strips, a loaded state, coming in, the upper walkway, a tile with no height. | Fixed. The English wording is checked on the message table, as in the other gym. |
+| generic-standards | hard | Unnamed offsets of the BDHC; comments that said what. | Fixed. |
+| generic-standards | judgement | Two switches over the water level; the cell of a tile worked out twice. | Fixed. |
+| generic-standards | judgement | `WayOfMap` asks the map (solid, O); `ButtonsOf` takes the view (solid, I). | Kept: section 2 makes one method the composition point, and the gyms read the view alike. |
+| generic-standards | judgement | `Terrain` and `LandCells` read heights too; `Low`/`High` against the glossary's "down"/"up"; a new kind touches three lists. | Kept: section 2's shape and words. |
 
 ## 11. Retro
 
