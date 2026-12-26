@@ -1,6 +1,6 @@
 ---
 id: ST-84
-state: pending
+state: ready
 scenarios: tests/features/ways.feature, tests/features/walk.feature
 ---
 # ST-84 — From land, G and Shift+G start surfing where that is shortest
