@@ -100,6 +100,13 @@ public sealed class RegionMapGame
         _frames.Frame();
     }
 
+    /// <summary>A frame with the map as it is, at the given stage of the cursor's movement.</summary>
+    public void Stay(byte stage = 0)
+    {
+        Write(MainLoop, stage, nameWritten: true);
+        _frames.Frame();
+    }
+
     public void Move(int column, int row, ushort button = Pad.Left)
     {
         _frames.ReleaseButtons();

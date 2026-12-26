@@ -45,7 +45,8 @@ internal sealed class RegionMapSpeech
         }
 
         OnScreen = true;
-        if (view.Square is not { } square || (_square is not null && _square.IsAt(square)))
+        // A square whose name couldn't be read is looked at again, so T doesn't keep the error once it can.
+        if (view.Square is not { } square || (_square is { NameIsUnreadable: false } && _square.IsAt(square)))
         {
             return true;
         }

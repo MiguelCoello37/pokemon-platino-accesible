@@ -26,5 +26,7 @@ internal sealed class RegionMapSquare
 
     public FlyDestination? Destination { get; }
 
+    public bool NameIsUnreadable => HasName && Name is null;
+
     public bool IsAt(RegionMapSquare other) => Column == other.Column && Row == other.Row;
 }

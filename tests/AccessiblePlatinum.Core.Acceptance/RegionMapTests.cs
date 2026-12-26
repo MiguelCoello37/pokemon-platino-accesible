@@ -12,6 +12,7 @@ public sealed class RegionMapTests
     private ToolSession _tool = null!;
     private FakeSpeech _speech = null!;
     private RegionMapGame _map = null!;
+    private readonly byte[] _graphics = new byte[4];
 
     [SetUp]
     public void StartTheTool()
@@ -29,6 +30,7 @@ public sealed class RegionMapTests
     // The arguments the data point back to, a mode and a main state out of range.
     [TestCase(0x2Cu, 0x02199F00u)]
     [TestCase(0x00u, 3u)]
+    [TestCase(0x08u, 0u)]
     [TestCase(0x08u, 1u)]
     [TestCase(0x08u, 6u)]
     public void NoMap(uint offset, uint value)
@@ -55,6 +57,62 @@ public sealed class RegionMapTests
 
         Assert.That(_speech.Said, Has.Count.EqualTo(heard));
         Assert.That(_speech.Silences, Has.Count.EqualTo(silences));
+    }
+
+    [Test]
+    public void WhileTheCursorMovesNothingIsSaidEvenWithTheNameWritten()
+    {
+        _map.Appear(RegionMapGame.BagMap);
+        var heard = _speech.Said.Count;
+        _map.SetSquare(21, 18, new("Ciudad Corazón", "city", CanFly: true));
+        _map.Player = (21, 17);
+
+        _map.Stay(stage: 2);
+
+        Assert.That(_speech.Said, Has.Count.EqualTo(heard));
+    }
+
+    // The graphics manager's pointer and, in the fly destinations, a count over the game's twenty.
+    [TestCase(false)]
+    [TestCase(true)]
+    public void AMapThatCantBeReadIsSaidOnceItCan(bool destinations)
+    {
+        _map.Tamper = (memory, application) =>
+        {
+            if (destinations)
+            {
+                var list = memory.Allocate(0x0C);
+                memory.WriteUInt16(list, 21);
+                memory.TryReadBytes(application + 0x34, _graphics);
+                memory.WriteUInt32(System.BitConverter.ToUInt32(_graphics, 0) + 0x9C, list);
+            }
+            else
+            {
+                memory.WriteUInt32(application + 0x34, 0x02199F00);
+            }
+        };
+        var heard = _speech.Said.Count;
+        _map.Appear(RegionMapGame.BagMap);
+        Assert.That(_speech.Said, Has.Count.EqualTo(heard));
+
+        _map.Tamper = null;
+        _map.Stay();
+
+        Assert.That(_speech.Said.Last().Text, Is.EqualTo(Home));
+    }
+
+    [Test]
+    public void ANameThatCanBeReadAgainIsSaid()
+    {
+        _map.Tamper = (memory, application) => memory.WriteUInt32(application + 0x88, 0x02199F00);
+        _map.Appear(RegionMapGame.BagMap);
+
+        _map.Tamper = null;
+        _map.Stay();
+        _tool.Press(Shortcut.RepeatPage, held: false);
+
+        Assert.That(_speech.Said.Last().Text, Is.EqualTo(Home));
+        Assert.That(_speech.Said.Count(said => said.Text == Unreadable), Is.EqualTo(1));
     }
 
     [Test]

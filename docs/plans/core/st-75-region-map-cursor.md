@@ -152,7 +152,24 @@ None.
 
 ## 9. Implementation
 
+As designed, with these differences:
+
+- `FlyDestinations.At` is `TryReadAt`: a list that can't be read, or with more than twenty entries, is told apart from
+  a square with no destination, and counts as a map that can't be read.
+- A square whose name can't be read is looked at again in the next frames, so its name is said once it can.
+
 ## 10. Review
+
+- generic-standards: a map whose graphics or destinations can't be read is silent — left as designed (user).
+- generic-standards: an unreadable name stayed as the error with T — fixed, with a test.
+- generic-standards: with Fly's question unreadable the square isn't said after the error — left as it is (user).
+- generic-standards: no test held the movement stage with the name written — added.
+- generic-standards: no test of unreadable graphics or destinations, nor of state 0 — added.
+- generic-standards: no guard on the cursor's limits — not done: no screen is known to need it.
+- standards-core: the glossary's "fly destination" was only a square that can be flown to now — glossary corrected.
+- spec: two differences with the design weren't recorded — recorded in section 9.
+- standards-core: the user guides don't say which squares are silent or not repeated, nor "puedes volar" — left as they
+  are (user).
 
 ## 11. Retro
 
