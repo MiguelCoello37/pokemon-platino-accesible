@@ -42,8 +42,8 @@ hidden run of the core's last step and by ear (criterion 7).
 
 ## 6. Steps
 
-- [ ] `HoldA` in `BizHawkPad`, in the same step as the contract's.
-- [ ] End-to-end suite green on Windows.
+- [x] `HoldA` in `BizHawkPad`, in the same step as the contract's.
+- [x] End-to-end suite green on Windows.
 
 ## 7. Open questions
 
@@ -57,6 +57,7 @@ hidden run of the core's last step and by ear (criterion 7).
 - Against section 2 and D1, B isn't overridden while no direction is held: it is the player's, who answers No with it
   (core plan, section 2; the user, 2026-12-26). The walk's own B goes only with a direction, so it is let go before the
   question. A direction is still taken away.
+- `scripts\windows-checks.ps1`, 2026-12-26: launcher, format and the 21 end-to-end tests green.
 
 ## 10. Review
 
@@ -75,8 +76,8 @@ player's B, fixed here.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: D1 took B from the player too, against the core plan; see its retro.
+- Gates: `scripts\windows-checks.ps1`.
+- Friction: none.

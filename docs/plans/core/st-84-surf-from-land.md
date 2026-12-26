@@ -216,6 +216,7 @@ position does.
   it open. A wild Pokémon on the water and the sailor's challenge on the shore ended a walk in silence.
 - Not seen on the real game: a way that goes into the water twice, the last step into a connection over water, and
   starting from under a bridge.
+- Criterion 7 (the user, 2026-12-26): checked by ear on their game, all well.
 - After the reviews, the player's B reaches the game while the walk holds no direction, so it answers No as section 2
   says (the user, 2026-12-26): see the tool's plan.
 
@@ -260,8 +261,11 @@ position does.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none from the user; asked after the reviews, they chose that B answers No.
+- Repeated questions: none.
+- Escaped: the adapter took the player's B away, so the No of section 2 couldn't happen; the test passed because the
+  fake game answered it without the pad. Found by the generic spec review.
+- Gates: `dotnet test`, `dotnet format`, `scripts/sanchin check`, `scripts\windows-checks.ps1`, the generic review and the
+  project review.
+- Friction: the walk on the real game needed the throwaway tool of ST-83, taken from that session's scratchpad, and a
+  repel written into its memory, as wild Pokémon ended every walk over the water.

@@ -383,7 +383,6 @@ Feature: Walk
     And the last thing the player hears is "Parado"
 
   # ST-84: AC 5
-  @pending
   Scenario: The walk starts surfing and goes on
     Given the map is:
       """
@@ -403,7 +402,6 @@ Feature: Walk
     And the last thing the player hears is "Has llegado"
 
   # ST-84: AC 6
-  @pending
   Scenario: A direction stops the walk before it starts surfing
     Given the map is:
       """

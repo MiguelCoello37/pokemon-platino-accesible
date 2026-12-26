@@ -527,7 +527,6 @@ Feature: Ways
     Then the last thing the player hears is "1 arriba, 2 a la derecha, 1 arriba, a tierra arriba, 2 a la izquierda"
 
   # ST-84: AC 1
-  @pending
   Scenario: The way goes into the water and says where
     Given the map is:
       """
@@ -544,7 +543,6 @@ Feature: Ways
     Then the last thing the player hears is "1 arriba, surfea arriba, 1 arriba, a tierra arriba, 1 arriba"
 
   # ST-84: AC 2
-  @pending
   Scenario: The way over the water is taken when it is shortest
     Given the map is:
       """
@@ -558,7 +556,6 @@ Feature: Ways
     Then the last thing the player hears is "surfea arriba, a tierra arriba"
 
   # ST-84: AC 3
-  @pending
   Scenario Outline: The way goes into the water only once the player can use Surf
     Given the map is:
       """
@@ -581,7 +578,6 @@ Feature: Ways
       | someone travelling with them     | nobody travels with the player    |
 
   # ST-84: AC 4
-  @pending
   Scenario: From up on a bridge, the way goes into the water further on
     Given the map is:
       """
