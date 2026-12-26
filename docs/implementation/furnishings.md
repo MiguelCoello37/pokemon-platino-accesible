@@ -62,3 +62,17 @@ Read in the decompilation and traced on 2026-12-26 (refinement of ST-82).
   the `OnFrame_Init` of Hearthome City's lifts and the receptionist's of Jubilife TV's lift. Bollards (192) have no
   script; the snowballs of Snowpoint Gym and the Elite Four's doors have a dummy one.
 - The bg events of the doors of Canalave City, the Survival Area and the Valley Windworks are ST-61's places.
+
+Read in the decompilation and in the user's ROM on 2026-12-26 (planning of ST-82):
+
+- Only three maps move a bg event by script (`SetBgEventPos`): Canalave City and the Valley Windworks, with their doors, and
+  Rotom's room, whose five appliance spots go to (4, 1) when the event that opens it hasn't been received. An appliance
+  Rotom isn't in is a map object on its spot, and takes A first.
+- A `MapObject`'s `script` is at 0x20. It is 0 for an object with nothing behind A (the Villa's book) and 0xFFFF for a copy of a
+  neighbour map's object, seen from across the border (Route 212's vents, from its south half).
+- The tile of a bg event isn't always blocked in the land data: Rotom's spots, a side of some beds, the Villa's order
+  form and Canalave Gym's statues are open, so a push towards them can step onto them.
+- In the ROM the matrix archive is `fielddata/mapmatrix/map_matrix.narc`; the map headers are 24 bytes each at 942256 of
+  the user's ARM9, the matrix number in their second 2 bytes.
+- Two more things are examined with A and are neither bg events, behaviours nor map objects: the honey trees
+  (`HoneyTree_TryInteract`) and the furniture bought for the Villa (`src/overlay005/villa_furniture.c`).

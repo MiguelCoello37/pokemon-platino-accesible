@@ -96,7 +96,7 @@ says or stands for is heard by examining it, as a sighted player does
 | Prismáticos | Binoculars | Those of Pastoria City's observatory and Sunyshore City's lighthouse. |
 | Consola | Games console | The Wii of the player's and the rival's bedrooms. |
 | Hueco para aparato | Appliance spot | The five of Rotom's room. |
-| Libro | Book | Books, notebooks, diaries, manuals and catalogues, on a table or a shelf: the third floor of Canalave Library, the houses, the Cycle Shop, the Trainers' School, the Old Chateau, the Pokémon Mansion, the Villa, Rotom's room and the Galactic HQ. |
+| Libro | Book | Books, notebooks, diaries, manuals and catalogues, on a table or a shelf: the third floor of Canalave Library, the houses, the Cycle Shop, the Trainers' School, the Old Chateau, the Pokémon Mansion, Rotom's room and the Galactic HQ. |
 | Papeles | Papers | The report on the Galactic HQ's fourth floor and the order forms of the Villa. |
 | Marco | Frame | The frames of Jubilife TV's gallery and the Contest Hall. |
 | Panel | Panel | The records of the Contest Hall and of the Battle Frontier's facilities, how coal is made in the Mining Museum, the shard price lists and the directories of the Veilstone store. |
@@ -159,6 +159,8 @@ many categories there are or on which is the last one.
 - What the game shows but never answers to A, such as bollards, the snowballs of
   Snowpoint Gym and the doors of the Elite Four's rooms; and lifts, which work on
   their own when the player walks in.
+- Honey trees and the furniture the player buys for the Villa, which are also
+  examined with A: a story of their own (user, 2026-12-26, planning).
 - Rotom's appliances once it is in them: they are heard as Rotom already.
 
 ## Retro

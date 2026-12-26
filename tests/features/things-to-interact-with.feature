@@ -135,11 +135,11 @@ Feature: Things to interact with
   # ST-82: AC 7
   Scenario: A building with a locked door is only a place
     Given the player is 1 step below the locked door of the Valley Windworks
-    And the map has a statue 4 steps up
+    And the map has an air vent 4 steps up
     When the player presses Shift+K
     And the player presses L
     Then the player has heard "Para interactuar, 1" 1 time
-    And the last thing the player hears is "Estatua, 4 arriba"
+    And the last thing the player hears is "Respiradero, 4 arriba"
 
   # ST-82: AC 8
   Scenario: Outside the overworld the things aren't heard
