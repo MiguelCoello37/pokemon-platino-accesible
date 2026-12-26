@@ -2,6 +2,7 @@
 id: ST-83
 state: planned
 scenarios: tests/features/ways.feature, tests/features/walk.feature
+plan: docs/plans/core/st-83-surf-to-selected.md
 ---
 # ST-83 — While surfing, G and Shift+G go over the water and ashore
 
