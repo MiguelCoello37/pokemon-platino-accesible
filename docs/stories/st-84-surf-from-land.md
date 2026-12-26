@@ -1,7 +1,6 @@
 ---
 id: ST-84
-state: ready
-holder: tech-lead-st84
+state: planned
 scenarios: tests/features/ways.feature, tests/features/walk.feature
 plan: docs/plans/core/st-84-surf-from-land.md
 ---
