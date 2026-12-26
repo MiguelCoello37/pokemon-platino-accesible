@@ -3,6 +3,7 @@ id: ST-79
 state: ready
 holder: tech-lead-st79
 scenarios: tests/features/pastoria-gym.feature
+plan: docs/plans/core/st-79-pastoria-gym-hint.md
 ---
 # ST-79 — Ask for a hint in the Pastoria Gym
 
@@ -13,6 +14,8 @@ that I can reach its Leader when I am stuck.
 
 Depends on [ST-78](st-78-pastoria-gym-buttons.md) and
 [ST-74](st-74-veilstone-gym-hint.md).
+
+**Plans:** [core](../plans/core/st-79-pastoria-gym-hint.md)
 
 A sighted player sees which walkways each level of the water opens. The Leader can
 always be reached from where the player is: no order of buttons shuts them in.
