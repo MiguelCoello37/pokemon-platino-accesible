@@ -21,7 +21,7 @@ internal sealed class VeilstoneHint : IGymHint
 
     public uint Map => VeilstoneGym.Map;
 
-    public string Say(OverworldView view)
+    public string Sentence(OverworldView view)
     {
         if (!VeilstoneGym.TryReadHit(view, out var underWay) || view.ReadMapObjects() is not { } objects)
         {
@@ -44,7 +44,7 @@ internal sealed class VeilstoneHint : IGymHint
         var found = VeilstoneWay.FirstHit(floor, bags.Select(each => each.Tile).ToList(), tyres, view.Player);
         if (found.Open)
         {
-            return Text(MessageId.LeaderInReach);
+            return Text(MessageId.FemaleLeaderInReach);
         }
 
         if (found.Hit is not { } next)

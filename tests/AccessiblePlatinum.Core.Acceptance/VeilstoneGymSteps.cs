@@ -106,6 +106,8 @@ public sealed class VeilstoneGymSteps : IHintFollower
     [Given("the player is on a map that isn't the Veilstone Gym")]
     public void GivenAnotherMap() => _places.Show(GameDoors.Maps["LAKE_VERITY"].Number, Array.Empty<GameDoor>(), 46, 40);
 
+    public string Open => "El camino a la líder está abierto";
+
     public void Follow(string heard)
     {
         var ways = new Dictionary<string, Heading>

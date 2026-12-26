@@ -144,7 +144,7 @@ that fits bags and water, and each gym would carry the other's.
 - [x] 3 — `PastoriaHint` up to point 2, with `WaterSpeech.Moving` and the texts: the units of the water moving green.
 - [x] 4 — The walk over a floor shared, with ST-74's scenarios still green; `PoolFloor` and its crossing.
 - [x] 5 — `PastoriaWay` and the rest of `PastoriaHint`: every scenario of ST-79 and the units green.
-- [ ] 6 — With the player's permission, a hidden and silent BizHawk over a copy of their slot in the gym: the core run
+- [x] 6 — With the player's permission, a hidden and silent BizHawk over a copy of their slot in the gym: the core run
   over dumps of the game's memory at the three levels gives the hints of the gym's note, and a press is timed. ST-78's
   dumps serve if they were kept.
 - [ ] 7 — The player's guide in both languages (the line of V), `scripts/check` green, the build installed
@@ -171,8 +171,28 @@ They fit the 2 days.
 - Built in parallel with ST-78, on its branch before it merged; it reached `main` with no code changed since.
 - `PoolFloor` also shuts the Leader's tile, and `FloorWalk` is the walk it shares with `WayOfMap.TryReadFloor`.
 - A hint is "Ahora no" from the frame the location reaches the button: until then the player isn't on it yet.
+- Step 6 took one dump, not one a level: V answers for the water and the tile of the dump, so the other levels were
+  searched from it.
+- Step 6, on a dump of the player's slot 1 with the core on .NET Framework: V gave the hint of the water as saved, and
+  the search from each button of the gym's note gave its six buttons and then the way open; 86 ms the first press, 11 after.
 
 ## 10. Review
+
+| # | Source | Kind | Finding | Outcome |
+|---|---|---|---|---|
+| 1 | generic-standards | hard | HintSteps: the gym is picked by an if on the map, and its open sentences are listed | fixed |
+| 2 | generic-standards | judgement | WayOfMap.TryReadPool picks the gym ground a second time | fixed |
+| 3 | generic-standards | judgement | PoolFloor repeats ButtonsThatMove; TryReadPool repeats the floor reading | fixed |
+| 4 | generic-standards | judgement | Names: IGymHint.Say, Press/Presses, LeaderInReach beside MaleLeaderInReach | fixed |
+| 5 | generic-standards | judgement | Names: Pool is not a glossary term | justify: the story calls the gym a pool |
+| 6 | generic-standards | judgement | PoolFloor.Unreadable must be remembered after the search | fixed |
+| 7 | generic-standards | judgement | MessageId.ButtonHint has no Arguments comment | fixed |
+| 8 | standards-core | judgement | WaterSpeech has two reasons to change | justify: section 2 puts the wait there |
+| 9 | generic-spec | judgement | Step 6 used one dump, the other levels computed from it | fixed |
+| 10 | spec | judgement | No test that G has a way to the hinted button (criterion 2) | fixed |
+| 11 | spec | judgement | No test that V leaves G and Shift+G (criterion 6) | fixed |
+| 12 | spec | hard | The crossing unit passes without marking spots | fixed |
+| 13 | spec | judgement | ST-74 scenario wording: a map that is not the Veilstone Gym | justify: its map has no hint |
 
 ## 11. Retro
 

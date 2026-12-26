@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -7,7 +8,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// The punching bags and tyres of the Veilstone Gym as the game keeps them, and what a hit does, with the frames of the
 /// traces (docs/implementation/veilstone-gym.md). Where a hit sends a bag is what each scenario says of its rail.
 /// </summary>
-public sealed class VeilstoneGymGame : IWalkingGym
+public sealed class VeilstoneGymGame : IWalkingGym, IHintedGym
 {
     public const int Map = 133;
 
@@ -50,6 +51,8 @@ public sealed class VeilstoneGymGame : IWalkingGym
         _data = memory.Allocate(DataLength);
         walking.Gym = this;
     }
+
+    Type IHintedGym.Follower => typeof(VeilstoneGymSteps);
 
     public bool Hitting { get; private set; }
 

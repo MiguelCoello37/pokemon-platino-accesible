@@ -107,12 +107,41 @@ public sealed class PastoriaHintTests
         Assert.That(Hint(), Is.EqualTo("Pista: Botón naranja 2"));
     }
 
-    [TestCase(32, "Pista: Botón naranja 2")]
-    [TestCase(96, "Ahora no")]
-    public void TheButtonBeyondALowerCorridorIsntTheHintOfWhoWalksOverIt(int height, string heard)
+    // The walker goes over the crossing at 11,10, down the stairs and then under it, the only way to the blue button at
+    // 3,6: marked as a tile, the crossing would be walked once.
+    [TestCase(true, "Pista: Botón azul 1")]
+    [TestCase(false, "Ahora no")]
+    public void TheButtonBeyondALowerCorridorIsOnlyTheHintOfWhoCanGetUnder(bool stairs, string heard)
     {
-        ShowCorridor(OneButton, PastoriaGymGame.Middle, height: 32, covered: 24, walker: height,
-            over: new[] { (Left, 10), (Left, 11), (Left, 12) });
+        _save.SetMapFeatures(1, new byte[] { PastoriaGymGame.Middle });
+        _places.PlayerHeight = 96;
+        var heights = new LandBdhc().Flat(13, 4, 32)
+            .Flat(9, 10, 96).Flat(10, 10, 96).Flat(11, 10, 96).Flat(12, 10, 96).Flat(13, 10, 80).Flat(13, 11, 64).Flat(13, 12, 48)
+            .Flat(11, 10, 32).Flat(11, 11, 32).Flat(11, 12, 32).Flat(12, 12, 32)
+            .Flat(11, 5, 32).Flat(12, 5, 24).Flat(13, 5, 32);
+        for (var x = 3; x <= 11; x++)
+        {
+            heights.Flat(x, 6, 32);
+        }
+
+        for (var z = 7; z <= 9; z++)
+        {
+            heights.Flat(11, z, 32);
+        }
+
+        var rows = new[]
+        {
+            "########.c.",
+            ".........##",
+            "########.##",
+            "########.##",
+            "########.##",
+            "######@....",
+            stairs ? "########.#." : "########.##",
+            "########...",
+        };
+        _map.Show(string.Join("\n", rows), PastoriaGymGame.Map, (6, 5), (9, 10),
+            new Dictionary<char, ushort> { ['c'] = Covered }, ground: heights.After);
 
         Assert.That(Hint(), Is.EqualTo(heard));
     }
@@ -123,6 +152,28 @@ public sealed class PastoriaHintTests
         ShowCorridor(TwoButtons, PastoriaGymGame.Up, height: 64, covered: 56);
 
         Assert.That(Enumerable.Range(0, 3).Select(_ => Hint()), Is.All.EqualTo("Pista: Botón naranja 2"));
+    }
+
+    [Test]
+    public void GHasAWayToTheButtonOfTheHint()
+    {
+        ShowTheGym();
+        Assert.That(Hint(), Is.EqualTo("Pista: Botón naranja 1"));
+        Select("Botón naranja 1");
+
+        Assert.That(Press(Shortcut.Way), Is.Not.EqualTo(Es(MessageId.NoWay)));
+    }
+
+    [Test]
+    public void VLeavesWhereGAndShiftGLead()
+    {
+        new PastoriaGymGame(_places, _save, _map, _walking).Show(PastoriaGymGame.Middle, 23, 22);
+        Select("Botón verde 4");
+        var way = Press(Shortcut.Way);
+        Hint();
+
+        Assert.That(Press(Shortcut.Way), Is.EqualTo(way));
+        Assert.That(Press(Shortcut.Walk), Is.EqualTo("Caminando hasta Botón verde 4"));
     }
 
     [Test]
@@ -169,12 +220,11 @@ public sealed class PastoriaHintTests
 
     private void ShowTheGym() => new PastoriaGymGame(_places, _save, _map, _walking).Show(PastoriaGymGame.Middle, 13, 40);
 
-    // Every tile drawn is flat at `height` but the covered one, and `over` has a second floor, 64 above.
-    private void ShowCorridor(IReadOnlyList<string> rows, byte water, int height, int covered, int? walker = null,
-        IReadOnlyCollection<(int X, int Z)>? over = null)
+    // Every tile drawn is flat at `height` but the covered one.
+    private void ShowCorridor(IReadOnlyList<string> rows, byte water, int height, int covered)
     {
         _save.SetMapFeatures(1, new[] { water });
-        _places.PlayerHeight = walker ?? height;
+        _places.PlayerHeight = height;
         var heights = new LandBdhc().Flat(13, 4, height);
         var at = (Column: 0, Row: 0);
         for (var row = 0; row < rows.Count; row++)
@@ -186,13 +236,7 @@ public sealed class PastoriaHintTests
                     continue;
                 }
 
-                var tile = (X: Left + column, Z: Top + row);
-                heights.Flat(tile.X, tile.Z, rows[row][column] == 'c' ? covered : height);
-                if (over?.Contains(tile) == true)
-                {
-                    heights.Flat(tile.X, tile.Z, height + 64);
-                }
-
+                heights.Flat(Left + column, Top + row, rows[row][column] == 'c' ? covered : height);
                 if (rows[row][column] == '@')
                 {
                     at = (column, row);
@@ -200,17 +244,24 @@ public sealed class PastoriaHintTests
             }
         }
 
-        // With a crossing the player stands on the corridor's end instead, where both floors are.
-        var stands = over is null ? (X: Left + at.Column, Z: Top + at.Row) : (X: Left, Z: 10);
         _map.Show(string.Join("\n", rows), PastoriaGymGame.Map, at, (Left + at.Column, Top + at.Row),
-            new Dictionary<char, ushort> { ['c'] = Covered }, standing: stands, ground: heights.After);
+            new Dictionary<char, ushort> { ['c'] = Covered }, ground: heights.After);
     }
 
     private static string Es(MessageId message) => Messages.Text(message, "es");
 
-    private string Hint()
+    private string Hint() => Press(Shortcut.Hint);
+
+    private void Select(string name)
     {
-        _tool.Press(Shortcut.Hint, held: false);
+        for (var presses = 0; presses < 30 && !Press(Shortcut.NextPlace).StartsWith(name + ", ", StringComparison.Ordinal); presses++)
+        {
+        }
+    }
+
+    private string Press(Shortcut shortcut)
+    {
+        _tool.Press(shortcut, held: false);
         return _tool.Speech.Said.Last().Text;
     }
 }

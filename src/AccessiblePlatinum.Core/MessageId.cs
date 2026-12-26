@@ -366,13 +366,14 @@ public enum MessageId
     /// <summary>Arguments: the punching bag's name, the way to hit it.</summary>
     BagHint,
 
+    /// <summary>Arguments: the gym button with its number.</summary>
     ButtonHint,
 
     TowardsLeft,
     TowardsRight,
     TowardsUp,
     TowardsDown,
-    LeaderInReach,
+    FemaleLeaderInReach,
 
     MaleLeaderInReach,
 

@@ -21,7 +21,7 @@ internal sealed class PastoriaHint : IGymHint
 
     public uint Map => PastoriaGym.Map;
 
-    public string Say(OverworldView view)
+    public string Sentence(OverworldView view)
     {
         if (!PastoriaGym.TryReadWater(view, out var water) || water is not { } level)
         {
@@ -39,8 +39,7 @@ internal sealed class PastoriaHint : IGymHint
             return Text(MessageId.MemoryUnreadable);
         }
 
-        var found = PastoriaWay.Next(pool!, level);
-        if (pool!.Unreadable)
+        if (PastoriaWay.Next(pool!, level) is not { } found)
         {
             return Text(MessageId.MemoryUnreadable);
         }

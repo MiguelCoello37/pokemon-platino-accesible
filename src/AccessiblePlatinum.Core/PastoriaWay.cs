@@ -14,7 +14,14 @@ internal static class PastoriaWay
 {
     private readonly record struct State(Spot At, WaterLevel Level, GymButton First);
 
-    public static NextButton Next(PoolFloor pool, WaterLevel level)
+    /// <returns>Null when something of the floor couldn't be read.</returns>
+    public static NextButton? Next(PoolFloor pool, WaterLevel level)
+    {
+        var found = Search(pool, level);
+        return pool.Unreadable ? null : found;
+    }
+
+    private static NextButton Search(PoolFloor pool, WaterLevel level)
     {
         var part = pool.PartFrom(pool.Player(level), level);
         if (part.LeaderInReach)
@@ -24,10 +31,10 @@ internal static class PastoriaWay
 
         var seen = new HashSet<GymButton>();
         var pending = new Queue<State>();
-        foreach (var press in part.Presses)
+        foreach (var step in part.Steps)
         {
-            seen.Add(press.Button);
-            pending.Enqueue(new State(press.At, press.Button.Colour, press.Button));
+            seen.Add(step.Button);
+            pending.Enqueue(new State(step.At, step.Button.Colour, step.Button));
         }
 
         while (pending.Count > 0)
@@ -39,11 +46,11 @@ internal static class PastoriaWay
                 return new NextButton(false, state.First);
             }
 
-            foreach (var press in part.Presses)
+            foreach (var step in part.Steps)
             {
-                if (seen.Add(press.Button))
+                if (seen.Add(step.Button))
                 {
-                    pending.Enqueue(new State(press.At, press.Button.Colour, state.First));
+                    pending.Enqueue(new State(step.At, step.Button.Colour, state.First));
                 }
             }
         }

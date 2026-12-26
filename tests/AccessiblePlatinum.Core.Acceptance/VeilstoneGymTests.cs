@@ -192,7 +192,7 @@ public sealed class VeilstoneGymTests
     public void SomeoneInTheOnlyCorridorShutsTheWay()
     {
         _map.Show(".\n.\n.\n@", VeilstoneGymGame.Map, (0, 3), (12, 8));
-        Assert.That(Press(Shortcut.Hint), Is.EqualTo(Messages.Text(MessageId.LeaderInReach, "es")));
+        Assert.That(Press(Shortcut.Hint), Is.EqualTo(Messages.Text(MessageId.FemaleLeaderInReach, "es")));
 
         _map.Show(".\nG\n.\n@", VeilstoneGymGame.Map, (0, 3), (12, 8));
         Assert.That(Press(Shortcut.Hint), Is.EqualTo(Messages.Text(MessageId.NotNow, "es")));
@@ -206,7 +206,7 @@ public sealed class VeilstoneGymTests
         _places.MoveLocation(12, 7);
         _walking.Frames(1);
 
-        Assert.That(Press(Shortcut.Hint), Is.EqualTo(Messages.Text(MessageId.LeaderInReach, "es")));
+        Assert.That(Press(Shortcut.Hint), Is.EqualTo(Messages.Text(MessageId.FemaleLeaderInReach, "es")));
     }
 
     [Test]
@@ -255,7 +255,7 @@ public sealed class VeilstoneGymTests
     [TestCase(MessageId.TowardsRight, "right")]
     [TestCase(MessageId.TowardsUp, "up")]
     [TestCase(MessageId.TowardsDown, "down")]
-    [TestCase(MessageId.LeaderInReach, "The way to the Leader is open")]
+    [TestCase(MessageId.FemaleLeaderInReach, "The way to the Leader is open")]
     public void TheWordingInEnglish(MessageId message, string expected) =>
         Assert.That(Messages.Text(message, "en", "{0}", "{1}"), Is.EqualTo(expected));
 

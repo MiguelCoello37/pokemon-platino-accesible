@@ -34,7 +34,7 @@ internal sealed class HintSpeech
         }
 
         var gym = view is null ? null : _gyms.FirstOrDefault(each => each.Map == view.Map);
-        return gym is null ? Text(MessageId.NotNow) : gym.Say(view!);
+        return gym is null ? Text(MessageId.NotNow) : gym.Sentence(view!);
     }
 
     private string Text(MessageId message) => Messages.Text(message, _language);

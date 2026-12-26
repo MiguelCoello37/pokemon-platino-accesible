@@ -5,10 +5,10 @@ using System.Linq;
 namespace AccessiblePlatinum.Core;
 
 /// <summary>A button that would move the water, and the spot it is stepped on at.</summary>
-internal readonly record struct Press(GymButton Button, Spot At);
+internal readonly record struct ButtonStep(GymButton Button, Spot At);
 
 /// <summary>What can be walked without moving the water: whether the Leader is in reach, and the buttons to step on.</summary>
-internal readonly record struct PoolPart(bool LeaderInReach, IReadOnlyList<Press> Presses);
+internal readonly record struct PoolPart(bool LeaderInReach, IReadOnlyList<ButtonStep> Steps);
 
 /// <summary>The floor of the Pastoria Gym at any level of its water, as the people stand now.</summary>
 internal sealed class PoolFloor
@@ -45,18 +45,18 @@ internal sealed class PoolFloor
         var ground = _groundAt(level);
         // A new level leaves the character where they stand, at the height they have.
         var start = ground.Start(spot.Tile, spot.OnBridge, spot.Height);
-        var moving = _buttons.Where(each => each.Colour != level).ToDictionary(each => each.Tile);
-        var pressed = new Dictionary<Tile, Spot>();
+        var moving = new HashSet<Tile>(PastoriaGym.ButtonsThatMove(level));
+        var stepped = new Dictionary<Tile, Spot>();
         var walked = FloorWalk.From(ground, start, _shut, next =>
         {
-            if (!moving.ContainsKey(next.Tile))
+            if (!moving.Contains(next.Tile))
             {
                 return true;
             }
 
-            if (!pressed.ContainsKey(next.Tile))
+            if (!stepped.ContainsKey(next.Tile))
             {
-                pressed.Add(next.Tile, next);
+                stepped.Add(next.Tile, next);
             }
 
             return false;
@@ -66,9 +66,9 @@ internal sealed class PoolFloor
 
         Unreadable |= ground.Unreadable;
         // In the order of the buttons, so that of two ways as short the same one is always found.
-        var presses = _buttons.Where(each => pressed.ContainsKey(each.Tile))
-            .Select(each => new Press(each, pressed[each.Tile]))
+        var steps = _buttons.Where(each => stepped.ContainsKey(each.Tile))
+            .Select(each => new ButtonStep(each, stepped[each.Tile]))
             .ToList();
-        return new PoolPart(leaderInReach, presses);
+        return new PoolPart(leaderInReach, steps);
     }
 }

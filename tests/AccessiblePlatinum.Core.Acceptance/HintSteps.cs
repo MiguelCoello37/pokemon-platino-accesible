@@ -14,13 +14,16 @@ public sealed class HintSteps
     private readonly PlacesGame _places;
     private readonly PlacesSteps _placesSteps;
     private readonly ToolSession _tool;
+    private readonly WalkingGame _walking;
     private readonly IObjectContainer _container;
 
-    public HintSteps(PlacesGame places, PlacesSteps placesSteps, ToolSession tool, IObjectContainer container)
+    public HintSteps(PlacesGame places, PlacesSteps placesSteps, ToolSession tool, WalkingGame walking,
+        IObjectContainer container)
     {
         _places = places;
         _placesSteps = placesSteps;
         _tool = tool;
+        _walking = walking;
         _container = container;
     }
 
@@ -32,19 +35,14 @@ public sealed class HintSteps
     public void WhenThePlayerFollowsEachHint()
     {
         // Resolved only now: each gym's fake takes over the walk when it is made.
-        IHintFollower gym = _places.Map == PastoriaGymGame.Map
-            ? _container.Resolve<PastoriaHintSteps>()
-            : _container.Resolve<VeilstoneGymSteps>();
+        var gym = (IHintFollower)_container.Resolve(((IHintedGym)_walking.Gym!).Follower);
         var followed = 0;
-        for (WhenThePlayerPressesV(); !IsOpen(Heard); WhenThePlayerPressesV())
+        for (WhenThePlayerPressesV(); Heard != gym.Open; WhenThePlayerPressesV())
         {
             Assert.That(followed++, Is.LessThan(MostHints), "the hints don't open the way");
             gym.Follow(Heard);
         }
     }
-
-    private static bool IsOpen(string heard) =>
-        heard is "El camino a la líder está abierto" or "El camino al líder está abierto";
 
     private string Heard => _tool.Speech.Said.Count == 0 ? string.Empty : _tool.Speech.Said.Last().Text;
 }

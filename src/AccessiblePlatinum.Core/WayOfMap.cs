@@ -37,9 +37,7 @@ internal sealed class WayOfMap
     public bool TryFind(OverworldView view, Tile from, IPointOfInterest point, LandCells cells, out IReadOnlyList<Stretch>? way)
     {
         way = null;
-        if (Terrain.Of(view, _rom, _landDataFile, cells) is not { } terrain
-            || view.ReadMapObjects() is not { } objects
-            || Blocked(view, objects) is not { } blocked
+        if (!TryReadStanding(view, cells, out var terrain, out var objects, out var blocked)
             || !TryReadGround(view, terrain, blocked, out var ground))
         {
             return false;
@@ -81,16 +79,29 @@ internal sealed class WayOfMap
     public bool TryReadPool(OverworldView view, out PoolFloor? pool)
     {
         pool = null;
-        if (Terrain.Of(view, _rom, _landDataFile, new LandCells()) is not { } terrain
-            || view.ReadMapObjects() is not { } objects
-            || Blocked(view, objects) is not { } shut)
+        if (!TryReadStanding(view, new LandCells(), out var terrain, out var objects, out var shut))
         {
             return false;
         }
 
-        pool = new PoolFloor(level => new PastoriaGround(terrain, level), PastoriaGym.ButtonsOf(view), PastoriaGym.Leader,
+        pool = new PoolFloor(level => PoolGround(terrain, level), PastoriaGym.ButtonsOf(view), PastoriaGym.Leader,
             shut, view.Player, PlayerOnBridge(objects), PlayerHeight(objects));
         return true;
+    }
+
+    private static IGround PoolGround(Terrain terrain, WaterLevel level) => new PastoriaGround(terrain, level);
+
+    // What a way walks on and among: the terrain, the map objects and the tiles they shut.
+    private bool TryReadStanding(OverworldView view, LandCells cells, out Terrain terrain,
+        out IReadOnlyList<MapObjectRecord> objects, out HashSet<Tile> blocked)
+    {
+        var read = Terrain.Of(view, _rom, _landDataFile, cells);
+        var found = view.ReadMapObjects();
+        var shut = found is null ? null : Blocked(view, found);
+        terrain = read!;
+        objects = found!;
+        blocked = shut!;
+        return read is not null && shut is not null;
     }
 
     // The one place that picks a map's ground. In the Pastoria Gym it minds the water, and shuts the buttons that would
@@ -108,7 +119,7 @@ internal sealed class WayOfMap
             return false;
         }
 
-        ground = new PastoriaGround(terrain, level);
+        ground = PoolGround(terrain, level);
         shut.UnionWith(PastoriaGym.ButtonsThatMove(level));
         return true;
     }

@@ -6,5 +6,5 @@ internal interface IGymHint
     uint Map { get; }
 
     /// <summary>The sentence for the gym as it is.</summary>
-    string Say(OverworldView view);
+    string Sentence(OverworldView view);
 }

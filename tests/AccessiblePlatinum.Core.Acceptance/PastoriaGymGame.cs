@@ -9,7 +9,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// frames of the trace (docs/implementation/pastoria-gym.md). Which steps the water allows is said here by a rule of the
 /// suite's own, so a wrong one in the core doesn't hide.
 /// </summary>
-public sealed class PastoriaGymGame : IWalkingGym
+public sealed class PastoriaGymGame : IWalkingGym, IHintedGym
 {
     public const int Map = 122;
 
@@ -57,6 +57,8 @@ public sealed class PastoriaGymGame : IWalkingGym
 
     /// <summary>Whether a button's task is coming or running: the water hasn't stopped.</summary>
     public bool Moving => _frame >= 0;
+
+    Type IHintedGym.Follower => typeof(PastoriaHintSteps);
 
     bool IWalkingGym.Hitting => false;
 

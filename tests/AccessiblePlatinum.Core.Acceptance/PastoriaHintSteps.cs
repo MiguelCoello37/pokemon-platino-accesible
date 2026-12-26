@@ -34,6 +34,8 @@ public sealed class PastoriaHintSteps : IHintFollower
         _tool = tool;
     }
 
+    public string Open => "El camino al líder está abierto";
+
     public void Follow(string heard)
     {
         var hint = Regex.Match(heard, "^Pista: Botón (naranja|verde|azul) (\\d+)$");
