@@ -89,7 +89,7 @@ public sealed class DrawnMap
     /// of the characters that have one, written as the land's BDHC. `standing` places a player the drawing doesn't have.
     /// </summary>
     public void Show(string drawing, int map, (int Column, int Row) at, (int X, int Z) tile, IReadOnlyDictionary<char, ushort>? extra = null, int matrixSize = 30,
-        IReadOnlyDictionary<char, int>? heights = null, (int X, int Z)? standing = null)
+        IReadOnlyDictionary<char, int>? heights = null, (int X, int Z)? standing = null, Func<byte[], byte[]>? ground = null)
     {
         var rows = drawing.Replace("\r", string.Empty).Split('\n');
         var drawn = (from row in Enumerable.Range(0, rows.Length)
@@ -122,7 +122,7 @@ public sealed class DrawnMap
             cells[cell] = members.Count;
             var member = new byte[TerrainOffset + (2 * Side * Side)];
             Buffer.BlockCopy(tiles, 0, member, TerrainOffset, 2 * tiles.Length);
-            members.Add(heights is null ? member : WithHeights(member, (x, z) => HeightAt(cell, x, z, matrixSize, heights)));
+            members.Add(heights is null ? ground?.Invoke(member) ?? member : WithHeights(member, (x, z) => HeightAt(cell, x, z, matrixSize, heights)));
         }
 
         _rom.SetFile(LandDataFile, FakeRom.Archive(members));
@@ -157,71 +157,21 @@ public sealed class DrawnMap
             ? height
             : null;
 
-    // The land's header gives the size of each part; the heights come after the terrain, with no props nor model, as
-    // one flat plate per tile and one strip per row (plan core/st-78, section 5). Positions are from the land's middle.
+    // One level plate over each drawn tile that has a height (plan core/st-78, section 5).
     private static byte[] WithHeights(byte[] land, Func<int, int, int?> heightAt)
     {
-        const int Tile = 16;
-        const int One = 4096;
-        const int Middle = Side * Tile / 2;
-        var points = new List<int>();
-        var constants = new List<int>();
-        var plates = new List<ushort>();
-        var strips = new List<(int Scanline, ushort Count, ushort Start)>();
-        var list = new List<ushort>();
+        var heights = new LandBdhc();
         for (var z = 0; z < Side; z++)
         {
-            var start = (ushort)list.Count;
             for (var x = 0; x < Side; x++)
             {
-                if (heightAt(x, z) is not { } height)
+                if (heightAt(x, z) is { } height)
                 {
-                    continue;
+                    heights.Flat(x, z, height);
                 }
-
-                var constant = -height * One;
-                if (!constants.Contains(constant))
-                {
-                    constants.Add(constant);
-                }
-
-                var first = (ushort)(points.Count / 2);
-                points.AddRange(new[] { ((x * Tile) - Middle) * One, ((z * Tile) - Middle) * One, (((x + 1) * Tile) - Middle) * One, (((z + 1) * Tile) - Middle) * One });
-                list.Add((ushort)(plates.Count / 4));
-                plates.AddRange(new[] { first, (ushort)(first + 1), (ushort)0, (ushort)constants.IndexOf(constant) });
             }
-
-            strips.Add(((((z + 1) * Tile) - Middle) * One, (ushort)(list.Count - start), start));
         }
 
-        var bdhc = new System.IO.MemoryStream();
-        var writer = new System.IO.BinaryWriter(bdhc);
-        writer.Write("BDHC".ToCharArray());
-        foreach (var count in new[] { points.Count / 2, 1, constants.Count, plates.Count / 4, strips.Count, list.Count })
-        {
-            writer.Write((ushort)count);
-        }
-
-        points.ForEach(writer.Write);
-        foreach (var normal in new[] { 0, One, 0 })
-        {
-            writer.Write(normal);
-        }
-
-        constants.ForEach(writer.Write);
-        plates.ForEach(writer.Write);
-        foreach (var (scanline, count, start) in strips)
-        {
-            writer.Write(scanline);
-            writer.Write(count);
-            writer.Write(start);
-        }
-
-        list.ForEach(writer.Write);
-
-        var member = land.Concat(bdhc.ToArray()).ToArray();
-        BitConverter.GetBytes(land.Length - TerrainOffset).CopyTo(member, 0);
-        BitConverter.GetBytes((int)bdhc.Length).CopyTo(member, 12);
-        return member;
+        return heights.After(land);
     }
 }
