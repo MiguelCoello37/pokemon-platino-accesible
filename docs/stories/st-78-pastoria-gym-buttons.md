@@ -1,6 +1,7 @@
 ---
 id: ST-78
-state: in progress
+state: implemented
+date: 2026-12-26
 scenarios: tests/features/pastoria-gym.feature
 plan: docs/plans/core/st-78-pastoria-gym-buttons.md
 ---

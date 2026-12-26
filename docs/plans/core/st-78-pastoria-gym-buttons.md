@@ -189,17 +189,17 @@ so a search can ask for the floor at a level other than today's. No more is buil
 
 ## 6. Steps
 
-- [ ] 1 — `DrawnMap`'s heights, the floor, `PastoriaGymGame` and the steps; the scenarios of ST-78 red for the right
+- [x] 1 — `DrawnMap`'s heights, the floor, `PastoriaGymGame` and the steps; the scenarios of ST-78 red for the right
   reason (no button in the list, a way through the water). `@pending` stays until the close.
-- [ ] 2 — `PastoriaGym`, `GymButton`, the kind, the categories and the texts: the scenarios of criteria 1 and 2 green.
-- [ ] 3 — `IGround`, with `Terrain` behind it, and `Spot.Height`: nothing heard changes, the whole suite green.
-- [ ] 4 — `LandHeights` with its units, and `MapObjectRecord.Height`.
-- [ ] 5 — `PastoriaGround` and the buttons that block, in `WayOfMap`: the scenarios of criteria 5, 6 and 7 green.
-- [ ] 6 — `WaterSpeech`: the scenarios of criteria 3 and 4 green.
-- [ ] 7 — With the player's permission, a hidden and silent BizHawk over a copy of slot 1: the core's ways, run over
+- [x] 2 — `PastoriaGym`, `GymButton`, the kind, the categories and the texts: the scenarios of criteria 1 and 2 green.
+- [x] 3 — `IGround`, with `Terrain` behind it, and `Spot.Height`: nothing heard changes, the whole suite green.
+- [x] 4 — `LandHeights` with its units, and `MapObjectRecord.Height`.
+- [x] 5 — `PastoriaGround` and the buttons that block, in `WayOfMap`: the scenarios of criteria 5, 6 and 7 green.
+- [x] 6 — `WaterSpeech`: the scenarios of criteria 3 and 4 green.
+- [x] 7 — With the player's permission, a hidden and silent BizHawk over a copy of slot 1: the core's ways, run over
   dumps of the game's memory with the water down, at the middle and up, against the scenarios' and the walked ones; and
   the time of a press. Mind [the kit's warning](../../implementation/trace-kit.md#the-actions) on moving the character.
-- [ ] 8 — The player's guide in both languages, `scripts/check` green, the build installed (`scripts/install-tool.ps1`)
+- [x] 8 — The player's guide in both languages, `scripts/check` green, the build installed (`scripts/install-tool.ps1`)
   and criterion 8 by ear.
 
 They fit the 2 days.
@@ -259,8 +259,11 @@ They fit the 2 days.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none; criterion 8 passed by ear on 2026-12-26.
+- Repeated questions: none.
+- Escaped: the plan's rule for `0x59`, read to the letter, left the scenarios without their ways; the scenarios caught
+  it and the game's code settled it. The spec review found the press a loaded state kept, and weak units.
+- Gates: `scripts/check --no-pending`, `scripts/sanchin check`.
+- Friction: comparing with the real game took one memory dump, patching the player's tile, height and water, and a
+  throwaway program over the core; no walking in BizHawk. `scripts/install-tool.ps1` records no commit for a worktree
+  under `\\wsl.localhost`, which Windows' git refuses as of dubious ownership.

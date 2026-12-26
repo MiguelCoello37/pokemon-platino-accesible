@@ -12,7 +12,6 @@ Feature: Pastoria Gym
   # 19,24, blue ones at 3,6 and 9,24. The Leader is at 13,4.
 
   # ST-78: AC 1
-  @pending
   Scenario Outline: The buttons are places of the gym
     Given the player is in the Pastoria Gym with the water at the middle, at 3,33
     And the player has chosen the category "<category>"
@@ -28,7 +27,6 @@ Feature: Pastoria Gym
       | Todos    | 3,34   | Botón naranja 1, 1 abajo                    |
 
   # ST-78: AC 2
-  @pending
   Scenario Outline: The buttons of one colour are numbered
     Given the player is in the Pastoria Gym with the water at the middle, at 19,23
     And the player has selected the button at <button>
@@ -45,7 +43,6 @@ Feature: Pastoria Gym
       | 19,24  | Botón verde 4, 1 abajo                       |
 
   # ST-78: AC 2
-  @pending
   Scenario: A button keeps its number when the water moves
     Given the player is in the Pastoria Gym with the water at the middle, at 3,33
     And the player has selected the button at 17,9
@@ -55,7 +52,6 @@ Feature: Pastoria Gym
     Then the last thing the player hears is "Botón verde 2, 14 a la derecha, 25 arriba"
 
   # ST-78: AC 3
-  @pending
   Scenario Outline: A button that moves the water says its colour and the level
     Given the player is in the Pastoria Gym with the water <before>, 1 step from the button at <button>
     When the player steps onto the button
@@ -72,7 +68,6 @@ Feature: Pastoria Gym
       | down          | 3,6    | Botón azul, agua alta     |
 
   # ST-78: AC 3
-  @pending
   Scenario: After a walk to a button, the end of the walk is heard first
     Given the player is in the Pastoria Gym with the water at the middle, at 3,33
     And the player has selected the button at 3,34
@@ -82,7 +77,6 @@ Feature: Pastoria Gym
     Then the player has heard, in this order, "Has llegado" and "Botón naranja, agua baja"
 
   # ST-78: AC 4
-  @pending
   Scenario: A button already pressed says nothing
     Given the player is in the Pastoria Gym with the water at the middle, at 3,33
     When the player steps down onto the button at 3,34
@@ -91,7 +85,6 @@ Feature: Pastoria Gym
     Then the player has heard "Botón naranja, agua baja" 1 time
 
   # ST-78: AC 5
-  @pending
   Scenario Outline: The way is one the water leaves open
     Given the player is in the Pastoria Gym with the water <water>, at <player>
     And the player has selected the button at <button>
@@ -108,7 +101,6 @@ Feature: Pastoria Gym
       | up            | 9,24   | 3,6    | No hay camino                                                                             |
 
   # ST-78: AC 5
-  @pending
   Scenario: The water can leave no way to the Leader
     Given the player is in the Pastoria Gym with the water at the middle, at 13,40
     And the player has selected the Leader
@@ -116,7 +108,6 @@ Feature: Pastoria Gym
     Then the last thing the player hears is "No hay camino"
 
   # ST-78: AC 5
-  @pending
   Scenario: The way changes with the water
     Given the player is in the Pastoria Gym with the water at the middle, at 3,33
     And the player has selected the button at 17,9
@@ -130,7 +121,6 @@ Feature: Pastoria Gym
   # Going left first is as short, but it steps on the orange button at 19,22.
 
   # ST-78: AC 6
-  @pending
   Scenario: The way doesn't step on another button that would move the water
     Given the player is in the Pastoria Gym with the water at the middle, at 23,22
     And the player has selected the button at 19,24
@@ -138,7 +128,6 @@ Feature: Pastoria Gym
     Then the last thing the player hears is "2 abajo, 4 a la izquierda"
 
   # ST-78: AC 7
-  @pending
   Scenario: Shift+G walks onto a button
     Given the player is in the Pastoria Gym with the water at the middle, at 23,22
     And the player has selected the button at 19,24
