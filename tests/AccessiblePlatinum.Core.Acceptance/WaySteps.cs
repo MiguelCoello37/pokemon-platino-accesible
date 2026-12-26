@@ -70,6 +70,12 @@ public sealed class WaySteps
         }
     }
 
+    [Given("the player is surfing")]
+    public void GivenThePlayerIsSurfing() => _map.PutThePlayerSurfing();
+
+    [Given("the tile of the connection to Route 201 is water")]
+    public void GivenTheConnectionIsWater() => _map.FloodTheConnection();
+
     [Given("the player stands on the tile of the connection to Route 201")]
     public void GivenThePlayerStandsOnTheConnection() => _places.StandAt(_map.Connection.X, _map.Connection.Z);
 

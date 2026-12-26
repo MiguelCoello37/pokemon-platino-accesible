@@ -69,6 +69,18 @@ public enum MessageId
 
     /// <summary>A jump over a ledge going down, said as a stretch of the way (ST-44); no arguments.</summary>
     JumpDown,
+
+    /// <summary>The step to the left that leaves a surfing player on land, said as a stretch of the way (ST-83); no arguments.</summary>
+    AshoreLeft,
+
+    /// <summary>The step to the right that leaves a surfing player on land (ST-83); no arguments.</summary>
+    AshoreRight,
+
+    /// <summary>The step up that leaves a surfing player on land (ST-83); no arguments.</summary>
+    AshoreUp,
+
+    /// <summary>The step down that leaves a surfing player on land (ST-83); no arguments.</summary>
+    AshoreDown,
     Here,
     NoPlaces,
 

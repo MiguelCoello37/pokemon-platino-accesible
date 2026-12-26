@@ -13,6 +13,13 @@ public sealed class WalkingGame
 {
     private const int WalkFrames = 16;
     private const int RunFrames = 8;
+    private const int SurfFrames = 8;
+    // Going ashore is a task of the game's: the character takes the shore's tile on the next frame and the task is over
+    // this long after it began (traced, ST-83).
+    private const int AshoreFrames = 15;
+    private const int Surfing = 2;
+    private const int OnFoot = 0;
+    private const int ShoreHeight = 16;
     private const int JumpFrames = 16;
     private const int TurnFrames = 6;
     private const char LedgeDown = 'v';
@@ -30,6 +37,8 @@ public sealed class WalkingGame
     private readonly FakePad _pad;
     private readonly GameFrames _frames;
     private (int X, int Z)? _landing;
+    private (int X, int Z)? _shore;
+    private int _ashoreFrames;
     private int _stepFrames;
     private int _stepLength;
     private int _turning;
@@ -45,6 +54,9 @@ public sealed class WalkingGame
     }
 
     public bool HasRunningShoes { get; set; }
+
+    /// <summary>How long the task that takes a surfing player ashore lasts; longer, as with an event waiting there.</summary>
+    public int FramesAshore { get; set; } = AshoreFrames;
 
     /// <summary>What the map's gym does to the character, when it is one with a puzzle on its floor.</summary>
     internal IWalkingGym? Gym { get; set; }
@@ -78,7 +90,7 @@ public sealed class WalkingGame
     public void WalkToTheEnd()
     {
         Frames(SettlingFrames);
-        for (var frame = 0; _pad.Holding || _stepLength > 0 || _entering > 0; frame++)
+        for (var frame = 0; _pad.Holding || _stepLength > 0 || _entering > 0 || _shore is not null; frame++)
         {
             NUnit.Framework.Assert.That(frame, NUnit.Framework.Is.LessThan(MostFrames), "the walk doesn't end");
             Frame();
@@ -97,6 +109,16 @@ public sealed class WalkingGame
         }
     }
 
+    /// <summary>Frames until the game takes the character from the player.</summary>
+    public void WalkUntilBusy()
+    {
+        for (var frame = 0; !_places.Busy; frame++)
+        {
+            NUnit.Framework.Assert.That(frame, NUnit.Framework.Is.LessThan(MostFrames), "the game never takes the character");
+            Frame();
+        }
+    }
+
     public void Frames(int count)
     {
         for (var frame = 0; frame < count; frame++)
@@ -110,6 +132,10 @@ public sealed class WalkingGame
         if (_entering > 0)
         {
             Enter();
+        }
+        else if (_shore is { } shore)
+        {
+            GoAshore(shore);
         }
         else if (Gym is { Hitting: true })
         {
@@ -156,7 +182,33 @@ public sealed class WalkingGame
     private bool IsOpen(Heading heading)
     {
         var (x, z) = Next(_places.PlayerObject.X, _places.PlayerObject.Z, heading);
-        return _map.At(x, z) is { } there && Floor.Contains(there) && !_places.Occupied(x, z);
+        return CanGo(x, z) && !_places.Occupied(x, z);
+    }
+
+    // On foot the water is shut; surfing, the water and the shore are open.
+    private bool CanGo(int x, int z) => _map.At(x, z) is { } there
+        && (_places.AvatarState == Surfing
+            ? _map.IsWater(x, z) || IsShore(there)
+            : Floor.Contains(there) && !_map.IsWater(x, z));
+
+    private static bool IsShore(char there) => Floor.Contains(there) || there == 'P';
+
+    private void GoAshore((int X, int Z) shore)
+    {
+        _ashoreFrames++;
+        if (_ashoreFrames == 1)
+        {
+            _places.PlayerHeight = ShoreHeight;
+            _places.PlayerObject = shore;
+            _places.MoveLocation(shore.X, shore.Z);
+        }
+        else if (_ashoreFrames == FramesAshore)
+        {
+            _places.AvatarState = OnFoot;
+            _places.Busy = false;
+            _shore = null;
+            _inMotion = _pad.GameDirection;
+        }
     }
 
     private void Move(Heading heading)
@@ -210,10 +262,17 @@ public sealed class WalkingGame
             Steps.Add(heading);
             Ran.Add(false);
         }
-        else if ((allowed == true || (there is { } floor && Floor.Contains(floor))) && !_places.Occupied(x, z))
+        else if (_places.AvatarState == Surfing && !_map.IsWater(x, z) && there is { } land && IsShore(land) && !_places.Occupied(x, z))
+        {
+            _places.Busy = true;
+            _shore = (x, z);
+            _ashoreFrames = 0;
+            Steps.Add(heading);
+        }
+        else if ((allowed == true || CanGo(x, z)) && !_places.Occupied(x, z))
         {
             _places.PlayerObject = (x, z);
-            _stepLength = _pad.Holding && HasRunningShoes ? RunFrames : WalkFrames;
+            _stepLength = _places.AvatarState == Surfing ? SurfFrames : _pad.Holding && HasRunningShoes ? RunFrames : WalkFrames;
             _stepFrames = 0;
             Steps.Add(heading);
             Ran.Add(_stepLength == RunFrames);

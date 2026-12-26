@@ -16,6 +16,9 @@ public sealed class DrawnMap
     private const int TerrainOffset = 0x10;
     private const int NoLand = 0xFFFF;
     private const ushort Wall = 0x8000;
+    private const ushort Water = 0x10;
+    private const ushort Waterfall = 0x13;
+    private const ushort LandingStage = 0x71;
 
     private readonly Dictionary<(int X, int Z), char> _drawn = new();
 
@@ -67,8 +70,19 @@ public sealed class DrawnMap
         ['O'] = "JUBILIFE_CITY",
     };
 
+    // The ground's heights of a surfing player's drawing, as the game has them: the water and the land beside it, and
+    // the two of a bridge over water.
+    private const int WaterHeight = 8;
+    private const int LandHeight = 16;
+    private const int DeckHeight = 48;
+
+    private const int Surfing = 2;
+
     private readonly PlacesGame _places;
     private readonly FakeRom _rom;
+    private Action? _redraw;
+    private bool _surfing;
+    private bool _connectionIsWater;
 
     public DrawnMap(PlacesGame places, FakeRom rom)
     {
@@ -78,6 +92,32 @@ public sealed class DrawnMap
 
     /// <summary>The tile of the connection the drawing marks with "C".</summary>
     public (int X, int Z) Connection { get; private set; }
+
+    /// <summary>The heights a surfing player's drawing gives to characters, over the ones it has for them; null for none.</summary>
+    public Dictionary<char, int?> Heights { get; } = new();
+
+    /// <summary>
+    /// The player surfs: "@" is water, "P" a landing stage, "F" a waterfall, and the land has its heights. The drawing
+    /// shown is drawn again.
+    /// </summary>
+    public void PutThePlayerSurfing()
+    {
+        _surfing = true;
+        _places.AvatarState = Surfing;
+        _places.PlayerHeight = WaterHeight;
+        _redraw!();
+    }
+
+    /// <summary>The tile marked "C" is water, for a surfing player.</summary>
+    public void FloodTheConnection()
+    {
+        _connectionIsWater = true;
+        _redraw!();
+    }
+
+    /// <summary>Whether the drawing has water on a tile, to surf on.</summary>
+    public bool IsWater(int x, int z) =>
+        _surfing && At(x, z) is { } found && (found is '~' or '@' or 'W' || (found == 'C' && _connectionIsWater));
 
     /// <summary>The character the drawing has on a tile; null past the drawing.</summary>
     public char? At(int x, int z) => _drawn.TryGetValue((x, z), out var found) ? found : null;
@@ -96,6 +136,7 @@ public sealed class DrawnMap
     public void Show(string drawing, int map, (int Column, int Row) at, (int X, int Z) tile, IReadOnlyDictionary<char, ushort>? extra = null, int matrixSize = 30,
         IReadOnlyDictionary<char, int>? heights = null, (int X, int Z)? standing = null, Func<byte[], byte[]>? ground = null)
     {
+        _redraw = () => Show(drawing, map, at, tile, extra, matrixSize, heights, standing, ground);
         var rows = drawing.Replace("\r", string.Empty).Split('\n');
         var drawn = (from row in Enumerable.Range(0, rows.Length)
                      from column in Enumerable.Range(0, rows[row].Length)
@@ -117,7 +158,7 @@ public sealed class DrawnMap
             }
 
             tiles[(each.Z % Side * Side) + (each.X % Side)] =
-                extra is not null && extra.TryGetValue(each.Character, out var added) ? added : Terrain[each.Character];
+                extra is not null && extra.TryGetValue(each.Character, out var added) ? added : TerrainOf(each.Character);
         }
 
         var cells = Enumerable.Repeat(NoLand, matrixSize * matrixSize).ToArray();
@@ -127,7 +168,10 @@ public sealed class DrawnMap
             cells[cell] = members.Count;
             var member = new byte[TerrainOffset + (2 * Side * Side)];
             Buffer.BlockCopy(tiles, 0, member, TerrainOffset, 2 * tiles.Length);
-            members.Add(heights is null ? ground?.Invoke(member) ?? member : WithHeights(member, (x, z) => HeightAt(cell, x, z, matrixSize, heights)));
+            var built = heights is null && !_surfing
+                ? member
+                : WithHeights(member, (x, z) => HeightsAt(cell, x, z, matrixSize, heights));
+            members.Add(ground?.Invoke(built) ?? built);
         }
 
         _rom.SetFile(LandDataFile, FakeRom.Archive(members));
@@ -157,20 +201,60 @@ public sealed class DrawnMap
         }
     }
 
-    private int? HeightAt(int cell, int x, int z, int matrixSize, IReadOnlyDictionary<char, int> heights) =>
-        At(((cell % matrixSize) * Side) + x, ((cell / matrixSize) * Side) + z) is { } found && heights.TryGetValue(found, out var height)
-            ? height
-            : null;
+    private ushort TerrainOf(char character) => character switch
+    {
+        '@' when _surfing => Water,
+        'C' when _surfing && _connectionIsWater => Water,
+        'P' when _surfing => LandingStage,
+        'F' => Waterfall,
+        _ => Terrain[character],
+    };
 
-    // One level plate over each drawn tile that has a height (plan core/st-78, section 5).
-    private static byte[] WithHeights(byte[] land, Func<int, int, int?> heightAt)
+    private IEnumerable<int> HeightsAt(int cell, int x, int z, int matrixSize, IReadOnlyDictionary<char, int>? heights)
+    {
+        var (tileX, tileZ) = (((cell % matrixSize) * Side) + x, ((cell / matrixSize) * Side) + z);
+        if (At(tileX, tileZ) is not { } found)
+        {
+            yield break;
+        }
+
+        if (!_surfing)
+        {
+            if (heights!.TryGetValue(found, out var height))
+            {
+                yield return height;
+            }
+
+            yield break;
+        }
+
+        if (Heights.TryGetValue(found, out var given))
+        {
+            if (given is { } height)
+            {
+                yield return height;
+            }
+        }
+        else if (found == 'W')
+        {
+            yield return WaterHeight;
+            yield return DeckHeight;
+        }
+        else if (found != '#')
+        {
+            yield return IsWater(tileX, tileZ) || found == 'F' ? WaterHeight : LandHeight;
+        }
+    }
+
+    // One level plate over each drawn tile for each of its heights (plan core/st-78, section 5).
+    private static byte[] WithHeights(byte[] land, Func<int, int, IEnumerable<int>> heightsAt)
     {
         var heights = new LandBdhc();
         for (var z = 0; z < Side; z++)
         {
             for (var x = 0; x < Side; x++)
             {
-                if (heightAt(x, z) is { } height)
+                foreach (var height in heightsAt(x, z))
                 {
                     heights.Flat(x, z, height);
                 }

@@ -3,6 +3,14 @@ using System.Linq;
 
 namespace AccessiblePlatinum.Core;
 
+/// <summary>How the player moves over the overworld; the bike is one of the others.</summary>
+internal enum AvatarState
+{
+    OnFoot,
+    Surfing,
+    Other,
+}
+
 /// <summary>
 /// The overworld as one frame showed it: the map, the player's tile, and where to read its
 /// doors, the land of the outdoors and the saved game.
@@ -38,6 +46,7 @@ internal sealed class OverworldView
     private const uint AvatarStateOffset = 0x1C;
     private const int AvatarStateSize = 4;
     private const uint OnFootState = 0;
+    private const uint SurfingState = 2;
 
     // FieldTask: the data of its own, a pointer (include/field_task.h).
     private const uint TaskDataOffset = 0x0C;
@@ -109,13 +118,21 @@ internal sealed class OverworldView
         return true;
     }
 
-    /// <summary>Whether the player walks, rather than ride or surf; null when it can't be read.</summary>
-    public bool? ReadOnFoot()
+    /// <summary>How the player moves; null when it can't be read.</summary>
+    public AvatarState? ReadAvatarState()
     {
         var state = new byte[AvatarStateSize];
-        return MainRam.Contains(_avatar) && _memory.TryReadBytes(_avatar + AvatarStateOffset, state)
-            ? LittleEndian.UInt32(state, 0) == OnFootState
-            : null;
+        if (!MainRam.Contains(_avatar) || !_memory.TryReadBytes(_avatar + AvatarStateOffset, state))
+        {
+            return null;
+        }
+
+        return LittleEndian.UInt32(state, 0) switch
+        {
+            OnFootState => AvatarState.OnFoot,
+            SurfingState => AvatarState.Surfing,
+            _ => AvatarState.Other,
+        };
     }
 
     /// <summary>The game being played, as the overworld keeps it: the rival's name and the player's gender.</summary>

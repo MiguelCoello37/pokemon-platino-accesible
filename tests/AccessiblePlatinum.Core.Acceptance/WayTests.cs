@@ -200,6 +200,99 @@ public sealed class WayTests
         Assert.That(PressG(), Is.EqualTo(Messages.Text(MessageId.MemoryUnreadable, "es")));
     }
 
+    [TestCase("#D#\n#H#\n#@#", 'H', 48, "No hay camino", TestName = "Surfing, a raised bridge beside water is a wall")]
+    [TestCase("#D#\n#H#\n#@#", 'H', 16, "a tierra arriba, 1 arriba", TestName = "Surfing, a landing stage is gone ashore onto")]
+    [TestCase("#D#\n#.#\n#@#", '.', 48, "No hay camino", TestName = "Surfing, a cliff above the water is a wall")]
+    [TestCase("D\n~\n@", '~', null, "1 arriba, a tierra arriba", TestName = "Surfing, water with no height is at height 0")]
+    public void SurfingAmongHeights(string drawing, char character, int? height, string heard)
+    {
+        Show(drawing, new Dictionary<char, ushort> { ['H'] = 0x71 });
+        _map.Heights[character] = height;
+        _map.PutThePlayerSurfing();
+
+        Assert.That(PressG(), Is.EqualTo(heard));
+    }
+
+    [TestCase("D\nF\n@", TestName = "A waterfall isn't gone up")]
+    [TestCase("@\nF\nD", TestName = "A waterfall isn't gone down")]
+    public void SurfingAtAWaterfall(string drawing)
+    {
+        Show(drawing);
+        _map.PutThePlayerSurfing();
+
+        Assert.That(PressG(), Is.EqualTo("No hay camino"));
+    }
+
+    [Test]
+    public void SurfingAConnectionOnTheShoreIsGoneAshoreOnto()
+    {
+        _map.Show("C\n~\n@", GameDoors.Maps["TWINLEAF_TOWN"].Number, (0, 0), (113, 863));
+        _map.PutThePlayerSurfing();
+
+        Assert.That(PressG(), Is.EqualTo("1 arriba, a tierra arriba"));
+    }
+
+    [Test]
+    public void SurfingTheWayToAPokeBallOnTheShoreEndsWithThePressTowardsIt()
+    {
+        Show("B\n~\n@");
+        _map.PutThePlayerSurfing();
+
+        Assert.That(PressG(), Is.EqualTo("2 arriba"));
+    }
+
+    // The only water round the wall is in the cell below the player's (the cells meet between z 863 and 864).
+    [TestCase(false, "4 abajo, 2 a la derecha, 3 arriba, a tierra arriba", TestName = "Surfing, water of the map's other cell is crossed")]
+    [TestCase(true, "No hay camino", TestName = "Surfing, the way doesn't go into another map's water")]
+    public void SurfingBesideAnotherMap(bool another, string heard)
+    {
+        Show("@#D\n~#~\n~#~\n~#~\n~~~");
+        _map.PutThePlayerSurfing();
+        if (another)
+        {
+            _places.SetCellMap(5, 27, GameDoors.Maps["TWINLEAF_TOWN"].Number);
+        }
+
+        Assert.That(PressG(), Is.EqualTo(heard));
+    }
+
+    [Test]
+    public void OnFootTheWayStillDoesntGoOverTheWater()
+    {
+        Show("D\n~\n.\n@");
+
+        Assert.That(PressG(), Is.EqualTo("No hay camino"));
+    }
+
+    [Test]
+    public void SurfingHeightsThatCantBeReadAreSaid()
+    {
+        _map.Show("D\n~\n@", GameDoors.Maps["LAKE_VERITY"].Number, (0, 2), (170, 860), ground: land =>
+        {
+            var spoiled = (byte[])land.Clone();
+            // The heights come after the 0x10 of the header and the 2 KiB of terrain; the first byte is of their magic.
+            if (spoiled.Length > 0x10 + 2048)
+            {
+                spoiled[0x10 + 2048] = 0;
+            }
+
+            return spoiled;
+        });
+        _map.PutThePlayerSurfing();
+
+        Assert.That(PressG(), Is.EqualTo(Messages.Text(MessageId.MemoryUnreadable, "es")));
+    }
+
+    [TestCase(Shortcut.Way)]
+    [TestCase(Shortcut.Walk)]
+    public void HowThePlayerMovesThatCantBeReadIsSaid(Shortcut shortcut)
+    {
+        Show("D\n.\n@");
+        _places.ForgetTheAvatarState();
+
+        Assert.That(Press(shortcut), Is.EqualTo(Messages.Text(MessageId.MemoryUnreadable, "es")));
+    }
+
     private void Show(string drawing, IReadOnlyDictionary<char, ushort>? extra = null, int playerZ = 860)
     {
         var rows = drawing.Split('\n').ToList();

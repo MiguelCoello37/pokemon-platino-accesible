@@ -4,11 +4,23 @@ using System.Linq;
 
 namespace AccessiblePlatinum.Core;
 
-/// <summary>Steps in a row in the same direction; a jump down a ledge is one step of a stretch of its own (ST-44).</summary>
-internal readonly record struct Stretch(Heading Heading, int Steps, bool Jump = false);
+/// <summary>What a move of a way does. Only a plain step joins the stretch before it.</summary>
+internal enum MoveKind
+{
+    Step,
 
-/// <summary>One move of a way: where it lands, and whether it jumps a ledge.</summary>
-internal readonly record struct Move(Spot To, bool Jump);
+    /// <summary>A jump down a ledge (ST-44).</summary>
+    Jump,
+
+    /// <summary>The step that leaves a surfing player on land (ST-83).</summary>
+    Ashore,
+}
+
+/// <summary>Moves in a row in the same direction: steps, or a single move of another kind.</summary>
+internal readonly record struct Stretch(Heading Heading, int Steps, MoveKind Kind = MoveKind.Step);
+
+/// <summary>One move of a way: where it lands, and what it does.</summary>
+internal readonly record struct Move(Spot To, MoveKind Kind);
 
 /// <summary>
 /// The shortest walking way from a tile to the nearest of some ends (glossary: way). Among the ways
@@ -19,14 +31,15 @@ internal static class WayFinder
 {
     /// <summary>
     /// `ends` gives, by tile, the headings in which the last step may enter it. The last step is taken
-    /// whatever the tile's terrain or what stands on it, if `canEnd` lets it leave the spot before; every other
+    /// whatever the tile's terrain or what stands on it, if `lastStep` gives the kind of move it is from the spot
+    /// before; every other
     /// step is the one `step` takes from a spot in a heading, or none. Null when no end can be walked to; empty when `start` is an end.
     /// </summary>
     public static IReadOnlyList<Stretch>? Find(
         Spot start,
         IReadOnlyDictionary<Tile, IReadOnlyCollection<Heading>> ends,
         Func<Spot, Heading, Move?> step,
-        Func<Spot, Heading, bool> canEnd)
+        Func<Spot, Heading, MoveKind?> lastStep)
     {
         if (ends.ContainsKey(start.Tile))
         {
@@ -34,41 +47,41 @@ internal static class WayFinder
         }
 
         // The ways of one length, in the order that breaks their ties; each longer layer keeps that order.
-        var layer = new List<Walk> { new(start, null, false, 0, null) };
+        var layer = new List<Walk> { new(start, null, MoveKind.Step, 0, null) };
         var reached = new HashSet<Spot> { start };
         while (layer.Count > 0)
         {
             var longer = new List<Walk>();
-            var index = new Dictionary<(Spot, Heading, bool), int>();
+            var index = new Dictionary<(Spot, Heading, MoveKind), int>();
             Walk? best = null;
             foreach (var walk in layer)
             {
                 foreach (var heading in Headings.All)
                 {
                     var tile = walk.Spot.Tile.Step(heading);
-                    if (ends.TryGetValue(tile, out var entries) && entries.Contains(heading) && canEnd(walk.Spot, heading))
+                    if (ends.TryGetValue(tile, out var entries) && entries.Contains(heading) && lastStep(walk.Spot, heading) is { } kind)
                     {
-                        var turns = TurnsOf(walk, heading, jump: false);
+                        var turns = TurnsOf(walk, heading, kind);
                         if (best is null || turns < best.Stretches)
                         {
-                            best = new Walk(new Spot(tile, walk.Spot.OnBridge), heading, false, turns, walk);
+                            best = new Walk(new Spot(tile, walk.Spot.OnBridge), heading, kind, turns, walk);
                         }
                     }
                     else if (step(walk.Spot, heading) is { } move && !reached.Contains(move.To))
                     {
-                        var turns = TurnsOf(walk, heading, move.Jump);
-                        var next = new Walk(move.To, heading, move.Jump, turns, walk);
-                        if (move.Jump && ends.TryGetValue(move.To.Tile, out var landings) && landings.Contains(heading))
+                        var turns = TurnsOf(walk, heading, move.Kind);
+                        var next = new Walk(move.To, heading, move.Kind, turns, walk);
+                        if (move.Kind == MoveKind.Jump && ends.TryGetValue(move.To.Tile, out var landings) && landings.Contains(heading))
                         {
                             if (best is null || turns < best.Stretches)
                             {
                                 best = next;
                             }
                         }
-                        else if (!index.TryGetValue((move.To, heading, move.Jump), out var at))
+                        else if (!index.TryGetValue((move.To, heading, move.Kind), out var at))
                         {
                             // Arriving the same way, only the one with fewer stretches can end up shorter to say.
-                            index[(move.To, heading, move.Jump)] = longer.Count;
+                            index[(move.To, heading, move.Kind)] = longer.Count;
                             longer.Add(next);
                         }
                         else if (turns < longer[at].Stretches)
@@ -96,22 +109,22 @@ internal static class WayFinder
         return null;
     }
 
-    // A move in the heading of the one before stays in its stretch, unless either one jumps: a jump is always its own.
-    private static int TurnsOf(Walk walk, Heading heading, bool jump) =>
-        walk.Heading == heading && !walk.Jump && !jump ? walk.Stretches : walk.Stretches + 1;
+    // A step in the heading of the one before stays in its stretch; any other move is always a stretch of its own.
+    private static int TurnsOf(Walk walk, Heading heading, MoveKind kind) =>
+        walk.Heading == heading && walk.Kind == MoveKind.Step && kind == MoveKind.Step ? walk.Stretches : walk.Stretches + 1;
 
     private static IReadOnlyList<Stretch> StretchesOf(Walk end)
     {
         var stretches = new List<Stretch>();
         for (var walk = end; walk.Heading is { } heading; walk = walk.Before!)
         {
-            if (!walk.Jump && stretches.Count > 0 && stretches[0].Heading == heading && !stretches[0].Jump)
+            if (walk.Kind == MoveKind.Step && stretches.Count > 0 && stretches[0].Heading == heading && stretches[0].Kind == MoveKind.Step)
             {
                 stretches[0] = new Stretch(heading, stretches[0].Steps + 1);
             }
             else
             {
-                stretches.Insert(0, new Stretch(heading, 1, walk.Jump));
+                stretches.Insert(0, new Stretch(heading, 1, walk.Kind));
             }
         }
 
@@ -120,11 +133,11 @@ internal static class WayFinder
 
     private sealed class Walk
     {
-        public Walk(Spot spot, Heading? heading, bool jump, int stretches, Walk? before)
+        public Walk(Spot spot, Heading? heading, MoveKind kind, int stretches, Walk? before)
         {
             Spot = spot;
             Heading = heading;
-            Jump = jump;
+            Kind = kind;
             Stretches = stretches;
             Before = before;
         }
@@ -133,7 +146,7 @@ internal static class WayFinder
 
         public Heading? Heading { get; }
 
-        public bool Jump { get; }
+        public MoveKind Kind { get; }
 
         public int Stretches { get; }
 

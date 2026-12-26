@@ -117,13 +117,13 @@ internal sealed class PointSpeech
             return Say(refusal);
         }
 
-        var onFoot = view.ReadOnFoot();
-        if (view.Busy || onFoot == false)
+        var avatar = view.ReadAvatarState();
+        if (view.Busy || avatar == AvatarState.Other)
         {
             return Say(Messages.Text(MessageId.NotNow, _language));
         }
 
-        if (onFoot is null)
+        if (avatar is null)
         {
             return Say(Messages.Text(MessageId.MemoryUnreadable, _language));
         }

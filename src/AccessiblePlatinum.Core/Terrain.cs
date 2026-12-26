@@ -4,10 +4,10 @@ using System.Linq;
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
-/// Where a walker is: its tile, where a bridge crosses it whether up on the bridge or underneath, and on a ground that
-/// minds heights the height; 0 where the height decides nothing.
+/// Where a walker is: its tile, where a bridge crosses it whether up on the bridge or underneath, on a ground that
+/// minds heights the height (0 where the height decides nothing) and whether it is on the water, surfing.
 /// </summary>
-internal readonly record struct Spot(Tile Tile, bool OnBridge, int Height = 0);
+internal readonly record struct Spot(Tile Tile, bool OnBridge, int Height = 0, bool OnWater = false);
 
 /// <summary>The tiles of each cell of the map matrix read so far, by cell, null where it has no land; and its heights.</summary>
 internal sealed class LandCells : Dictionary<int, ushort[]?>
@@ -30,8 +30,10 @@ internal sealed class Terrain : IGround
     private const int NoLand = 0xFFFF;
 
     // Behaviours (include/constants/field/map_tile_behaviors.h, src/map_tile_behavior.c; commit 79f40c4).
-    // Water is the surfable ones, except the bridge over it, which is walked on (plan core/st-43, D3).
-    private static readonly HashSet<int> Water = new() { 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x19, 0x22, 0x2A, 0x50, 0x51, 0x52, 0x53 };
+    // Water is the surfable ones, except the bridge over it, which is walked on (plan core/st-43, D3), and the waterfall,
+    // a wall for everyone (plan core/st-83, section 2).
+    private static readonly HashSet<int> SurfableWater = new() { 0x10, 0x11, 0x12, 0x14, 0x15, 0x19, 0x22, 0x2A, 0x50, 0x51, 0x52, 0x53 };
+    private const int Waterfall = 0x13;
     private const int FirstLedge = 0x38;
     private const int LastLedge = 0x3B;
 
@@ -84,6 +86,7 @@ internal sealed class Terrain : IGround
     private readonly int _width;
     private readonly int _height;
     private readonly LandCells _cells;
+    private IReadOnlyList<ushort>? _cellMaps;
 
     private Terrain(OverworldView view, IRom rom, int file, int width, int height, LandCells cells)
     {
@@ -145,18 +148,49 @@ internal sealed class Terrain : IGround
 
         var behaviour = to & BehaviourMask;
         var onBridge = behaviour == BridgeEnd || (from.OnBridge && IsBridge(behaviour));
-        if (Water.Contains(behaviour)
+        if (SurfableWater.Contains(behaviour)
+            || behaviour == Waterfall
             || (behaviour >= FirstLedge && behaviour <= LastLedge)
             // A bike bridge is only passed under on foot, and under a bridge over water there is water.
             || (onBridge && behaviour >= FirstBikeBridge && behaviour <= LastBridge)
             || (!onBridge && BridgesOverWater.Contains(behaviour))
-            || Blocking[heading.Opposite()].Contains(behaviour)
-            || (Read(from.Tile) is { } left && Blocking[heading].Contains(left & BehaviourMask)))
+            || IsOneWay(from.Tile, behaviour, heading))
         {
             return null;
         }
 
         return new Spot(tile, onBridge);
+    }
+
+    /// <summary>
+    /// Where a step onto water, or under a bridge over it, takes a surfing walker, with the terrain's walls and one-way
+    /// tiles; null when the next tile has no water to float on. The height is the caller's to set.
+    /// </summary>
+    public Spot? Float(Spot from, Heading heading)
+    {
+        var tile = from.Tile.Step(heading);
+        return Read(tile) is { } to && (to & BlockedBit) == 0 && IsWater(tile) && KeepsLevel(from, tile)
+            && !IsOneWay(from.Tile, to & BehaviourMask, heading)
+            ? new Spot(tile, false, OnWater: true)
+            : null;
+    }
+
+    /// <summary>Whether a tile has water to surf on: the surfable water, and what flows under a bridge over it.</summary>
+    public bool IsWater(Tile tile) =>
+        BehaviourAt(tile) is { } behaviour && (SurfableWater.Contains(behaviour) || BridgesOverWater.Contains(behaviour));
+
+    /// <summary>The map the cell of a tile belongs to; null outside the matrix and when it can't be read.</summary>
+    public uint? MapOf(Tile tile)
+    {
+        var (cellX, cellZ) = CellOf(tile);
+        if (tile.X < 0 || tile.Z < 0 || cellX >= _width || cellZ >= _height)
+        {
+            return null;
+        }
+
+        _cellMaps ??= _view.ReadCellMaps();
+        Unreadable |= _cellMaps is null;
+        return _cellMaps?[(cellZ * _width) + cellX];
     }
 
     /// <summary>
@@ -237,6 +271,11 @@ internal sealed class Terrain : IGround
     }
 
     public bool IsCounter(Tile tile) => Read(tile) is { } found && (found & BehaviourMask) == Counter;
+
+    // Whether a one-way tile stops a step in this heading: the one left, or the one entered.
+    private bool IsOneWay(Tile from, int entered, Heading heading) =>
+        Blocking[heading.Opposite()].Contains(entered)
+        || (Read(from) is { } left && Blocking[heading].Contains(left & BehaviourMask));
 
     private static bool IsBridge(int behaviour) => behaviour >= FirstBridge && behaviour <= LastBridge;
 

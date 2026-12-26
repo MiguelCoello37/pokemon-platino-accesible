@@ -55,6 +55,9 @@ internal sealed class Walking
     // Whether the push under way goes into a door or out of a warp, so the game taking the character is the way's end.
     private bool _entering;
 
+    // The landing the push under way causes; null for any other push.
+    private Landing? _landing;
+
     public Walking(IMemory memory, AddressTable addresses, IPad pad, WayOfMap ways, ISpeech speech, string language)
     {
         _memory = memory;
@@ -92,6 +95,7 @@ internal sealed class Walking
         _seen = Array.Empty<MapObjectRecord>();
         _lastStep = false;
         _entering = false;
+        _landing = null;
     }
 
     /// <summary>The player stops the walk where the character is, interrupting. False when it couldn't be spoken.</summary>
@@ -125,6 +129,19 @@ internal sealed class Walking
             return Pass(view);
         }
 
+        if (view is { Busy: true } && _landing is not null)
+        {
+            if (view.ReadMapObjects() is not { } objects || MapObjects.Player(objects) is not { } player)
+            {
+                return Unreadable();
+            }
+
+            if (_landing.CanStillBe(player.Tile))
+            {
+                return !_pad.PlayerHoldsDirection || StopForThePlayer();
+            }
+        }
+
         if (view is null || view.Busy)
         {
             if (_entering)
@@ -149,14 +166,14 @@ internal sealed class Walking
         }
 
         _location = view.Player;
-        if (_pad.PlayerHoldsDirection)
-        {
-            _phase = Phase.LettingGo;
-            _pad.Hold(null);
-            return Say(MessageId.Stopped, interrupt: true);
-        }
+        return _pad.PlayerHoldsDirection ? StopForThePlayer() : Go(view);
+    }
 
-        return Go(view);
+    private bool StopForThePlayer()
+    {
+        _phase = Phase.LettingGo;
+        _pad.Hold(null);
+        return Say(MessageId.Stopped, interrupt: true);
     }
 
     private void LetGo()
@@ -246,6 +263,7 @@ internal sealed class Walking
     private bool Push(OverworldView view, IPointOfInterest point)
     {
         Heading heading;
+        _landing = null;
         if (_way.Count > 0)
         {
             if (IsAtEnd(point, _way, _facing))
@@ -256,6 +274,11 @@ internal sealed class Walking
             _lastStep = OneStepLeft(_way);
             _entering = _lastStep && point.WalkEnd == WalkEnd.Through;
             heading = _way[0].Heading;
+            if (_way[0].Kind == MoveKind.Ashore)
+            {
+                _landing = new Landing(_tile.Step(heading));
+            }
+
             if (point.WalkEnd == WalkEnd.FacingFromRest && _lastStep && _sinceStep < TurnRestFrames)
             {
                 _pad.Hold(null);

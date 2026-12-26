@@ -258,6 +258,100 @@ public sealed class WalkTests
         Assert.That(Heard.Last(), Is.EqualTo("Aquí"));
     }
 
+    [Test]
+    public void ABattleOnTheLastWaterTileEndsTheWalkSayingNothing()
+    {
+        Surf("D\n.\n~\n@");
+
+        PressShiftG();
+        _walking.WalkSteps(1);
+        _places.Busy = true;
+        _walking.Frames(10);
+
+        Assert.That(_tool.Pad.Holding, Is.False);
+        _places.Busy = false;
+        _walking.Frames(20);
+        Assert.That(_walking.Steps, Has.Count.EqualTo(1));
+        Assert.That(Heard.Last(), Is.EqualTo("Caminando hasta Centro Pokémon"));
+    }
+
+    [Test]
+    public void ATaskThatOutlastsTheLandingEndsTheWalk()
+    {
+        Surf("D\n.\n~\n@");
+        _walking.FramesAshore = 200;
+
+        PressShiftG();
+        _walking.WalkUntilBusy();
+        _walking.Frames(100);
+
+        Assert.That(_tool.Pad.Holding, Is.False);
+        _walking.WalkToTheEnd();
+        Assert.That(_walking.Steps, Has.Count.EqualTo(2));
+        Assert.That(Heard.Last(), Is.EqualTo("Caminando hasta Centro Pokémon"));
+    }
+
+    [Test]
+    public void ADirectionDuringTheLandingStopsTheWalk()
+    {
+        Surf("D\n.\n.\n~\n@");
+
+        PressShiftG();
+        _walking.WalkUntilBusy();
+        _walking.Frames(8);
+        _tool.Pad.PlayerDirection = Heading.Left;
+        _walking.Frames(3);
+        _tool.Pad.PlayerDirection = null;
+        _walking.WalkToTheEnd();
+
+        Assert.That(Heard.Last(), Is.EqualTo("Parado"));
+        Assert.That(_places.Map, Is.Not.EqualTo(_inside));
+    }
+
+    [Test]
+    public void ShiftGDuringTheLandingStopsTheWalk()
+    {
+        Surf("D\n.\n.\n~\n@");
+
+        PressShiftG();
+        _walking.WalkUntilBusy();
+        _walking.Frames(8);
+        PressShiftG();
+        _walking.WalkToTheEnd();
+
+        Assert.That(Heard.Last(), Is.EqualTo("Parado"));
+        Assert.That(_places.Map, Is.Not.EqualTo(_inside));
+    }
+
+    [Test]
+    public void ADoorStraightFromTheWaterIsWalkedInto()
+    {
+        Surf("D\n~\n@");
+
+        PressShiftG();
+        _walking.WalkToTheEnd();
+
+        Assert.That(_places.Map, Is.EqualTo(_inside));
+        Assert.That(Heard.Last(), Is.EqualTo("Has llegado"));
+    }
+
+    [Test]
+    public void OnTheBikeTheWalkStillSaysNotNow()
+    {
+        Show("D\n.\n@");
+        _places.AvatarState = 1;
+
+        PressShiftG();
+
+        Assert.That(Heard.Last(), Is.EqualTo("Ahora no"));
+    }
+
+    private void Surf(string drawing)
+    {
+        Show(drawing);
+        _map.PutThePlayerSurfing();
+    }
+
     private IEnumerable<string> Heard => _tool.Speech.Said.Select(said => said.Text);
 
     // The drawing on a map with no connections, its player the "@".

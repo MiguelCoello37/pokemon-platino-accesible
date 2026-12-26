@@ -462,15 +462,15 @@ Feature: Ways
   Scenario: Surfing, the way goes round what stands out of the water
     Given the map is:
       """
-      ~~C
-      ~##
-      ~~@
+      C~~
+      ##~
+      @~~
       """
     And the player is surfing
     And the tile of the connection to Route 201 is water
     And the player has selected the connection to Route 201
     When the player presses G
-    Then the last thing the player hears is "2 a la izquierda, 2 arriba, 2 a la derecha"
+    Then the last thing the player hears is "2 a la derecha, 2 arriba, 2 a la izquierda"
 
   # ST-83: AC 2, 3
   @pending

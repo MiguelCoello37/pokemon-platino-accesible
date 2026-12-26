@@ -89,8 +89,8 @@ Funcionan con la ventana del juego delante.
 | K | Repite lo elegido con J y L, con los pasos desde donde estás ahora. |
 | Mayúsculas+L, Mayúsculas+J | Cambian lo que recorren J y L: todo, conexiones, lugares, personas, objetos, obstáculos, para interactuar… |
 | Mayúsculas+K | Dice qué estás recorriendo. |
-| G | Dice el camino, giro a giro, hasta lo elegido con J y L; donde salta un bordillo dice «salta abajo» (o a la izquierda, a la derecha, arriba) como un tramo aparte. |
-| Mayúsculas+G | Lleva a tu personaje andando hasta lo elegido, saltando los bordillos que salta el camino. Una flecha o Mayúsculas+G otra vez lo paran. |
+| G | Dice el camino, giro a giro, hasta lo elegido con J y L; donde salta un bordillo dice «salta abajo» (o a la izquierda, a la derecha, arriba) como un tramo aparte. Haciendo surf, el camino va por el agua, y donde sales a tierra dice «a tierra arriba» (o a la izquierda, a la derecha, abajo), también como un tramo aparte; una cascada es una pared. |
+| Mayúsculas+G | Lleva a tu personaje andando hasta lo elegido, saltando los bordillos que salta el camino. Una flecha o Mayúsculas+G otra vez lo paran. Haciendo surf, va por el agua, sale a tierra donde dice el camino y sigue andando. |
 | H | En un combate, dice el Pokémon rival: nombre, nivel, sexo, vida en porcentaje y estado. |
 | Mayúsculas+H | En un combate, dice tu Pokémon: nombre, nivel, sexo, vida y estado. |
 | Mayúsculas+E | En un combate, dice cuánta experiencia tiene tu Pokémon para el siguiente nivel. |
