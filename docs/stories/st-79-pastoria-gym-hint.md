@@ -1,6 +1,7 @@
 ---
 id: ST-79
-state: in progress
+state: implemented
+date: 2026-12-26
 scenarios: tests/features/pastoria-gym.feature
 plan: docs/plans/core/st-79-pastoria-gym-hint.md
 ---

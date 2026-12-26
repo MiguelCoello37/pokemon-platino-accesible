@@ -137,7 +137,6 @@ Feature: Pastoria Gym
     And the character is at 19,24
 
   # ST-79: AC 1, 2
-  @pending
   Scenario Outline: A hint names the button to step on
     Given the player is in the Pastoria Gym with the water <water>, at <player>
     When the player presses V
@@ -154,7 +153,6 @@ Feature: Pastoria Gym
       | down          | 23,31  | Pista: Botón azul 1    |
 
   # ST-79: AC 2
-  @pending
   Scenario: Following every hint from coming in opens the way
     Given the player is in the Pastoria Gym with the water at the middle, at 13,40
     When the player follows each hint until the way to the Leader is open
@@ -162,7 +160,6 @@ Feature: Pastoria Gym
     And the last thing the player hears is "El camino al líder está abierto"
 
   # ST-79: AC 3
-  @pending
   Scenario: The next hint is heard only when asked
     Given the player is in the Pastoria Gym with the water at the middle, at 3,33
     And the player has pressed V
@@ -174,14 +171,12 @@ Feature: Pastoria Gym
     Then the last thing the player hears is "Pista: Botón verde 2"
 
   # ST-79: AC 4
-  @pending
   Scenario: With the Leader in reach there is no hint
     Given the player is in the Pastoria Gym with the water up, at 3,6
     When the player presses V
     Then the last thing the player hears is "El camino al líder está abierto"
 
   # ST-79: AC 5
-  @pending
   Scenario: No hint while the water is moving
     Given the player is in the Pastoria Gym with the water at the middle, at 3,33
     And the player has pressed V
@@ -191,7 +186,6 @@ Feature: Pastoria Gym
     And the last thing the player hears is "Ahora no"
 
   # ST-79: AC 6
-  @pending
   Scenario: A hint leaves the selection as it was
     Given the player is in the Pastoria Gym with the water at the middle, at 3,33
     And the player has selected the button at 10,30

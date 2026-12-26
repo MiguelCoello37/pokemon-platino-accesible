@@ -147,7 +147,7 @@ that fits bags and water, and each gym would carry the other's.
 - [x] 6 — With the player's permission, a hidden and silent BizHawk over a copy of their slot in the gym: the core run
   over dumps of the game's memory at the three levels gives the hints of the gym's note, and a press is timed. ST-78's
   dumps serve if they were kept.
-- [ ] 7 — The player's guide in both languages (the line of V), `scripts/check` green, the build installed
+- [x] 7 — The player's guide in both languages (the line of V), `scripts/check` green, the build installed
   (`scripts/install-tool.ps1`) and criterion 7 by ear.
 
 They fit the 2 days.
@@ -207,8 +207,10 @@ They fit the 2 days.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none; criterion 7 passed by ear on 2026-12-26.
+- Repeated questions: none.
+- Escaped: the unit of the crossing passed without marking spots; the spec review found it, and the new one was
+  seen to fail with tiles marked.
+- Gates: `scripts/check --no-pending`, `scripts/sanchin check`.
+- Friction: built beside ST-78 while it was under review, so the edits to its files waited as a patch. As in ST-78,
+  `scripts/install-tool.ps1` records no commit for a worktree under `\\wsl.localhost`.
