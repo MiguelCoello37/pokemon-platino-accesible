@@ -79,7 +79,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-74](st-74-veilstone-gym-hint.md) — Ask for a hint in the Veilstone Gym | functional | implemented |
 | [ST-75](st-75-region-map-cursor.md) — Hear the region map under its cursor, and fly to a city | functional | implemented |
 | [ST-78](st-78-pastoria-gym-buttons.md) — Find the buttons of the Pastoria Gym and hear the ways its water leaves open | functional | ready |
-| [ST-79](st-79-pastoria-gym-hint.md) — Ask for a hint in the Pastoria Gym | functional | pending |
+| [ST-79](st-79-pastoria-gym-hint.md) — Ask for a hint in the Pastoria Gym | functional | ready |
 | [ST-76](st-76-region-map-places.md) — Find a place of the region map with J and L, and take the cursor to it | functional | ready |
 | [ST-77](st-77-region-map-descriptions.md) — Hear the descriptions of the region map | functional | ready |
 | [ST-28](st-28-honest-fake-speech.md) — The acceptance suite's speech behaves like the real one | technical | implemented |

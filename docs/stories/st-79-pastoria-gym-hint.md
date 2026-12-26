@@ -1,6 +1,6 @@
 ---
 id: ST-79
-state: pending
+state: ready
 scenarios: tests/features/pastoria-gym.feature
 ---
 # ST-79 — Ask for a hint in the Pastoria Gym
