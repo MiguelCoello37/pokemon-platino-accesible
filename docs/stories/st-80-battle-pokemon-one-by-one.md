@@ -1,6 +1,6 @@
 ---
 id: ST-80
-state: pending
+state: ready
 scenarios: tests/features/battle-pokemon.feature, tests/features/forget-move.feature
 ---
 # ST-80 — Go through the Pokémon in battle one by one with J and L

@@ -42,7 +42,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-67](st-67-summary-met.md) — Hear when and where a Pokémon was met | functional | implemented |
 | [ST-56](st-56-summary-skills.md) — Hear the stats and the ability of a Pokémon | functional | implemented |
 | [ST-57](st-57-summary-moves.md) — Hear the moves of a Pokémon in its data | functional | implemented |
-| [ST-80](st-80-battle-pokemon-one-by-one.md) — Go through the Pokémon in battle one by one with J and L | functional | pending |
+| [ST-80](st-80-battle-pokemon-one-by-one.md) — Go through the Pokémon in battle one by one with J and L | functional | ready |
 | [ST-81](st-81-pokemon-comes-out.md) — Hear how a Pokémon is when it comes out in a battle | functional | pending |
 | [ST-38](st-38-signs.md) — Find the signs and mailboxes of the map with J and L, and go to them with G and Shift+G | functional | ready |
 | [ST-39](st-39-berry-patches.md) — Find the berry patches of the map with J and L, hear how they are, and go to them with G and Shift+G | functional | ready |
