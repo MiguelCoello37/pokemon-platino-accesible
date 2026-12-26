@@ -1,6 +1,6 @@
 ---
 id: ST-13
-state: planned
+state: in progress
 scenarios: tests/features/main-menu.feature
 plan: docs/plans/core/st-13-main-menu.md
 ---
