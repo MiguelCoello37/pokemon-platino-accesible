@@ -1,6 +1,7 @@
 ---
 id: ST-82
-state: in progress
+state: implemented
+date: 2026-12-26
 scenarios: tests/features/things-to-interact-with.feature, tests/features/furnishings.feature
 plan: docs/plans/core/st-82-things-to-examine.md
 ---

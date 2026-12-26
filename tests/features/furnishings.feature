@@ -31,6 +31,7 @@ Feature: Furnishings
       | map on a wall   | 1 step up                     | Mapa, 1 arriba              |
 
   # ST-40: AC 1, 2
+  # ST-82: AC 1, 2
   Scenario Outline: Appliances and furniture come right after the obstacles, and everything counts them
     Given the map has an exit 2 steps down, a PC 4 steps up, a TV 6 steps up, and nothing else
     And the player has chosen the category "<from>"
@@ -51,6 +52,7 @@ Feature: Furnishings
     Then the player has heard, in this order, "Salida, 2 abajo", "PC, 4 arriba" and "Chica, 6 arriba, mirando abajo"
 
   # ST-40: AC 2
+  # ST-82: AC 2
   Scenario Outline: A map with no furnishings
     Given the map has an exit 2 steps down and no furnishing
     When the player presses <key>
@@ -76,6 +78,7 @@ Feature: Furnishings
     Then the player has heard, in this order, "Estantería 1, 2 arriba", "Estantería 2, 3 a la derecha, 2 arriba" and "Televisión, 6 arriba"
 
   # ST-40: AC 5
+  # ST-82: AC 1
   Scenario: A wide bookshelf is one furnishing
     Given the map has a bookshelf 2 tiles wide whose nearest tile is 2 steps up, and no other furnishing
     When the player presses Shift+K
@@ -84,6 +87,7 @@ Feature: Furnishings
     And the last thing the player hears is "Estantería, 2 arriba"
 
   # ST-40: AC 4
+  # ST-82: AC 1
   Scenario Outline: A trash can doesn't say what it hides
     Given the map has a trash can 2 steps up with a hidden item in it, and no other furnishing nor Poké Ball
     And the player has chosen the category "<category>"
@@ -96,6 +100,7 @@ Feature: Furnishings
       | Objetos            | No hay objetos     |
 
   # ST-40: AC 6
+  # ST-82: AC 1
   Scenario: A poster is a furnishing, a sign isn't
     Given the map has a poster 1 step up and a sign 2 steps up, and nothing else
     When the player presses Shift+K

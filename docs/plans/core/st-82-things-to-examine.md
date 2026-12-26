@@ -173,7 +173,7 @@ the lifts, Jubilife TV's receptionist, and Oreburgh City's two events.
 - [x] Step 6 — Trace with `scripts/trace` on slot 1 (check what it holds first): the painting's two events make one thing,
   and Shift+G ends facing it.
 - [x] Step 7 — The user guide, both copies: the category's name, and furniture out of "What isn't heard yet".
-- [ ] Step 8 — By ear (criterion 11): copy the DLLs into the user's install, slot 1.
+- [x] Step 8 — By ear (criterion 11): copy the DLLs into the user's install, slot 1.
 
 ## 7. Open questions
 
@@ -205,6 +205,7 @@ the lifts, Jubilife TV's receptionist, and Oreburgh City's two events.
 - Step 6 (2026-12-26): on a copy of slot 1, the core reads the real memory dump as "Para interactuar, 1", "Pintura
   rupestre, 1 arriba", and G says "1 arriba". The walk itself is left to the by-ear check: the trace kit presses buttons,
   it doesn't run the tool.
+- Step 8 (user, 2026-12-26): checked by ear, all well.
 
 ## 10. Review
 
@@ -233,8 +234,12 @@ the lifts, Jubilife TV's receptionist, and Oreburgh City's two events.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none from the user. They had the Underground Man's PC added and the thing underfoot noted as a fault.
+- Repeated questions: none.
+- Escaped: the Underground Man's PC, in no table since ST-40; a step of the plan (the glossary's "category") ticked without
+  doing it, caught by the project review. The by-ear check found nothing.
+- Gates: `scripts/check --no-pending` (tests, format, `scripts/sanchin check`, dated rules), the generic review and the
+  project review.
+- Friction: a test filter by the scenarios' class name also picks up ST-38's and ST-39's pending ones; an exit on a gym's
+  made-up map is heard as "Puerta"; `scripts/install-tool.ps1` records no commit for a worktree, which git takes as not
+  safe from Windows.

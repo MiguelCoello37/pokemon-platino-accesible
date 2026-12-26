@@ -1,4 +1,3 @@
-@pending
 Feature: Things to interact with
   J, K and L go through everything the player examines with A that the game
   shows on the map, such as statues, paintings, machines, books and portals, in
