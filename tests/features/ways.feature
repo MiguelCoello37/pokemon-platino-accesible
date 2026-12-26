@@ -428,7 +428,6 @@ Feature: Ways
     Then the last thing the player hears is "No hay camino"
 
   # ST-83: AC 1, 2
-  @pending
   Scenario: Surfing, the way goes over the water and says where it goes ashore
     Given the map is:
       """
@@ -444,7 +443,6 @@ Feature: Ways
     Then the last thing the player hears is "2 arriba, a tierra arriba, 1 arriba"
 
   # ST-83: AC 1, 2
-  @pending
   Scenario: Surfing, the way to a person on the shore ends facing them
     Given the map is:
       """
@@ -458,7 +456,6 @@ Feature: Ways
     Then the last thing the player hears is "2 arriba"
 
   # ST-83: AC 1
-  @pending
   Scenario: Surfing, the way goes round what stands out of the water
     Given the map is:
       """
@@ -473,7 +470,6 @@ Feature: Ways
     Then the last thing the player hears is "2 a la derecha, 2 arriba, 2 a la izquierda"
 
   # ST-83: AC 2, 3
-  @pending
   Scenario: Surfing, the way goes ashore from the side of a landing stage
     Given the map is:
       """
@@ -487,7 +483,6 @@ Feature: Ways
     Then the last thing the player hears is "2 a la izquierda, a tierra a la izquierda, 1 a la izquierda"
 
   # ST-83: AC 3
-  @pending
   Scenario: Surfing, the way passes under a bridge over water
     Given the map is:
       """
@@ -502,7 +497,6 @@ Feature: Ways
     Then the last thing the player hears is "2 arriba, a tierra arriba"
 
   # ST-83: AC 4
-  @pending
   Scenario: Once ashore, the way goes on by land
     Given the map is:
       """
@@ -517,7 +511,6 @@ Feature: Ways
     Then the last thing the player hears is "a tierra arriba, 3 a la derecha, 2 arriba, 3 a la izquierda"
 
   # ST-83: AC 5
-  @pending
   Scenario: Surfing, the way goes round a waterfall
     Given the map is:
       """

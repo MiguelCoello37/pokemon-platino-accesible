@@ -57,6 +57,14 @@ each starting with its tiles; 4 bytes, the cell of the matrix and the tile, 4 by
 four the character is on. That one's tiles must be those of the cell. `put` doesn't write the height either (`pos.y`, + 0x74
 of the map object), which decides what can be walked where the ground has levels.
 
+## Walking with the tool itself
+
+The kit presses the game's buttons, not the project's keys. To hear what the core says and watch it walk on the real
+game (ST-83): build, in a folder under `%TEMP%`, a copy of the tool that calls `GameSession.Press` on given frames and
+writes its speech to a file, into a copy of the BizHawk folder (`BIZHAWK_HOME` set to it); run it on the hidden desktop
+with `--load-state` and `--open-ext-tool-dll AccessiblePlatinum.Tool`, a `config.ini` as the kit's whose
+`TrustedExtTools` has the SHA-512 of that DLL. Nothing is heard and the player's install isn't touched.
+
 ## Reading a dump
 
 `scripts/trace/ram.py`, from WSL (only Python's standard library):

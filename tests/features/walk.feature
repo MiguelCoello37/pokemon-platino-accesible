@@ -349,7 +349,6 @@ Feature: Walk
     Then the character stands next to the girl, facing her
 
   # ST-83: AC 6
-  @pending
   Scenario: Surfing, the walk goes over the water, ashore and on
     Given the map is:
       """
@@ -367,7 +366,6 @@ Feature: Walk
     And the player has heard, in this order, "Caminando hasta Centro Pokémon" and "Has llegado"
 
   # ST-83: AC 6
-  @pending
   Scenario: A direction stops the walk on the water
     Given the map is:
       """

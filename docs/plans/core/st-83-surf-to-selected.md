@@ -196,6 +196,7 @@ player already trusts ([ISSUE-06](../../issues/issue-06-other-level-of-a-bridge.
   the second) and walked on into the gatehouse, "Has llegado". A walk the other way was ended, silently, by a wild
   Shellos on the water. The two fishermen with "No hay camino" stand by a pond shut off by rocks.
 - `@pending` comes off at close.
+- Criterion 7 (the user, 2026-12-26): checked by ear, all well.
 - Section 4, the door straight from the water: it holds for a door the character enters without its object taking the
   door's tile; if it takes it, `Landing` holds the direction until the map changes or 60 busy frames, then the walk
   passes through as from land. The walk ends the same either way.
@@ -236,8 +237,11 @@ player already trusts ([ISSUE-06](../../issues/issue-06-other-level-of-a-bridge.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none from the user.
+- Repeated questions: none.
+- Escaped: a scenario's drawing that the real table of accesses made impossible (the access to Route 201 is four tiles
+  wide), found on the way to green. The by-ear check found nothing.
+- Gates: `scripts/check --no-pending` (tests, format, `scripts/sanchin check`, dated rules), the generic review and the
+  project review.
+- Friction: the trace kit presses buttons and can't run the tool, so a throwaway copy of the tool and of BizHawk was
+  built to walk on the real game.

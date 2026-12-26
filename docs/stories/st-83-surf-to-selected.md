@@ -1,6 +1,7 @@
 ---
 id: ST-83
-state: in progress
+state: implemented
+date: 2026-12-26
 scenarios: tests/features/ways.feature, tests/features/walk.feature
 plan: docs/plans/core/st-83-surf-to-selected.md
 ---
