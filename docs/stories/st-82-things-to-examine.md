@@ -1,6 +1,7 @@
 ---
 id: ST-82
 state: ready
+holder: tech-lead
 scenarios: tests/features/things-to-interact-with.feature, tests/features/furnishings.feature
 ---
 # ST-82 — Find everything else the player examines with A with J and L, and go to it with G and Shift+G
