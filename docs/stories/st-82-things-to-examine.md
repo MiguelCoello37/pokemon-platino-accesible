@@ -1,6 +1,7 @@
 ---
 id: ST-82
 state: pending
+holder: product-owner
 ---
 # ST-82 — Find everything else the player examines with A with J and L, and go to it with G and Shift+G
 
