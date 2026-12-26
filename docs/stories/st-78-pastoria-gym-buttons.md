@@ -1,7 +1,6 @@
 ---
 id: ST-78
-state: ready
-holder: tech-lead-st78
+state: planned
 scenarios: tests/features/pastoria-gym.feature
 plan: docs/plans/core/st-78-pastoria-gym-buttons.md
 ---
