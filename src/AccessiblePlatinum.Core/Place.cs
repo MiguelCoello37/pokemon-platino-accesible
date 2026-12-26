@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace AccessiblePlatinum.Core;
 
-/// <summary>What a point of interest is: a place entered through a door (ST-19), a connection walked into (ST-25), a person (ST-35), a Poké Ball on the ground (ST-36) an obstacle (ST-37) or a furnishing (ST-40), the blue tile of a gym room (ST-71) or a gym button (ST-78).</summary>
+/// <summary>What a point of interest is: a place entered through a door (ST-19), a connection walked into (ST-25), a person (ST-35), a Poké Ball on the ground (ST-36) an obstacle (ST-37) or a thing to interact with (ST-40, ST-82), the blue tile of a gym room (ST-71) or a gym button (ST-78).</summary>
 internal enum PointKind
 {
     Door,
@@ -11,7 +11,10 @@ internal enum PointKind
     Person,
     MapItem,
     Obstacle,
-    Furnishing,
+    Examined,
+
+    // A thing to interact with that is a map object: its id is the object's, which could equal a block's.
+    ExaminedObject,
     BlueTile,
     GymButton,
 }

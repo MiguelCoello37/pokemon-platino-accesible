@@ -108,9 +108,9 @@ public enum MessageId
     UpToTyres,
     TyresKnockedDown,
 
-    FurnishingsCategory,
+    ToInteractCategory,
 
-    NoFurnishings,
+    NothingToInteract,
 
     FurnishingPc,
 
@@ -127,6 +127,41 @@ public enum MessageId
     FurnishingPoster,
 
     FurnishingWallMap,
+
+    CavePainting,
+    PaintingRemains,
+    Etching,
+    Scroll,
+    Inscription,
+    Pillar,
+    StoneTablet,
+    Statue,
+    Carving,
+    StoneTower,
+    Meteorite,
+    Machine,
+    Button,
+    SlotMachine,
+    VendingMachine,
+    Binoculars,
+    GamesConsole,
+    ApplianceSpot,
+    Book,
+    Papers,
+    Frame,
+    Panel,
+    Blackboard,
+    ScaleModel,
+    Bed,
+    KitchenCounter,
+    Portal,
+    Rift,
+    InnerDoor,
+    TramStop,
+    MossyRock,
+    IcyRock,
+    AirVent,
+    Briefcase,
 
     LookingUp,
 

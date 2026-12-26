@@ -410,9 +410,9 @@ public sealed class PlacesGame
     /// A person or a thing of the map appears at a tile, looking the way (0 up, 1 down, 2 left, 3 right), and a frame passes;
     /// the handle the other calls take, its place among the map's objects. `data` is the word the map keeps with it.
     /// </summary>
-    public int AddObject(int looks, int x, int z, int facing, bool shown = true, int? localId = null, int data = 0)
+    public int AddObject(int looks, int x, int z, int facing, bool shown = true, int? localId = null, int data = 0, int script = ObjectScript)
     {
-        _objects.Add(new FakeObject(localId ?? _objects.Count + 1, looks, x, z, facing, shown, data));
+        _objects.Add(new FakeObject(localId ?? _objects.Count + 1, looks, x, z, facing, shown, data, script));
         _frames.Frame();
         return _objects.Count;
     }
@@ -489,7 +489,7 @@ public sealed class PlacesGame
             {
                 var each = _objects[slot - 1];
                 var status = (each.InUse ? StatusInUse : 0) | (each.Shown ? 0 : StatusHidden);
-                WriteObject(slot, status, (uint)each.LocalId, (uint)_map, each.Looks, each.Facing, each.InitialX, each.InitialZ, each.X, each.Z, each.Data);
+                WriteObject(slot, status, (uint)each.LocalId, (uint)_map, each.Looks, each.Facing, each.InitialX, each.InitialZ, each.X, each.Z, each.Data, each.Script);
             }
             else
             {
@@ -508,13 +508,14 @@ public sealed class PlacesGame
         }
     }
 
-    private void WriteObject(int slot, uint status, uint localId, uint map, int looks, int facing, int initialX, int initialZ, int x, int z, int data)
+    private void WriteObject(int slot, uint status, uint localId, uint map, int looks, int facing, int initialX, int initialZ, int x, int z, int data, int script = ObjectScript)
     {
         var address = _objectsAddress + (ObjectLength * (uint)slot);
         _memory.WriteUInt32(address + 0x00, status);
         _memory.WriteUInt32(address + 0x08, localId);
         _memory.WriteUInt32(address + 0x0C, map);
         _memory.WriteUInt32(address + 0x10, (uint)looks);
+        _memory.WriteUInt32(address + 0x20, (uint)script);
         _memory.WriteUInt32(address + 0x28, (uint)facing);
         _memory.WriteUInt32(address + ObjectDataOffset, (uint)data);
         _memory.WriteUInt32(address + 0x4C, (uint)initialX);
@@ -523,11 +524,15 @@ public sealed class PlacesGame
         _memory.WriteUInt32(address + 0x6C, (uint)z);
     }
 
+    // The script behind A of every object: any but 0, which means none, and 0xFFFF, a neighbour map's copy.
+    private const int ObjectScript = 1;
+
     private sealed class FakeObject
     {
-        public FakeObject(int localId, int looks, int x, int z, int facing, bool shown, int data)
+        public FakeObject(int localId, int looks, int x, int z, int facing, bool shown, int data, int script)
         {
             Data = data;
+            Script = script;
             LocalId = localId;
             Looks = looks;
             InitialX = X = x;
@@ -541,6 +546,8 @@ public sealed class PlacesGame
         public int Looks { get; }
 
         public int Data { get; }
+
+        public int Script { get; }
 
         public int InitialX { get; }
 

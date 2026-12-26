@@ -127,6 +127,13 @@ public sealed class WalkingGame
         {
             _inMotion = null;
         }
+        else if (_inMotion is { } held && _pad.GameDirection == held && _places.PlayerFacing != Facing(held) && IsOpen(held))
+        {
+            // Without having come to rest, a turn is a step (plan core/st-82, section 2).
+            _inMotion = null;
+            _places.PlayerFacing = Facing(held);
+            Move(held);
+        }
         else if (_places.InOverworld && !_places.Busy && !Stuck && _pad.GameDirection is { } heading)
         {
             Move(heading);
@@ -144,6 +151,12 @@ public sealed class WalkingGame
 
         _places.PlayerFacing = Facing(heading);
         return true;
+    }
+
+    private bool IsOpen(Heading heading)
+    {
+        var (x, z) = Next(_places.PlayerObject.X, _places.PlayerObject.Z, heading);
+        return _map.At(x, z) is { } there && Floor.Contains(there) && !_places.Occupied(x, z);
     }
 
     private void Move(Heading heading)

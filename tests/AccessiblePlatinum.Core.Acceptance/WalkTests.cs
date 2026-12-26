@@ -61,6 +61,20 @@ public sealed class WalkTests
     }
 
     [Test]
+    public void ATurnToFaceAThingOnAnOpenTileDoesntStepOntoIt()
+    {
+        // An appliance spot of Rotom's room on floor, examined from below: the walk arrives from the side.
+        _map.Show("...\n@..", 571, (0, 1), (170, 860));
+        _places.SetBgEvents(new[] { new GameBgEvent(172, 859, 0, 0) });
+
+        PressShiftG();
+        _walking.WalkToTheEnd();
+
+        Assert.That(_places.PlayerObject, Is.EqualTo((172, 860)), "below the spot");
+        Assert.That(_places.PlayerFacing, Is.EqualTo(0), "the character looks up, at the spot");
+    }
+
+    [Test]
     public void AnExitMatIsPushedOutOf()
     {
         Show("@\n.\nX");

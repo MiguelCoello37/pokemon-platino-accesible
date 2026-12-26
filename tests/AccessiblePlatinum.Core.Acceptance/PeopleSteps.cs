@@ -55,7 +55,7 @@ public sealed class PeopleSteps
     }
 
     // A list of buildings and people, or of people alone: "a girl 2 steps up and a scientist 6 steps up", "no other person".
-    [Given(@"^the map has (?=.*(?:girl|scientist|hiker|Psyduck|rival|mother|Rowan|assistant|Roark|Cynthia|Cyrus|Saturn|person|Poké Ball|obstacle|tree to cut|rock to break|rock to push|PC|TV|bookshelf|display cabinet|trash can|fridge|sink|poster|map on a wall|exit|furnishing))(.+)$")]
+    [Given(@"^the map has (?=.*(?:girl|scientist|hiker|Psyduck|rival|mother|Rowan|assistant|Roark|Cynthia|Cyrus|Saturn|person|Poké Ball|obstacle|tree to cut|rock to break|rock to push|PC|TV|bookshelf|display cabinet|trash can|fridge|sink|poster|map on a wall|exit|furnishing|to interact with|statue|air vent))(.+)$")]
     public void GivenTheMapHas(string list)
     {
         var buildings = Regex.Matches(list, @"(a (?:Pokémon Center|Poké Mart|house)) (" + PlacesSteps.Where + ")")

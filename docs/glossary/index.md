@@ -56,6 +56,7 @@ create its file and add its row here.
 | [sign](sign.md) | A board the game shows on the map, with a text read with A; heard as "Cartel". | board, notice, poster |
 | [berry patch](berry-patch.md) | A patch of soft soil on the map where berries are planted and picked; heard by its state. | berry tree, berry plant, soil |
 | [furnishing](furnishing.md) | A PC, TV, bookshelf, trash can, fridge, sink, poster or wall map on the map, examined with A. | furniture, appliance, interactable |
+| [thing to interact with](thing-to-interact-with.md) | Anything on the map examined with A that isn't a person, a map item or a sign: a furnishing, a statue, a painting, a machine, a book, a portal. | interactable, object, device |
 | [person](person.md) | Anyone the game shows on the map, and any Pokémon walking on it out of a battle; heard by their looks or, when known, by their name. | NPC, character, event object, trainer |
 | [point of interest](point-of-interest.md) | What J, K and L go through on a map: a place, a connection or a person; the code's word for the list's entries, never said to the player. | target, entry, item |
 | [hidden path](hidden-path.md) | A connection the game keeps out of the outdoors until late; heard once opened. | secret path, locked connection |

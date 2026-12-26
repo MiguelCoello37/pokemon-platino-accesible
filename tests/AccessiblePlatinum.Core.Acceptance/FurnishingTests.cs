@@ -55,12 +55,12 @@ public sealed class FurnishingTests
     {
         Show("@t");
         _places.SetBgEvents(new[] { new GameBgEvent(X + 1, Z, Facing, AllSides) });
-        Assert.That(Choose(), Is.EqualTo("Aparatos y muebles, 0"));
+        Assert.That(Choose(), Is.EqualTo("Para interactuar, 0"));
 
         // A wall sign takes the side it names away as a facing event does: the one side the player's tile has.
         Show("@t");
         _places.SetBgEvents(new[] { new GameBgEvent(X + 1, Z, WallSign, East) });
-        Assert.That(Press(Shortcut.CurrentCategory), Is.EqualTo("Aparatos y muebles, 1"), "the trash can keeps its other sides");
+        Assert.That(Press(Shortcut.CurrentCategory), Is.EqualTo("Para interactuar, 1"), "the trash can keeps its other sides");
         Assert.That(Press(Shortcut.Way), Is.EqualTo("No hay camino"));
     }
 
@@ -69,7 +69,7 @@ public sealed class FurnishingTests
     {
         Show("@t");
         _places.SetBgEvents(new[] { new GameBgEvent(X + 1, Z, HiddenItem, AllSides) });
-        Assert.That(Choose(), Is.EqualTo("Aparatos y muebles, 1"));
+        Assert.That(Choose(), Is.EqualTo("Para interactuar, 1"));
         Assert.That(Press(Shortcut.Way), Is.EqualTo("1 a la derecha"));
     }
 
@@ -93,7 +93,7 @@ public sealed class FurnishingTests
         Show("b@");
         _places.GoTo(GameDoors.Maps["ROUTE_205_SOUTH"].Number, System.Array.Empty<GameDoor>(), X, Z);
         Show("..b\n.@.", GameDoors.Maps["CANALAVE_CITY"].Number);
-        Assert.That(Press(Shortcut.CurrentCategory), Is.EqualTo("Aparatos y muebles, 1"));
+        Assert.That(Press(Shortcut.CurrentCategory), Is.EqualTo("Para interactuar, 1"));
         Assert.That(Press(Shortcut.NextPlace), Is.EqualTo("Estantería, 1 a la derecha, 1 arriba"));
     }
 
@@ -111,7 +111,7 @@ public sealed class FurnishingTests
             new GameBgEvent(X + 1, Z - 1, Facing, Facing),
         });
         // The three posters touch, so they are one furnishing, heard at the middle one, the nearest tile.
-        Assert.That(Choose(), Is.EqualTo("Aparatos y muebles, 1"));
+        Assert.That(Choose(), Is.EqualTo("Para interactuar, 1"));
         Assert.That(Press(Shortcut.NextPlace), Is.EqualTo("Póster, 1 arriba"));
     }
 
@@ -120,7 +120,7 @@ public sealed class FurnishingTests
     {
         Show("P@");
         _places.SetCellMap(X / 32, Z / 32, 999);
-        Assert.That(Choose(), Is.EqualTo("Aparatos y muebles, 0"));
+        Assert.That(Choose(), Is.EqualTo("Para interactuar, 0"));
     }
 
     [Test]
@@ -152,7 +152,7 @@ public sealed class FurnishingTests
     {
         Show("@#", GameDoors.Maps["POKETCH_CO_3F"].Number);
         _places.SetBgEvents(new[] { new GameBgEvent(X + 1, Z, Facing, 0xA5A5) });
-        Assert.That(Choose(), Is.EqualTo("Aparatos y muebles, 0"));
+        Assert.That(Choose(), Is.EqualTo("Para interactuar, 0"));
     }
 
     // The player stands on the "@" of the drawing, on the tile (X, Z).
@@ -168,7 +168,7 @@ public sealed class FurnishingTests
     {
         for (var presses = 0; presses < 10; presses++)
         {
-            if (Press(Shortcut.NextCategory).StartsWith("Aparatos y muebles, ", System.StringComparison.Ordinal))
+            if (Press(Shortcut.NextCategory).StartsWith("Para interactuar, ", System.StringComparison.Ordinal))
             {
                 break;
             }

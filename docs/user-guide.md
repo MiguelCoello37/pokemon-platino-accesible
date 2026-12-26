@@ -90,7 +90,7 @@ They work with the game's window in front.
 | C | Touches the touch screen where the game asks for it, such as Professor Rowan's Poké Ball. With nothing to touch, it says "Nada que tocar" ("Nothing to touch"). |
 | L, J | Go through what is on the map: L the next thing, further away; J the one before. Each is said with the steps to it. |
 | K | Says what J and L selected again, with the steps from where you are now. |
-| Shift+L, Shift+J | Change what J and L go through: everything, connections, places, people, objects, obstacles… |
+| Shift+L, Shift+J | Change what J and L go through: everything, connections, places, people, objects, obstacles, things to interact with… |
 | Shift+K | Says what you are going through. |
 | G | Says the way, turn by turn, to what J and L selected; where it jumps down a ledge it says "jump down" (or left, right, up) as a stretch of its own. |
 | Shift+G | Walks your character to what J and L selected, jumping the ledges the way jumps. An arrow, or Shift+G again, stops it. |
@@ -142,6 +142,11 @@ now").
 - The map: the places, the exits to other routes, the people, the objects
   on the ground, and the trees and rocks, with J, K and L, and the way to
   them with G.
+- What you examine with A, in the category "Para interactuar" ("To interact
+  with"): PCs, TVs, bookshelves, trash cans, posters and other furniture, and
+  statues, paintings, machines, books, portals and the rest, with J, K and L,
+  and the way to them with G. Each is said by what it is; press A to learn what
+  it says.
 - The trainer rooms of the Hearthome Gym: the blue tile is one more place of
   the map, which J, K and L find from anywhere in the room, and stepping on it
   says its mark ("Blue tile: triangle"). The red doors are heard by their
@@ -178,7 +183,7 @@ now").
   ribbons…).
 - On the map of Sinnoh, finding a place with J, K and L, and the descriptions
   of the places.
-- Signs, mailboxes, berries and furniture with J and L.
+- Signs, mailboxes and berries with J and L.
 - G's way doesn't cut trees yet, and on bridges it can
   mistake what is on top for what is underneath.
 - The Pokédex, the PC's boxes and the menu of a Pokémon in the PC (A on it),

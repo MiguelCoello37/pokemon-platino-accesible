@@ -87,7 +87,7 @@ Funcionan con la ventana del juego delante.
 | C | Toca la pantalla táctil donde el juego lo pide, como la Poké Ball del profesor Rowan. Si no hay nada que tocar, dice «Nada que tocar». |
 | L, J | Recorren lo que hay en el mapa: L lo siguiente, más lejos; J lo anterior. Cada cosa se dice con los pasos hasta ella. |
 | K | Repite lo elegido con J y L, con los pasos desde donde estás ahora. |
-| Mayúsculas+L, Mayúsculas+J | Cambian lo que recorren J y L: todo, conexiones, lugares, personas, objetos, obstáculos… |
+| Mayúsculas+L, Mayúsculas+J | Cambian lo que recorren J y L: todo, conexiones, lugares, personas, objetos, obstáculos, para interactuar… |
 | Mayúsculas+K | Dice qué estás recorriendo. |
 | G | Dice el camino, giro a giro, hasta lo elegido con J y L; donde salta un bordillo dice «salta abajo» (o a la izquierda, a la derecha, arriba) como un tramo aparte. |
 | Mayúsculas+G | Lleva a tu personaje andando hasta lo elegido, saltando los bordillos que salta el camino. Una flecha o Mayúsculas+G otra vez lo paran. |
@@ -137,6 +137,11 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
 - El mapa: los lugares, las salidas a otras rutas, las personas, los
   objetos del suelo y los árboles y rocas, con J, K y L, y el camino hasta
   ellos con G.
+- Lo que se examina con A, en la categoría «Para interactuar»: PC,
+  televisiones, estanterías, papeleras, pósteres y demás muebles, y estatuas,
+  pinturas, máquinas, libros, portales y lo demás, con J, K y L, y el camino
+  hasta ello con G. Cada cosa se dice por lo que es; pulsa A para saber lo que
+  dice.
 - Las salas de entrenadores del gimnasio de Ciudad Corazón: la baldosa azul
   es un lugar más del mapa, con J, K y L la oyes desde cualquier punto de la
   sala, y al pisarla oyes su marca («Baldosa azul: triángulo»). Las puertas
@@ -172,7 +177,7 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   movimientos de concurso, cintas…).
 - En el mapa de Sinnoh, buscar un lugar con J, K y L y las descripciones de
   los lugares.
-- Carteles, buzones, bayas y muebles con J y L.
+- Carteles, buzones y bayas con J y L.
 - El camino de G todavía no corta árboles, y en los
   puentes puede confundir lo que está encima con lo que está debajo.
 - La Pokédex, las cajas del PC y el menú de un Pokémon en el PC (A sobre

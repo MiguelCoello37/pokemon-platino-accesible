@@ -67,7 +67,7 @@ internal sealed class GameSpeech
         _blueTile = new BlueTileSpeech(memory, addresses, speech, language, _walking);
         _water = new WaterSpeech(memory, addresses, speech, language);
         var numbers = new VisitNumbers();
-        _places = new PointSpeech(memory, addresses, new SpeciesWords(words, version.Rom.SpeciesNamesBank), speech, language, ways, _walking, new FurnishingsOfMap(rom, version.Rom.LandDataFile), numbers);
+        _places = new PointSpeech(memory, addresses, new SpeciesWords(words, version.Rom.SpeciesNamesBank), speech, language, ways, _walking, new ExaminedOfMap(rom, version.Rom.LandDataFile), numbers);
         _bagHits = new BagHitSpeech(memory, addresses, speech, language, numbers);
         _hint = new HintSpeech(memory, addresses, speech, language,
             new IGymHint[] { new VeilstoneHint(ways, language, numbers), new PastoriaHint(ways, () => _water.Moving, language) });

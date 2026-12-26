@@ -40,12 +40,16 @@ public sealed class DrawnMap
         ['P'] = Wall | 0x83,
         ['b'] = Wall | 0xE1,
         ['t'] = Wall | 0xE4,
+        // A cave painting: a wall with bg events (plan core/st-82, section 5).
+        ['c'] = Wall,
         ['v'] = Wall | 0x3B,
         ['D'] = Wall | 0x69,
         ['M'] = Wall | 0x69,
         ['d'] = Wall | 0x69,
         // An exit mat: a warp entrance pushed out of to the south.
         ['X'] = 0x65,
+        // A door straight outdoors, heard as the way out from any map.
+        ['O'] = Wall | 0x69,
         ['='] = Wall | 0x80,
         ['E'] = 0x70,
         ['H'] = 0x71,
@@ -60,6 +64,7 @@ public sealed class DrawnMap
         ['M'] = "JUBILIFE_CITY_MART",
         ['d'] = "JUBILIFE_CITY_SOUTH_HOUSE_1F",
         ['X'] = "JUBILIFE_CITY_POKECENTER_1F",
+        ['O'] = "JUBILIFE_CITY",
     };
 
     private readonly PlacesGame _places;

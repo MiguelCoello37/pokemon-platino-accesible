@@ -31,6 +31,8 @@ internal static class MapObjects
     // The height of the object's position (pos.y), with 12 bits of fraction (traced, ST-78).
     private const int HeightOffset = 0x74;
     private const int HeightFraction = 12;
+    // What A runs on the object: `script` of `MapObject` (include/map_object.h).
+    private const int ScriptOffset = 0x20;
     // The first word of the object's own data, which a map's features fill (MapObject_GetDataAt).
     private const int DataOffset = 0x38;
     private const uint InUseBit = 0x1;
@@ -79,7 +81,8 @@ internal static class MapObjects
                 new Tile((int)LittleEndian.UInt32(bytes, XOffset), (int)LittleEndian.UInt32(bytes, ZOffset)),
                 (status & OnBridgeBit) != 0,
                 (int)LittleEndian.UInt32(bytes, DataOffset),
-                Rounded((int)LittleEndian.UInt32(bytes, HeightOffset))));
+                Rounded((int)LittleEndian.UInt32(bytes, HeightOffset)),
+                (int)LittleEndian.UInt32(bytes, ScriptOffset)));
         }
 
         return objects;

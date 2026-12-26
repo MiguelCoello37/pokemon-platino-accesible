@@ -1,7 +1,7 @@
 Feature: Furnishings
   J, K and L go through the PCs, TVs, bookshelves, trash cans, fridges,
-  sinks, posters and maps on the walls of the map, in their own category, "Aparatos y muebles", and among everything else
-  in "Todos"; G says the way to the one selected and Shift+G walks there. A map
+  sinks, posters and maps on the walls of the map, in the category "Para interactuar", with the other things to
+  interact with, and among everything else in "Todos"; G says the way to the one selected and Shift+G walks there. A map
   is drawn one tile per character, with up at the top: "@" the player, "."
   floor, "#" wall, "P" a PC examined from below, "b" a bookshelf examined from
   below, "t" a trash can examined from any side. Past the drawing there is no
@@ -10,7 +10,7 @@ Feature: Furnishings
   Background:
     Given the game's memory holds a ROM header with game code "CPUS" and revision 0
     And the tool has started
-    And the player has chosen the category "Aparatos y muebles"
+    And the player has chosen the category "Para interactuar"
 
   # ST-40: AC 2, 3
   Scenario Outline: A furnishing is heard by what it is and the steps to it
@@ -39,8 +39,8 @@ Feature: Furnishings
 
     Examples:
       | from               | key     | heard                 |
-      | Obstáculos         | Shift+L | Aparatos y muebles, 2 |
-      | Aparatos y muebles | Shift+J | Obstáculos, 0         |
+      | Obstáculos         | Shift+L | Para interactuar, 2 |
+      | Para interactuar | Shift+J | Obstáculos, 0         |
       | Todos              | Shift+K | Todos, 3              |
 
   # ST-40: AC 1
@@ -58,10 +58,10 @@ Feature: Furnishings
 
     Examples:
       | key     | heard                      |
-      | Shift+K | Aparatos y muebles, 0      |
-      | L       | No hay aparatos ni muebles |
-      | K       | No hay aparatos ni muebles |
-      | J       | No hay aparatos ni muebles |
+      | Shift+K | Para interactuar, 0      |
+      | L       | No hay nada para interactuar |
+      | K       | No hay nada para interactuar |
+      | J       | No hay nada para interactuar |
 
   # ST-40: AC 2
   Scenario: Furnishings out of the screen are heard
@@ -80,7 +80,7 @@ Feature: Furnishings
     Given the map has a bookshelf 2 tiles wide whose nearest tile is 2 steps up, and no other furnishing
     When the player presses Shift+K
     And the player presses L
-    Then the player has heard "Aparatos y muebles, 1" 1 time
+    Then the player has heard "Para interactuar, 1" 1 time
     And the last thing the player hears is "Estantería, 2 arriba"
 
   # ST-40: AC 4
@@ -92,7 +92,7 @@ Feature: Furnishings
 
     Examples:
       | category           | heard              |
-      | Aparatos y muebles | Papelera, 2 arriba |
+      | Para interactuar | Papelera, 2 arriba |
       | Objetos            | No hay objetos     |
 
   # ST-40: AC 6
@@ -100,7 +100,7 @@ Feature: Furnishings
     Given the map has a poster 1 step up and a sign 2 steps up, and nothing else
     When the player presses Shift+K
     And the player presses L
-    Then the player has heard "Aparatos y muebles, 1" 1 time
+    Then the player has heard "Para interactuar, 1" 1 time
     And the last thing the player hears is "Póster, 1 arriba"
 
   # ST-40: AC 7

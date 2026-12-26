@@ -38,6 +38,8 @@ public sealed class WaySteps
         _map = map;
     }
 
+    private const int CelesticCave = 449;
+
     [Given("the map is:")]
     public void GivenTheMapIs(string drawing)
     {
@@ -50,7 +52,22 @@ public sealed class WaySteps
         }
 
         row = rows.FindIndex(each => each.Contains('@') || each.Contains('A'));
-        _map.Show(drawing, GameDoors.Maps["LAKE_VERITY"].Number, (rows[row].IndexOfAny(new[] { '@', 'A' }), row), (PlayerX, PlayerZ));
+        var paintings = (from y in Enumerable.Range(0, rows.Count)
+                         from x in Enumerable.Range(0, rows[y].Length)
+                         where rows[y][x] == 'c'
+                         select (X: x, Z: y)).ToList();
+        var column = rows[row].IndexOfAny(new[] { '@', 'A' });
+
+        // A cave painting is the two bg events of Celestic Town's cave, each on a tile of its own when it is two wide.
+        var map = paintings.Count > 0 ? CelesticCave : GameDoors.Maps["LAKE_VERITY"].Number;
+        _map.Show(drawing, map, (column, row), (PlayerX, PlayerZ));
+        if (paintings.Count > 0)
+        {
+            _places.SetBgEvents(Enumerable.Range(0, 2)
+                .Select(i => paintings[i % paintings.Count])
+                .Select(each => new GameBgEvent(PlayerX - column + each.X, PlayerZ - row + each.Z, Type: 0, Dir: 0))
+                .ToList());
+        }
     }
 
     [Given("the player stands on the tile of the connection to Route 201")]
