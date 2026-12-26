@@ -1,6 +1,7 @@
 ---
 id: ST-79
 state: ready
+holder: tech-lead-st79
 scenarios: tests/features/pastoria-gym.feature
 ---
 # ST-79 — Ask for a hint in the Pastoria Gym
