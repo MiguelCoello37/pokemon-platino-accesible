@@ -5,7 +5,7 @@ namespace AccessiblePlatinum.Core;
 
 /// <summary>
 /// The map objects manager as the game keeps it: how many objects it has room for, and the array of them, each a
-/// `MapObject` of 0x128 bytes of which the first 0x70 are read (docs/implementation/map-objects.md; pret/pokeplatinum,
+/// `MapObject` of 0x128 bytes of which the first 0x78 are read (docs/implementation/map-objects.md; pret/pokeplatinum,
 /// commit 79f40c4, src/map_object.c).
 /// </summary>
 internal static class MapObjects
@@ -17,7 +17,7 @@ internal static class MapObjects
     private const int ArrayOffset = 0x124;
     private const int ManagerLength = 0x128;
     private const uint ObjectSize = 0x128;
-    private const int ObjectReadLength = 0x70;
+    private const int ObjectReadLength = 0x78;
     private const uint MostObjects = 1024;
     private const int StatusOffset = 0x00;
     private const int LocalIdOffset = 0x08;
@@ -28,6 +28,9 @@ internal static class MapObjects
     private const int InitialZOffset = 0x54;
     private const int XOffset = 0x64;
     private const int ZOffset = 0x6C;
+    // The height of the object's position (pos.y), with 12 bits of fraction (traced, ST-78).
+    private const int HeightOffset = 0x74;
+    private const int HeightFraction = 12;
     // The first word of the object's own data, which a map's features fill (MapObject_GetDataAt).
     private const int DataOffset = 0x38;
     private const uint InUseBit = 0x1;
@@ -75,9 +78,12 @@ internal static class MapObjects
                 new Tile((int)LittleEndian.UInt32(bytes, InitialXOffset), (int)LittleEndian.UInt32(bytes, InitialZOffset)),
                 new Tile((int)LittleEndian.UInt32(bytes, XOffset), (int)LittleEndian.UInt32(bytes, ZOffset)),
                 (status & OnBridgeBit) != 0,
-                (int)LittleEndian.UInt32(bytes, DataOffset)));
+                (int)LittleEndian.UInt32(bytes, DataOffset),
+                Rounded((int)LittleEndian.UInt32(bytes, HeightOffset))));
         }
 
         return objects;
     }
+
+    private static int Rounded(int fixedPoint) => (fixedPoint + (1 << (HeightFraction - 1))) >> HeightFraction;
 }

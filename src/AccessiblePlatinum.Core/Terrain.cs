@@ -3,19 +3,24 @@ using System.Linq;
 
 namespace AccessiblePlatinum.Core;
 
-/// <summary>Where a walker is: its tile and, where a bridge crosses it, whether up on the bridge or underneath.</summary>
-internal readonly record struct Spot(Tile Tile, bool OnBridge);
+/// <summary>
+/// Where a walker is: its tile, where a bridge crosses it whether up on the bridge or underneath, and on a ground that
+/// minds heights the height; 0 where the height decides nothing.
+/// </summary>
+internal readonly record struct Spot(Tile Tile, bool OnBridge, int Height = 0);
 
-/// <summary>The tiles of each cell of the map matrix read so far, by cell; null where it has no land.</summary>
+/// <summary>The tiles of each cell of the map matrix read so far, by cell, null where it has no land; and its heights.</summary>
 internal sealed class LandCells : Dictionary<int, ushort[]?>
 {
+    /// <summary>The heights of the cells whose heights were asked for, by cell.</summary>
+    public Dictionary<int, LandHeights?> Heights { get; } = new();
 }
 
 /// <summary>
 /// The walls, water and bridges of the map matrix the player is on: which steps the ground allows. Each cell's
 /// land is read once, and only when a step reaches it.
 /// </summary>
-internal sealed class Terrain
+internal sealed class Terrain : IGround
 {
     // A tile (include/constants/field/map.h): bit 15 stops the walker, the low byte is its behaviour.
     private const ushort BlockedBit = 0x8000;
@@ -100,6 +105,34 @@ internal sealed class Terrain
     /// <summary>The direction the warp on a tile has to be pushed in to lead out; null where there is none.</summary>
     public Heading? WarpPush(Tile tile) =>
         Read(tile) is { } found && WarpPushes.TryGetValue(found & BehaviourMask, out var heading) ? heading : null;
+
+    // The height decides nothing on the terrain alone.
+    public Spot Start(Tile tile, bool onBridge, int height) => new(tile, onBridge);
+
+    public bool CanEnd(Spot from, Heading heading) => KeepsLevel(from, from.Tile.Step(heading));
+
+    /// <summary>The behaviour of a tile; null outside the map and where it can't be read.</summary>
+    public int? BehaviourAt(Tile tile) => Read(tile) is { } found ? found & BehaviourMask : null;
+
+    /// <summary>The ground's own heights at a tile; none where it has none, and where they can't be read.</summary>
+    public IReadOnlyList<int> HeightsAt(Tile tile)
+    {
+        if (Read(tile) is null)
+        {
+            return System.Array.Empty<int>();
+        }
+
+        var (cellX, cellZ) = (tile.X / LandData.TilesPerSide, tile.Z / LandData.TilesPerSide);
+        var cell = (cellZ * _width) + cellX;
+        if (!_cells.Heights.TryGetValue(cell, out var heights))
+        {
+            heights = _view.ReadLand(cellX, cellZ) is { } land ? LandHeights.Read(_rom, _file, land) : null;
+            Unreadable |= heights is null;
+            _cells.Heights[cell] = heights;
+        }
+
+        return heights?.At(tile.X % LandData.TilesPerSide, tile.Z % LandData.TilesPerSide) ?? (IReadOnlyList<int>)System.Array.Empty<int>();
+    }
 
     /// <summary>Where a step in a heading takes the walker; null when the ground doesn't let them take it.</summary>
     public Spot? Step(Spot from, Heading heading)

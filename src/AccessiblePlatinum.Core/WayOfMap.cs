@@ -39,17 +39,18 @@ internal sealed class WayOfMap
         way = null;
         if (Terrain.Of(view, _rom, _landDataFile, cells) is not { } terrain
             || view.ReadMapObjects() is not { } objects
-            || Blocked(view, objects) is not { } blocked)
+            || Blocked(view, objects) is not { } blocked
+            || !TryReadGround(view, terrain, blocked, out var ground))
         {
             return false;
         }
 
         way = WayFinder.Find(
-            new Spot(from, PlayerOnBridge(objects)),
+            ground.Start(from, PlayerOnBridge(objects), PlayerHeight(objects)),
             Ends(point, terrain),
-            (from, heading) => MoveOf(terrain, blocked, from, heading),
-            (from, heading) => terrain.KeepsLevel(from, from.Tile.Step(heading)));
-        return !terrain.Unreadable;
+            (from, heading) => MoveOf(ground, blocked, from, heading),
+            ground.CanEnd);
+        return !ground.Unreadable;
     }
 
     /// <summary>
@@ -62,20 +63,21 @@ internal sealed class WayOfMap
         floor = walked;
         if (Terrain.Of(view, _rom, _landDataFile, new LandCells()) is not { } terrain
             || view.ReadMapObjects() is not { } objects
-            || TilesShutBy(view, Standing(objects).Where(each => !VeilstoneGym.Stands(each))) is not { } shut)
+            || TilesShutBy(view, Standing(objects).Where(each => !VeilstoneGym.Stands(each))) is not { } shut
+            || !TryReadGround(view, terrain, shut, out var ground))
         {
             return false;
         }
 
         var pending = new Queue<Spot>();
-        pending.Enqueue(new Spot(view.Player, PlayerOnBridge(objects)));
+        pending.Enqueue(ground.Start(view.Player, PlayerOnBridge(objects), PlayerHeight(objects)));
         while (pending.Count > 0)
         {
             var from = pending.Dequeue();
             foreach (var heading in Headings.All)
             {
                 if (!shut.Contains(from.Tile.Step(heading))
-                    && terrain.Step(from, heading) is { } next
+                    && ground.Step(from, heading) is { } next
                     && walked.Add(next.Tile))
                 {
                     pending.Enqueue(next);
@@ -83,23 +85,43 @@ internal sealed class WayOfMap
             }
         }
 
-        return !terrain.Unreadable;
+        return !ground.Unreadable;
     }
 
-    // The terrain's step, or where that is none, its jump: onto a tile nobody stands on, as a step must (plan core/st-44, D2).
-    private static Move? MoveOf(Terrain terrain, HashSet<Tile> blocked, Spot from, Heading heading)
+    // The one place that picks a map's ground. In the Pastoria Gym it minds the water, and shuts the buttons that would
+    // move it; false when the water can't be read there.
+    private static bool TryReadGround(OverworldView view, Terrain terrain, HashSet<Tile> shut, out IGround ground)
+    {
+        ground = terrain;
+        if (view.Map != PastoriaGym.Map)
+        {
+            return true;
+        }
+
+        if (!PastoriaGym.TryReadWater(view, out var water) || water is not { } level)
+        {
+            return false;
+        }
+
+        ground = new PastoriaGround(terrain, level);
+        shut.UnionWith(PastoriaGym.ButtonsThatMove(level));
+        return true;
+    }
+
+    // The ground's step, or where that is none, its jump: onto a tile nobody stands on, as a step must (plan core/st-44, D2).
+    private static Move? MoveOf(IGround ground, HashSet<Tile> blocked, Spot from, Heading heading)
     {
         if (blocked.Contains(from.Tile.Step(heading)))
         {
             return null;
         }
 
-        if (terrain.Step(from, heading) is { } step)
+        if (ground.Step(from, heading) is { } step)
         {
             return new Move(step, false);
         }
 
-        return terrain.Jump(from, heading) is { } landing && !blocked.Contains(landing.Tile) ? new Move(landing, true) : null;
+        return ground.Jump(from, heading) is { } landing && !blocked.Contains(landing.Tile) ? new Move(landing, true) : null;
     }
 
     // The point's tiles, entered from any side; across a counter, also the counter next to it, entered towards it (D7).
@@ -133,6 +155,8 @@ internal sealed class WayOfMap
 
     private static bool PlayerOnBridge(IReadOnlyList<MapObjectRecord> objects) =>
         objects.Any(each => each.InUse && each.LocalId == MapObjects.PlayerLocalId && each.OnBridge);
+
+    private static int PlayerHeight(IReadOnlyList<MapObjectRecord> objects) => MapObjects.Player(objects)?.Height ?? 0;
 
     private static IEnumerable<MapObjectRecord> Standing(IReadOnlyList<MapObjectRecord> objects) => objects
         .Where(each => each.InUse && (!each.Hidden || VeilstoneGym.Stands(each)) && each.LocalId != MapObjects.PlayerLocalId);

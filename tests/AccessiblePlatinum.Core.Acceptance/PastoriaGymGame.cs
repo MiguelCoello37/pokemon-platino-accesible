@@ -128,7 +128,7 @@ public sealed class PastoriaGymGame : IWalkingGym
         }
     }
 
-    // The ground is wall past the drawing; the tiles at the water's height or under it can't be walked, and no step
+    // The ground is wall past the drawing; a tile the water covers can't be walked, one level with it can, and no step
     // changes the height by 20 or more.
     private bool CanStep((int X, int Z) from, (int X, int Z) to, int height)
     {
@@ -138,8 +138,8 @@ public sealed class PastoriaGymGame : IWalkingGym
         }
 
         var there = HeightFor(to.X, to.Z, height);
-        var covered = PastoriaGymFloor.Terrain.GetValueOrDefault(tile) == PastoriaGymFloor.UnderWaterAtItsHeight
-            && there == Water * WaterStep;
+        var covered = PastoriaGymFloor.Terrain.GetValueOrDefault(tile) == PastoriaGymFloor.CoveredByTheWater
+            && there == Water * WaterStep && PastoriaGymFloor.Heights[tile] < there;
         return Math.Abs(there - height) < MostDifference && !covered;
     }
 

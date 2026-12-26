@@ -5,7 +5,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// <summary>
 /// A made-up floor for the gym's scenarios, columns 0 to 25 and rows 0 to 43, everything else wall (decision 0003): it
 /// gives every answer of the scenarios (plan core/st-78, section 5). It isn't the gym's. `H` is dry ground and `X` the
-/// exit's mat, at 64; `5`, `4`, `m`, `2`, `1` and `L` are at 56, 40, 32, 24, 8 and 0, under water when it reaches them;
+/// exit's mat, at 64; `5`, `4`, `m`, `2`, `1` and `L` are at 56, 40, 32, 24, 8 and 0, under water when it is over them;
 /// `w` is a walkway that floats.
 /// </summary>
 internal static class PastoriaGymFloor
@@ -23,19 +23,19 @@ internal static class PastoriaGymFloor
         ['w'] = 0,
     };
 
-    /// <summary>The behaviour of the tiles the water covers (TILE_BEHAVIOR 0x59, traced).</summary>
-    public const ushort UnderWaterAtItsHeight = 0x59;
+    /// <summary>The behaviour of the tiles the water covers (TILE_BEHAVIOR 0x59).</summary>
+    public const ushort CoveredByTheWater = 0x59;
 
     public static readonly IReadOnlyDictionary<char, ushort> Terrain = new Dictionary<char, ushort>
     {
         ['H'] = 0,
         ['w'] = 0,
-        ['5'] = UnderWaterAtItsHeight,
-        ['4'] = UnderWaterAtItsHeight,
-        ['m'] = UnderWaterAtItsHeight,
-        ['2'] = UnderWaterAtItsHeight,
-        ['1'] = UnderWaterAtItsHeight,
-        ['L'] = UnderWaterAtItsHeight,
+        ['5'] = CoveredByTheWater,
+        ['4'] = CoveredByTheWater,
+        ['m'] = CoveredByTheWater,
+        ['2'] = CoveredByTheWater,
+        ['1'] = CoveredByTheWater,
+        ['L'] = CoveredByTheWater,
     };
 
     public static readonly string Drawing = string.Join("\n", new[]
