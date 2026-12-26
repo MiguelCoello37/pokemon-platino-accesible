@@ -8,6 +8,8 @@ scenarios: tests/features/ways.feature, tests/features/walk.feature
 
 [Docs](../index.md) · [Stories](index.md)
 
+**Plan:** [core](../plans/core/st-83-surf-to-selected.md)
+
 As a player who is surfing, I want G to say the way over the water to what J and
 L have selected, and Shift+G to take me there, so that I cross a lake or the sea
 without bumping along the rocks and the shore to find where to go on.
