@@ -46,7 +46,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-81](st-81-pokemon-comes-out.md) — Hear how a Pokémon is when it comes out in a battle | functional | ready |
 | [ST-40](st-40-furnishings.md) — Find the PC, the TV and the furniture of the map with J and L, and go to them with G and Shift+G | functional | implemented |
 | [ST-82](st-82-things-to-examine.md) — Find everything else the player examines with A with J and L, and go to it with G and Shift+G | functional | ready |
-| [ST-38](st-38-signs.md) — Find the signs and mailboxes of the map with J and L, and go to them with G and Shift+G | functional | pending |
+| [ST-38](st-38-signs.md) — Find the signs and mailboxes of the map with J and L, and go to them with G and Shift+G | functional | ready |
 | [ST-39](st-39-berry-patches.md) — Find the berry patches of the map with J and L, hear how they are, and go to them with G and Shift+G | functional | pending |
 | [ST-41](st-41-party-gauge.md) — Hear how many Pokémon the trainer has, and how many are still standing | functional | implemented |
 | [ST-42](st-42-conversation-lists.md) — Hear the option lists of conversations, in columns or longer than the screen | functional | implemented |
