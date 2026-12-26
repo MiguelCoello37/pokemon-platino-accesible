@@ -17,7 +17,7 @@ internal sealed record ContinueData(string Player, int Hours, int Minutes, int B
     private const int PlayTimeLength = 3;
     private const int MinutesOffset = 2;
 
-    // Pokedex: the bits of the seen species and the flag of the national Pokédex.
+    // Offsets in the game's Pokedex, two bytes past where the decompilation's structure puts them.
     private const uint SeenOffset = 0x44;
     private const uint NationalOffset = 0x31B;
 
@@ -36,7 +36,8 @@ internal sealed record ContinueData(string Player, int Hours, int Minutes, int B
             return null;
         }
 
-        var player = Name(name);
+        var characters = GameString.Name(name, 0, NameCharacters);
+        var player = GameText.Speech(characters, 0, characters.Length);
         if (player.Length == 0)
         {
             return null;
@@ -64,18 +65,5 @@ internal sealed record ContinueData(string Player, int Hours, int Minutes, int B
             && memory.TryReadByte(pokedex + NationalOffset, out var national)
                 ? SeenPokemon.Count(bits, national != 0, numbers.Of)
                 : null;
-    }
-
-    private static string Name(byte[] bytes)
-    {
-        var characters = new ushort[NameCharacters];
-        var length = 0;
-        while (length < NameCharacters && LittleEndian.UInt16(bytes, length * GameString.CharacterSize) != CharCodes.End)
-        {
-            characters[length] = LittleEndian.UInt16(bytes, length * GameString.CharacterSize);
-            length++;
-        }
-
-        return GameText.Speech(characters, 0, length);
     }
 }

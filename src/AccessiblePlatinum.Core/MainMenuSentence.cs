@@ -22,7 +22,7 @@ internal sealed class MainMenuSentence
 
     public string Option(MainMenuView view) => view.Option == MainMenuOption.Continue
         ? Continue(view)
-        : Say(MessageId.ListOption, Say(Name(view)), view.Position, view.Count);
+        : Say(MessageId.ListOption, Say(Name(view.Option, view.Advance)), view.Position, view.Count);
 
     public string Warning()
     {
@@ -45,12 +45,12 @@ internal sealed class MainMenuSentence
             : Say(MessageId.MainMenuContinueWithoutPokedex, saved.Player, time, saved.Badges, view.Position, view.Count);
     }
 
-    private static MessageId Name(MainMenuView view) => view.Option switch
+    private static MessageId Name(MainMenuOption option, AdvanceGame advance) => option switch
     {
         MainMenuOption.NewGame => MessageId.MainMenuNewGame,
         MainMenuOption.MysteryGift => MessageId.MainMenuMysteryGift,
         MainMenuOption.Ranger => MessageId.MainMenuRanger,
-        MainMenuOption.AdvanceGame => view.Advance switch
+        MainMenuOption.AdvanceGame => advance switch
         {
             AdvanceGame.Ruby => MessageId.MainMenuMigrateRuby,
             AdvanceGame.Sapphire => MessageId.MainMenuMigrateSapphire,

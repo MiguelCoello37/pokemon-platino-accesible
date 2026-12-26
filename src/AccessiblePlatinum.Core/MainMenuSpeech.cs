@@ -45,14 +45,14 @@ internal sealed class MainMenuSpeech
 
         // Options are told by which one they are: one that appears above isn't a move.
         var changed = previous is null || previous.Phase != view.Phase
-            || (view.Phase == MainMenuPhase.Option && (previous.Option != view.Option || PressedPastAnEnd(view, pressed)));
+            || (view.Phase == MainMenuPhase.Option && (previous.Option != view.Option || PressedPastAnEnd(view.Position, view.Count, pressed)));
         return !changed || Say(view);
     }
 
     public bool Repeat() => _view is null || Say(_view);
 
-    private static bool PressedPastAnEnd(MainMenuView view, Buttons pressed) =>
-        ((pressed & Buttons.Up) != 0 && view.Position == 1) || ((pressed & Buttons.Down) != 0 && view.Position == view.Count);
+    private static bool PressedPastAnEnd(int position, int count, Buttons pressed) =>
+        ((pressed & Buttons.Up) != 0 && position == 1) || ((pressed & Buttons.Down) != 0 && position == count);
 
     private bool Say(MainMenuView view) =>
         _speech.Speak(view.Phase == MainMenuPhase.Warning ? _sentence.Warning() : _sentence.Option(view), interrupt: true);

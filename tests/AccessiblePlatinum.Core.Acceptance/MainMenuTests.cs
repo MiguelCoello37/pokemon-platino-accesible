@@ -86,6 +86,17 @@ public sealed class MainMenuTests
         Assert.That(_speech.Said.Last().Text, Does.Contain("tiempo de juego 120:05, medallas 8, Pokédex 10."));
     }
 
+    [Test]
+    public void WithTheNationalPokedexContinueCountsEverySeenSpecies()
+    {
+        _menu.GiveNationalPokedex();
+
+        _menu.Appear("CONTINUAR", keepPage: false);
+
+        // The 94 of Sinnoh and the one seen outside it.
+        Assert.That(_speech.Said.Last().Text, Does.Contain("Pokédex 95."));
+    }
+
     [TestCase(1u, "Transferir desde Rubí, 3 de 5")]
     [TestCase(2u, "Transferir desde Zafiro, 3 de 5")]
     [TestCase(3u, "Transferir desde Verde Hoja, 3 de 5")]

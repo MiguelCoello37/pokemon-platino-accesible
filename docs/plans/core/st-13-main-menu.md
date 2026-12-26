@@ -136,7 +136,7 @@ By ear, criterion 10, with the user's slot 3 (the main menu on 2026-12-25; check
 - [x] 3 — `SinnohNumbers`, `SeenPokemon`, `ContinueData`, `MainMenuScreen`, the messages, `MainMenuSentence` and
   `MainMenuSpeech` for the options: their scenarios green.
 - [x] 4 — `MainMenuTexts`, `NewGameWarning` and the warning: every scenario green (`@pending` comes off at the close).
-- [x] 5 — The user guide in both languages (what is heard, and the line of what isn't yet), "title screen" in the
+- [ ] 5 — The user guide in both languages (what is heard, and the line of what isn't yet), "title screen" in the
   glossary, and the check by ear with the user.
 
 They fit the 2 days.
@@ -168,6 +168,27 @@ Built as designed. Small differences:
 - The fake character table gained `:` and `+`, which the warning uses.
 
 ## 10. Review
+
+2026-12-26, two sub-agents (standards and spec) and the project's review in the delivery session. The user left the
+decisions to the developer: nothing found changes what the player hears.
+
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| 1 | generic-standards | hard | `MainMenuSpeech`, `MainMenuSentence` | Two members took the whole view for two of its values (solid, I) | Fixed |
+| 2 | generic-standards | judgement | `ContinueData` | Reading the name repeated `GameString.Name` | Fixed |
+| 3 | generic-standards | judgement | `ContinueData` | A comment that said what, not why | Fixed |
+| 4 | generic-standards | judgement | `MainMenuView` | Fields that only mean something in the option phase | Kept: one record of one screen, and its comment says so |
+| 5 | generic-standards | judgement | `GameSpeech`, `PokemonDataWords` | Two `SinnohNumbers` over the same table | Kept: it holds no state |
+| 6 | generic-standards | judgement | `MainMenuSentence` | Words and asks for the saved game's data | Kept: the layout stays in `ContinueData` |
+| 7 | generic-standards | judgement | `MainMenuSentence.Name` | Default arms for Emerald and the Wii messages | Kept: the reader rejects numbers out of range |
+| 8 | generic-standards | judgement | `MainMenuSteps` | A step parameter that isn't used | Kept: the game keeps its own order, as the comment says |
+| 9 | generic-spec | judgement | `MainMenuTests` | No test took the national Pokédex through the menu's data | Fixed |
+| 10 | generic-spec | judgement | `NewGameWarning` | A wrapped sentence could be split before a capital | Checked against the user's ROM: the only stop added is between the two buttons |
+| 11 | generic-spec | judgement | `ContinueData` | A name with no letter that decodes says the memory can't be read | Kept: the game's keyboard characters are in the table |
+| 12 | generic-spec | judgement | `MainMenuGame` | The fake skipped a frame of the way back from the warning | Fixed |
+| 13 | generic-spec | judgement | `MainMenuScreen` | Another option might pass through the warning's state | Kept: nothing is said or stopped there, and leaving stops it |
+
+The project's review added nothing to these.
 
 ## 11. Retro
 

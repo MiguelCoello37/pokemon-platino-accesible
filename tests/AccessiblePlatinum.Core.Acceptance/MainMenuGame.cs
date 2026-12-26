@@ -98,6 +98,9 @@ public sealed class MainMenuGame : IMenuGame
 
     public uint DataAddress => _dataAddress;
 
+    /// <summary>The player gets the national Pokédex.</summary>
+    public void GiveNationalPokedex() => _memory.Write(_pokedexAddress + HasNationalOffset, 1);
+
     public uint TrainerAddress => _trainerAddress;
 
     public int Badges { get; private set; }
@@ -183,6 +186,7 @@ public sealed class MainMenuGame : IMenuGame
         Frame(StateWarning, AlertsClosing);
         _frames.SetButtons(0, Pad.B, 0);
         Frame(StateWarning, AlertsClosing);
+        Frame(StateWarning, AlertsNone);
         Frame(StateTakingKeys, AlertsNone);
         _warning = false;
     }
