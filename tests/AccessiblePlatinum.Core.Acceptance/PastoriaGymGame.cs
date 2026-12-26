@@ -130,7 +130,7 @@ public sealed class PastoriaGymGame : IWalkingGym
 
     // The ground is wall past the drawing; a tile the water covers can't be walked, one level with it can, and no step
     // changes the height by 20 or more.
-    private bool CanStep((int X, int Z) from, (int X, int Z) to, int height)
+    internal bool CanStep((int X, int Z) from, (int X, int Z) to, int height)
     {
         if (_drawn.At(to.X, to.Z) is not { } tile || !PastoriaGymFloor.Heights.ContainsKey(tile))
         {
@@ -144,7 +144,7 @@ public sealed class PastoriaGymGame : IWalkingGym
     }
 
     // Of a tile's own height and the water's over it, the nearest to the walker's.
-    private int HeightFor(int x, int z, int height)
+    internal int HeightFor(int x, int z, int height)
     {
         var own = PastoriaGymFloor.Heights[_drawn.At(x, z)!.Value];
         var water = Water * WaterStep;
