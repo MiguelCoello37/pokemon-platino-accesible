@@ -1,6 +1,6 @@
 ---
 id: ST-81
-state: pending
+state: ready
 scenarios: tests/features/battle-pokemon.feature
 ---
 # ST-81 — Hear how a Pokémon is when it comes out in a battle
