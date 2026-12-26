@@ -15,6 +15,8 @@ public sealed class WalkTests
     private DrawnMap _map = null!;
     private WalkingGame _walking = null!;
     private int _inside;
+    private SaveData _save = null!;
+    private SurfShore _shore = null!;
 
     [SetUp]
     public void SetUp()
@@ -22,9 +24,12 @@ public sealed class WalkTests
         _tool = ToolSession.WithNewFakes();
         var frames = new GameFrames(_tool.Memory, _tool);
         var save = new SaveData(_tool.Memory);
-        _places = new PlacesGame(_tool.Memory, frames, new FieldSystem(_tool.Memory), save);
+        var fieldSystem = new FieldSystem(_tool.Memory);
+        _places = new PlacesGame(_tool.Memory, frames, fieldSystem, save);
         _map = new DrawnMap(_places, _tool.Rom);
-        _walking = new WalkingGame(_places, _map, _tool.Pad, frames);
+        _save = save;
+        _shore = new SurfShore(_tool.Memory, _places, _map, _tool.Pad, new TextBoxGame(_tool.Memory, frames), fieldSystem, frames);
+        _walking = new WalkingGame(_places, _map, _tool.Pad, frames, _shore);
         _inside = GameDoors.Maps["JUBILIFE_CITY_POKECENTER_1F"].Number + Center;
         _tool.Start();
     }
@@ -344,6 +349,163 @@ public sealed class WalkTests
         PressShiftG();
 
         Assert.That(Heard.Last(), Is.EqualTo("Ahora no"));
+    }
+
+    private const string Water = "D\n.\n~\n~\n.\n@";
+
+    [Test]
+    public void TheGamesTextsAreSaidAsWhenThePlayerPressesAQuickly()
+    {
+        CanSurf(Water);
+
+        PressShiftG();
+        _walking.WalkToTheEnd();
+
+        Assert.That(_tool.Speech.Said, Is.SupersetOf(new[] { ("¿Quieres hacer Surf?", true), ("Sí, 1 de 2", false), ("Ash ha usado Surf.", true) }));
+        Assert.That(_places.Map, Is.EqualTo(_inside));
+        Assert.That(_shore.RanAtTheQuestion, Is.False, "B answers No");
+        Assert.That(_shore.AHeldWhenFree, Is.False);
+    }
+
+    [TestCase("the question")]
+    [TestCase("the message")]
+    [TestCase("the surf itself")]
+    public void ADirectionStopsTheWalkWhileItStartsToSurf(string during)
+    {
+        CanSurf(Water);
+
+        PressShiftG();
+        WalkUntil(during);
+        _tool.Pad.PlayerDirection = Heading.Left;
+        _walking.Frames(3);
+
+        Assert.That(Heard, Does.Contain("Parado"));
+        Assert.That(_tool.Pad.AHeld, Is.False);
+        _tool.Pad.PlayerDirection = null;
+        _walking.WalkToTheEnd();
+        Assert.That(_places.Map, Is.Not.EqualTo(_inside));
+    }
+
+    [TestCase("the question")]
+    [TestCase("the message")]
+    [TestCase("the surf itself")]
+    public void ShiftGStopsTheWalkWhileItStartsToSurf(string during)
+    {
+        CanSurf(Water);
+
+        PressShiftG();
+        WalkUntil(during);
+        PressShiftG();
+        _walking.WalkToTheEnd();
+
+        Assert.That(Heard, Does.Contain("Parado"));
+        Assert.That(_places.Map, Is.Not.EqualTo(_inside));
+    }
+
+    [TestCase(true, TestName = "The player's B ends the walk in silence")]
+    [TestCase(false, TestName = "The cursor moved to No ends the walk in silence")]
+    public void AnAnswerOfNoEndsTheWalk(bool pressingB)
+    {
+        CanSurf(Water);
+
+        PressShiftG();
+        WalkUntil("the question");
+        if (pressingB)
+        {
+            _shore.PlayerAnswersNo();
+        }
+        else
+        {
+            _shore.PlayerPointsAtNo();
+        }
+
+        _walking.WalkToTheEnd();
+
+        AssertEndedInSilence();
+        Assert.That(_shore.Started, Is.Zero);
+    }
+
+    [Test]
+    public void AnotherScriptAtTheShoreEndsTheWalkInSilence()
+    {
+        CanSurf(Water);
+        _shore.Script = 10005;
+
+        PressShiftG();
+        _walking.WalkToTheEnd();
+
+        AssertEndedInSilence();
+    }
+
+    [Test]
+    public void AGameThatDoesntAnswerAEndsWithNoWay()
+    {
+        CanSurf(Water);
+        _shore.Deaf = true;
+
+        PressShiftG();
+        _walking.WalkToTheEnd();
+
+        Assert.That(Heard.Last(), Is.EqualTo("No hay camino"));
+        Assert.That(_tool.Pad.APresses, Is.GreaterThan(1));
+        Assert.That(_tool.Pad.Holding, Is.False);
+    }
+
+    [Test]
+    public void TheWalkGoesIntoTheWaterTwice()
+    {
+        CanSurf("D\n~\n.\n~\n@");
+
+        PressShiftG();
+        _walking.WalkToTheEnd();
+
+        Assert.That(_shore.Started, Is.EqualTo(2));
+        Assert.That(_places.Map, Is.EqualTo(_inside));
+        Assert.That(Heard.Last(), Is.EqualTo("Has llegado"));
+    }
+
+    [Test]
+    public void TheLastStepIntoAConnectionOverWaterArrives()
+    {
+        _map.Show("C\n@", GameDoors.Maps["TWINLEAF_TOWN"].Number, (0, 0), (113, 863));
+        _save.LetThePlayerSurf();
+        _map.DrawTheWaterToSurfOn();
+        _map.FloodTheConnection();
+        _shore.BeyondTheConnection = GameDoors.Maps["JUBILIFE_CITY"].Number;
+
+        PressShiftG();
+        _walking.WalkToTheEnd();
+
+        Assert.That(_shore.Started, Is.EqualTo(1));
+        Assert.That(Heard.Last(), Is.EqualTo("Has llegado"));
+    }
+
+    private void AssertEndedInSilence()
+    {
+        Assert.That(Heard, Has.None.EqualTo("Parado").And.None.EqualTo("No hay camino").And.None.EqualTo("Has llegado"));
+        Assert.That(_tool.Pad.Holding, Is.False);
+    }
+
+    private void WalkUntil(string moment)
+    {
+        System.Func<bool> there = moment switch
+        {
+            "the question" => () => _shore.IsAsking,
+            "the message" => () => _shore.IsSaying,
+            _ => () => _shore.IsSurfingStarting,
+        };
+        for (var frame = 0; !there(); frame++)
+        {
+            Assert.That(frame, Is.LessThan(500), $"the game never gets to {moment}");
+            _walking.Frame();
+        }
+    }
+
+    private void CanSurf(string drawing)
+    {
+        Show(drawing);
+        _save.LetThePlayerSurf();
+        _map.DrawTheWaterToSurfOn();
     }
 
     private void Surf(string drawing)

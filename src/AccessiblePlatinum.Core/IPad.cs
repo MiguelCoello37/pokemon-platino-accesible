@@ -1,6 +1,6 @@
 namespace AccessiblePlatinum.Core;
 
-/// <summary>The D-pad and the run button, which the project holds for the player while it walks them.</summary>
+/// <summary>The D-pad, the run button and A, which the project holds for the player while it walks them.</summary>
 public interface IPad
 {
     /// <summary>Whether the player held a direction of the D-pad in the last frame.</summary>
@@ -12,6 +12,9 @@ public interface IPad
     /// </summary>
     void Hold(Heading? direction);
 
-    /// <summary>The D-pad and B are the player's again.</summary>
+    /// <summary>From the next frame on, until the next call: A held, and neither a direction nor B, whatever the player presses.</summary>
+    void HoldA();
+
+    /// <summary>The D-pad, B and A are the player's again.</summary>
     void Release();
 }

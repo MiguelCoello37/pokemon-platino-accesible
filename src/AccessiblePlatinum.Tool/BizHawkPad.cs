@@ -4,7 +4,7 @@ using BizHawk.Client.Common;
 namespace AccessiblePlatinum.Tool;
 
 /// <summary>
-/// Holds the DS's D-pad and B through BizHawk's own input while the project walks the player, and tells whether the
+/// Holds the DS's D-pad, B and A through BizHawk's own input while the project walks the player, and tells whether the
 /// player holds a direction of their own, whatever it is bound to (plan tool/st-63, D1;
 /// docs/implementation/bizhawk-input.md).
 /// </summary>
@@ -12,12 +12,14 @@ internal sealed class BizHawkPad : IPad
 {
     // The DS controller's buttons, in BizHawk's DS core.
     private const string RunButton = "B";
+    private const string AButton = "A";
     private const string Up = "Up";
     private const string Down = "Down";
     private const string Left = "Left";
     private const string Right = "Right";
 
     private bool _holding;
+    private bool _a;
     private Heading? _direction;
     private bool _overridden;
 
@@ -26,10 +28,22 @@ internal sealed class BizHawkPad : IPad
     public void Hold(Heading? direction)
     {
         _holding = true;
+        _a = false;
         _direction = direction;
     }
 
-    public void Release() => _holding = false;
+    public void HoldA()
+    {
+        _holding = true;
+        _a = true;
+        _direction = null;
+    }
+
+    public void Release()
+    {
+        _holding = false;
+        _a = false;
+    }
 
     /// <summary>
     /// Called before each frame: notes the player's own directions, which BizHawk's input holds alone because the
@@ -50,6 +64,12 @@ internal sealed class BizHawkPad : IPad
         overrides.SetButton(Left, _direction == Heading.Left);
         overrides.SetButton(Right, _direction == Heading.Right);
         overrides.SetButton(RunButton, _direction is not null);
+        // With A not wanted it isn't overridden, so the player's own goes on reaching the game.
+        if (_a)
+        {
+            overrides.SetButton(AButton, true);
+        }
+
         controller.Overrides(overrides);
         _overridden = true;
     }
@@ -68,6 +88,7 @@ internal sealed class BizHawkPad : IPad
         overrides.UnSet(Left);
         overrides.UnSet(Right);
         overrides.UnSet(RunButton);
+        overrides.UnSet(AButton);
         _overridden = false;
     }
 }

@@ -24,6 +24,7 @@ internal static class WaySentence
     {
         MoveKind.Jump => Jumping(heading),
         MoveKind.Ashore => GoingAshore(heading),
+        MoveKind.Surf => StartingToSurf(heading),
         _ => Stepping(heading),
     };
 
@@ -41,6 +42,14 @@ internal static class WaySentence
         Heading.Right => MessageId.AshoreRight,
         Heading.Up => MessageId.AshoreUp,
         _ => MessageId.AshoreDown,
+    };
+
+    private static MessageId StartingToSurf(Heading heading) => heading switch
+    {
+        Heading.Left => MessageId.SurfLeft,
+        Heading.Right => MessageId.SurfRight,
+        Heading.Up => MessageId.SurfUp,
+        _ => MessageId.SurfDown,
     };
 
     private static MessageId Stepping(Heading heading) => heading switch

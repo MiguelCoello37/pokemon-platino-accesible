@@ -81,6 +81,18 @@ public enum MessageId
 
     /// <summary>The step down that leaves a surfing player on land (ST-83); no arguments.</summary>
     AshoreDown,
+
+    /// <summary>Starting to surf to the left (ST-84); no arguments.</summary>
+    SurfLeft,
+
+    /// <summary>Starting to surf to the right (ST-84); no arguments.</summary>
+    SurfRight,
+
+    /// <summary>Starting to surf up (ST-84); no arguments.</summary>
+    SurfUp,
+
+    /// <summary>Starting to surf down (ST-84); no arguments.</summary>
+    SurfDown,
     Here,
     NoPlaces,
 

@@ -497,6 +497,7 @@ Feature: Ways
     Then the last thing the player hears is "2 arriba, a tierra arriba"
 
   # ST-83: AC 4
+  # ST-84: AC 2
   Scenario: Once ashore, the way goes on by land
     Given the map is:
       """
@@ -506,9 +507,10 @@ Feature: Ways
       @###
       """
     And the player is surfing
+    And the player can use Surf
     And the player has selected the Pokémon Center
     When the player presses G
-    Then the last thing the player hears is "a tierra arriba, 3 a la derecha, 2 arriba, 3 a la izquierda"
+    Then the last thing the player hears is "a tierra arriba, surfea arriba, a tierra arriba"
 
   # ST-83: AC 5
   Scenario: Surfing, the way goes round a waterfall

@@ -15,10 +15,11 @@ public sealed class WalkSteps
     private readonly DrawnMap _map;
     private readonly WalkingGame _walking;
     private readonly ToolSession _tool;
+    private readonly SurfShore _shore;
 
-
-    public WalkSteps(PlacesGame places, PlacesSteps placesSteps, DrawnMap map, WalkingGame walking, ToolSession tool)
+    public WalkSteps(PlacesGame places, PlacesSteps placesSteps, DrawnMap map, WalkingGame walking, ToolSession tool, SurfShore shore)
     {
+        _shore = shore;
         _places = places;
         _placesSteps = placesSteps;
         _map = map;
@@ -150,9 +151,18 @@ public sealed class WalkSteps
         Assert.That(_places.PlayerFacing, Is.EqualTo(facing), "the way the character looks");
     }
 
-    // The pad the walk holds has no A button: the touch is the only other thing the project presses.
     [Then("the walk has not pressed A")]
-    public void ThenTheWalkHasNotPressedA() => Assert.That(_tool.TouchScreen.Touches, Is.Empty);
+    public void ThenTheWalkHasNotPressedA()
+    {
+        Assert.That(_tool.Pad.APresses, Is.Zero);
+        Assert.That(_tool.TouchScreen.Touches, Is.Empty);
+    }
+
+    [Then("the character has started surfing once")]
+    public void ThenTheCharacterHasStartedSurfingOnce() => Assert.That(_shore.Started, Is.EqualTo(1));
+
+    [Then("the character has not started surfing")]
+    public void ThenTheCharacterHasNotStartedSurfing() => Assert.That(_shore.Started, Is.Zero);
 
     [Then(@"^the character stays (\d+) steps from where it started$")]
     public void ThenTheCharacterStays(int steps)

@@ -18,7 +18,10 @@ internal sealed class PokemonBlocks
     private const int TrainerIdOffset = 0x04;
 
     // Block B.
+    private const int MovesOffset = 0x00;
+    private const int MoveSlots = 4;
     private const int IvsOffset = 0x10;
+    private const int EggBit = 30;
     private const int IvBits = 5;
     private const int IvMask = (1 << IvBits) - 1;
     private const int FatefulOffset = 0x18;
@@ -73,6 +76,11 @@ internal sealed class PokemonBlocks
             return ivs;
         }
     }
+
+    public bool IsEgg => ((LittleEndian.UInt32(_blockB, IvsOffset) >> EggBit) & 1) != 0;
+
+    /// <summary>Whether one of its four moves is this one.</summary>
+    public bool Knows(int move) => Enumerable.Range(0, MoveSlots).Any(slot => LittleEndian.UInt16(_blockB, MovesOffset + (2 * slot)) == move);
 
     /// <summary>A Pokémon of an event: caught in the place the game keeps for it, not met by chance.</summary>
     public bool IsFateful => (_blockB[FatefulOffset] & 1) != 0;

@@ -22,6 +22,16 @@ internal sealed class SavedGame
     // The pages of the player (PlayerSave) and of the rest (MiscSaveBlock), by their number; in them, the
     // player's gender (1 byte, 1 a girl) and the rival's name, of up to 8 characters ended by 0xFFFF.
     private const uint PlayerPage = 1;
+    private const uint TeamPage = 2;
+    private const uint FlagsPage = 4;
+
+    // The player's badges, a bit each (TrainerInfo.badgeMask); the team's count of Pokémon; and the flags, a bit each,
+    // after the variables of the variables and flags (include/trainer_info.h, include/party.h, include/vars_flags.h).
+    private const uint BadgesOffset = 0x1E;
+    private const uint TeamCountOffset = 4;
+    private const uint FlagsOffset = 0x240;
+    private const int BitsPerByte = 8;
+    private const int TeamSize = 6;
     private const uint MiscPage = 10;
     private const uint GenderOffset = 0x1C;
     private const byte Girl = 1;
@@ -77,6 +87,45 @@ internal sealed class SavedGame
     /// <summary>Whether the player is a girl; null when it can't be read.</summary>
     public bool? ReadPlayerIsGirl() =>
         Page(PlayerPage) is { } page && _memory.TryReadByte(page + GenderOffset, out var gender) ? gender == Girl : null;
+
+    /// <summary>Whether the player has a badge, by its number; null when it can't be read.</summary>
+    public bool? ReadHasBadge(int badge) => ReadBit(PlayerPage, BadgesOffset, badge);
+
+    /// <summary>Whether a flag is set, by its number; null when it can't be read.</summary>
+    public bool? ReadFlag(int flag) => ReadBit(FlagsPage, FlagsOffset, flag);
+
+    /// <summary>
+    /// The team's Pokémon; null when it can't be read. One whose checksum doesn't add up is left out, as the game takes it
+    /// for an egg.
+    /// </summary>
+    public IReadOnlyList<PokemonBlocks>? ReadTeam()
+    {
+        if (Page(TeamPage) is not { } page || !_memory.TryReadByte(page + TeamCountOffset, out var count) || count > TeamSize)
+        {
+            return null;
+        }
+
+        var team = new List<PokemonBlocks>();
+        for (var slot = 0; slot < count; slot++)
+        {
+            if (!PartyPokemonBlocks.TryRead(_memory, page, slot, out var pokemon))
+            {
+                return null;
+            }
+
+            if (pokemon is not null)
+            {
+                team.Add(pokemon);
+            }
+        }
+
+        return team;
+    }
+
+    private bool? ReadBit(uint page, uint offset, int bit) =>
+        Page(page) is { } found && _memory.TryReadByte(found + offset + (uint)(bit / BitsPerByte), out var bits)
+            ? (bits & (1 << (bit % BitsPerByte))) != 0
+            : null;
 
     // Where the body keeps a page, checked by the id the table gives it.
     private uint? Page(uint page)

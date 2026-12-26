@@ -37,6 +37,17 @@ internal static class PartyPokemonBlocks
         return Read(memory, party + PartyHeaderLength + (uint)(slot * PokemonLength));
     }
 
+    /// <summary>
+    /// False when the bytes of a slot can't be read; `blocks` is null when their checksum doesn't add up.
+    /// </summary>
+    public static bool TryRead(IMemory memory, uint party, int slot, out PokemonBlocks? blocks)
+    {
+        var bytes = new byte[HeaderLength + (BlockCount * PokemonBlocks.Length)];
+        var read = memory.TryReadBytes(party + PartyHeaderLength + (uint)(slot * PokemonLength), bytes);
+        blocks = read ? Decrypt(bytes) : null;
+        return read;
+    }
+
     /// <summary>The blocks of the Pokémon at an address; null when they can't be read or their checksum doesn't add up.</summary>
     public static PokemonBlocks? Read(IMemory memory, uint address)
     {

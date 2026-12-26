@@ -29,9 +29,11 @@ public sealed class WaySteps
     private readonly PlacesSteps _placesSteps;
     private readonly ToolSession _tool;
     private readonly DrawnMap _map;
+    private readonly SaveData _save;
 
-    public WaySteps(PlacesGame places, PlacesSteps placesSteps, ToolSession tool, DrawnMap map)
+    public WaySteps(PlacesGame places, PlacesSteps placesSteps, ToolSession tool, DrawnMap map, SaveData save)
     {
+        _save = save;
         _places = places;
         _placesSteps = placesSteps;
         _tool = tool;
@@ -72,6 +74,40 @@ public sealed class WaySteps
 
     [Given("the player is surfing")]
     public void GivenThePlayerIsSurfing() => _map.PutThePlayerSurfing();
+
+    [Given("the player can use Surf")]
+    public void GivenThePlayerCanUseSurf()
+    {
+        _save.LetThePlayerSurf();
+        _map.DrawTheWaterToSurfOn();
+    }
+
+    [Given(@"^the player can use Surf but for (the badge|a Pokémon that knows it|someone travelling with them)$")]
+    public void GivenThePlayerCanUseSurfButFor(string missing)
+    {
+        GivenThePlayerCanUseSurf();
+        switch (missing)
+        {
+            case "the badge":
+                _save.SetFenBadge(false);
+                break;
+            case "a Pokémon that knows it":
+                _save.ForgetSurf();
+                break;
+            default:
+                _save.SetTravellingWithSomeone(true);
+                break;
+        }
+    }
+
+    [When("the player gets the badge")]
+    public void WhenThePlayerGetsTheBadge() => _save.SetFenBadge(true);
+
+    [When("a Pokémon of the team learns Surf")]
+    public void WhenAPokemonLearnsSurf() => _save.TeachSurf();
+
+    [When("nobody travels with the player")]
+    public void WhenNobodyTravelsWithThePlayer() => _save.SetTravellingWithSomeone(false);
 
     [Given("the tile of the connection to Route 201 is water")]
     public void GivenTheConnectionIsWater() => _map.FloodTheConnection();

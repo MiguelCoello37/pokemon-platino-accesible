@@ -82,6 +82,7 @@ public sealed class DrawnMap
     private readonly FakeRom _rom;
     private Action? _redraw;
     private bool _surfing;
+    private bool _canSurf;
     private bool _connectionIsWater;
 
     public DrawnMap(PlacesGame places, FakeRom rom)
@@ -108,6 +109,19 @@ public sealed class DrawnMap
         _redraw!();
     }
 
+    /// <summary>
+    /// The player on foot can surf: the drawing has water to go into, and the land its heights. The drawing shown is
+    /// drawn again.
+    /// </summary>
+    public void DrawTheWaterToSurfOn()
+    {
+        _canSurf = true;
+        _places.PlayerHeight = LandHeight;
+        _redraw!();
+    }
+
+    private bool HasWater => _surfing || _canSurf;
+
     /// <summary>The tile marked "C" is water, for a surfing player.</summary>
     public void FloodTheConnection()
     {
@@ -117,7 +131,7 @@ public sealed class DrawnMap
 
     /// <summary>Whether the drawing has water on a tile, to surf on.</summary>
     public bool IsWater(int x, int z) =>
-        _surfing && At(x, z) is { } found && (found is '~' or '@' or 'W' || (found == 'C' && _connectionIsWater));
+        HasWater && At(x, z) is { } found && (found is '~' or 'W' || (found == '@' && _surfing) || (found == 'C' && _connectionIsWater));
 
     /// <summary>The character the drawing has on a tile; null past the drawing.</summary>
     public char? At(int x, int z) => _drawn.TryGetValue((x, z), out var found) ? found : null;
@@ -168,7 +182,7 @@ public sealed class DrawnMap
             cells[cell] = members.Count;
             var member = new byte[TerrainOffset + (2 * Side * Side)];
             Buffer.BlockCopy(tiles, 0, member, TerrainOffset, 2 * tiles.Length);
-            var built = heights is null && !_surfing
+            var built = heights is null && !HasWater
                 ? member
                 : WithHeights(member, (x, z) => HeightsAt(cell, x, z, matrixSize, heights));
             members.Add(ground?.Invoke(built) ?? built);
@@ -204,8 +218,8 @@ public sealed class DrawnMap
     private ushort TerrainOf(char character) => character switch
     {
         '@' when _surfing => Water,
-        'C' when _surfing && _connectionIsWater => Water,
-        'P' when _surfing => LandingStage,
+        'C' when HasWater && _connectionIsWater => Water,
+        'P' when HasWater => LandingStage,
         'F' => Waterfall,
         _ => Terrain[character],
     };
@@ -218,7 +232,7 @@ public sealed class DrawnMap
             yield break;
         }
 
-        if (!_surfing)
+        if (!HasWater)
         {
             if (heights!.TryGetValue(found, out var height))
             {

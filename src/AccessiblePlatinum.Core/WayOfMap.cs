@@ -104,9 +104,9 @@ internal sealed class WayOfMap
         return read is not null && shut is not null;
     }
 
-    // The one place that picks a map's ground. A surfing player's goes over the water. In the Pastoria Gym it minds the
-    // water's level, and shuts the buttons that would move it; false when the avatar's state, or that level there, can't
-    // be read.
+    // The one place that picks a map's ground. That of a player who surfs, or can, goes over the water. In the Pastoria
+    // Gym it minds the water's level, and shuts the buttons that would move it; false when the avatar's state, whether the
+    // player can surf, or that level there, can't be read.
     private static bool TryReadGround(OverworldView view, Terrain terrain, HashSet<Tile> shut, out IGround ground)
     {
         ground = terrain;
@@ -115,14 +115,19 @@ internal sealed class WayOfMap
             return false;
         }
 
-        if (avatar == AvatarState.Surfing)
+        var surfing = avatar == AvatarState.Surfing;
+        if (surfing || view.Map != PastoriaGym.Map)
         {
-            ground = new WaterGround(terrain, view.Map);
-            return true;
-        }
+            if (SurfRule.Read(view.SavedGame) is not { } canSurf)
+            {
+                return false;
+            }
 
-        if (view.Map != PastoriaGym.Map)
-        {
+            if (surfing || canSurf)
+            {
+                ground = new WaterGround(terrain, view.Map, canSurf);
+            }
+
             return true;
         }
 
@@ -146,13 +151,15 @@ internal sealed class WayOfMap
 
         if (ground.Step(from, heading) is { } step)
         {
-            return new Move(step, from.OnWater && !step.OnWater ? MoveKind.Ashore : MoveKind.Step);
+            var kind = from.OnWater == step.OnWater ? MoveKind.Step : step.OnWater ? MoveKind.Surf : MoveKind.Ashore;
+            return new Move(step, kind);
         }
 
         return ground.Jump(from, heading) is { } landing && !blocked.Contains(landing.Tile) ? new Move(landing, MoveKind.Jump) : null;
     }
 
-    // The step onto the end. From the water onto land it goes ashore, unless the point is faced: that is only a press.
+    // The step onto the end. Between land and water it goes ashore or starts surfing, unless the point is faced: that is
+    // only a press.
     private static MoveKind? LastStepOf(IGround ground, Terrain terrain, bool stepsOnto, Spot from, Heading heading)
     {
         if (!ground.CanEnd(from, heading))
@@ -160,7 +167,18 @@ internal sealed class WayOfMap
             return null;
         }
 
-        return from.OnWater && stepsOnto && !terrain.IsWater(from.Tile.Step(heading)) ? MoveKind.Ashore : MoveKind.Step;
+        if (!stepsOnto)
+        {
+            return MoveKind.Step;
+        }
+
+        var onWater = terrain.IsWater(from.Tile.Step(heading));
+        if (from.OnWater)
+        {
+            return onWater ? MoveKind.Step : MoveKind.Ashore;
+        }
+
+        return onWater && ground is WaterGround water && water.CanStartSurfing(from, heading) ? MoveKind.Surf : MoveKind.Step;
     }
 
     // The point's tiles, entered from any side; across a counter, also the counter next to it, entered towards it (D7).

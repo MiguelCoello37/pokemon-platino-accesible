@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -29,13 +30,14 @@ public sealed class WayTests
     private ToolSession _tool = null!;
     private PlacesGame _places = null!;
     private DrawnMap _map = null!;
+    private SaveData _save = null!;
 
     [SetUp]
     public void StartTheTool()
     {
         _tool = ToolSession.WithNewFakes();
         var memory = _tool.Memory;
-        _places = new PlacesGame(memory, new GameFrames(memory, _tool), new FieldSystem(memory), new SaveData(memory));
+        _places = new PlacesGame(memory, new GameFrames(memory, _tool), new FieldSystem(memory), _save = new SaveData(memory));
         _map = new DrawnMap(_places, _tool.Rom);
         _tool.Start();
     }
@@ -304,11 +306,120 @@ public sealed class WayTests
         Assert.That(Press(shortcut), Is.EqualTo(Messages.Text(MessageId.MemoryUnreadable, "es")));
     }
 
+    [Test]
+    public void AnEggThatKnowsSurfDoesntLetThePlayerSurf()
+    {
+        CanSurf("#D#\n#~#\n#@#");
+        _save.SetTeam(SaveData.Egg(57));
+
+        Assert.That(PressG(), Is.EqualTo("No hay camino"));
+    }
+
+    [Test]
+    public void AFaintedPokemonThatKnowsSurfLetsThePlayerSurf()
+    {
+        CanSurf("#D#\n#~#\n#@#");
+        _save.SetTeam(SaveData.Fainted(57));
+
+        Assert.That(PressG(), Is.EqualTo("surfea arriba, a tierra arriba"));
+    }
+
+    [TestCase("the badge")]
+    [TestCase("the partner flag")]
+    [TestCase("the team")]
+    public void WhatLetsThePlayerSurfThatCantBeReadIsSaid(string unreadable)
+    {
+        CanSurf("#D#\n#~#\n#@#");
+        Action forget = unreadable switch
+        {
+            "the badge" => _save.ForgetTheBadges,
+            "the partner flag" => _save.ForgetThePartnerFlag,
+            _ => _save.ForgetTheTeam,
+        };
+        forget();
+
+        Assert.That(PressG(), Is.EqualTo(Messages.Text(MessageId.MemoryUnreadable, "es")));
+    }
+
+    // "H" is a landing stage or a bridge over land's level: the player under it, not up on it.
+    [Test]
+    public void TheWayGoesIntoTheWaterFromALandingStageAndFromUnderABridge()
+    {
+        CanSurf("#D#\n#~#\n#@#", new Dictionary<char, ushort> { ['@'] = DrawnMap.LandingStage });
+
+        Assert.That(PressG(), Is.EqualTo("surfea arriba, a tierra arriba"));
+    }
+
+    [Test]
+    public void FromUpOnABridgeNextToTheWaterTheWayDoesntGoIn()
+    {
+        CanSurf("#D#\n#~#\n#A#");
+
+        Assert.That(PressG(), Is.EqualTo("No hay camino"));
+    }
+
+    [TestCase('x', TestName = "A rock in the sea isn't gone into")]
+    [TestCase('F', TestName = "A waterfall isn't gone into from land")]
+    public void WhatIsNotGoneInto(char tile)
+    {
+        CanSurf($"#D#\n#{tile}#\n#@#", new Dictionary<char, ushort> { ['x'] = 0x8015 });
+
+        Assert.That(PressG(), Is.EqualTo("No hay camino"));
+    }
+
+    [TestCase(false, "1 arriba", TestName = "A connection over water is one plain step for who can't surf")]
+    [TestCase(true, "surfea arriba", TestName = "A connection over water is surfed into")]
+    public void AConnectionThatIsWaterFromLand(bool canSurf, string heard)
+    {
+        _map.Show("C\n@", GameDoors.Maps["TWINLEAF_TOWN"].Number, (0, 0), (113, 863), new Dictionary<char, ushort> { ['C'] = 0x10 });
+        if (canSurf)
+        {
+            _save.LetThePlayerSurf();
+            _map.DrawTheWaterToSurfOn();
+            _map.FloodTheConnection();
+        }
+
+        Assert.That(PressG(), Is.EqualTo(heard));
+    }
+
+    [Test]
+    public void SurfingWithoutTheMoveTheWayDoesntGoBackIntoTheWater()
+    {
+        Show("D\n~\n.\n@");
+        _map.PutThePlayerSurfing();
+
+        Assert.That(PressG(), Is.EqualTo("No hay camino"));
+    }
+
+    // The way goes down into the cell below, of another map, and back up, all by land.
+    [TestCase(false)]
+    [TestCase(true)]
+    public void AWayByLandThroughAnotherMapsCellIsTheSameAbleToSurfOrNot(bool canSurf)
+    {
+        Show("@#D\n.#.\n.#.\n.#.\n...");
+        if (canSurf)
+        {
+            _save.LetThePlayerSurf();
+            _map.DrawTheWaterToSurfOn();
+        }
+
+        _places.SetCellMap(5, 27, GameDoors.Maps["TWINLEAF_TOWN"].Number);
+
+        Assert.That(PressG(), Is.EqualTo("4 abajo, 2 a la derecha, 4 arriba"));
+    }
+
+    private void CanSurf(string drawing, IReadOnlyDictionary<char, ushort>? extra = null)
+    {
+        Show(drawing, extra);
+        _save.LetThePlayerSurf();
+        _map.DrawTheWaterToSurfOn();
+    }
+
     private void Show(string drawing, IReadOnlyDictionary<char, ushort>? extra = null, int playerZ = 860)
     {
         var rows = drawing.Split('\n').ToList();
-        var row = rows.FindIndex(each => each.Contains('@'));
-        _map.Show(drawing, GameDoors.Maps["LAKE_VERITY"].Number, (rows[row].IndexOf('@'), row), (170, playerZ), extra);
+        var row = rows.FindIndex(each => each.Contains('@') || each.Contains('A'));
+        _map.Show(drawing, GameDoors.Maps["LAKE_VERITY"].Number, (rows[row].IndexOfAny(new[] { '@', 'A' }), row), (170, playerZ), extra);
     }
 
     private string PressG() => Press(Shortcut.Way);

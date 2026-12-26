@@ -92,8 +92,8 @@ They work with the game's window in front.
 | K | Says what J and L selected again, with the steps from where you are now. |
 | Shift+L, Shift+J | Change what J and L go through: everything, connections, places, people, objects, obstacles, things to interact with… |
 | Shift+K | Says what you are going through. |
-| G | Says the way, turn by turn, to what J and L selected; where it jumps down a ledge it says "jump down" (or left, right, up) as a stretch of its own. While surfing, the way goes over the water, and where you go ashore it says "ashore up" (or left, right, down), also as a stretch of its own; a waterfall is a wall. |
-| Shift+G | Walks your character to what J and L selected, jumping the ledges the way jumps. An arrow, or Shift+G again, stops it. While surfing, it goes over the water, goes ashore where the way says and walks on. |
+| G | Says the way, turn by turn, to what J and L selected; where it jumps down a ledge it says "jump down" (or left, right, up) as a stretch of its own. While surfing, the way goes over the water, and where you go ashore it says "ashore up" (or left, right, down), also as a stretch of its own; a waterfall is a wall. From land, if you can use Surf (the badge, a Pokémon that knows it and nobody travelling with you), the way may also go into the water, whenever that is shorter, and says "surf up" (or left, right, down) there. |
+| Shift+G | Walks your character to what J and L selected, jumping the ledges the way jumps. An arrow, or Shift+G again, stops it. While surfing, it goes over the water, goes ashore where the way says and walks on. Where the way goes into the water, it faces it, presses A, answers yes to the game's question and walks on once you are surfing; an arrow or Shift+G stops it before Surf is used. |
 | H | In a battle, says the opposing Pokémon: name, level, gender, HP as a percentage and status. |
 | Shift+H | In a battle, says your Pokémon: name, level, gender, HP and status. |
 | Shift+E | In a battle, says how much experience your Pokémon has toward its next level. |

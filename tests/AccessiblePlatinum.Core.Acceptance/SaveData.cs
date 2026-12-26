@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 
 namespace AccessiblePlatinum.Core.Acceptance;
@@ -28,6 +29,24 @@ public sealed class SaveData
     private const uint MapFeaturesBufferOffset = 0x704;
     private const int RivalNameLength = 8;
 
+    // The pages of the team (2) and of the variables and flags (4); the Fen Badge in the player's one, how many Pokémon
+    // and each Pokémon in the team's, and the flag of travelling with someone in the flags, after 0x120 variables
+    // (docs/implementation/starting-to-surf.md).
+    private const uint TeamPageInfoOffset = 0x20044;
+    private const uint FlagsPageInfoOffset = 0x20064;
+    private const uint TeamPageLocation = 0x2000;
+    private const uint FlagsPageLocation = 0x4000;
+    private const uint BadgesOffset = 0x1E;
+    private const byte FenBadge = 1 << 3;
+    private const byte OtherBadges = 0x07;
+    private const uint TeamCountOffset = 4;
+    private const uint TeamOffset = 8;
+    private const uint TeamMemberLength = 0xEC;
+    private const uint PartnerFlagByte = 0x36C;
+    private const byte PartnerFlagBit = 1 << 1;
+    private const int Surf = 57;
+    private const int Tackle = 33;
+
     private readonly FakeMemory _memory;
 
     public SaveData(FakeMemory memory)
@@ -38,6 +57,75 @@ public sealed class SaveData
         WritePageInfo(MiscPageInfoOffset, 10, MiscPageLocation);
         SetRivalName("Barry");
         SetPlayerGender(isGirl: false);
+        WritePageInfo(TeamPageInfoOffset, 2, TeamPageLocation);
+        WritePageInfo(FlagsPageInfoOffset, 4, FlagsPageLocation);
+        SetFenBadge(false);
+        SetTravellingWithSomeone(false);
+        SetTeam(Knowing(Tackle));
+    }
+
+    /// <summary>The badge the game asks for to surf, among the ones before it.</summary>
+    public void SetFenBadge(bool has) =>
+        _memory.Write(Address + BodyOffset + PlayerPageLocation + BadgesOffset, (byte)(OtherBadges | (has ? FenBadge : 0)));
+
+    public void SetTravellingWithSomeone(bool travelling) =>
+        _memory.Write(Address + BodyOffset + FlagsPageLocation + PartnerFlagByte, travelling ? PartnerFlagBit : (byte)0);
+
+    /// <summary>A Pokémon of the team, as its bytes are kept, that knows these moves; an egg or not.</summary>
+    public static byte[] Knowing(params int[] moves) => Member(egg: false, moves);
+
+    public static byte[] Egg(params int[] moves) => Member(egg: true, moves);
+
+    public void SetTeam(params byte[][] team)
+    {
+        var page = Address + BodyOffset + TeamPageLocation;
+        _memory.WriteUInt32(page + TeamCountOffset, (uint)team.Length);
+        for (var slot = 0; slot < team.Length; slot++)
+        {
+            for (var i = 0; i < team[slot].Length; i++)
+            {
+                _memory.Write(page + TeamOffset + ((uint)slot * TeamMemberLength) + (uint)i, team[slot][i]);
+            }
+        }
+    }
+
+    /// <summary>The player can surf: the badge, a Pokémon that knows Surf and nobody travelling with them.</summary>
+    public void LetThePlayerSurf()
+    {
+        SetFenBadge(true);
+        SetTravellingWithSomeone(false);
+        TeachSurf();
+    }
+
+    public void TeachSurf() => SetTeam(Knowing(Tackle), Knowing(Tackle, Surf));
+
+    public void ForgetSurf() => SetTeam(Knowing(Tackle));
+
+    /// <summary>A Pokémon with no HP left: its 100 bytes after the blocks, where the game keeps them, at 0.</summary>
+    public static byte[] Fainted(params int[] moves)
+    {
+        var member = new byte[TeamMemberLength];
+        Knowing(moves).CopyTo(member, 0);
+        return member;
+    }
+
+    public void ForgetTheBadges() => _memory.Forget(Address + BodyOffset + PlayerPageLocation + BadgesOffset);
+
+    public void ForgetThePartnerFlag() => _memory.Forget(Address + BodyOffset + FlagsPageLocation + PartnerFlagByte);
+
+    public void ForgetTheTeam() => _memory.Forget(Address + BodyOffset + TeamPageLocation + TeamCountOffset);
+
+    private static byte[] Member(bool egg, int[] moves)
+    {
+        // Block B: the four moves, and the egg in bit 30 of the word of the IVs.
+        var blocks = new byte[4 * EncryptedPokemon.BlockLength];
+        for (var i = 0; i < moves.Length; i++)
+        {
+            BitConverter.GetBytes((ushort)moves[i]).CopyTo(blocks, EncryptedPokemon.BlockLength + (2 * i));
+        }
+
+        BitConverter.GetBytes(egg ? 1u << 30 : 0).CopyTo(blocks, EncryptedPokemon.BlockLength + 0x10);
+        return EncryptedPokemon.Write(0x1234, blocks);
     }
 
     public uint Address { get; }

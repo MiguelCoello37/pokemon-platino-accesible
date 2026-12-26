@@ -14,6 +14,9 @@ internal enum MoveKind
 
     /// <summary>The step that leaves a surfing player on land (ST-83).</summary>
     Ashore,
+
+    /// <summary>Starting to surf: the step that leaves the player on the water (ST-84).</summary>
+    Surf,
 }
 
 /// <summary>Moves in a row in the same direction: steps, or a single move of another kind.</summary>

@@ -55,8 +55,10 @@ internal sealed class Walking
     // Whether the push under way goes into a door or out of a warp, so the game taking the character is the way's end.
     private bool _entering;
 
-    // Kept from the push that goes ashore, so the busy frames it causes don't end the walk.
+    // Kept from the push that goes ashore, and from the pushes and presses that start surfing, so the busy frames they
+    // cause don't end the walk.
     private Landing? _landing;
+    private StartingToSurf? _surfing;
 
     public Walking(IMemory memory, AddressTable addresses, IPad pad, WayOfMap ways, ISpeech speech, string language)
     {
@@ -96,6 +98,7 @@ internal sealed class Walking
         _lastStep = false;
         _entering = false;
         _landing = null;
+        _surfing = null;
     }
 
     /// <summary>The player stops the walk where the character is, interrupting. False when it couldn't be spoken.</summary>
@@ -142,6 +145,11 @@ internal sealed class Walking
             }
         }
 
+        if (view is { Busy: true } && _surfing is not null)
+        {
+            return _pad.PlayerHoldsDirection ? StopForThePlayer() : Answer(_surfing.OnBusy());
+        }
+
         if (view is null || view.Busy)
         {
             if (_entering)
@@ -157,6 +165,23 @@ internal sealed class Walking
             return true;
         }
 
+        // The question's script is over and the player doesn't surf: they answered No, and aren't asked again.
+        if (_surfing is { Started: true })
+        {
+            if (view.ReadAvatarState() is not { } avatar)
+            {
+                return Unreadable();
+            }
+
+            if (avatar != AvatarState.Surfing)
+            {
+                End();
+                return true;
+            }
+
+            _surfing = null;
+        }
+
         // Another map, or a save state loaded: the walk was of somewhere else. A connection's goal is on the next map.
         if (view.Map != _map || view.Player.StepsFrom(_location) > 1)
         {
@@ -167,6 +192,24 @@ internal sealed class Walking
 
         _location = view.Player;
         return _pad.PlayerHoldsDirection ? StopForThePlayer() : Go(view);
+    }
+
+    private bool Answer(SurfFrame frame)
+    {
+        if (frame == SurfFrame.Over)
+        {
+            End();
+        }
+        else if (frame == SurfFrame.PressA)
+        {
+            _pad.HoldA();
+        }
+        else
+        {
+            _pad.Hold(null);
+        }
+
+        return true;
     }
 
     private bool StopForThePlayer()
@@ -264,6 +307,8 @@ internal sealed class Walking
     {
         Heading heading;
         _landing = null;
+        var surfing = _surfing;
+        _surfing = null;
         if (_way.Count > 0)
         {
             if (IsAtEnd(point, _way, _facing))
@@ -277,6 +322,10 @@ internal sealed class Walking
             if (_way[0].Kind == MoveKind.Ashore)
             {
                 _landing = new Landing(_tile.Step(heading));
+            }
+            else if (_way[0].Kind == MoveKind.Surf)
+            {
+                _surfing = surfing ?? new StartingToSurf(_memory, _addresses);
             }
 
             if (point.WalkEnd == WalkEnd.FacingFromRest && _lastStep && _sinceStep < TurnRestFrames)
@@ -306,6 +355,12 @@ internal sealed class Walking
         if (_still >= MostStillFrames)
         {
             return NoWay();
+        }
+
+        // Pushed towards the water the character only turns to it; facing it, A asks to surf.
+        if (_surfing is not null && _facing == heading.Facing())
+        {
+            return Answer(_surfing.AtShore());
         }
 
         _pad.Hold(heading);

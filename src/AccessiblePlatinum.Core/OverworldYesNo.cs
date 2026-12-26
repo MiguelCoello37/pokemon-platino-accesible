@@ -10,7 +10,6 @@ namespace AccessiblePlatinum.Core;
 internal static class OverworldYesNo
 {
     // ScriptManager: a magic number first, then ctrlUI (a pointer) at 0x24.
-    private const uint ScriptManagerMagic = 0x3643F;
     private const int MagicOffset = 0x00;
     private const int CtrlUiOffset = 0x24;
     private const int ScriptManagerLength = 0x28;
@@ -37,7 +36,7 @@ internal static class OverworldYesNo
 
         var bytes = new byte[ScriptManagerLength];
         if (!MainRam.Contains(scriptManager) || !memory.TryReadBytes(scriptManager, bytes)
-            || LittleEndian.UInt32(bytes, MagicOffset) != ScriptManagerMagic
+            || LittleEndian.UInt32(bytes, MagicOffset) != RunningScript.ManagerMagic
             || Menus.Read(memory, LittleEndian.UInt32(bytes, CtrlUiOffset)) is not { } menu)
         {
             return null;
