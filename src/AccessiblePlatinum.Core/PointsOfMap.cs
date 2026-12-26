@@ -23,7 +23,7 @@ internal static class PointsOfMap
             return null;
         }
 
-        return places.Cast<IPointOfInterest>().Concat(persons).Concat(items).Concat(obstacles).Concat(gym).Concat(furnishings).Concat(blueTile).ToList();
+        return places.Cast<IPointOfInterest>().Concat(persons).Concat(items).Concat(obstacles).Concat(gym).Concat(furnishings).Concat(blueTile).Concat(PastoriaGym.ButtonsOf(view)).ToList();
     }
 
     /// <summary>Shows the numbers every numbered thing of the map as it is now, between presses.</summary>

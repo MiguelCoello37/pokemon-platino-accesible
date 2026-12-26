@@ -329,6 +329,16 @@ public enum MessageId
     /// <summary>Said on stepping onto the blue tile. Argument: the mark's word.</summary>
     BlueTileMark,
 
+    /// <summary>The colours of the Pastoria Gym's buttons, numbered among the places and alone after a press (ST-78).</summary>
+    OrangeButton,
+    GreenButton,
+    BlueButton,
+
+    /// <summary>The level the water of the Pastoria Gym stops at (ST-78).</summary>
+    LowWater,
+    MiddleWater,
+    HighWater,
+
     MarkSun,
     MarkRing,
     MarkMoon,
