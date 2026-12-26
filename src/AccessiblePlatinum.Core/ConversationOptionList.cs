@@ -9,7 +9,6 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal static class ConversationOptionList
 {
-    private const uint ScriptManagerMagic = 0x3643F;
     private const int MagicOffset = 0x00;
     private const int FieldMenuManagerOffset = 0x10;
     private const int ScriptManagerLength = 0x14;
@@ -39,7 +38,7 @@ internal static class ConversationOptionList
 
         var scriptBytes = new byte[ScriptManagerLength];
         if (!MainRam.Contains(scriptManager) || !memory.TryReadBytes(scriptManager, scriptBytes)
-            || LittleEndian.UInt32(scriptBytes, MagicOffset) != ScriptManagerMagic)
+            || LittleEndian.UInt32(scriptBytes, MagicOffset) != RunningScript.ManagerMagic)
         {
             return null;
         }

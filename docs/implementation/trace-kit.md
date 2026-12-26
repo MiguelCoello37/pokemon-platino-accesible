@@ -65,6 +65,11 @@ writes its speech to a file, into a copy of the BizHawk folder (`BIZHAWK_HOME` s
 with `--load-state` and `--open-ext-tool-dll AccessiblePlatinum.Tool`, a `config.ini` as the kit's whose
 `TrustedExtTools` has the SHA-512 of that DLL. Nothing is heard and the player's install isn't touched.
 
+Wild Pokémon end a long walk over water (ST-84). That throwaway tool can give itself a repel: page 25 of the saved game
+(`FieldSystem + 0x0C`, found as in [starting to surf](starting-to-surf.md)), byte `0x14F`, is how many steps are left of
+it (`SpecialEncounter.repelSteps`, pret/pokeplatinum `include/struct_defs/special_encounter.h`). Writing 250 before the
+walk keeps them away (traced on Route 218).
+
 ## Reading a dump
 
 `scripts/trace/ram.py`, from WSL (only Python's standard library):

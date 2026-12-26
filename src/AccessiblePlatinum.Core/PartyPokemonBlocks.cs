@@ -34,7 +34,8 @@ internal static class PartyPokemonBlocks
     /// <summary>The blocks of the Pokémon in a slot of the party; null when they can't be read or their checksum doesn't add up.</summary>
     public static PokemonBlocks? Read(IMemory memory, uint party, int slot)
     {
-        return Read(memory, party + PartyHeaderLength + (uint)(slot * PokemonLength));
+        TryRead(memory, party, slot, out var blocks);
+        return blocks;
     }
 
     /// <summary>

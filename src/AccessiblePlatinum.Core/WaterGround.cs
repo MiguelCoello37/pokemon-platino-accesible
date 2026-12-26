@@ -58,7 +58,6 @@ internal sealed class WaterGround : IGround
         // Up on a bridge the game doesn't let the player surf (PlayerAvatar_CanUseSurf).
         _canStart && !from.OnBridge && _terrain.Float(from, heading) is not null;
 
-    // Onto the water from land, on the player's map and at the level of the water.
     private Spot? StartSurfing(Spot from, Heading heading)
     {
         var tile = from.Tile.Step(heading);

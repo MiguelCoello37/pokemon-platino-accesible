@@ -341,11 +341,12 @@ public sealed class WayTests
         Assert.That(PressG(), Is.EqualTo(Messages.Text(MessageId.MemoryUnreadable, "es")));
     }
 
-    // "H" is a landing stage or a bridge over land's level: the player under it, not up on it.
-    [Test]
-    public void TheWayGoesIntoTheWaterFromALandingStageAndFromUnderABridge()
+    // The player on the tile, not up on a bridge: a landing stage, and under a bike bridge.
+    [TestCase(DrawnMap.LandingStage, TestName = "The way goes into the water from a landing stage")]
+    [TestCase(BikeBridge, TestName = "The way goes into the water from under a bridge")]
+    public void TheWayGoesIntoTheWaterFrom(int standingOn)
     {
-        CanSurf("#D#\n#~#\n#@#", new Dictionary<char, ushort> { ['@'] = DrawnMap.LandingStage });
+        CanSurf("#D#\n#~#\n#@#", new Dictionary<char, ushort> { ['@'] = (ushort)standingOn });
 
         Assert.That(PressG(), Is.EqualTo("surfea arriba, a tierra arriba"));
     }

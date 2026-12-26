@@ -19,7 +19,7 @@ internal sealed class BizHawkPad : IPad
     private const string Right = "Right";
 
     private bool _holding;
-    private bool _a;
+    private bool _holdingA;
     private Heading? _direction;
     private bool _overridden;
 
@@ -28,21 +28,21 @@ internal sealed class BizHawkPad : IPad
     public void Hold(Heading? direction)
     {
         _holding = true;
-        _a = false;
+        _holdingA = false;
         _direction = direction;
     }
 
     public void HoldA()
     {
         _holding = true;
-        _a = true;
+        _holdingA = true;
         _direction = null;
     }
 
     public void Release()
     {
         _holding = false;
-        _a = false;
+        _holdingA = false;
     }
 
     /// <summary>
@@ -63,9 +63,14 @@ internal sealed class BizHawkPad : IPad
         overrides.SetButton(Down, _direction == Heading.Down);
         overrides.SetButton(Left, _direction == Heading.Left);
         overrides.SetButton(Right, _direction == Heading.Right);
-        overrides.SetButton(RunButton, _direction is not null);
+        // B runs with a direction. Without one it is the player's, who says No with it to the question of Surf.
+        if (_direction is not null)
+        {
+            overrides.SetButton(RunButton, true);
+        }
+
         // With A not wanted it isn't overridden, so the player's own goes on reaching the game.
-        if (_a)
+        if (_holdingA)
         {
             overrides.SetButton(AButton, true);
         }

@@ -170,16 +170,16 @@ position does.
 
 ## 6. Steps
 
-- [ ] `SavedGame`'s badge, flag and team, `PokemonBlocks.Knows` and `IsEgg`, `SurfRule`; the fakes' pages and the steps
+- [x] `SavedGame`'s badge, flag and team, `PokemonBlocks.Knows` and `IsEgg`, `SurfRule`; the fakes' pages and the steps
   "the player can use Surf" and "but for".
-- [ ] The way: `MoveKind.Surf`, `WaterGround` from land, `lastStep`, the messages; the scenarios of `ways.feature` and
+- [x] The way: `MoveKind.Surf`, `WaterGround` from land, `lastStep`, the messages; the scenarios of `ways.feature` and
   `WayTests`.
-- [ ] `IPad.HoldA`, with the [tool's plan](../tool/st-84-surf-from-land.md); `FakePad`, and "has not pressed A" for real.
-- [ ] `RunningScript`; `WalkingGame`'s shore.
-- [ ] `StartingToSurf` in `Walking`; the scenarios of `walk.feature` and `WalkTests`.
-- [ ] `docs/user-guide.md` and `docs/user-guide.es.md`: ways that go into the water, "surfea", and that Shift+G answers the
+- [x] `IPad.HoldA`, with the [tool's plan](../tool/st-84-surf-from-land.md); `FakePad`, and "has not pressed A" for real.
+- [x] `RunningScript`; `WalkingGame`'s shore.
+- [x] `StartingToSurf` in `Walking`; the scenarios of `walk.feature` and `WalkTests`.
+- [x] `docs/user-guide.md` and `docs/user-guide.es.md`: ways that go into the water, "surfea", and that Shift+G answers the
   question by itself.
-- [ ] On the player's game, hidden (`surf.State`, [the trace kit](../../implementation/trace-kit.md)): from the landing stage
+- [x] On the player's game, hidden (`surf.State`, [the trace kit](../../implementation/trace-kit.md)): from the landing stage
   the core surfs and goes on, and how long a search over Route 218's sea takes. Then by ear, criterion 7.
 
 ## 7. Open questions
@@ -201,7 +201,51 @@ position does.
 
 ## 9. Implementation
 
+- `RunningScript.Read` answers a number or null: a task that isn't a script and one that can't be read ask the same of
+  the walk (wait once the question has run, end before it), so they aren't told apart.
+- The question and the message interrupt; "Sí, 1 de 2" doesn't, as any Yes/No the game opens with no press before it.
+  The message cuts it, which is what D3 asks.
+- The fake's answer at the shore is its own class, `SurfShore`, beside `WalkingGame`.
+- `PartyPokemonBlocks.TryRead` tells a team that can't be read from a Pokémon whose checksum doesn't add up.
+- Section 4, the search over the sea: on Route 218, from the landing stage, the first search took 55 to 135 ms with the
+  land still to read, and each one after it under 10 ms.
+- Hidden BizHawk, 2026-12-26, `shore.State` (on the landing stage, the player on foot), a throwaway copy of the tool
+  that pressed the shortcuts itself: G to the Poké Ball said "surfea arriba, 2 arriba, 12 a la derecha, a tierra a la
+  derecha, 1 a la derecha"; Shift+G turned, pressed A, the game's question, "Sí" and "¡BUIZEL va a usar Surf!" were
+  said, and the walk surfed, went ashore and ended with "Has llegado". Shift+G during the question said "Parado" and left
+  it open. A wild Pokémon on the water and the sailor's challenge on the shore ended a walk in silence.
+- Not seen on the real game: a way that goes into the water twice, the last step into a connection over water, and
+  starting from under a bridge.
+- After the reviews, the player's B reaches the game while the walk holds no direction, so it answers No as section 2
+  says (the user, 2026-12-26): see the tool's plan.
+
 ## 10. Review
+
+| Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|
+| generic-spec | hard | BizHawkPad.cs | the player's B never reached the game, so it couldn't answer No | fixed: B is theirs while no direction is held (the user) |
+| generic-standards | hard | RunningScript.cs | "not a script" and "can't be read" are one null | justified: section 9 |
+| generic-standards | judgement | SurfRule.cs, StartingToSurf.cs | numbers not in the address table | kept: the game's own numbers, named in their reader as `SavedGame` does |
+| generic-standards | judgement | WayOfMap.LastStepOf | asks whether the ground is a `WaterGround` | kept: only that ground can start surfing |
+| generic-standards | judgement | WaterGround.cs, SaveData.cs | comments saying what | fixed in `WaterGround`; the fake's says where the blocks keep them |
+| generic-standards | judgement | ConversationOptionList.cs | the `ScriptManager` magic twice | fixed |
+| generic-standards | judgement | SavedGame.cs | the team's size twice | kept: each reader of its own layout |
+| generic-standards | judgement | PartyPokemonBlocks.cs | `TryRead` repeats `Read` | fixed |
+| generic-standards | judgement | SurfShore.cs | writes what `OverworldYesNoGame` writes | kept: that fake owns the running screen, this one the places' overworld |
+| generic-standards | judgement | WaySentence.cs | a fourth switch on the heading | kept: one message per heading and kind |
+| generic-standards | judgement | BizHawkPad.cs, Walking.cs | names `_a` and `Answer` | fixed |
+| generic-standards | judgement | Walking.cs | one more reason to change | kept: the logic is `StartingToSurf`'s; `Walking` keeps the frame's order, as the plan has it |
+| generic-spec | judgement | Walking.cs | no time limit while the question is up | kept: a direction or Shift+G always stops it |
+| generic-spec | judgement | WayTests | nothing from under a bridge | fixed |
+| generic-spec | judgement | WalkTests | unreadable memory while starting to surf isn't tested | kept: the reads are those a walk already answers for |
+| generic-spec | judgement | section 5 | no evidence of the search's time or the run on the real game | section 9 |
+| standards-core | judgement | Walking.Push, WaySentence | a new kind of move edits several places | kept: each asks its own question of the kind (ST-83) |
+| standards-core | judgement | StartingToSurf.cs | an unreadable Yes/No or printer looks like "not asking yet" | kept: a direction or Shift+G stops the walk |
+| standards-core | judgement | SavedGame.cs | its summary named only the places | fixed |
+| standards-core | judgement | WayOfMap.cs | picks the ground and classifies moves | kept: one story's growth of the plan's two seams |
+| spec | judgement | walk.feature, ways.feature | twice into the water, the texts and Shift+G only in unit tests; the direction scenario stops on land | kept: `WalkTests` covers each phase; the scenarios are the product owner's |
+| spec | judgement | ways.feature | the changed scenario keeps ST-83's trace; no scenario for a surfer who can't use Surf | kept: it carries ST-84's trace too; `WayTests` covers the other |
+| spec | judgement | plans, section 6 | steps unchecked | fixed |
 
 ## 11. Retro
 

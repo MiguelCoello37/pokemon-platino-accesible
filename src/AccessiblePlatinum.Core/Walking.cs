@@ -147,7 +147,7 @@ internal sealed class Walking
 
         if (view is { Busy: true } && _surfing is not null)
         {
-            return _pad.PlayerHoldsDirection ? StopForThePlayer() : Answer(_surfing.OnBusy());
+            return _pad.PlayerHoldsDirection ? StopForThePlayer() : Apply(_surfing.OnBusy());
         }
 
         if (view is null || view.Busy)
@@ -194,7 +194,7 @@ internal sealed class Walking
         return _pad.PlayerHoldsDirection ? StopForThePlayer() : Go(view);
     }
 
-    private bool Answer(SurfFrame frame)
+    private bool Apply(SurfFrame frame)
     {
         if (frame == SurfFrame.Over)
         {
@@ -360,7 +360,7 @@ internal sealed class Walking
         // Pushed towards the water the character only turns to it; facing it, A asks to surf.
         if (_surfing is not null && _facing == heading.Facing())
         {
-            return Answer(_surfing.AtShore());
+            return Apply(_surfing.AtShore());
         }
 
         _pad.Hold(heading);

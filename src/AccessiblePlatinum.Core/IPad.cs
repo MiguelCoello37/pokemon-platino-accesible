@@ -8,11 +8,11 @@ public interface IPad
 
     /// <summary>
     /// From the next frame on, until the next call: that direction and B held and no other direction,
-    /// whatever the player presses; with null, no direction at all.
+    /// whatever the player presses; with null, no direction at all, and B is the player's.
     /// </summary>
     void Hold(Heading? direction);
 
-    /// <summary>From the next frame on, until the next call: A held, and neither a direction nor B, whatever the player presses.</summary>
+    /// <summary>From the next frame on, until the next call: A held and no direction, whatever the player presses. B is the player's.</summary>
     void HoldA();
 
     /// <summary>The D-pad, B and A are the player's again.</summary>

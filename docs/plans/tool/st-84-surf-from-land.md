@@ -54,7 +54,14 @@ hidden run of the core's last step and by ear (criterion 7).
 
 ## 9. Implementation
 
+- Against section 2 and D1, B isn't overridden while no direction is held: it is the player's, who answers No with it
+  (core plan, section 2; the user, 2026-12-26). The walk's own B goes only with a direction, so it is let go before the
+  question. A direction is still taken away.
+
 ## 10. Review
+
+The findings of both reviews are in the [core plan](../core/st-84-surf-from-land.md); none is the adapter's alone but the
+player's B, fixed here.
 
 ## 11. Retro
 
