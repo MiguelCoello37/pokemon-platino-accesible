@@ -228,6 +228,9 @@ They fit the 2 days.
   with it is dry (`TerrainCollisionManager_WillPlayerCollide`). The plan's "not at the water's height" left no way
   over the middle walkways in the scenarios' floor.
 - The floor of the scenarios writes `m` for the plan's `M`: `DrawnMap` reads `M` as the Mart's door.
+- Step 7: a dump of the player's game (slot 1, in the gym), with the player's tile, height and the water patched, gave
+  the core the same nine ways and "No hay camino" as the scenarios; a press took 4 ms at most after the first (44 ms),
+  on .NET 8. With the water up the Leader has a way from 3,6, and the people the floor leaves in reach have theirs.
 
 ## 10. Review
 
