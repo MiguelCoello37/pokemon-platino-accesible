@@ -1,6 +1,6 @@
 ---
 id: ST-78
-state: pending
+state: ready
 scenarios: tests/features/pastoria-gym.feature
 ---
 # ST-78 — Find the buttons of the Pastoria Gym and hear the ways its water leaves open
