@@ -4,14 +4,14 @@ using System.Linq;
 namespace AccessiblePlatinum.Core;
 
 /// <summary>Whether the Veilstone Gym's Leader can already be reached and, when not, the hit to make next: null with no way.</summary>
-internal readonly record struct GymHint(bool Open, BagHit? Hit);
+internal readonly record struct NextHit(bool Open, BagHit? Hit);
 
 /// <summary>
 /// The first hit of a shortest way, counted in hits, to the Veilstone Gym's Leader (ST-74): breadth first over where the
 /// bags stand, which tyres are left and which part of the floor the player can walk. The floor is one bit a tile, filled
 /// by shifting rows: with sets of tiles, thousands of states would take seconds.
 /// </summary>
-internal static class GymWay
+internal static class VeilstoneWay
 {
     // The gym is one land, so a tile is 10 bits.
     private const int Side = VeilstoneGym.Side;
@@ -23,14 +23,14 @@ internal static class GymWay
     private const int MostTyres = 11;
 
     /// <param name="floor">What can be walked to from the player's tile, through bags and tyres.</param>
-    public static GymHint FirstHit(IReadOnlyCollection<Tile> floor, IReadOnlyCollection<Tile> bags,
+    public static NextHit FirstHit(IReadOnlyCollection<Tile> floor, IReadOnlyCollection<Tile> bags,
         IReadOnlyCollection<Tile> tyres, Tile player)
     {
         var standingTyres = tyres.Where(Inside).ToArray();
         var standingBags = bags.Where(Inside).Select(Index).OrderBy(index => index).ToArray();
         if (!Inside(player) || standingBags.Length > MostBags || standingTyres.Length > MostTyres)
         {
-            return new GymHint(false, null);
+            return new NextHit(false, null);
         }
 
         var ground = new uint[Side];
@@ -67,12 +67,12 @@ internal static class GymWay
             _tyres = tyres;
         }
 
-        public GymHint From(int[] bags, uint tyres, Tile player)
+        public NextHit From(int[] bags, uint tyres, Tile player)
         {
             var start = new State(bags, tyres, PartOf(bags, tyres, player), null);
             if (ReachesTheLeader(start.Part))
             {
-                return new GymHint(true, null);
+                return new NextHit(true, null);
             }
 
             Add(start);
@@ -90,7 +90,7 @@ internal static class GymWay
 
                         if (ReachesTheLeader(next.Part))
                         {
-                            return new GymHint(false, next.First);
+                            return new NextHit(false, next.First);
                         }
 
                         Add(next);
@@ -98,7 +98,7 @@ internal static class GymWay
                 }
             }
 
-            return new GymHint(false, null);
+            return new NextHit(false, null);
         }
 
         // Null when the player can't get behind the bag or the hit wouldn't move it.
