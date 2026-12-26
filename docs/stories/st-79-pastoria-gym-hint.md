@@ -1,7 +1,6 @@
 ---
 id: ST-79
-state: ready
-holder: tech-lead-st79
+state: planned
 scenarios: tests/features/pastoria-gym.feature
 plan: docs/plans/core/st-79-pastoria-gym-hint.md
 ---
