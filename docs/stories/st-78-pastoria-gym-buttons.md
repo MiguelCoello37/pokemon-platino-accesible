@@ -3,6 +3,7 @@ id: ST-78
 state: ready
 holder: tech-lead-st78
 scenarios: tests/features/pastoria-gym.feature
+plan: docs/plans/core/st-78-pastoria-gym-buttons.md
 ---
 # ST-78 — Find the buttons of the Pastoria Gym and hear the ways its water leaves open
 
@@ -13,6 +14,8 @@ what the water does when I step on one, and be told only ways I can walk with th
 water as it is, so that I can reach the Gym Leader.
 
 Depends on ST-19, ST-43 and ST-63.
+
+**Plans:** [core](../plans/core/st-78-pastoria-gym-buttons.md)
 
 The Pastoria Gym is a pool with ten buttons on its floor: four orange, four green
 and two blue. Stepping on one moves the water: orange takes it down, green to the

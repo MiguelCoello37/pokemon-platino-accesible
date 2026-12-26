@@ -69,3 +69,4 @@ Per-component indexes: [core](core/index.md), [tool](tool/index.md),
 | [st-74-veilstone-gym-hint](core/st-74-veilstone-gym-hint.md) | core | [ST-74](../stories/st-74-veilstone-gym-hint.md) |
 | [st-74-veilstone-gym-hint](tool/st-74-veilstone-gym-hint.md) | tool | [ST-74](../stories/st-74-veilstone-gym-hint.md) |
 | [st-75-region-map-cursor](core/st-75-region-map-cursor.md) | core | [ST-75](../stories/st-75-region-map-cursor.md) |
+| [st-78-pastoria-gym-buttons](core/st-78-pastoria-gym-buttons.md) | core | [ST-78](../stories/st-78-pastoria-gym-buttons.md) |

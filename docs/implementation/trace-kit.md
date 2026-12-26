@@ -48,6 +48,15 @@ One per line in a text file; blank lines and lines starting with `#` are skipped
 | `track 60 [Down+B]` | Holds the buttons (joined with `+`; none if left out) for 60 frames and logs, each frame, the player's map object tile and the location in `out\log.txt`. |
 | `put 587 642` | Writes the player's tile in its map object and in the location, then two frames. The screen's camera doesn't follow it, so a picture right after shows the old place. |
 
+**Moving the character far with `put` can leave the game walking on another land.** The game keeps up to four lands
+loaded and changes them as the character crosses the middle of one (every 16 tiles). A jump over that line confuses it:
+some 150 frames later the tiles it asks are those of the land next to it, and there are walls that aren't there, with the
+picture still right. Traced in the Pastoria Gym, 2026-12-26. Walk over the line and use `put` only within the same
+quarter of a land. To tell: at `LandDataManager + 0x90` (`FieldSystem + 0x28`) there are four pointers to loaded lands,
+each starting with its tiles; 4 bytes, the cell of the matrix and the tile, 4 bytes each, and one byte with which of the
+four the character is on. That one's tiles must be those of the cell. `put` doesn't write the height either (`pos.y`, + 0x74
+of the map object), which decides what can be walked where the ground has levels.
+
 ## Reading a dump
 
 `scripts/trace/ram.py`, from WSL (only Python's standard library):
