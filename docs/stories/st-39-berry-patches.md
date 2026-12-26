@@ -14,7 +14,8 @@ find the berries to pick, and where to plant, without walking the route
 pressing A; and I want G to say the way to the one selected and Shift+G to walk
 me there, so that I end up next to it, ready to pick or plant.
 
-Depends on ST-19, ST-26, ST-38, ST-43 and ST-63.
+Depends on ST-19, ST-26, ST-43, ST-63 and ST-82. It is built after
+[ST-38](st-38-signs.md).
 
 A [berry patch](../glossary/berry-patch.md) is a patch of soft soil the game
 shows on the map, where a berry can be planted, grow and be picked. The vision
@@ -29,9 +30,10 @@ is empty, a plant is growing, whether its soil is dry, or it has berries
 
 ## Acceptance criteria
 
-1. "Bayas" ("Berries") is the category right after "Carteles", and Shift+J and
+1. "Bayas" ("Berries") is the category right after "Para interactuar", and Shift+J and
    Shift+L go round the categories as ST-26 says. "Todos" has the berry patches
-   too, in one list with everything else, ordered by distance.
+   too, in one list with everything else, ordered by distance. "Para interactuar"
+   doesn't have them.
 2. "Bayas" has every berry patch the game shows on the map the player is on,
    also out of the screen. The category keys say how many there are: "Bayas, 4".
    With none, "Bayas, 0", and J, K and L say "No hay bayas" ("No berries").
@@ -70,13 +72,10 @@ is empty, a plant is growing, whether its soil is dry, or it has berries
    pick, Shift+G walks the player next to it, and A picks them; then K says it
    as "Tierra blanda".
 
-**Supersedes:** criterion 1 of [ST-38](st-38-signs.md), on "Carteles" being the
-last category and on what "Todos" has
-
 ## Scenario delta
 
 - + tests/features/berry-patches.feature: A berry patch is heard by how it is and the steps to it
-- + tests/features/berry-patches.feature: Berries come right after the signs, and everything counts them
+- + tests/features/berry-patches.feature: Berries come right after the things to interact with, and everything counts them
 - + tests/features/berry-patches.feature: Everything has the berry patches among the rest
 - + tests/features/berry-patches.feature: A map with no berry patches
 - + tests/features/berry-patches.feature: Berry patches out of the screen are heard
@@ -113,3 +112,6 @@ one: more will be added.
   user chose for ST-40: next to a side the game lets the player examine from,
   and without pressing A. No save state of the user's is by berry patches; the
   check by ear stays on Route 205, its slot to be looked up when it is run.
+- Revisited with ST-82 (2026-12-26): "Carteles" is no longer a category; the user
+  keeps the berries in their own, now right after "Para interactuar", and wants
+  this story built after ST-82 and ST-38.

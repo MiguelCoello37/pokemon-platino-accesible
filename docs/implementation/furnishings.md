@@ -44,3 +44,21 @@ The same copy of slot 2, walked out of the Pokémon Center (2026-12-20, delivery
 is on (566, 657). The matrix is 30 by 30 cells; the cell the player stands in has header 433, and the other cells hold the
 neighbouring routes' numbers (472, 373, 340, ...) or 0 where there is no land (731 of 900). So a map's own cells are the
 ones whose header is its number, and a town doesn't list the next route's furnishings (plan core/st-40, D4).
+
+## What else A examines
+
+Read in the decompilation and traced on 2026-12-26 (refinement of ST-82).
+
+- `FurnishingEvents` lists by hand the bg events that are heard, only of the kinds ST-40 names. The others of type 0
+  (facing) are in the same RAM buffer; only their name is missing. Their scripts' names in
+  `res/field/maps/*/events.json` say what most of them are.
+- Traced in the user's slot 1, in front of Celestic Town's cave painting: map 449, the player on (9, 3). Its two bg
+  events, both of script 1 and type 0, are on (9, 2) and (10, 2), examined facing north. A wide thing is thus several
+  events of one script side by side; the Game Corner's slot machines, also side by side, each have their own script.
+- Some are map objects, not bg events, by their looks (`generated/object_events_gfx.txt`): the book 183, the briefcase
+  174, the air vent 182, the mossy rock 190, the icy rock 191, the Galactic HQ's door 202 (hidden by a flag once
+  opened), Mt. Coronet's cave painting 203 and its shards 250 and 251. A Galactic HQ door is two objects side by side.
+- Not things to examine, though they have an event: `OreburghCity_CoordEvent_Youngster` and script 45 of Oreburgh City,
+  the `OnFrame_Init` of Hearthome City's lifts and the receptionist's of Jubilife TV's lift. Bollards (192) have no
+  script; the snowballs of Snowpoint Gym and the Elite Four's doors have a dummy one.
+- The bg events of the doors of Canalave City, the Survival Area and the Valley Windworks are ST-61's places.

@@ -1,7 +1,8 @@
 @pending
 Feature: Signs
-  J, K and L go through the signs and mailboxes of the map, in their own
-  category, "Carteles", and among everything else in "Todos". What a sign says
+  J, K and L go through the signs and mailboxes of the map, in the category of
+  the things to interact with, "Para interactuar", and among everything else in
+  "Todos". What a sign says
   is heard only when the player reads it with A. G says the way to the one
   selected and Shift+G walks there. A map is drawn one tile per character, with
   up at the top: "@" the player, "." floor, "#" wall, "s" a sign read from
@@ -10,7 +11,7 @@ Feature: Signs
   Background:
     Given the game's memory holds a ROM header with game code "CPUS" and revision 0
     And the tool has started
-    And the player has chosen the category "Carteles"
+    And the player has chosen the category "Para interactuar"
 
   # ST-38: AC 2, 3
   Scenario Outline: A sign or a mailbox is heard with the steps to it
@@ -24,17 +25,17 @@ Feature: Signs
       | mailbox | 1 step left                    | Buzón, 1 a la izquierda         |
 
   # ST-38: AC 1, 2
-  Scenario Outline: Signs come right after the appliances and furniture, and everything counts them
-    Given the map has a Pokémon Center 2 steps up, a sign 4 steps up, a mailbox 6 steps up, and nothing else
+  Scenario Outline: Signs are counted with the other things to interact with
+    Given the map has a Pokémon Center 2 steps up, a sign 4 steps up, a mailbox 6 steps up, a statue 8 steps up, and nothing else
     And the player has chosen the category "<from>"
     When the player presses <key>
     Then the last thing the player hears is "<heard>"
 
     Examples:
-      | from       | key     | heard         |
-      | Aparatos y muebles | Shift+L | Carteles, 2           |
-      | Carteles           | Shift+J | Aparatos y muebles, 0 |
-      | Todos              | Shift+K | Todos, 3              |
+      | from             | key     | heard               |
+      | Para interactuar | Shift+K | Para interactuar, 3 |
+      | Obstáculos       | Shift+L | Para interactuar, 3 |
+      | Todos            | Shift+K | Todos, 4            |
 
   # ST-38: AC 1
   Scenario: Everything has the signs among the rest
@@ -42,19 +43,6 @@ Feature: Signs
     And the map has a Pokémon Center 2 steps up, a sign 4 steps up, and a Poké Ball 6 steps up
     When the player presses the keys L, L, L one after another
     Then the player has heard, in this order, "Centro Pokémon, 2 arriba", "Cartel, 4 arriba" and "Poké Ball, 6 arriba"
-
-  # ST-38: AC 2
-  Scenario Outline: A map with no signs
-    Given the map has a Pokémon Center 2 steps up and no sign
-    When the player presses <key>
-    Then the last thing the player hears is "<heard>"
-
-    Examples:
-      | key     | heard            |
-      | Shift+K | Carteles, 0      |
-      | L       | No hay carteles  |
-      | K       | No hay carteles  |
-      | J       | No hay carteles  |
 
   # ST-38: AC 2
   Scenario: Signs out of the screen are heard
@@ -71,12 +59,10 @@ Feature: Signs
     Then the player has heard, in this order, "Cartel 2, 2 arriba", "Buzón, 3 arriba", "Cartel 1, 5 arriba" and "Cartel 1, 6 a la izquierda, 5 arriba"
 
   # ST-38: AC 5
-  Scenario: What the player reads on a wall isn't a sign
+  Scenario: What the player reads on a wall isn't called a sign
     Given the map has a sign 2 steps up and a poster 1 step up
-    When the player presses Shift+K
-    And the player presses L
-    Then the player has heard "Carteles, 1" 1 time
-    And the last thing the player hears is "Cartel, 2 arriba"
+    When the player presses the keys L, L one after another
+    Then the player has heard, in this order, "Póster, 1 arriba" and "Cartel, 2 arriba"
 
   # ST-38: AC 6
   Scenario: Outside the overworld the signs aren't heard

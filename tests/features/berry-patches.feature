@@ -26,17 +26,17 @@ Feature: Berry patches
       | with berries      | 4 steps right               | Bayas para recoger, 4 a la derecha             |
 
   # ST-39: AC 1, 2
-  Scenario Outline: Berries come right after the signs, and everything counts them
+  Scenario Outline: Berries come right after the things to interact with, and everything counts them
     Given the map has a Pokémon Center 2 steps up, a berry patch with nothing 4 steps up, a berry patch with berries 5 steps up, and nothing else
     And the player has chosen the category "<from>"
     When the player presses <key>
     Then the last thing the player hears is "<heard>"
 
     Examples:
-      | from     | key     | heard       |
-      | Carteles | Shift+L | Bayas, 2    |
-      | Bayas    | Shift+J | Carteles, 0 |
-      | Todos    | Shift+K | Todos, 3    |
+      | from             | key     | heard               |
+      | Para interactuar | Shift+L | Bayas, 2            |
+      | Bayas            | Shift+J | Para interactuar, 0 |
+      | Todos            | Shift+K | Todos, 3            |
 
   # ST-39: AC 1
   Scenario: Everything has the berry patches among the rest
