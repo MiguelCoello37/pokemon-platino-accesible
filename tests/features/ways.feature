@@ -6,7 +6,9 @@ Feature: Ways
   house, "C" the tile of the connection to Route 201, "G" a girl looking down,
   "B" a Poké Ball, "T" a tree to cut, "R" a rock to break, "S" a rock to push, "~" water,
   "N" the Pokémon Center's nurse, "=" a counter, "H" a bridge, "E" the end of a
-  bridge, "K" a bike bridge, "W" a bridge over water, "A" the player up on a bridge. Past the drawing there is no map.
+  bridge, "K" a bike bridge, "W" a bridge over water, "A" the player up on a bridge,
+  "P" a landing stage at the height of the water, "F" a waterfall. The tile under a surfing player is water.
+  Past the drawing there is no map.
 
   Background:
     Given the game's memory holds a ROM header with game code "CPUS" and revision 0
@@ -424,3 +426,175 @@ Feature: Ways
     And the player has selected the Pokémon Center
     When the player presses G
     Then the last thing the player hears is "No hay camino"
+
+  # ST-83: AC 1, 2
+  @pending
+  Scenario: Surfing, the way goes over the water and says where it goes ashore
+    Given the map is:
+      """
+      D
+      .
+      ~
+      ~
+      @
+      """
+    And the player is surfing
+    And the player has selected the Pokémon Center
+    When the player presses G
+    Then the last thing the player hears is "2 arriba, a tierra arriba, 1 arriba"
+
+  # ST-83: AC 1, 2
+  @pending
+  Scenario: Surfing, the way to a person on the shore ends facing them
+    Given the map is:
+      """
+      G
+      ~
+      @
+      """
+    And the player is surfing
+    And the player has selected the girl
+    When the player presses G
+    Then the last thing the player hears is "2 arriba"
+
+  # ST-83: AC 1
+  @pending
+  Scenario: Surfing, the way goes round what stands out of the water
+    Given the map is:
+      """
+      ~~C
+      ~##
+      ~~@
+      """
+    And the player is surfing
+    And the tile of the connection to Route 201 is water
+    And the player has selected the connection to Route 201
+    When the player presses G
+    Then the last thing the player hears is "2 a la izquierda, 2 arriba, 2 a la derecha"
+
+  # ST-83: AC 2, 3
+  @pending
+  Scenario: Surfing, the way goes ashore from the side of a landing stage
+    Given the map is:
+      """
+      #P~~~
+      DP~~@
+      #P~~~
+      """
+    And the player is surfing
+    And the player has selected the Pokémon Center
+    When the player presses G
+    Then the last thing the player hears is "2 a la izquierda, a tierra a la izquierda, 1 a la izquierda"
+
+  # ST-83: AC 3
+  @pending
+  Scenario: Surfing, the way passes under a bridge over water
+    Given the map is:
+      """
+      #D#
+      #~#
+      .W.
+      #@#
+      """
+    And the player is surfing
+    And the player has selected the Pokémon Center
+    When the player presses G
+    Then the last thing the player hears is "2 arriba, a tierra arriba"
+
+  # ST-83: AC 4
+  @pending
+  Scenario: Once ashore, the way goes on by land
+    Given the map is:
+      """
+      D...
+      ~##.
+      ....
+      @###
+      """
+    And the player is surfing
+    And the player has selected the Pokémon Center
+    When the player presses G
+    Then the last thing the player hears is "a tierra arriba, 3 a la derecha, 2 arriba, 3 a la izquierda"
+
+  # ST-83: AC 5
+  @pending
+  Scenario: Surfing, the way goes round a waterfall
+    Given the map is:
+      """
+      D..
+      F#~
+      ~~~
+      @##
+      """
+    And the player is surfing
+    And the player has selected the Pokémon Center
+    When the player presses G
+    Then the last thing the player hears is "1 arriba, 2 a la derecha, 1 arriba, a tierra arriba, 2 a la izquierda"
+
+  # ST-84: AC 1
+  @pending
+  Scenario: The way goes into the water and says where
+    Given the map is:
+      """
+      D
+      .
+      ~
+      ~
+      .
+      @
+      """
+    And the player can use Surf
+    And the player has selected the Pokémon Center
+    When the player presses G
+    Then the last thing the player hears is "1 arriba, surfea arriba, 1 arriba, a tierra arriba, 1 arriba"
+
+  # ST-84: AC 2
+  @pending
+  Scenario: The way over the water is taken when it is shortest
+    Given the map is:
+      """
+      ..D..
+      .~~~.
+      ..@..
+      """
+    And the player can use Surf
+    And the player has selected the Pokémon Center
+    When the player presses G
+    Then the last thing the player hears is "surfea arriba, a tierra arriba"
+
+  # ST-84: AC 3
+  @pending
+  Scenario Outline: The way goes into the water only once the player can use Surf
+    Given the map is:
+      """
+      #D#
+      #~#
+      #@#
+      """
+    And the player can use Surf but for <missing>
+    And the player has selected the Pokémon Center
+    When the player presses G
+    Then the last thing the player hears is "No hay camino"
+    When <solved>
+    And the player presses G
+    Then the last thing the player hears is "surfea arriba, a tierra arriba"
+
+    Examples:
+      | missing                          | solved                            |
+      | the badge                        | the player gets the badge         |
+      | a Pokémon that knows it          | a Pokémon of the team learns Surf |
+      | someone travelling with them     | nobody travels with the player    |
+
+  # ST-84: AC 4
+  @pending
+  Scenario: From up on a bridge, the way goes into the water further on
+    Given the map is:
+      """
+      AWE.
+      ~~~~
+      D###
+      """
+    And the player can use Surf
+    And the player has selected the Pokémon Center
+    When the player presses G
+    Then the last thing the player hears is "3 a la derecha, surfea abajo, 3 a la izquierda, a tierra abajo"

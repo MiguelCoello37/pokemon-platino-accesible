@@ -3,7 +3,8 @@ Feature: Walk
   A map is drawn one tile per character, with up at the top: "@" the player, "."
   floor, "#" wall, "v" a ledge jumped down, "D" the door of the Pokémon Center,
   "G" a girl looking down, "B" a Poké Ball, "T" a tree to cut, "R" a rock to
-  break. Past the drawing there is no map.
+  break, "~" water. The tile under a surfing player is water. Past the drawing there
+  is no map.
 
   Background:
     Given the game's memory holds a ROM header with game code "CPUS" and revision 0
@@ -346,3 +347,77 @@ Feature: Walk
     When the player presses Shift+G
     And the walk ends
     Then the character stands next to the girl, facing her
+
+  # ST-83: AC 6
+  @pending
+  Scenario: Surfing, the walk goes over the water, ashore and on
+    Given the map is:
+      """
+      D
+      .
+      ~
+      ~
+      @
+      """
+    And the player is surfing
+    And the player has selected the Pokémon Center
+    When the player presses Shift+G
+    And the walk ends
+    Then the character is inside the Pokémon Center
+    And the player has heard, in this order, "Caminando hasta Centro Pokémon" and "Has llegado"
+
+  # ST-83: AC 6
+  @pending
+  Scenario: A direction stops the walk on the water
+    Given the map is:
+      """
+      D
+      ~
+      ~
+      ~
+      @
+      """
+    And the player is surfing
+    And the player has selected the Pokémon Center
+    And the player has pressed Shift+G
+    When the player presses a direction after 2 steps
+    Then the character stays 2 steps from where it started
+    And the last thing the player hears is "Parado"
+
+  # ST-84: AC 5
+  @pending
+  Scenario: The walk starts surfing and goes on
+    Given the map is:
+      """
+      D
+      .
+      ~
+      ~
+      .
+      @
+      """
+    And the player can use Surf
+    And the player has selected the Pokémon Center
+    When the player presses Shift+G
+    And the walk ends
+    Then the character has started surfing once
+    And the character is inside the Pokémon Center
+    And the last thing the player hears is "Has llegado"
+
+  # ST-84: AC 6
+  @pending
+  Scenario: A direction stops the walk before it starts surfing
+    Given the map is:
+      """
+      D
+      ~
+      .
+      .
+      @
+      """
+    And the player can use Surf
+    And the player has selected the Pokémon Center
+    And the player has pressed Shift+G
+    When the player presses a direction after 1 step
+    Then the character has not started surfing
+    And the last thing the player hears is "Parado"
