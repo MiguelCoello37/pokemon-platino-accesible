@@ -50,7 +50,9 @@ create its file and add its row here.
 | [map item](map-item.md) | A Poké Ball the game shows on the ground of the map, with an item inside; heard as "Poké Ball". | object, item ball, hidden item |
 | [obstacle](obstacle.md) | A tree to cut, a rock to break or push, or a punching bag or stack of tyres of the Veilstone Gym, that the game shows on the map. | barrier, block, HM obstacle |
 | [punching bag](punching-bag.md) | Each bag hanging from rails in the Veilstone Gym, which slides when hit and knocks down the stacks of tyres it runs into. | sandbag, sack |
-| [hint](hint.md) | What V says in the Veilstone Gym: which punching bag to hit next and which way; only when asked. | solution, tip, help |
+| [hint](hint.md) | What V says in the Veilstone Gym, which punching bag to hit next and which way, and in the Pastoria Gym, which button to step on next; only when asked. | solution, tip, help |
+| [gym button](gym-button.md) | Each orange, green or blue button on the floor of the Pastoria Gym, which moves the water; a place of the gym. | switch, valve, yellow button |
+| [water level](water-level.md) | How high the water of the Pastoria Gym is: down, at the middle or up; it decides which walkways can be walked. | tide, water height |
 | [sign](sign.md) | A board the game shows on the map, with a text read with A; heard as "Cartel". | board, notice, poster |
 | [berry patch](berry-patch.md) | A patch of soft soil on the map where berries are planted and picked; heard by its state. | berry tree, berry plant, soil |
 | [furnishing](furnishing.md) | A PC, TV, bookshelf, trash can, fridge, sink, poster or wall map on the map, examined with A. | furniture, appliance, interactable |

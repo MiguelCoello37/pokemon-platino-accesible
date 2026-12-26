@@ -13,6 +13,7 @@ is corrected here, with the date.
 | [battle-bag-screen.md](battle-bag-screen.md) | The Bag opened in a battle: how to find it, its states, cursor, pockets and pages, and the item used last. |
 | [hearthome-gym.md](hearthome-gym.md) | The Hearthome Gym's trainer rooms: the saved game's features where the blue tile and the right door are kept, the fixed doors and marks, and a trace of the real game. |
 | [veilstone-gym.md](veilstone-gym.md) | The Veilstone Gym's punching bags and tyres: how they are among the map objects, where the rails are, what a hit does, and traces of the real game. |
+| [pastoria-gym.md](pastoria-gym.md) | The Pastoria Gym's buttons and water: where they are, where the saved game keeps the level, how the ground's heights decide what can be walked, and the puzzle. |
 | [main-menu.md](main-menu.md) | The title screen, the main menu and the warning of New Game: which application runs, their states, the options and the saved game's data. |
 | [bizhawk-config.md](bizhawk-config.md) | BizHawk 2.11.1's `config.ini`: how BizHawk reads and writes it, and the settings the project writes. |
 | [battle-health-box.md](battle-health-box.md) | The battle box's experience fields, and when memory runs ahead of the bar on screen. |
