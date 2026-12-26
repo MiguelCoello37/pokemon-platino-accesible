@@ -9,7 +9,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 
 /// <summary>The steps of the punching bags and tyres (tests/features/veilstone-gym.feature).</summary>
 [Binding]
-public sealed class VeilstoneGymSteps
+public sealed class VeilstoneGymSteps : IHintFollower
 {
     // Where the game puts them on coming in (docs/implementation/veilstone-gym.md).
     internal static readonly (int X, int Z)[] Bags =
@@ -20,8 +20,6 @@ public sealed class VeilstoneGymSteps
 
     private const int EntranceX = 14;
     private const int EntranceZ = 26;
-    private const int MostHits = 30;
-    private const string LeaderInReach = "El camino a la líder está abierto";
 
     // Real tiles whose rail goes as each scenario says (plan core/st-73, section 5).
     private static readonly Dictionary<string, Rail> Rails = new()
@@ -108,12 +106,7 @@ public sealed class VeilstoneGymSteps
     [Given("the player is on a map that isn't the Veilstone Gym")]
     public void GivenAnotherMap() => _places.Show(GameDoors.Maps["LAKE_VERITY"].Number, Array.Empty<GameDoor>(), 46, 40);
 
-    [Given("the player has pressed V")]
-    [When("the player presses V")]
-    public void WhenThePlayerPressesV() => _placesSteps.Press("V", held: false);
-
-    [When("the player follows each hint until the way to the Leader is open")]
-    public void WhenThePlayerFollowsEachHint()
+    public void Follow(string heard)
     {
         var ways = new Dictionary<string, Heading>
         {
@@ -123,28 +116,24 @@ public sealed class VeilstoneGymSteps
             ["la derecha"] = Heading.Right,
         };
         var numbered = Bags.OrderBy(each => each.X).ThenBy(each => each.Z).ToList();
-        for (WhenThePlayerPressesV(); Heard != LeaderInReach; WhenThePlayerPressesV())
+        var hint = Regex.Match(heard, "^Pista: Saco de boxeo (\\d+), golpéalo hacia (.+)$");
+        Assert.That(hint.Success, Is.True, $"not a hint: {heard}");
+        var heading = ways[hint.Groups[2].Value];
+        var (x, z) = _gym.BagTile(numbered[int.Parse(hint.Groups[1].Value) - 1]);
+        var side = heading switch
         {
-            var hint = Regex.Match(Heard, "^Pista: Saco de boxeo (\\d+), golpéalo hacia (.+)$");
-            Assert.That(hint.Success, Is.True, $"not a hint: {Heard}");
-            Assert.That(_hits, Is.LessThan(MostHits), "the hints don't open the way");
-            var heading = ways[hint.Groups[2].Value];
-            var (x, z) = _gym.BagTile(numbered[int.Parse(hint.Groups[1].Value) - 1]);
-            var side = heading switch
-            {
-                Heading.Up => (X: x, Z: z + 1),
-                Heading.Down => (X: x, Z: z - 1),
-                Heading.Left => (X: x + 1, Z: z),
-                _ => (X: x - 1, Z: z),
-            };
-            Assert.That(CanWalkTo(side), Is.True, $"the player can't walk to {side} to follow: {Heard}");
-            _places.PlayerObject = side;
-            _places.MoveLocation(side.X, side.Z);
-            _places.PlayerFacing = heading.ToFacing();
-            Hit(heading);
-            WhenTheBagStops();
-            _hits++;
-        }
+            Heading.Up => (X: x, Z: z + 1),
+            Heading.Down => (X: x, Z: z - 1),
+            Heading.Left => (X: x + 1, Z: z),
+            _ => (X: x - 1, Z: z),
+        };
+        Assert.That(CanWalkTo(side), Is.True, $"the player can't walk to {side} to follow: {heard}");
+        _places.PlayerObject = side;
+        _places.MoveLocation(side.X, side.Z);
+        _places.PlayerFacing = heading.ToFacing();
+        Hit(heading);
+        WhenTheBagStops();
+        _hits++;
     }
 
     [Then("the player has hit a bag {int} times")]
@@ -252,8 +241,6 @@ public sealed class VeilstoneGymSteps
         _walking.Frames(300);
         Assert.That(_gym.BagTile(_bag), Is.EqualTo(_bag));
     }
-
-    private string Heard => _tool.Speech.Said.Count == 0 ? string.Empty : _tool.Speech.Said.Last().Text;
 
     private static (int X, int Z) TileOf(string written)
     {
