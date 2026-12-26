@@ -33,3 +33,4 @@ is corrected here, with the date.
 | [furnishings.md](furnishings.md) | What A examines: the map's bg events in RAM and the tiles' behaviours in the ROM, and the PC traced in Solaceon Town's Pokémon Center. |
 | [region-map.md](region-map.md) | The region map of Fly, the Bag and the wall: where it is in memory, its cursor, names, descriptions and fly destinations, and traces of the real game. |
 | [surfing.md](surfing.md) | How the player goes over the water, ashore and into it: the state, the tasks, the question of Surf and its conditions, traced on Route 218. |
+| [starting-to-surf.md](starting-to-surf.md) | What lets the player surf and where the saved game keeps it, and each frame from A at the shore to the water. |

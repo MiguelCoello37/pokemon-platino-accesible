@@ -3,10 +3,14 @@ id: ST-84
 state: ready
 holder: tech-lead-st84
 scenarios: tests/features/ways.feature, tests/features/walk.feature
+plan: docs/plans/core/st-84-surf-from-land.md
 ---
 # ST-84 — From land, G and Shift+G start surfing where that is shortest
 
 [Docs](../index.md) · [Stories](index.md)
+
+**Plans:** [core](../plans/core/st-84-surf-from-land.md) ·
+[tool](../plans/tool/st-84-surf-from-land.md)
 
 As a player who can use Surf, I want G to say ways that go into the water, and
 Shift+G to start surfing there and go on, so that I reach what is across the water
@@ -14,7 +18,8 @@ and not "No hay camino".
 
 Depends on ST-83.
 
-What was seen in the player's game is in [surfing](../implementation/surfing.md).
+What was seen in the player's game is in [surfing](../implementation/surfing.md) and
+[starting to surf](../implementation/starting-to-surf.md).
 
 ## Gherkin
 

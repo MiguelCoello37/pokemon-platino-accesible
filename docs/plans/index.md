@@ -73,3 +73,5 @@ Per-component indexes: [core](core/index.md), [tool](tool/index.md),
 | [st-79-pastoria-gym-hint](core/st-79-pastoria-gym-hint.md) | core | [ST-79](../stories/st-79-pastoria-gym-hint.md) |
 | [st-82-things-to-examine](core/st-82-things-to-examine.md) | core | [ST-82](../stories/st-82-things-to-examine.md) |
 | [st-83-surf-to-selected](core/st-83-surf-to-selected.md) | core | [ST-83](../stories/st-83-surf-to-selected.md) |
+| [st-84-surf-from-land](core/st-84-surf-from-land.md) | core | [ST-84](../stories/st-84-surf-from-land.md) |
+| [st-84-surf-from-land](tool/st-84-surf-from-land.md) | tool | [ST-84](../stories/st-84-surf-from-land.md) |

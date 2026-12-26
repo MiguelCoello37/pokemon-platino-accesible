@@ -70,3 +70,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-79-pastoria-gym-hint](st-79-pastoria-gym-hint.md) | [ST-79](../../stories/st-79-pastoria-gym-hint.md) |
 | [st-82-things-to-examine](st-82-things-to-examine.md) | [ST-82](../../stories/st-82-things-to-examine.md) |
 | [st-83-surf-to-selected](st-83-surf-to-selected.md) | [ST-83](../../stories/st-83-surf-to-selected.md) |
+| [st-84-surf-from-land](st-84-surf-from-land.md) | [ST-84](../../stories/st-84-surf-from-land.md) |
