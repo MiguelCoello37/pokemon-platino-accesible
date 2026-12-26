@@ -160,17 +160,17 @@ the lifts, Jubilife TV's receptionist, and Oreburgh City's two events.
 
 ## 6. Steps
 
-- [ ] Step 1 — Rename the classes and the category's words, in code and tests, and in `furnishings.feature` (its description,
+- [x] Step 1 — Rename the classes and the category's words, in code and tests, and in `furnishings.feature` (its description,
   its background and the five scenarios of the story's delta); the glossary ("thing to interact with", "furnishing",
   "category"). ST-40's scenarios green with the new name.
-- [ ] Step 2 — The fakes' things (events by map and index, objects with their script) and the steps; the new scenarios red
+- [x] Step 2 — The fakes' things (events by map and index, objects with their script) and the steps; the new scenarios red
   because the things aren't heard. `@pending` stays until the close.
-- [ ] Step 3 — The 34 names in `Messages`, `ExaminedEvents`, the shelves in `FurnishingEvents`, and the blocks by row.
-- [ ] Step 4 — `Script` in `MapObjectRecord`, `Looks.ExaminedName`, `ExaminedObjects`, and its line in `PointsOfMap`.
-- [ ] Step 5 — Rotom's spots, the things under an object and `FacingFromRest`; every scenario green.
-- [ ] Step 6 — Trace with `scripts/trace` on slot 1 (check what it holds first): the painting's two events make one thing,
+- [x] Step 3 — The 34 names in `Messages`, `ExaminedEvents`, the shelves in `FurnishingEvents`, and the blocks by row.
+- [x] Step 4 — `Script` in `MapObjectRecord`, `Looks.ExaminedName`, `ExaminedObjects`, and its line in `PointsOfMap`.
+- [x] Step 5 — Rotom's spots, the things under an object and `FacingFromRest`; every scenario green.
+- [x] Step 6 — Trace with `scripts/trace` on slot 1 (check what it holds first): the painting's two events make one thing,
   and Shift+G ends facing it.
-- [ ] Step 7 — The user guide, both copies: the category's name, and furniture out of "What isn't heard yet".
+- [x] Step 7 — The user guide, both copies: the category's name, and furniture out of "What isn't heard yet".
 - [ ] Step 8 — By ear (criterion 11): copy the DLLs into the user's install, slot 1.
 
 ## 7. Open questions
@@ -190,6 +190,19 @@ the lifts, Jubilife TV's receptionist, and Oreburgh City's two events.
 - **D6** — An object with no script of its own isn't a thing: A does nothing with it.
 
 ## 9. Implementation
+
+- A thing with a shown object on every tile is left out whatever its source, furnishings too: A takes the object there as
+  well. The player's own object doesn't count, so standing on an open tile doesn't remove its thing.
+- Step 2: the four examples of "Nothing to interact with" and "Obstáculos, 0" passed once step 1 renamed the words; they
+  were red before the rename.
+- The fakes: an exit on the map of a thing's bg events is drawn leading outdoors ("O"), or it is heard as "Puerta"; the
+  walking game now takes a step when it turns while in motion towards an open tile, so the walk's rest is checked
+  (`WalkTests`, red with `WalkEnd.Facing`).
+- `ExaminedEvents`' counts are checked through the tool: every map with each event on a tile of its own has 173 things
+  of the table and 112 furnishings.
+- Step 6 (2026-12-26): on a copy of slot 1, the core reads the real memory dump as "Para interactuar, 1", "Pintura
+  rupestre, 1 arriba", and G says "1 arriba". The walk itself is left to the by-ear check: the trace kit presses buttons,
+  it doesn't run the tool.
 
 ## 10. Review
 
