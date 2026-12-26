@@ -2,10 +2,13 @@
 id: ST-82
 state: planned
 scenarios: tests/features/things-to-interact-with.feature, tests/features/furnishings.feature
+plan: docs/plans/core/st-82-things-to-examine.md
 ---
 # ST-82 — Find everything else the player examines with A with J and L, and go to it with G and Shift+G
 
 [Docs](../index.md) · [Stories](index.md)
+
+**Plan:** [core](../plans/core/st-82-things-to-examine.md)
 
 As a player, I want J and L to find the things of the map that are examined
 with A and aren't heard yet, such as the cave painting of Celestic Town, and G
