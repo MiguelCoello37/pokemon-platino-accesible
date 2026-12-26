@@ -127,12 +127,12 @@ Hearthome's Pokémon Center the wall map is at the top right; the Map is the thi
 
 ## 6. Steps
 
-- [ ] 1 — `RegionMapGame` and `RegionMapSteps`; the scenarios run, filtered to the rule, and are red because nothing is said.
-- [ ] 2 — `RegionMapScreen`, `RegionMapView` and `RegionMapSquare`, with the settled square, and `FlyDestinations`.
-- [ ] 3 — `RegionMapTexts`, the messages and `RegionMapSentence`.
-- [ ] 4 — `RegionMapSpeech` and `GameSpeech`: every scenario of the rule green.
-- [ ] 5 — `RegionMapTests`; the region map in both copies of the user guide.
-- [ ] 6 — The check by ear with the user, with the new DLLs in their install.
+- [x] 1 — `RegionMapGame` and `RegionMapSteps`; the scenarios run, filtered to the rule, and are red because nothing is said.
+- [x] 2 — `RegionMapScreen`, `RegionMapView` and `RegionMapSquare`, with the settled square, and `FlyDestinations`.
+- [x] 3 — `RegionMapTexts`, the messages and `RegionMapSentence`.
+- [x] 4 — `RegionMapSpeech` and `GameSpeech`: every scenario of the rule green.
+- [x] 5 — `RegionMapTests`; the region map in both copies of the user guide.
+- [x] 6 — The check by ear with the user, with the new DLLs in their install.
 
 They fit the 2 days.
 
@@ -170,6 +170,7 @@ As designed, with these differences:
 - spec: two differences with the design weren't recorded — recorded in section 9.
 - standards-core: the user guides don't say which squares are silent or not repeated, nor "puedes volar" — left as they
   are (user).
+- by ear: criterion 11 passed on 2026-12-26, with the user's Spanish Platinum.
 
 ## 11. Retro
 
@@ -184,8 +185,9 @@ As designed, with these differences:
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: none; criterion 11 passed by ear on 2026-12-26.
+- Gates: `scripts/check --no-pending`, `scripts/sanchin git-hook pre-push`.
+- Friction: `scripts/check` runs every story's pending scenarios, whose failures hide the story's own result;
+  `scripts/install-tool.ps1` on a worktree's network path records "unknown commit" and exits 255 though it installed.

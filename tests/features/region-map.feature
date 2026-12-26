@@ -22,7 +22,6 @@ Feature: The region map
     And the game's question in Fly's map is "¿A qué ciudad vas?"
     And the player is in the square 21, 18
 
-  @pending
   Rule: The cursor
 
     # ST-75: AC 1, 2
