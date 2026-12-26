@@ -11,14 +11,12 @@ Feature: The title screen and the main menu
     And the main menu's warning is "¡OJO! Ya tienes una partida. Botón A: seguir. Botón B: volver."
 
   # ST-13: AC 1
-  @pending
   Scenario: The title screen's text is heard once although it blinks
     When the title screen asks for "PULSA START"
     And the text of the title screen blinks 3 times
     Then the player has heard "Pulsa Start" 1 time
 
   # ST-13: AC 1
-  @pending
   Scenario: The title screen is heard again when it appears again
     Given the title screen asks for "PULSA START"
     And the player has heard "Pulsa Start" 1 time
@@ -26,7 +24,6 @@ Feature: The title screen and the main menu
     Then the player has heard "Pulsa Start" 2 times
 
   # ST-13: AC 1
-  @pending
   Scenario: T says again what the title screen asks for
     Given the title screen asks for "PULSA START"
     When the player presses T
@@ -34,7 +31,6 @@ Feature: The title screen and the main menu
     And the repetition of "Pulsa Start" interrupts what was being spoken
 
   # ST-13: AC 9
-  @pending
   Scenario: Leaving the title screen stops its text being spoken
     Given the title screen asks for "PULSA START"
     And the player is still hearing "Pulsa Start"
@@ -42,7 +38,6 @@ Feature: The title screen and the main menu
     Then "Pulsa Start" stops being spoken
 
   # ST-13: AC 2, 3
-  @pending
   Scenario: The main menu says Continue with the saved game's data
     When the main menu appears with "CONTINUAR" selected
     And time passes and the player presses nothing
@@ -50,14 +45,12 @@ Feature: The title screen and the main menu
     And the player has heard "Continuar. Jugador Luz, tiempo de juego 11:07, medallas 3, Pokédex 94. 1 de 4" 1 time
 
   # ST-13: AC 3
-  @pending
   Scenario: Without the Pokédex, Continue doesn't say it
     Given the player of the saved game doesn't have the Pokédex
     When the main menu appears with "CONTINUAR" selected
     Then the last thing the player hears is "Continuar. Jugador Luz, tiempo de juego 11:07, medallas 3. 1 de 4"
 
   # ST-13: AC 2
-  @pending
   Scenario: The main menu is heard again when it appears again
     Given the main menu appears with "PARTIDA NUEVA" selected
     And the player has heard "Partida nueva, 2 de 4" 1 time
@@ -66,7 +59,6 @@ Feature: The title screen and the main menu
     Then the player has heard "Partida nueva, 2 de 4" 2 times
 
   # ST-13: AC 4, 5
-  @pending
   Scenario Outline: Moving in the main menu says the new option
     Given the main menu appears with "<from>" selected
     When the player presses <key> and "<to>" is selected in the main menu
@@ -80,14 +72,12 @@ Feature: The title screen and the main menu
       | PARTIDA NUEVA                    | up   | CONTINUAR                        | Continuar. Jugador Luz, tiempo de juego 11:07, medallas 3, Pokédex 94. 1 de 4 |
 
   # ST-13: AC 2, 4
-  @pending
   Scenario: The position counts the options shown
     Given the main menu also has the option "REGALO MISTERIOSO" after "PARTIDA NUEVA"
     When the main menu appears with "REGALO MISTERIOSO" selected
     Then the last thing the player hears is "Regalo misterioso, 3 de 5"
 
   # ST-13: AC 5
-  @pending
   Scenario: Moving in the main menu interrupts the option being spoken
     Given the main menu appears with "PARTIDA NUEVA" selected
     And the player is still hearing "Partida nueva, 2 de 4"
@@ -95,7 +85,6 @@ Feature: The title screen and the main menu
     Then "Configuración de la Conexión Wi-Fi de Nintendo, 3 de 4" interrupts "Partida nueva, 2 de 4"
 
   # ST-13: AC 5
-  @pending
   Scenario Outline: Pressing past the end of the main menu says the same option again
     Given the main menu appears with "<option>" selected
     When the player presses <key> and the selection of the main menu doesn't move
@@ -108,7 +97,6 @@ Feature: The title screen and the main menu
       | CONFIGURACIÓN DE MENSAJES DE Wii | down | Configuración de mensajes de Wii, 4 de 4                                      |
 
   # ST-13: AC 6
-  @pending
   Scenario: T says the selected option of the main menu again
     Given the main menu appears with "CONTINUAR" selected
     When the player presses T
@@ -116,7 +104,6 @@ Feature: The title screen and the main menu
     And the repetition of "Continuar. Jugador Luz, tiempo de juego 11:07, medallas 3, Pokédex 94. 1 de 4" interrupts what was being spoken
 
   # ST-13: AC 7
-  @pending
   Scenario: Choosing New Game says the whole warning
     Given the main menu appears with "PARTIDA NUEVA" selected
     And the player is still hearing "Partida nueva, 2 de 4"
@@ -126,7 +113,6 @@ Feature: The title screen and the main menu
     And the player has heard "¡OJO! Ya tienes una partida. Botón A: seguir. Botón B: volver." 1 time
 
   # ST-13: AC 7
-  @pending
   Scenario: T says the warning again and not the option
     Given the main menu appears with "PARTIDA NUEVA" selected
     And the player chooses "PARTIDA NUEVA" and the warning appears
@@ -135,7 +121,6 @@ Feature: The title screen and the main menu
     And the player has heard "Partida nueva, 2 de 4" 1 time
 
   # ST-13: AC 8
-  @pending
   Scenario: Going back from the warning says the option again
     Given the main menu appears with "PARTIDA NUEVA" selected
     And the player chooses "PARTIDA NUEVA" and the warning appears
@@ -145,7 +130,6 @@ Feature: The title screen and the main menu
     And the player has heard "Partida nueva, 2 de 4" 2 times
 
   # ST-13: AC 9
-  @pending
   Scenario: Beginning the adventure stops the warning being spoken
     Given the main menu appears with "PARTIDA NUEVA" selected
     And the player chooses "PARTIDA NUEVA" and the warning appears
@@ -154,7 +138,6 @@ Feature: The title screen and the main menu
     Then "¡OJO! Ya tienes una partida. Botón A: seguir. Botón B: volver." stops being spoken
 
   # ST-13: AC 9
-  @pending
   Scenario Outline: Leaving the main menu stops the option being spoken
     Given the main menu appears with "CONFIGURACIÓN DE MENSAJES DE Wii" selected
     And the player is still hearing "Configuración de mensajes de Wii, 4 de 4"
@@ -167,7 +150,6 @@ Feature: The title screen and the main menu
       | B      |
 
   # ST-13: AC 6, 9
-  @pending
   Scenario: T doesn't say an option once the main menu has closed
     Given the main menu appears with "PARTIDA NUEVA" selected
     And the player has heard "Partida nueva, 2 de 4" 1 time

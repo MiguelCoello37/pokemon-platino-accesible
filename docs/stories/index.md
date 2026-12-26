@@ -69,7 +69,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-51](st-51-battle-experience.md) — Hear how much experience my Pokémon has toward its next level | functional | implemented |
 | [ST-11](st-11-boy-or-girl.md) — Hear whether the boy or the girl is selected | functional | pending |
 | [ST-12](st-12-write-a-name.md) — Write a name on the game's keyboard | functional | pending |
-| [ST-13](st-13-main-menu.md) — Hear the title screen and the main menu | functional | in progress |
+| [ST-13](st-13-main-menu.md) — Hear the title screen and the main menu | functional | implemented |
 | [ST-15](st-15-touch-yes-no.md) — Answer the touch-screen Yes/No | functional | pending |
 | [ST-14](st-14-full-screen-texts.md) — Hear the new game's full-screen texts | functional | pending |
 | [ST-68](st-68-pc-party.md) — Hear the team in the PC | functional | implemented |

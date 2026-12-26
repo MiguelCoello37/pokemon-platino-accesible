@@ -136,7 +136,7 @@ By ear, criterion 10, with the user's slot 3 (the main menu on 2026-12-25; check
 - [x] 3 — `SinnohNumbers`, `SeenPokemon`, `ContinueData`, `MainMenuScreen`, the messages, `MainMenuSentence` and
   `MainMenuSpeech` for the options: their scenarios green.
 - [x] 4 — `MainMenuTexts`, `NewGameWarning` and the warning: every scenario green (`@pending` comes off at the close).
-- [ ] 5 — The user guide in both languages (what is heard, and the line of what isn't yet), "title screen" in the
+- [x] 5 — The user guide in both languages (what is heard, and the line of what isn't yet), "title screen" in the
   glossary, and the check by ear with the user.
 
 They fit the 2 days.
@@ -202,8 +202,10 @@ The project's review added nothing to these.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none; the check by ear passed at the first try (2026-12-26).
+- Repeated questions: none.
+- Escaped: moving `SinnohNumber` broke a line the plan cited, found by `check`; the review found two members taking the
+  whole view and a name read written twice.
+- Gates: `dotnet test`, `dotnet format`, `scripts/sanchin check`.
+- Friction: the suite's character table had no `:` or `+`; `install-tool.ps1` on a worktree's `\\wsl.localhost` path
+  can't read the commit and exits with an error although it installs.

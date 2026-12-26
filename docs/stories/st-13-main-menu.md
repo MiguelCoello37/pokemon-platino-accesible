@@ -1,6 +1,7 @@
 ---
 id: ST-13
-state: in progress
+state: implemented
+date: 2026-12-26
 scenarios: tests/features/main-menu.feature
 plan: docs/plans/core/st-13-main-menu.md
 ---
