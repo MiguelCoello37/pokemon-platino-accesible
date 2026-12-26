@@ -1,6 +1,6 @@
 ---
 id: ST-83
-state: pending
+state: ready
 scenarios: tests/features/ways.feature, tests/features/walk.feature
 ---
 # ST-83 — While surfing, G and Shift+G go over the water and ashore
