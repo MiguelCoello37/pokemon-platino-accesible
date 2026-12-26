@@ -17,7 +17,7 @@
 - `MessageId.ListOption` is already "{0}, {1} de {2}" (`src/AccessiblePlatinum.Core/Messages.cs:191`).
 - `RomWords.Text` (`src/AccessiblePlatinum.Core/RomWords.cs:16`) reads a text of the cartridge, but turns every line break
   into a space, so the warning's last two lines would run together.
-- `PokemonDataWords.SinnohNumber` (`src/AccessiblePlatinum.Core/PokemonDataWords.cs:73`) reads a species' number in
+- `PokemonDataWords.SinnohNumber` (`src/AccessiblePlatinum.Core/PokemonDataWords.cs`) reads a species' number in
   Sinnoh's Pokédex, which the count of seen Pokémon needs too.
 
 **The tool doesn't change**: T is already `Shortcut.RepeatPage`.
@@ -159,6 +159,13 @@ None.
 - **D6** — The option isn't stopped between choosing New Game and the warning: the warning interrupts it (criterion 7).
 
 ## 9. Implementation
+
+Built as designed. Small differences:
+
+- `GameApplication` is a class of its own, and the finding returns the state and the data's address as a pair.
+- `PokemonDataWords.SinnohNumber` stays, passing to `SinnohNumbers`, so its callers don't change.
+- The suite's `ApplicationManager` fake, shared by the title screen's and the main menu's fakes, writes the running application.
+- The fake character table gained `:` and `+`, which the warning uses.
 
 ## 10. Review
 
