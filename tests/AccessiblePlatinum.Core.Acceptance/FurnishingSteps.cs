@@ -82,7 +82,7 @@ public sealed class FurnishingSteps
         ["PC"] = ('P', 0),
         ["TV"] = ('T', 0x8086),
         ["bookshelf"] = ('b', 0),
-        ["display cabinet"] = ('c', 0x80E5),
+        ["display cabinet"] = ('a', 0x80E5),
         ["trash can"] = ('t', 0),
         ["map on a wall"] = ('m', 0x8085),
         ["exit"] = ('D', 0),

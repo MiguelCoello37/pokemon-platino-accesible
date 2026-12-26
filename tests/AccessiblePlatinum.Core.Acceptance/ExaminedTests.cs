@@ -89,7 +89,7 @@ public sealed class ExaminedTests
     }
 
     // Each event of each map on a tile of its own: the things of ExaminedEvents (173) and the bg events that are
-    // furnishings (112), which don't touch. A row lost, or an index in a table twice over, changes the total.
+    // furnishings (113), which don't touch. A row or a furnishing's event lost changes the total.
     [Test]
     public void TheTablesNameEveryThingOfEveryMap()
     {
@@ -104,7 +104,7 @@ public sealed class ExaminedTests
             total += int.Parse(said.Substring(said.LastIndexOf(' ') + 1));
         }
 
-        Assert.That(total, Is.EqualTo(173 + 112));
+        Assert.That(total, Is.EqualTo(173 + 113));
     }
 
     private void Show(int? map = null) =>

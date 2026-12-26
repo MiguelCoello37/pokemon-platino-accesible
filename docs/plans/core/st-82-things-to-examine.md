@@ -7,17 +7,19 @@
 
 ## 1. Current state
 
+Before step 1, which renamed `Furnishing`, `FurnishingBlocks` and `FurnishingsOfMap` (section 2).
+
 - ST-40 built the mechanism ([its plan](st-40-furnishings.md)). `FurnishingsOfMap.Read`
-  (`src/AccessiblePlatinum.Core/FurnishingsOfMap.cs:27`) joins the map's bg events (`OverworldView.cs:144`) and the
+  joins the map's bg events (`OverworldView.cs:144`) and the
   behaviours of its tiles, once per map; `PointSpeech.Follow` forgets the list on a map change (`PointSpeech.cs:235`).
 - `FurnishingEvents.NameOf` (`FurnishingEvents.cs:151`) names 77 bg events by map and index. Any other shown event only
-  takes its sides away from a furnishing's tile (`FurnishingsOfMap.cs:61`). **The gap:** 305 more events of 83 maps
+  takes its sides away from a furnishing's tile. **The gap:** 305 more events of 83 maps
   are things of the story, or the bookshelves of Canalave Library ST-40 left out.
-- `FurnishingBlocks.Of` (`FurnishingBlocks.cs:11`) makes one furnishing of the touching tiles with the same name. That
+- `FurnishingBlocks.Of` makes one furnishing of the touching tiles with the same name. That
   is wrong for the new things: two slot machines, two books or two panels touch and are two, and the two faces of a
   bookcase of Canalave Library's third floor don't touch and are one.
-- `Furnishing` (`Furnishing.cs:11`) has a name, a number, and its tiles with their sides; its walk ends `Facing`
-  (`Furnishing.cs:32`). `WalkEnd.FacingFromRest` (`IPointOfInterest.cs:13`, `Walking.cs:259`) lets go of the pad before
+- `Furnishing` has a name, a number, and its tiles with their sides; its walk ends `Facing`
+  (`Furnishing`). `WalkEnd.FacingFromRest` (`IPointOfInterest.cs:13`, `Walking.cs:259`) lets go of the pad before
   the last turn, so that a character still in motion doesn't step onto the tile.
 - Map objects are read by `MapObjects.Read` (`MapObjects.cs:46`) and listed by looks in `MapItemsOfMap` and
   `ObstaclesOfMap` (`ObstaclesOfMap.cs:13`), numbered by `VisitNumbers`, which `PointsOfMap.Remember` feeds each
@@ -199,12 +201,24 @@ the lifts, Jubilife TV's receptionist, and Oreburgh City's two events.
   walking game now takes a step when it turns while in motion towards an open tile, so the walk's rest is checked
   (`WalkTests`, red with `WalkEnd.Facing`).
 - `ExaminedEvents`' counts are checked through the tool: every map with each event on a tile of its own has 173 things
-  of the table and 112 furnishings.
+  of the table and 113 furnishings.
 - Step 6 (2026-12-26): on a copy of slot 1, the core reads the real memory dump as "Para interactuar, 1", "Pintura
   rupestre, 1 arriba", and G says "1 arriba". The walk itself is left to the by-ear check: the trace kit presses buttons,
   it doesn't run the tool.
 
 ## 10. Review
+
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| R1 | generic-spec | judgement | `FurnishingEvents.cs` | The PC of the Underground Man's house in Eterna City is in no table, so it isn't heard (not since ST-40). | fixed (user, 2026-12-26): `FurnishingEvents`, map 84; the counts are 113 events of 15 maps |
+| R2 | generic-spec | judgement | `ExaminedThing.cs` | Standing on an open thing tile, G says the player is there, but A does nothing from it (section 4). | [ISSUE-07](../../issues/issue-07-standing-on-a-thing.md) (user, 2026-12-26) |
+| R3 | spec | hard | `docs/glossary/category.md:5` | The "category" term wasn't updated, although step 1 says so. | fixed |
+| R4 | standards-core | judgement | `ExaminedTests.cs`, `WalkTests.cs` | Door leaves, a covered spot and the walk's rest are only in unit tests (atdd). | justified: the criteria have their scenarios; these are the edge rules section 5 lists as unit tests |
+| R5 | spec | judgement | `ExaminedTests.cs:92` | The comment claims a duplicate index changes the total; inside a row of several it doesn't. | fixed: the comment says what the total shows |
+| R6 | spec | judgement | section 5 | There are no units of `ExaminedBlocks`; the table count covers it only in part. | justified: blocks are checked through the scenarios of a wide thing and of two side by side, and the table count; the core exposes no internals to its tests |
+| R7 | standards-core | judgement | `Looks.cs:15` | More than one reason to change (god-module), since the obstacles. | [ISSUE-08](../../issues/issue-08-looks-has-several-reasons-to-change.md) |
+| R8 | standards-core | judgement | `Examined*` | The code says "examined", the glossary "thing to interact with". | justified: "examined" is what the game does with them, shorter than the glossary's term for the player's category (section 2) |
+| R9 | standards-core | judgement | `DrawnMap.cs:44` | "c" is both the cave painting and the display cabinet in the fakes. | fixed: the display cabinet is "a" in the fakes |
 
 ## 11. Retro
 

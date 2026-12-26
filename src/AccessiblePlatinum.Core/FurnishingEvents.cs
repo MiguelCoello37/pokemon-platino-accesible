@@ -5,7 +5,7 @@ namespace AccessiblePlatinum.Core;
 /// <summary>
 /// The bg events of the game's maps that are a furnishing, by map number and the event's index among the map's bg events,
 /// with what each shows. The ROM's bg event holds a script number of its map, not what it is: what it shows is known only
-/// from the script's name in pret/pokeplatinum (commit 79f40c4), `res/field/maps/*/events.json`: 112 events of 14 maps, the
+/// from the script's name in pret/pokeplatinum (commit 79f40c4), `res/field/maps/*/events.json`: 113 events of 15 maps, the
 /// Mining Museum's display cases as bookshelves (plan core/st-40, D2; core/st-82; docs/implementation/furnishings.md).
 /// </summary>
 internal static class FurnishingEvents
@@ -112,6 +112,11 @@ internal static class FurnishingEvents
             [29] = MessageId.FurnishingBookshelf,
             [30] = MessageId.FurnishingBookshelf,
             [31] = MessageId.FurnishingBookshelf,
+        },
+        // eterna_city_underground_man_house
+        [84] = new()
+        {
+            [1] = MessageId.FurnishingPc,
         },
         // veilstone_city_gym
         [133] = new()

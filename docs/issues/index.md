@@ -13,3 +13,5 @@ have known problems.
 | [ISSUE-04](issue-04-battle-text-in-the-real-game.md) | In the real game, the battle's texts are cut, T says the wrong text and the question isn't heard. | resolved |
 | [ISSUE-05](issue-05-way-off-a-bridge.md) | On a bridge, G says a way off its side, to what is underneath. | resolved |
 | [ISSUE-06](issue-06-other-level-of-a-bridge.md) | What is on the other level of a bridge is taken as being on the player's. | open |
+| [ISSUE-07](issue-07-standing-on-a-thing.md) | Standing on an open thing tile, G says the player is there, but A does nothing. | open |
+| [ISSUE-08](issue-08-looks-has-several-reasons-to-change.md) | `Looks` changes for more than one reason (god-module). | open |
