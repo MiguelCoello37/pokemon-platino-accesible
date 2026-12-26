@@ -7,7 +7,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// The punching bags and tyres of the Veilstone Gym as the game keeps them, and what a hit does, with the frames of the
 /// traces (docs/implementation/veilstone-gym.md). Where a hit sends a bag is what each scenario says of its rail.
 /// </summary>
-public sealed class VeilstoneGymGame
+public sealed class VeilstoneGymGame : IWalkingGym
 {
     public const int Map = 133;
 
@@ -99,6 +99,12 @@ public sealed class VeilstoneGymGame
     public bool Occupied(int x, int z) => Blocks(x, z) || _bags.Values.Any(id => _places.ObjectTile(id) == (x, z));
 
     public (int X, int Z) BagTile((int X, int Z) initial) => _places.ObjectTile(_bags[initial]);
+
+    bool? IWalkingGym.CanStep((int X, int Z) from, (int X, int Z) to) => Blocks(to.X, to.Z) ? false : null;
+
+    void IWalkingGym.FramePassed()
+    {
+    }
 
     public bool Blocks(int x, int z) => _places.Map == Map && _tyres.TryGetValue((x, z), out var id) && _places.InUse(id);
 

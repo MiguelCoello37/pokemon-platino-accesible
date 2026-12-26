@@ -150,6 +150,9 @@ public sealed class PlacesGame
         set => _playerObject = value;
     }
 
+    /// <summary>The height of the player's object, in the ground's units of 16 a tile.</summary>
+    public int PlayerHeight { get; set; }
+
     /// <summary>The way the player's object looks: 0 up, 1 down, 2 left, 3 right.</summary>
     public int PlayerFacing { get; set; } = 1;
 
@@ -478,6 +481,8 @@ public sealed class PlacesGame
         _memory.WriteUInt32(_managerAddress + 0x124, _objectsAddress);
         var (playerX, playerZ) = PlayerObject;
         WriteObject(0, StatusInUse | (_onBridge ? StatusOnBridge : 0), PlayerLocalId, 1, 0, PlayerFacing, X, Z, playerX, playerZ, 0);
+        // pos.y of the map object, 12 bits of fraction (docs/implementation/pastoria-gym.md).
+        _memory.WriteUInt32(_objectsAddress + 0x74, (uint)(PlayerHeight * 4096));
         for (var slot = 1; slot < ObjectRoom; slot++)
         {
             if (slot - 1 < _objects.Count)

@@ -46,8 +46,8 @@ public sealed class WalkingGame
 
     public bool HasRunningShoes { get; set; }
 
-    /// <summary>The punching bags and tyres of the map, when it is the Veilstone Gym.</summary>
-    internal VeilstoneGymGame? Gym { get; set; }
+    /// <summary>What the map's gym does to the character, when it is one with a puzzle on its floor.</summary>
+    internal IWalkingGym? Gym { get; set; }
 
     // A direction held when a step ended: the character turns and walks into what is there without coming to rest.
     private Heading? _inMotion;
@@ -70,6 +70,7 @@ public sealed class WalkingGame
     public void Frame()
     {
         Advance();
+        Gym?.FramePassed();
         _frames.Frame();
     }
 
@@ -162,7 +163,13 @@ public sealed class WalkingGame
 
         var from = _places.PlayerObject;
         var (x, z) = Next(from.X, from.Z, heading);
-        if (Gym is not null && (Gym.TryHit(x, z, heading) || Gym.Blocks(x, z)))
+        if (Gym is not null && Gym.TryHit(x, z, heading))
+        {
+            return;
+        }
+
+        var allowed = Gym?.CanStep((from.X, from.Z), (x, z));
+        if (allowed == false)
         {
             return;
         }
@@ -190,7 +197,7 @@ public sealed class WalkingGame
             Steps.Add(heading);
             Ran.Add(false);
         }
-        else if (there is { } floor && Floor.Contains(floor) && !_places.Occupied(x, z))
+        else if ((allowed == true || (there is { } floor && Floor.Contains(floor))) && !_places.Occupied(x, z))
         {
             _places.PlayerObject = (x, z);
             _stepLength = _pad.Holding && HasRunningShoes ? RunFrames : WalkFrames;
