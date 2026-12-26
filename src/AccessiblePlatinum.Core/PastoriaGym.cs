@@ -12,6 +12,9 @@ internal static class PastoriaGym
 {
     public const uint Map = 122;
 
+    /// <summary>Where Crasher Wake stands (events.json of the gym).</summary>
+    public static readonly Tile Leader = new(13, 4);
+
     // The id of the persisted map features of the gym (DYNAMIC_MAP_FEATURES_PASTORIA_GYM); the buffer's first byte is
     // the water.
     private const uint GymFeaturesId = 1;

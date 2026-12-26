@@ -69,7 +69,8 @@ internal sealed class GameSpeech
         var numbers = new VisitNumbers();
         _places = new PointSpeech(memory, addresses, new SpeciesWords(words, version.Rom.SpeciesNamesBank), speech, language, ways, _walking, new FurnishingsOfMap(rom, version.Rom.LandDataFile), numbers);
         _bagHits = new BagHitSpeech(memory, addresses, speech, language, numbers);
-        _hint = new HintSpeech(memory, addresses, ways, speech, language, numbers);
+        _hint = new HintSpeech(memory, addresses, speech, language,
+            new IGymHint[] { new VeilstoneHint(ways, language, numbers), new PastoriaHint(ways, () => _water.Moving, language) });
         _opposing = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Opposing);
         _player = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Player);
         _experience = new ExperienceSpeech(memory, addresses, speech, language);
@@ -250,7 +251,7 @@ internal sealed class GameSpeech
     /// <summary>Shift+G: stops the walk under way, or walks to the selected place (ST-63).</summary>
     public bool Walk() => _walking.UnderWay ? _walking.Stop() : _places.PressWalk();
 
-    /// <summary>Says which punching bag to hit next with V (ST-74).</summary>
+    /// <summary>Says the next move of the gym's puzzle with V (ST-74, ST-79).</summary>
     public bool Hint() => _hint.Press();
 
     /// <summary>Changes or says the category of the places with Shift+J, K or L (ST-26); T never says one.</summary>

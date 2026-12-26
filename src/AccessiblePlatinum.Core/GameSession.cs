@@ -63,8 +63,9 @@ public sealed class GameSession
     /// interrupting; with none, says it isn't the moment.</item>
     /// <item><see cref="Shortcut.PlayerExperience"/> says how full the experience bar of the player's Pokémon is,
     /// interrupting; with no bar on screen, says it isn't the moment.</item>
-    /// <item><see cref="Shortcut.Hint"/> says which punching bag of the Veilstone Gym to hit next and which way,
-    /// interrupting; elsewhere and while a bag moves, says it isn't the moment.</item>
+    /// <item><see cref="Shortcut.Hint"/> says the next move of the gym's puzzle: which punching bag to hit and which
+    /// way in the Veilstone Gym, which button to step on in the Pastoria Gym. It interrupts; elsewhere and while the
+    /// puzzle moves, says it isn't the moment.</item>
     /// </list>
     /// </summary>
     public void Press(Shortcut shortcut, bool held)

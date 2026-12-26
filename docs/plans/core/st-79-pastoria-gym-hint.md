@@ -138,12 +138,12 @@ that fits bags and water, and each gym would carry the other's.
 
 ## 6. Steps
 
-- [ ] 1 — ST-78 read as it was built. The steps of V in their own class, and the fake that follows a hint; the
+- [x] 1 — ST-78 read as it was built. The steps of V in their own class, and the fake that follows a hint; the
   scenarios of ST-79 red for the right reason (V says "Ahora no"). `@pending` stays until the close.
-- [ ] 2 — `IGymHint` and `VeilstoneHint`, with the renames: nothing heard changes, the whole suite green.
-- [ ] 3 — `PastoriaHint` up to point 2, with `WaterSpeech.Moving` and the texts: the units of the water moving green.
-- [ ] 4 — The walk over a floor shared, with ST-74's scenarios still green; `PoolFloor` and its crossing.
-- [ ] 5 — `PastoriaWay` and the rest of `PastoriaHint`: every scenario of ST-79 and the units green.
+- [x] 2 — `IGymHint` and `VeilstoneHint`, with the renames: nothing heard changes, the whole suite green.
+- [x] 3 — `PastoriaHint` up to point 2, with `WaterSpeech.Moving` and the texts: the units of the water moving green.
+- [x] 4 — The walk over a floor shared, with ST-74's scenarios still green; `PoolFloor` and its crossing.
+- [x] 5 — `PastoriaWay` and the rest of `PastoriaHint`: every scenario of ST-79 and the units green.
 - [ ] 6 — With the player's permission, a hidden and silent BizHawk over a copy of their slot in the gym: the core run
   over dumps of the game's memory at the three levels gives the hints of the gym's note, and a press is timed. ST-78's
   dumps serve if they were kept.
@@ -165,6 +165,12 @@ They fit the 2 days.
   asked.
 
 ## 9. Implementation
+
+- Following one hint is in each gym's steps (`IHintFollower`), not in the gym fakes: it needs the pad and the frames.
+  The Pastoria fake's rule of a step is `internal` for it.
+- Built in parallel with ST-78, on its branch before it merged; it reached `main` with no code changed since.
+- `PoolFloor` also shuts the Leader's tile, and `FloorWalk` is the walk it shares with `WayOfMap.TryReadFloor`.
+- A hint is "Ahora no" from the frame the location reaches the button: until then the player isn't on it yet.
 
 ## 10. Review
 

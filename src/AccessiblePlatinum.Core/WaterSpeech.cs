@@ -22,6 +22,9 @@ internal sealed class WaterSpeech
         _language = language;
     }
 
+    /// <summary>Whether a press was seen and its water hasn't stopped yet.</summary>
+    public bool Moving => _pressed is not null;
+
     /// <summary>False when something couldn't be spoken.</summary>
     public bool AfterFrame()
     {

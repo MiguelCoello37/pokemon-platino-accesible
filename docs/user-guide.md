@@ -98,7 +98,7 @@ They work with the game's window in front.
 | Shift+H | In a battle, says your Pokémon: name, level, gender, HP and status. |
 | Shift+E | In a battle, says how much experience your Pokémon has toward its next level. |
 | N | In a shop, says your money. |
-| V | In the Veilstone Gym, says which punching bag to hit next and which way. |
+| V | In the Veilstone Gym, says which punching bag to hit next and which way; in the Pastoria Gym, which button to step on. |
 
 On a Pokémon's data screen, and when forgetting a move, J, K and L go
 through its data one by one.
@@ -162,6 +162,10 @@ now").
   nothing. G and Shift+G only give a way you can walk with the water as it is,
   which never steps on a button that would move it; "No hay camino" means the
   water has to change first.
+  Stuck? V says the next button of a shortest way to the Leader: "Pista: Botón
+  verde 2" ("Hint: Green button 2"), and when you can already reach him, "El
+  camino al líder está abierto" ("The way to the Leader is open"). While the
+  water moves it says "Ahora no" ("Not now").
 
 ## What isn't heard yet
 

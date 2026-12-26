@@ -69,23 +69,28 @@ internal sealed class WayOfMap
             return false;
         }
 
-        var pending = new Queue<Spot>();
-        pending.Enqueue(ground.Start(view.Player, PlayerOnBridge(objects), PlayerHeight(objects)));
-        while (pending.Count > 0)
-        {
-            var from = pending.Dequeue();
-            foreach (var heading in Headings.All)
-            {
-                if (!shut.Contains(from.Tile.Step(heading))
-                    && ground.Step(from, heading) is { } next
-                    && walked.Add(next.Tile))
-                {
-                    pending.Enqueue(next);
-                }
-            }
-        }
+        var start = ground.Start(view.Player, PlayerOnBridge(objects), PlayerHeight(objects));
+        walked.UnionWith(FloorWalk.From(ground, start, shut).Select(each => each.Tile));
 
         return !ground.Unreadable;
+    }
+
+    /// <summary>
+    /// The Pastoria Gym's floor, for the search of its buttons. False when the map's memory or the cartridge can't be read.
+    /// </summary>
+    public bool TryReadPool(OverworldView view, out PoolFloor? pool)
+    {
+        pool = null;
+        if (Terrain.Of(view, _rom, _landDataFile, new LandCells()) is not { } terrain
+            || view.ReadMapObjects() is not { } objects
+            || Blocked(view, objects) is not { } shut)
+        {
+            return false;
+        }
+
+        pool = new PoolFloor(level => new PastoriaGround(terrain, level), PastoriaGym.ButtonsOf(view), PastoriaGym.Leader,
+            shut, view.Player, PlayerOnBridge(objects), PlayerHeight(objects));
+        return true;
     }
 
     // The one place that picks a map's ground. In the Pastoria Gym it minds the water, and shuts the buttons that would

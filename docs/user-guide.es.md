@@ -95,7 +95,7 @@ Funcionan con la ventana del juego delante.
 | Mayúsculas+H | En un combate, dice tu Pokémon: nombre, nivel, sexo, vida y estado. |
 | Mayúsculas+E | En un combate, dice cuánta experiencia tiene tu Pokémon para el siguiente nivel. |
 | N | En una tienda, dice tu dinero. |
-| V | En el Gimnasio de Rocavelo, dice qué saco de boxeo golpear ahora y hacia dónde. |
+| V | En el Gimnasio de Rocavelo, dice qué saco de boxeo golpear ahora y hacia dónde; en el de Pradera, qué botón pisar. |
 
 En la pantalla de datos de un Pokémon, y al olvidar un movimiento, J, K y L
 recorren sus datos de uno en uno.
@@ -157,6 +157,9 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   un botón del color ya pulsado no hace nada. G y Shift+G solo dan un camino
   que puedes andar con el agua como está, y que no pisa ningún botón que la
   mueva; «No hay camino» significa que antes hay que cambiar el agua.
+  ¿Te atascas? V dice el siguiente botón de un camino más corto hasta el
+  líder: «Pista: Botón verde 2», y cuando ya puedes llegar, «El camino al
+  líder está abierto». Mientras el agua se mueve dice «Ahora no».
 
 ## Lo que todavía no se oye
 

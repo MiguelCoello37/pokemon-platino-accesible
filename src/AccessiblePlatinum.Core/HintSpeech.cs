@@ -14,13 +14,13 @@ internal sealed class HintSpeech
     private readonly string _language;
     private readonly IReadOnlyList<IGymHint> _gyms;
 
-    public HintSpeech(IMemory memory, AddressTable addresses, WayOfMap ways, ISpeech speech, string language, VisitNumbers numbers)
+    public HintSpeech(IMemory memory, AddressTable addresses, ISpeech speech, string language, IReadOnlyList<IGymHint> gyms)
     {
         _memory = memory;
         _addresses = addresses;
         _speech = speech;
         _language = language;
-        _gyms = new IGymHint[] { new VeilstoneHint(ways, language, numbers) };
+        _gyms = gyms;
     }
 
     /// <summary>False when it couldn't be spoken.</summary>

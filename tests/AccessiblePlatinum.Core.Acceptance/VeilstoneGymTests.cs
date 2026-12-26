@@ -250,7 +250,7 @@ public sealed class VeilstoneGymTests
     [TestCase(MessageId.GoesDown, "down {0}")]
     [TestCase(MessageId.UpToTyres, "{0} up to tyres")]
     [TestCase(MessageId.TyresKnockedDown, "{0}, tyres knocked down")]
-    [TestCase(MessageId.GymHint, "Hint: {0}, hit it {1}")]
+    [TestCase(MessageId.BagHint, "Hint: {0}, hit it {1}")]
     [TestCase(MessageId.TowardsLeft, "left")]
     [TestCase(MessageId.TowardsRight, "right")]
     [TestCase(MessageId.TowardsUp, "up")]

@@ -364,13 +364,17 @@ public enum MessageId
     BattleBagEmptyPlace,
 
     /// <summary>Arguments: the punching bag's name, the way to hit it.</summary>
-    GymHint,
+    BagHint,
+
+    ButtonHint,
 
     TowardsLeft,
     TowardsRight,
     TowardsUp,
     TowardsDown,
     LeaderInReach,
+
+    MaleLeaderInReach,
 
     /// <summary>Arguments: the name of a town that can't be flown to yet.</summary>
     RegionMapNotVisited,

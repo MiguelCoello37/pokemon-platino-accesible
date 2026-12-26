@@ -54,7 +54,7 @@ internal sealed class VeilstoneHint : IGymHint
 
         VeilstoneGym.Number(objects, _numbers);
         var name = VeilstoneGym.Named(bags.First(each => each.Tile == next.Bag), _numbers, _language);
-        return Messages.Text(MessageId.GymHint, _language, name, Text(Towards(next.Heading)));
+        return Messages.Text(MessageId.BagHint, _language, name, Text(Towards(next.Heading)));
     }
 
     private static MessageId Towards(Heading heading) => heading switch
