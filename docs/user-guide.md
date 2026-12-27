@@ -133,6 +133,10 @@ now").
   a move.
 - The PC's team window: each Pokémon of your team with its level, gender,
   the item it holds and its position, and the button that leaves, "Volver".
+  When you deposit Pokémon, A on one opens its menu, which is heard too: the
+  chosen option and its position, the marks and whether each is set, the
+  question before releasing, the question of which box to leave it in, and
+  what the PC answers.
 - Shops: the clerk's menu, the items with their price, and your money.
 - The map of Sinnoh, with Fly, with the Map in the Bag or on the wall of a
   Pokémon Center: when it opens and when the cursor moves you hear the place it
@@ -186,8 +190,8 @@ now").
 - Signs, mailboxes and berries with J and L.
 - G's way doesn't cut trees yet, and on bridges it can
   mistake what is on top for what is underneath.
-- The Pokédex, the PC's boxes and the menu of a Pokémon in the PC (A on it),
-  and many other screens.
+- The Pokédex, the PC's boxes (their names, moving between them and the
+  Pokémon in them), and many other screens.
 
 What comes next is in the [stories list](stories/index.md).
 

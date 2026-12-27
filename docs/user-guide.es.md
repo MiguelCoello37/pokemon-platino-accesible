@@ -128,6 +128,9 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   pantalla para olvidar un movimiento.
 - La ventana del equipo del PC: cada Pokémon de tu equipo con su nivel, su
   sexo, el objeto que lleva y su posición, y el botón para salir, «Volver».
+  Al dejar Pokémon, A sobre uno abre su menú, que también se oye: la opción
+  elegida y su posición, las marcas y si están puestas, la pregunta antes de
+  liberarlo, la de en qué caja dejarlo y lo que responde el PC.
 - Las tiendas: el menú del dependiente, los objetos con su precio y tu
   dinero.
 - El mapa de Sinnoh, con Vuelo, con el Mapa de la Mochila o en la pared de un
@@ -180,8 +183,8 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
 - Carteles, buzones y bayas con J y L.
 - El camino de G todavía no corta árboles, y en los
   puentes puede confundir lo que está encima con lo que está debajo.
-- La Pokédex, las cajas del PC y el menú de un Pokémon en el PC (A sobre
-  él), y muchas otras pantallas.
+- La Pokédex, las cajas del PC (sus nombres, pasar de una a otra y los
+  Pokémon que hay en ellas), y muchas otras pantallas.
 
 Lo que se va a hacer después está en la
 [lista de historias](stories/index.md).
