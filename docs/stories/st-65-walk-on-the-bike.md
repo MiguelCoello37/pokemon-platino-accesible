@@ -1,6 +1,7 @@
 ---
 id: ST-65
 state: ready
+holder: tech-lead
 scenarios: tests/features/walk.feature
 ---
 # ST-65 — Shift+G walks to what is selected while on the bike
