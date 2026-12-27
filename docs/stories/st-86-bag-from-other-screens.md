@@ -1,6 +1,6 @@
 ---
 id: ST-86
-state: pending
+state: ready
 scenarios: tests/features/bag.feature, tests/features/party.feature
 ---
 # ST-86 — Hear the Bag wherever it opens to choose an item
