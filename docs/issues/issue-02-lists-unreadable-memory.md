@@ -21,6 +21,8 @@ and T says nothing of it.
 Since ST-18 the overworld's Yes/No does the same: with the memory unreadable
 it counts as closed, so its answer stops, and T says nothing of it.
 
+Since ST-85 the evolution's Yes/No does the same (`EvolutionYesNo.Find`).
+
 ## Root cause
 
 `RowanLists.Find` returns no list both when the running screen has none and

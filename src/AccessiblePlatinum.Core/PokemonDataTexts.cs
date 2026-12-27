@@ -5,7 +5,7 @@ public sealed class PokemonDataTexts
 {
     public PokemonDataTexts(int bank, int informationTitle, int notesTitle, int statsTitle, int conditionTitle, int movesTitle,
         int contestMovesTitle, int ribbonsTitle, int leaveEntry, int noItemEntry, int unknownNumberEntry, int sinnohNumbersFile,
-        int natureFirstEntry, int flavourFirstEntry, int noFlavourEntry, int characteristicFirstEntry, int moveCancelEntry, MetTexts met, SkillsTexts skills)
+        int natureFirstEntry, int flavourFirstEntry, int noFlavourEntry, int characteristicFirstEntry, int moveCancelEntry, int hmWarningEntry, MetTexts met, SkillsTexts skills)
     {
         Met = met;
         Skills = skills;
@@ -26,6 +26,7 @@ public sealed class PokemonDataTexts
         NoFlavourEntry = noFlavourEntry;
         CharacteristicFirstEntry = characteristicFirstEntry;
         MoveCancelEntry = moveCancelEntry;
+        HmWarningEntry = hmWarningEntry;
     }
 
     /// <summary>The words of when and where a Pokémon was met.</summary>
@@ -77,4 +78,7 @@ public sealed class PokemonDataTexts
 
     /// <summary>The label the moves page shows for the entry that leaves the selection.</summary>
     public int MoveCancelEntry { get; }
+
+    /// <summary>What the page to choose a move to forget warns of an HM move.</summary>
+    public int HmWarningEntry { get; }
 }

@@ -100,7 +100,8 @@ They work with the game's window in front.
 | N | In a shop, says your money. |
 | V | In the Veilstone Gym, says which punching bag to hit next and which way; in the Pastoria Gym, which button to step on. |
 
-On a Pokémon's data screen, and when forgetting a move, J, K and L go
+On a Pokémon's data screen, and when forgetting a move (in battle or
+outside it), J, K and L go
 through its data one by one.
 
 When a key has nothing to say at that moment, you hear "Ahora no" ("Not
@@ -131,6 +132,13 @@ now").
 - Battles: what happens, the Fight, Bag, Pokémon and Run menu, the moves
   with their type and PP, each side's Poké Balls, and the screen to forget
   a move.
+- When a Pokémon that already knows four moves wants to learn another outside
+  a battle (on evolving, with a TM or from a tutor): the evolution's Yes/No
+  and the page to choose which one it forgets. You hear everything the
+  selected move does, the new one as "Nuevo" ("New"), and the warning if it
+  can't be forgotten; T says it again. On its contest moves you hear each
+  one with its PP. Also at the move deleter, where the fifth entry is "Salir"
+  ("Leave").
 - The PC's team window: each Pokémon of your team with its level, gender,
   the item it holds and its position, and the button that leaves, "Volver".
   When you deposit Pokémon, A on one opens its menu, which is heard too: the

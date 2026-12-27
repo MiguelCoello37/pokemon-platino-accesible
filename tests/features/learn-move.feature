@@ -8,11 +8,11 @@ Feature: Learning a move outside a battle
     And the tool has started
     And outside a battle the Pokémon knows these moves and wants to learn the last one:
       | place | name    | type   | class    | power | accuracy | PP left | PP maximum | description       |
-      | 1     | Soplido | Viento | especial | 40    | 100      | 35      | 35         | Sopla muy fuerte. |
-      | 2     | Pisotón | Barro  | físico   | 65    | 90       | 12      | 40         | Pisa con ganas.   |
-      | 3     | Siesta  | Nube   | estado   |       |          | 10      | 10         | Se duerme.        |
-      | 4     | Remojón | Agua   | especial | 80    | 85       | 5       | 15         | Moja al rival.    |
-      | new   | Chispa  | Trueno | físico   | 55    | 95       | 25      | 25         | Suelta chispas.   |
+      | 1     | Soplido | viento | especial | 40    | 100      | 35      | 35         | Sopla muy fuerte. |
+      | 2     | Pisotón | barro  | físico   | 65    | 90       | 12      | 40         | Pisa con ganas.   |
+      | 3     | Siesta  | nube   | estado   |       |          | 10      | 10         | Se duerme.        |
+      | 4     | Remojón | agua   | especial | 80    | 85       | 5       | 15         | Moja al rival.    |
+      | new   | Chispa  | trueno | físico   | 55    | 95       | 25      | 25         | Suelta chispas.   |
     And the pages of battle moves and contest moves are titled "Mov. Pelea" and "Mov. Fiesta"
 
   # ST-85: AC 1, 8

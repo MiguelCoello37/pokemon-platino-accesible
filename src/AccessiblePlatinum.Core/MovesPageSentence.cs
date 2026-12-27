@@ -10,16 +10,15 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal sealed class MovesPageSentence
 {
-    private const int TypeDatum = 1;
-    private const int DescriptionDatum = 6;
-
     private readonly MoveSentence _moves;
+    private readonly SheetSentence _sheets;
     private readonly PokemonDataWords _words;
     private readonly string _language;
 
     public MovesPageSentence(MoveSentence moves, PokemonDataWords words, string language)
     {
         _moves = moves;
+        _sheets = new SheetSentence(moves, language);
         _words = words;
         _language = language;
     }
@@ -62,7 +61,7 @@ internal sealed class MovesPageSentence
 
         if (!selection.IsMarking)
         {
-            return Sheet(move);
+            return _sheets.Of(move.Number, move.Left, move.Maximum);
         }
 
         if (selection.Cursor == selection.Marked)
@@ -71,18 +70,6 @@ internal sealed class MovesPageSentence
         }
 
         return Option(move) is { } option ? Alone(option) : null;
-    }
-
-    // Said all together the description follows a full stop; its data go one by one.
-    private Spoken? Sheet(KnownMove move)
-    {
-        if (_moves.SheetData(move.Number, move.Left, move.Maximum) is not { } data)
-        {
-            return null;
-        }
-
-        var said = data.Select((datum, index) => index == TypeDatum ? Say(MessageId.MoveType, datum) : datum).ToList();
-        return new Spoken(said, Say(MessageId.Sentences, Join(said.Take(DescriptionDatum)), said[DescriptionDatum]));
     }
 
     private string? Option(KnownMove move) => _moves.OptionParts(move.Number, move.Left, move.Maximum) is { } parts
@@ -112,6 +99,4 @@ internal sealed class MovesPageSentence
     private string Join(IEnumerable<string> data) => data.Aggregate((first, second) => Say(MessageId.Joined, first, second));
 
     private string Sentences(IEnumerable<string> sentences) => sentences.Aggregate((first, second) => Say(MessageId.Sentences, first, second));
-
-    private sealed record Spoken(IReadOnlyList<string> Data, string Whole);
 }

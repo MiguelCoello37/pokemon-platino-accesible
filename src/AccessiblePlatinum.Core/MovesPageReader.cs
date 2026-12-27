@@ -10,7 +10,7 @@ internal static class MovesPageReader
 {
     // Two nibbles after the page byte: the cursor and the move marked. Outside the two steps below the byte keeps the
     // last cursor, so only then is there a selection to read.
-    private const uint CursorOffset = 0x6A5;
+    internal const uint CursorOffset = 0x6A5;
     private const uint MoveSelectedState = 7;
     private const uint MoveMarkedState = 8;
     private const int CursorMask = 0x0F;

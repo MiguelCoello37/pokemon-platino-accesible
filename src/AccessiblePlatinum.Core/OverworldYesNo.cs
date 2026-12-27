@@ -14,11 +14,6 @@ internal static class OverworldYesNo
     private const int CtrlUiOffset = 0x24;
     private const int ScriptManagerLength = 0x28;
 
-    // Window (include/bg_window.h): its BgConfig (a pointer), the overworld's while open, 0 once answered.
-    private const uint WindowBgConfigOffset = 0x00;
-
-    private const int Answers = 2;
-
     /// <summary>
     /// The Yes/No the overworld has open; null when there is none, or when anything
     /// can't be read. It is told by its structures (plan core/st-18, D1): the task's
@@ -36,21 +31,11 @@ internal static class OverworldYesNo
 
         var bytes = new byte[ScriptManagerLength];
         if (!MainRam.Contains(scriptManager) || !memory.TryReadBytes(scriptManager, bytes)
-            || LittleEndian.UInt32(bytes, MagicOffset) != RunningScript.ManagerMagic
-            || Menus.Read(memory, LittleEndian.UInt32(bytes, CtrlUiOffset)) is not { } menu)
+            || LittleEndian.UInt32(bytes, MagicOffset) != RunningScript.ManagerMagic)
         {
             return null;
         }
 
-        if (menu.Count != Answers || menu.CursorPos >= Answers
-            || !MainRam.Contains(menu.Window) || !MainRam.Contains(menu.Choices)
-            || !MainRam.TryReadPointer(memory, menu.Window + WindowBgConfigOffset, out var windowBgConfig)
-            || windowBgConfig != bgConfig
-            || StringLists.ReadOption(memory, menu.Choices, menu.CursorPos) is not { } characters)
-        {
-            return null;
-        }
-
-        return new ListView(menu.Window, menu.Choices, Answers, menu.CursorPos, characters);
+        return YesNoMenus.Read(memory, LittleEndian.UInt32(bytes, CtrlUiOffset), bgConfig);
     }
 }

@@ -97,7 +97,8 @@ Funcionan con la ventana del juego delante.
 | N | En una tienda, dice tu dinero. |
 | V | En el Gimnasio de Rocavelo, dice qué saco de boxeo golpear ahora y hacia dónde; en el de Pradera, qué botón pisar. |
 
-En la pantalla de datos de un Pokémon, y al olvidar un movimiento, J, K y L
+En la pantalla de datos de un Pokémon, y al olvidar un movimiento (en combate
+o fuera de él), J, K y L
 recorren sus datos de uno en uno.
 
 Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
@@ -126,6 +127,13 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
 - Los combates: lo que pasa, el menú de Luchar, Mochila, Pokémon y Huir,
   los movimientos con su tipo y sus PP, las Poké Balls de cada equipo y la
   pantalla para olvidar un movimiento.
+- Cuando un Pokémon que ya sabe cuatro movimientos quiere aprender otro fuera
+  de un combate (al evolucionar, con una MT o con un tutor): el Sí/No de la
+  evolución y la página para elegir cuál olvida. Oyes todo lo que hace el
+  movimiento elegido, el nuevo como «Nuevo», y el aviso si no se puede
+  olvidar; T lo repite. En sus movimientos de concurso oyes cada uno con sus
+  PP. También en el borrador de movimientos, donde la quinta opción es
+  «Salir».
 - La ventana del equipo del PC: cada Pokémon de tu equipo con su nivel, su
   sexo, el objeto que lleva y su posición, y el botón para salir, «Volver».
   Al dejar Pokémon, A sobre uno abre su menú, que también se oye: la opción

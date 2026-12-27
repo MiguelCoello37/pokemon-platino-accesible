@@ -14,9 +14,9 @@ internal static class PokemonDataScreen
 
     // PokemonSummary, the arguments: the data type and mode (bytes), how many Pokémon and which is shown (bytes),
     // and the Pokédex mode (4 bytes).
-    private const int ArgumentsLength = 0x20;
+    internal const int ArgumentsLength = 0x20;
     private const int DataTypeOffset = 0x11;
-    private const int ModeOffset = 0x12;
+    internal const int ModeOffset = 0x12;
     private const int CountOffset = 0x13;
     private const int ShownOffset = 0x14;
     private const int PokedexModeOffset = 0x1C;
@@ -29,10 +29,10 @@ internal static class PokemonDataScreen
     private const byte NormalMode = 0;
 
     // PokemonSummaryScreen: the arguments it was opened with, the fields of the Pokémon shown and the page.
-    private const uint ArgumentsPointerOffset = 0x24C;
-    private const uint FieldsOffset = 0x250;
-    private const int FieldsLength = 0x54;
-    private const uint PageOffset = 0x6A4;
+    internal const uint ArgumentsPointerOffset = 0x24C;
+    internal const uint FieldsOffset = 0x250;
+    internal const int FieldsLength = 0x54;
+    internal const uint PageOffset = 0x6A4;
     private const byte LeavingPage = 7;
 
     // Within the fields, from 0x250.

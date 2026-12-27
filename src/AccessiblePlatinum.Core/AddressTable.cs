@@ -7,7 +7,7 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 public sealed class AddressTable
 {
-    public AddressTable(uint textPrinterSlots, uint pressedButtons, uint screenData, uint rowanHeap, uint pokeBallWaitState, uint fieldSystem, uint mainTaskManager, uint runningApplication, GameApplication titleScreen, GameApplication mainMenu)
+    public AddressTable(uint textPrinterSlots, uint pressedButtons, uint screenData, uint rowanHeap, uint pokeBallWaitState, uint fieldSystem, uint mainTaskManager, uint runningApplication, GameApplication titleScreen, GameApplication mainMenu, uint screenDrawing, uint pokemonDataDrawing, uint evolutionDrawing)
     {
         RunningApplication = runningApplication;
         TitleScreen = titleScreen;
@@ -19,6 +19,9 @@ public sealed class AddressTable
         PokeBallWaitState = pokeBallWaitState;
         FieldSystem = fieldSystem;
         MainTaskManager = mainTaskManager;
+        ScreenDrawing = screenDrawing;
+        PokemonDataDrawing = pokemonDataDrawing;
+        EvolutionDrawing = evolutionDrawing;
     }
 
     /// <summary>
@@ -29,6 +32,18 @@ public sealed class AddressTable
 
     /// <summary>The buttons the game sees pressed on this frame (`gSystem.pressedKeys`).</summary>
     public uint PressedButtons { get; }
+
+    /// <summary>
+    /// The function the running screen gave the game to draw it (`gSystem.vblankCallback`, just before
+    /// <see cref="ScreenData"/>); 0 between screens.
+    /// </summary>
+    public uint ScreenDrawing { get; }
+
+    /// <summary>The function that draws the Pokémon data (`PokemonSummaryScreenVBlank`), in the game's fixed code.</summary>
+    public uint PokemonDataDrawing { get; }
+
+    /// <summary>The function that draws an evolution (`Evolution_VBlankCallback`), in the game's fixed code.</summary>
+    public uint EvolutionDrawing { get; }
 
     /// <summary>
     /// The data of the screen the game is running (`gSystem.vblankCallbackData`): the

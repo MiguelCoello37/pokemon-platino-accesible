@@ -14,8 +14,15 @@ public static class FakeStrings
     /// <summary>Writes the text in a block of its own, and returns where.</summary>
     public static uint Write(FakeMemory memory, string value)
     {
+        var text = memory.Allocate(HeaderLength + (2 * ((uint)value.Length + 1)));
+        WriteInto(memory, text, value);
+        return text;
+    }
+
+    /// <summary>Writes the text over the `String` at `text`, which has room for it.</summary>
+    public static void WriteInto(FakeMemory memory, uint text, string value)
+    {
         var characters = TextBoxGame.Page(value);
-        var text = memory.Allocate(HeaderLength + (2 * ((uint)characters.Count + 1)));
         memory.WriteUInt16(text + 0, 64);
         memory.WriteUInt16(text + 2, (ushort)characters.Count);
         memory.WriteUInt16(text + 4, Integrity1);
@@ -26,6 +33,5 @@ public static class FakeStrings
         }
 
         memory.WriteUInt16(text + 8 + (2 * (uint)characters.Count), Terminator);
-        return text;
     }
 }

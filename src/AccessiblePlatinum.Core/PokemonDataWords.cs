@@ -50,6 +50,8 @@ internal sealed class PokemonDataWords
 
     public string? MoveCancel() => _words.Text(_texts.Bank, _texts.MoveCancelEntry);
 
+    public string? HmWarning() => _words.Text(_texts.Bank, _texts.HmWarningEntry);
+
     /// <summary>The label of a stat, 0 to 5: the HP, Attack, Defense, Special Attack, Special Defense and Speed; null when it cannot be read.</summary>
     public string? StatLabel(int stat) => _words.Text(_texts.Bank, _texts.Skills.LabelFirstEntry + stat);
 

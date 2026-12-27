@@ -134,15 +134,15 @@ No new `MessageId`. The tool and the launcher don't change.
 
 ## 6. Steps
 
-- [ ] Step 1 — `AddressTable`, `RomVersions`, `DrawnScreen` and `RunningScreen.Show`, with their unit tests.
-- [ ] Step 2 — `YesNoMenus` out of `OverworldYesNo`, suite green; then `EvolutionYesNo`, its fake and `GameSpeech`: the
+- [x] Step 1 — `AddressTable`, `RomVersions`, `DrawnScreen` and `RunningScreen.Show`, with their unit tests.
+- [x] Step 2 — `YesNoMenus` out of `OverworldYesNo`, suite green; then `EvolutionYesNo`, its fake and `GameSpeech`: the
   four Yes/No scenarios.
-- [ ] Step 3 — `SheetSentence` out of `MovesPageSentence`, suite green.
-- [ ] Step 4 — `LearnMoveScreen`, `LearnMoveView`, `LearnMoveSentence`, `LearnMoveSpeech` and `GameSpeech` on the battle
+- [x] Step 3 — `SheetSentence` out of `MovesPageSentence`, suite green.
+- [x] Step 4 — `LearnMoveScreen`, `LearnMoveView`, `LearnMoveSentence`, `LearnMoveSpeech` and `GameSpeech` on the battle
   moves page: appearing in both places, the new move, moving, J, K, L and T, closing.
-- [ ] Step 5 — The HM warning, and the contest moves page.
-- [ ] Step 6 — The fifth entry without a move to learn: the scenario of criterion 11.
-- [ ] Step 7 — Glossary (Pokémon data), both user guides, ISSUE-02; then the check by ear.
+- [x] Step 5 — The HM warning, and the contest moves page.
+- [x] Step 6 — The fifth entry without a move to learn: the scenario of criterion 11.
+- [x] Step 7 — Glossary (Pokémon data), both user guides, ISSUE-02; then the check by ear (pending).
 
 It fits the increment of 2 days.
 
@@ -167,6 +167,11 @@ None.
   game's word to leave in the fifth place. The warning needs no rule for it: the game never writes it there.
 
 ## 9. Implementation
+
+- The scenarios' background wrote the types capitalised ("Viento") while the expected sentences have them in lower
+  case; the type is said as the cartridge gives it (as ST-57), so the table was corrected.
+- `Spoken` (the data and the whole of a selection) got its own file: `SheetSentence` and `LearnMoveSentence` share it.
+- The unit tests of `DrawnScreen` go through the page's session: the core is internal.
 
 ## 10. Review
 
