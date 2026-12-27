@@ -1,6 +1,6 @@
 ---
 id: ST-86
-state: planned
+state: in progress
 scenarios: tests/features/bag.feature, tests/features/party.feature
 plan: docs/plans/core/st-86-bag-from-other-screens.md
 ---
