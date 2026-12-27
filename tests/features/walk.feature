@@ -197,6 +197,7 @@ Feature: Walk
       | one with nothing on it           | No hay lugares |
 
   # ST-63: AC 9
+  # ST-65: AC 1
   Scenario Outline: Shift+G says not now
     Given the map is:
       """
@@ -315,7 +316,6 @@ Feature: Walk
     And the last thing the player hears is "Parado"
 
   # ST-65: AC 1
-  @pending
   Scenario: On the bike, the walk rides there
     Given the map is:
       """
@@ -332,7 +332,6 @@ Feature: Walk
     And the character has not got off the bike
 
   # ST-65: AC 2
-  @pending
   Scenario: The ride turns and ends where the way says
     Given the map is:
       """

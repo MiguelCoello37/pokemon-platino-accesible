@@ -1,6 +1,7 @@
 ---
 id: ST-65
-state: in progress
+state: implemented
+date: 2026-12-27
 scenarios: tests/features/walk.feature
 plan: docs/plans/core/st-65-walk-on-the-bike.md
 ---

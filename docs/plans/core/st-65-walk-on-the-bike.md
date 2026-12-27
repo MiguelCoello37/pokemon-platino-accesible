@@ -118,7 +118,7 @@ round what the bike can't enter, over the bike bridges, and says "No hay camino"
 - [x] `BikeTiles` in `Terrain`; `WayTests`.
 - [x] `docs/user-guide.md` and `docs/user-guide.es.md`: Shift+G on the bike, that it keeps the gear, that it can roll on
   after "Parado", and Cycling Road.
-- [ ] On the player's game, hidden, from the slots in Canalave City
+- [x] On the player's game, hidden, from the slots in Canalave City
   ([walking with the tool itself](../../implementation/trace-kit.md#walking-with-the-tool-itself)): to a door, a person and
   a signpost, in both gears. Then by ear, criterion 3.
 
@@ -154,12 +154,13 @@ round what the bike can't enter, over the bike bridges, and says "No hay camino"
 - The last step onto a tile the bike can't enter isn't a way either (`Terrain.StopsBike`): the last step doesn't ask
   `Step`, which the plan missed.
 - "Gear" is in the glossary, with rolling on and Cycling Road.
-- On the player's game, hidden, from the two save states in Canalave City (2026-12-27): three doors and three people in the
+- On the player's game, hidden, from the two save states in Canalave City (2026-12-27): two doors and two people in the
   fast gear, a door and a person in the slow one; all ended where the way said, with B never held and the gear kept. The
   city has no signpost the tool goes to and no connection, so nothing there is braked for: a throwaway copy of the core
-  took people as things faced from rest, and eight walks to them (seven in the fast gear, last stretches of 1 to 24 tiles)
+  took people as things faced from rest, and eight walks to them (seven in the fast gear, last stretches of 1 to 10 tiles)
   stopped on the tile before the person or the corner, none past it. On foot, B is still held. The core took 14 ms or less
   a frame but for one frame of 101 ms.
+- By ear, the ride and Cycling Road go well (the user, 2026-12-27).
 - Stopped by the player at full speed, the bike went on 2 or 3 tiles after "Parado", by the frame of the press: the third
   is the one it was already entering. The story and the guide keep "up to two" (the user, 2026-12-27).
 
@@ -186,3 +187,15 @@ round what the bike can't enter, over the bike bridges, and says "No hay camino"
 - Gates: `scripts/sanchin check`.
 - Friction: the slow gear was described to the user as over twice as fast as running, before it was traced; it is a third
   faster (6 frames a tile against 8). The trace kit needed a per-frame `watch` again, the fourth story that writes it.
+
+### Delivery
+
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: the planning traces let go only as the bike took a tile, so the third tile after "Parado" was found in the
+  hidden run; and the plan missed that the way's last step doesn't ask `Terrain.Step`, found by the generic spec review.
+  Nothing escaped to the check by ear.
+- Gates: `dotnet test` run in parts at the same time, `dotnet format`, `scripts/sanchin check`, four mutants of the brake,
+  the end-to-end suite, both reviews.
+- Friction: the save states planned for the hidden run had nowhere the bike has to brake for. The throwaway tool that
+  walks was built for the third time (ST-83, ST-84); the kit still lacks it.

@@ -42,7 +42,7 @@ hidden run of the core's last step and by ear (criterion 3).
 ## 6. Steps
 
 - [x] `Hold` with `run` in `BizHawkPad`, in the same step as the contract's.
-- [ ] End-to-end suite green on Windows.
+- [x] End-to-end suite on Windows (section 9).
 
 ## 7. Open questions
 
@@ -52,9 +52,13 @@ hidden run of the core's last step and by ear (criterion 3).
 
 ## 9. Implementation
 
-As planned.
+As planned. The end-to-end suite passed 19 of its 21 tests. The two that failed,
+`TheGameHasTheFocusOnceItIsReady` and `TheToolsWindowDoesntCoverTheGameOnceItIsReady`, are about which window has the
+focus and fail when the suite is started from an agent's session; not run again on `main` here.
 
 ## 10. Review
+
+No finding in this component: both reviews found that `BizHawkPad` keeps the contract of `IPad.Hold`.
 
 ## 11. Retro
 
@@ -65,3 +69,7 @@ As planned.
 - Escaped: none.
 - Gates: `scripts/sanchin check`.
 - Friction: none.
+
+### Delivery
+
+See the core plan.

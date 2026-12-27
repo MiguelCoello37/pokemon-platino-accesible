@@ -56,7 +56,7 @@ From `PlayerAvatar_CheckBikeCollision` and `PlayerAvatar_WillBeOnBikeBridge`, no
 
 ## Cycling Road (Route 206)
 
-Not traced. Up on its bridge, with no direction held, the game takes the bike down the slope at speed 3 until something
+Not traced; the walk there went well by ear (the user, 2026-12-27). Up on its bridge, with no direction held, the game takes the bike down the slope at speed 3 until something
 stops it, in either gear (`PlayerAvatar_TileMove_CyclingRoadDown`). With a direction held it rides as anywhere else. The
 flag is set by a script. On the bridge there are only trainers on bikes and the gates' doors
 (`res/field/maps/route_206/events.json`).
