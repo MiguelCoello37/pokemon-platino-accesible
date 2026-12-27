@@ -2,6 +2,7 @@
 id: ST-87
 state: planned
 scenarios: tests/features/choose-pokemon.feature
+plan: docs/plans/core/st-87-choose-a-pokemon.md
 ---
 # ST-87 — Hear the team screen when a person or the Bag asks for a Pokémon
 
