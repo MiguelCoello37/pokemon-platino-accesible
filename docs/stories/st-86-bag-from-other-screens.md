@@ -1,6 +1,7 @@
 ---
 id: ST-86
 state: ready
+holder: tech-lead-st-86
 scenarios: tests/features/bag.feature, tests/features/party.feature
 ---
 # ST-86 — Hear the Bag wherever it opens to choose an item
