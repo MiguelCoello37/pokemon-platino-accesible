@@ -157,3 +157,26 @@ Read on 2026-12-19 from the user's Spanish ROM (`RomText`-style read of the mess
 - **The ability**: the name is bank 610 and the description bank 612, both by the ability's number
   (`TEXT_BANK_ABILITY_NAMES` and `TEXT_BANK_ABILITY_DESCRIPTIONS`, the lines of `generated/text_banks.txt` minus one).
   Ability 65 is "Espesura": "Potencia los ataques de tipo Planta en un apuro.", with a line break after "de".
+
+## Choosing a move to forget, after an evolution (ST-85)
+
+Traced on 2026-12-27 in the Spanish Platinum, from copies of slot 1 (Floatzel choosing a move to forget for Crunch) and
+slot 2 (the question of giving up). The page opened in the overworld, by a TM or a tutor, wasn't traced.
+
+- **It is the same screen, but not the overworld's child**: after an evolution the running screen's data
+  (`0x021BF880`) are the `PokemonSummaryScreen`, whose +0x24C points to its arguments, but the `FieldSystem` doesn't
+  lead to its manager. The manager is as ever (`execState` +0x10, `procState` +0x14, arguments +0x18, data +0x1C).
+- **Arguments**: mode (+0x12) 2, data type 1, one Pokémon (+0x13 1, +0x14 0), the move to learn at +0x18 (2 bytes; 242
+  in the trace). The evolution fills only some: the player's name and ID were 0.
+- **The cursor** (+0x6A5) is 0 to 3 for a move and 4 for the new one. The four moves, PP and maximum PP are the usual
+  fields; the new move's PP aren't among them.
+- **Steps** (`procState`): 9 choosing, 10 the HM warning, which replaces the description and empties the class, power
+  and accuracy until A or B. A on a move that can be forgotten, or B, fades out.
+- **Pages** (+0x6A4): 3 battle moves, 5 contest moves with left or right; the cursor stays.
+- **The evolution** (`EvolutionData`, `include/evolution.h`) is the running screen's data while the page isn't open:
+  +0x00 its `BgConfig`, +0x38 the page's manager, +0x3C the page's arguments, +0x40 the Yes/No's `Menu`, +0x64 its
+  state (a byte; 35 in the question of giving up, 15 in the message after answering No).
+- **Its Yes/No** is a `Menu` of 2 options with the cursor at +0x15, as the overworld's; its window's `BgConfig` is the
+  evolution's while open. Once answered, +0x40 keeps pointing at the freed `Menu`, which held other values.
+- The question of giving up answered with No goes back to "wants to learn", then "can't learn more than four", then
+  the question of forgetting one.
