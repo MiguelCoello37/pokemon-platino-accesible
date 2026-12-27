@@ -1,6 +1,6 @@
 ---
 id: ST-85
-state: planned
+state: in progress
 scenarios: tests/features/learn-move.feature
 plan: docs/plans/core/st-85-forget-a-move-outside-battle.md
 ---
