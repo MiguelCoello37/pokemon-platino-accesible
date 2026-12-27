@@ -16,7 +16,6 @@ Feature: Learning a move outside a battle
     And the pages of battle moves and contest moves are titled "Mov. Pelea" and "Mov. Fiesta"
 
   # ST-85: AC 1, 8
-  @pending
   Scenario Outline: The selected move is heard with everything it does when the page appears
     When the page to choose a move to forget appears <where> with "Soplido" selected
     And time passes and the player presses nothing
@@ -28,13 +27,11 @@ Feature: Learning a move outside a battle
       | in the overworld   |
 
   # ST-85: AC 2
-  @pending
   Scenario: The move to learn is heard as new outside a battle
     When the page to choose a move to forget appears after an evolution with "Chispa" selected
     Then the last thing the player hears is "Nuevo: Chispa, tipo trueno, físico, potencia 55, precisión 95, 25 de 25 PP. Suelta chispas."
 
   # ST-85: AC 3
-  @pending
   Scenario: Moving through the moves says each one at once
     Given the page to choose a move to forget appears after an evolution with "Pisotón" selected
     When the player presses down and "Siesta" is selected to be forgotten
@@ -42,7 +39,6 @@ Feature: Learning a move outside a battle
     And the player hears it interrupting what was being spoken
 
   # ST-85: AC 4
-  @pending
   Scenario: J, K, L and T go through the move to forget
     Given the page to choose a move to forget appears after an evolution with "Soplido" selected
     When the player presses K
@@ -57,7 +53,6 @@ Feature: Learning a move outside a battle
     Then the last thing the player hears is "Soplido, tipo viento, especial, potencia 40, precisión 100, 35 de 35 PP. Sopla muy fuerte."
 
   # ST-85: AC 5
-  @pending
   Scenario: An HM move says the game's warning and then the move again
     Given the page to choose a move to forget appears after an evolution with "Remojón" selected
     When the player presses A and the page warns "Eso no se olvida."
@@ -68,7 +63,6 @@ Feature: Learning a move outside a battle
     Then the last thing the player hears is "Remojón, tipo agua, especial, potencia 80, precisión 85, 5 de 15 PP. Moja al rival."
 
   # ST-85: AC 6
-  @pending
   Scenario: The contest moves page says its title and the move with its PP
     Given the page to choose a move to forget appears after an evolution with "Pisotón" selected
     When the player presses right and the contest moves page appears
@@ -79,7 +73,6 @@ Feature: Learning a move outside a battle
     Then the player has heard "Siesta, 10 de 10 PP" 2 times
 
   # ST-85: AC 6
-  @pending
   Scenario: Going back to the battle moves page says everything the move does
     Given the page to choose a move to forget appears after an evolution with "Pisotón" selected
     And the player presses right and the contest moves page appears
@@ -87,7 +80,6 @@ Feature: Learning a move outside a battle
     Then the last thing the player hears is "Mov. Pelea. Pisotón, tipo barro, físico, potencia 65, precisión 90, 12 de 40 PP. Pisa con ganas."
 
   # ST-85: AC 7
-  @pending
   Scenario: Closing the page to choose a move stops it being spoken
     Given the page to choose a move to forget appears after an evolution with "Soplido" selected
     And the player has heard "Soplido, tipo viento, especial, potencia 40, precisión 100, 35 de 35 PP. Sopla muy fuerte." 1 time
@@ -97,7 +89,6 @@ Feature: Learning a move outside a battle
     And the player hasn't heard "tipo viento"
 
   # ST-85: AC 11
-  @pending
   Scenario: With no move to learn the last entry says the game's word to leave
     Given the page to choose a move to forget appears in the overworld with no move to learn and "Remojón" selected
     Then the last thing the player hears is "Remojón, tipo agua, especial, potencia 80, precisión 85, 5 de 15 PP. Moja al rival."
@@ -111,7 +102,6 @@ Feature: Learning a move outside a battle
     Then the last thing the player hears is "Mov. Fiesta. Cancelar"
 
   # ST-85: AC 9
-  @pending
   Scenario: The evolution's Yes/No is heard after its question
     Given the player is still hearing the page "¿Olvida algo?"
     When the evolution's Yes/No appears with the options "Vale" and "Paso", with "Vale" selected
@@ -121,7 +111,6 @@ Feature: Learning a move outside a battle
     And the player has heard "Vale, 1 de 2" 1 time
 
   # ST-85: AC 9
-  @pending
   Scenario: Moving in the evolution's Yes/No says the new answer at once
     Given the player is still hearing the page "¿Olvida algo?"
     And the evolution's Yes/No appears with the options "Vale" and "Paso", with "Vale" selected
@@ -130,7 +119,6 @@ Feature: Learning a move outside a battle
     And the last thing the player hears is "Paso, 2 de 2"
 
   # ST-85: AC 9
-  @pending
   Scenario: T says the evolution's question and then the selected answer
     Given the game has finished writing the page "¿Olvida algo?"
     And the evolution's Yes/No appears with the options "Vale" and "Paso", with "Vale" selected
@@ -139,7 +127,6 @@ Feature: Learning a move outside a battle
     And the player has heard "Vale, 1 de 2" 2 times
 
   # ST-85: AC 9
-  @pending
   Scenario: Answering the evolution's Yes/No stops it and the next page is heard whole
     Given the evolution's Yes/No appears with the options "Vale" and "Paso", with "Paso" selected
     And the player is still hearing "Paso, 2 de 2"

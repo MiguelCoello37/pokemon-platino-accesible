@@ -142,7 +142,7 @@ No new `MessageId`. The tool and the launcher don't change.
   moves page: appearing in both places, the new move, moving, J, K, L and T, closing.
 - [x] Step 5 — The HM warning, and the contest moves page.
 - [x] Step 6 — The fifth entry without a move to learn: the scenario of criterion 11.
-- [x] Step 7 — Glossary (Pokémon data), both user guides, ISSUE-02; then the check by ear (pending).
+- [x] Step 7 — Glossary (Pokémon data), both user guides, ISSUE-02; then the check by ear.
 
 It fits the increment of 2 days.
 
@@ -203,3 +203,13 @@ The user decided findings 1 and 2 and left the internal ones to the developer.
   core over dumps in a throwaway program settled in a minute whether the messages are heard.
 
 ### Delivery
+
+- Corrections: none from the user during delivery.
+- Repeated questions: none.
+- Escaped: none at the check by ear: all was heard well (the user, 2026-12-27). The reviews found the warning stale
+  after a loaded save state. The move deleter's page wasn't checked by ear: it stays traced by simulation only.
+- Gates: `dotnet test`, `dotnet format`, `scripts/sanchin check`, the pre-push hook, the generic review and the project
+  review.
+- Friction: the scenarios' table wrote the types capitalised and the expected sentences didn't; found on the first
+  green run. `scripts/install-tool.ps1` over the worktree's network path couldn't read its commit (git's "dubious
+  ownership"), as in ST-75.

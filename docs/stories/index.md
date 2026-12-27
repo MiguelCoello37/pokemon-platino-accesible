@@ -58,7 +58,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-63](st-63-walk-to-selected.md) — Walk to what J and L have selected with Shift+G | functional | implemented |
 | [ST-83](st-83-surf-to-selected.md) — While surfing, G and Shift+G go over the water and ashore | functional | implemented |
 | [ST-84](st-84-surf-from-land.md) — From land, G and Shift+G start surfing where that is shortest | functional | implemented |
-| [ST-85](st-85-forget-a-move-outside-battle.md) — Hear the moves when a Pokémon learns a new one outside a battle | functional | in progress |
+| [ST-85](st-85-forget-a-move-outside-battle.md) — Hear the moves when a Pokémon learns a new one outside a battle | functional | implemented |
 | [ST-65](st-65-walk-on-the-bike.md) — Shift+G walks to what is selected while on the bike | functional | ready |
 | [ST-44](st-44-way-down-ledges.md) — The way G says and the walk of Shift+G jump down ledges | functional | implemented |
 | [ST-45](st-45-way-through-obstacles.md) — The way G says cuts trees and breaks rocks, and says when | functional | ready |
