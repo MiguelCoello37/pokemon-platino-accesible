@@ -1,7 +1,6 @@
 ---
 id: ST-86
-state: ready
-holder: tech-lead-st-86
+state: planned
 scenarios: tests/features/bag.feature, tests/features/party.feature
 plan: docs/plans/core/st-86-bag-from-other-screens.md
 ---
