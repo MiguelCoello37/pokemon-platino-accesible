@@ -363,7 +363,29 @@ internal sealed class Walking
             return Apply(_surfing.AtShore());
         }
 
-        _pad.Hold(heading);
+        return HoldTowards(heading, view, point);
+    }
+
+    private bool HoldTowards(Heading heading, OverworldView view, IPointOfInterest point)
+    {
+        if (view.ReadAvatarState() is not { } avatar)
+        {
+            return Unreadable();
+        }
+
+        // B, which runs on foot, changes the bike's gear: the player's is kept (plan core/st-65, D1).
+        if (avatar != AvatarState.OnBike)
+        {
+            _pad.Hold(heading, run: true);
+            return true;
+        }
+
+        if (view.ReadBike() is not { } bike)
+        {
+            return Unreadable();
+        }
+
+        _pad.Hold(BikeBrake.LetsGo(_way, point.WalkEnd, bike) ? null : heading);
         return true;
     }
 

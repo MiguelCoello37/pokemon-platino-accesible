@@ -6,7 +6,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 
 /// <summary>What the criteria of the walk ask that no scenario shows (plan core/st-63, section 5).</summary>
 [TestFixture]
-public sealed class WalkTests
+public sealed partial class WalkTests
 {
     private const int Center = 0;
 
@@ -338,17 +338,6 @@ public sealed class WalkTests
 
         Assert.That(_places.Map, Is.EqualTo(_inside));
         Assert.That(Heard.Last(), Is.EqualTo("Has llegado"));
-    }
-
-    [Test]
-    public void OnTheBikeTheWalkStillSaysNotNow()
-    {
-        Show("D\n.\n@");
-        _places.AvatarState = 1;
-
-        PressShiftG();
-
-        Assert.That(Heard.Last(), Is.EqualTo("Ahora no"));
     }
 
     private const string Water = "D\n.\n~\n~\n.\n@";

@@ -7,10 +7,10 @@ public interface IPad
     bool PlayerHoldsDirection { get; }
 
     /// <summary>
-    /// From the next frame on, until the next call: that direction and B held and no other direction,
-    /// whatever the player presses; with null, no direction at all, and B is the player's.
+    /// From the next frame on, until the next call: that direction and no other, whatever the player presses, with B
+    /// too when `run`; with null, no direction at all. Without `run`, B is the player's.
     /// </summary>
-    void Hold(Heading? direction);
+    void Hold(Heading? direction, bool run = false);
 
     /// <summary>From the next frame on, until the next call: A held and no direction, whatever the player presses. B is the player's.</summary>
     void HoldA();

@@ -41,7 +41,7 @@ hidden run of the core's last step and by ear (criterion 3).
 
 ## 6. Steps
 
-- [ ] `Hold` with `run` in `BizHawkPad`, in the same step as the contract's.
+- [x] `Hold` with `run` in `BizHawkPad`, in the same step as the contract's.
 - [ ] End-to-end suite green on Windows.
 
 ## 7. Open questions
@@ -51,6 +51,8 @@ hidden run of the core's last step and by ear (criterion 3).
 - **D1** — The core says when B goes with a direction; the adapter doesn't look at the bike.
 
 ## 9. Implementation
+
+As planned.
 
 ## 10. Review
 

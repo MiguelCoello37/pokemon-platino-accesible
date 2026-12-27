@@ -31,7 +31,12 @@ public sealed class WalkSteps
     public void GivenThePlayerHasTheRunningShoes() => _walking.HasRunningShoes = true;
 
     [Given("the player is on the bike")]
-    public void GivenThePlayerIsOnTheBike() => GoTo("the bike");
+    public void GivenThePlayerIsOnTheBike()
+    {
+        _places.AvatarState = RiddenBike.Riding;
+        // The gear that rolls on, the one that can go past where the way turns or ends.
+        _places.FastGear = true;
+    }
 
     [Given(@"^the map is (one where the player is at its end|one with a door behind walls|one with nothing on it)$")]
     public void GivenTheMapIsOne(string which)
@@ -76,7 +81,7 @@ public sealed class WalkSteps
         GoTo(screen);
     }
 
-    [When(@"^the game goes to (a conversation|the start menu|the bike)$")]
+    [When(@"^the game goes to (a conversation|the start menu)$")]
     public void WhenTheGameGoesTo(string screen) => GoTo(screen);
 
     [When("the game comes back to the overworld")]
@@ -134,6 +139,13 @@ public sealed class WalkSteps
     [Then("the character is inside the Pokémon Center")]
     public void ThenTheCharacterIsInside() => Assert.That(_places.Map, Is.EqualTo(GameDoors.Maps["JUBILIFE_CITY_POKECENTER_1F"].Number));
 
+    [Then("the character has not got off the bike")]
+    public void ThenTheCharacterHasNotGotOffTheBike()
+    {
+        Assert.That(_walking.Steps, Is.Not.Empty, "the steps taken");
+        Assert.That(_places.AvatarState, Is.EqualTo(RiddenBike.Riding));
+    }
+
     [Then("the character stands next to the girl, facing her")]
     public void ThenTheCharacterFacesTheGirl()
     {
@@ -186,9 +198,6 @@ public sealed class WalkSteps
         {
             case "a battle":
                 _places.GoToAnotherScreen();
-                break;
-            case "the bike":
-                _places.AvatarState = 1;
                 break;
             default:
                 _places.Busy = true;

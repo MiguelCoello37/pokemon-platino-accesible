@@ -35,6 +35,7 @@ public sealed class WalkingGame
     private readonly FakePad _pad;
     private readonly GameFrames _frames;
     private readonly SurfShore? _surfShore;
+    private readonly RiddenBike _bike;
     private (int X, int Z)? _landing;
     private (int X, int Z)? _shore;
     private int _ashoreFrames;
@@ -47,6 +48,7 @@ public sealed class WalkingGame
     public WalkingGame(PlacesGame places, DrawnMap map, FakePad pad, GameFrames frames, SurfShore? surfShore = null)
     {
         _surfShore = surfShore;
+        _bike = new RiddenBike(places, pad);
         _places = places;
         _map = map;
         _pad = pad;
@@ -63,6 +65,9 @@ public sealed class WalkingGame
 
     // A direction held when a step ended: the character turns and walks into what is there without coming to rest.
     private Heading? _inMotion;
+
+    // Where the bike goes next without coming to rest.
+    private Heading? _riding;
 
     /// <summary>A door that doesn't open: pushing into it sets the task, which ends on the same map.</summary>
     public bool DoorsLocked { get; set; }
@@ -81,6 +86,7 @@ public sealed class WalkingGame
     /// <summary>One frame: the game moves the character by what the D-pad holds, and the tool looks at it.</summary>
     public void Frame()
     {
+        _bike.Frame();
         Advance();
         Gym?.FramePassed();
         _surfShore?.Frame(_stepLength == 0);
@@ -91,7 +97,7 @@ public sealed class WalkingGame
     public void WalkToTheEnd()
     {
         Frames(SettlingFrames);
-        for (var frame = 0; _pad.Holding || _stepLength > 0 || _entering > 0 || _shore is not null; frame++)
+        for (var frame = 0; _pad.Holding || _stepLength > 0 || _riding is not null || _entering > 0 || _shore is not null; frame++)
         {
             NUnit.Framework.Assert.That(frame, NUnit.Framework.Is.LessThan(MostFrames), "the walk doesn't end");
             Frame();
@@ -145,10 +151,19 @@ public sealed class WalkingGame
         else if (_stepLength > 0)
         {
             Step();
-            if (_stepLength == 0)
+            if (_stepLength == 0 && _bike.IsRidden)
+            {
+                _riding = _bike.Next();
+            }
+            else if (_stepLength == 0)
             {
                 _inMotion = _pad.GameDirection;
             }
+        }
+        else if (_riding is { } onwards)
+        {
+            _riding = null;
+            Ride(onwards);
         }
         else if (_inMotion is { } turned && TurnsInMotionInto(turned))
         {
@@ -165,6 +180,37 @@ public sealed class WalkingGame
         {
             Move(heading);
         }
+        else if (_places.InOverworld && !_places.Busy && _bike.SlidesDown)
+        {
+            _bike.StartSliding();
+            Ride(Heading.Down);
+        }
+    }
+
+    // In motion, a corner is a step like any other, and what is in the way stops the bike dead.
+    private void Ride(Heading heading)
+    {
+        if (_places.InOverworld && !_places.Busy && !Stuck)
+        {
+            _places.PlayerFacing = Facing(heading);
+            Move(heading);
+        }
+
+        if (_stepLength == 0)
+        {
+            _bike.Stop();
+        }
+    }
+
+    private int StepLength()
+    {
+        if (_bike.IsRidden)
+        {
+            // The frame that takes the next tile is one of the step's.
+            return _bike.StepFrames - 1;
+        }
+
+        return _places.AvatarState == DrawnMap.Surfing ? SurfFrames : _pad.BHeld && HasRunningShoes ? RunFrames : WalkFrames;
     }
 
     // Turning to a bag without having come to rest hits it at once, whatever the pad holds by then (traced, ST-73).
@@ -272,10 +318,11 @@ public sealed class WalkingGame
         else if ((allowed == true || CanGo(x, z)) && !_places.Occupied(x, z))
         {
             _places.PlayerObject = (x, z);
-            _stepLength = _places.AvatarState == DrawnMap.Surfing ? SurfFrames : _pad.Holding && HasRunningShoes ? RunFrames : WalkFrames;
+            _bike.TakeStep(heading);
+            _stepLength = StepLength();
             _stepFrames = 0;
             Steps.Add(heading);
-            Ran.Add(_stepLength == RunFrames);
+            Ran.Add(!_bike.IsRidden && _stepLength == RunFrames);
         }
     }
 
@@ -351,7 +398,7 @@ public sealed class WalkingGame
         }
     }
 
-    private static (int X, int Z) Next(int x, int z, Heading heading) => heading switch
+    internal static (int X, int Z) Next(int x, int z, Heading heading) => heading switch
     {
         Heading.Left => (x - 1, z),
         Heading.Right => (x + 1, z),

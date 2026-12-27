@@ -63,6 +63,65 @@ public sealed class WayTests
         Assert.That(PressG(), Is.EqualTo(heard));
     }
 
+    // Up on a bike bridge between its two ends, ridden up; "x" is one of the four of each kind.
+    [TestCase(0x76, "4 arriba", TestName = "On the bike, a bike bridge up and down is ridden along")]
+    [TestCase(0x77, "4 arriba", TestName = "On the bike, a bike bridge up and down over grass is ridden along")]
+    [TestCase(0x78, "4 arriba", TestName = "On the bike, a bike bridge up and down over water is ridden along")]
+    [TestCase(0x79, "4 arriba", TestName = "On the bike, a bike bridge up and down over sand is ridden along")]
+    [TestCase(0x7A, "No hay camino", TestName = "On the bike, a sideways bike bridge isn't crossed upwards")]
+    [TestCase(0x7D, "No hay camino", TestName = "On the bike, a sideways bike bridge over sand isn't crossed upwards")]
+    public void OnTheBikeTheMiddleOfABridge(int terrain, string heard)
+    {
+        Show(Bridge, new Dictionary<char, ushort> { ['x'] = (ushort)terrain, ['E'] = BridgeEnd });
+        RideTheBike();
+
+        Assert.That(PressG(), Is.EqualTo(heard));
+    }
+
+    [TestCase(0x7A, "4 a la derecha", TestName = "On the bike, a sideways bike bridge is ridden along")]
+    [TestCase(0x7D, "4 a la derecha", TestName = "On the bike, a sideways bike bridge over sand is ridden along")]
+    [TestCase(0x76, "No hay camino", TestName = "On the bike, a bike bridge up and down isn't crossed sideways")]
+    [TestCase(0x79, "No hay camino", TestName = "On the bike, a bike bridge up and down over sand isn't crossed sideways")]
+    public void OnTheBikeTheMiddleOfASidewaysBridge(int terrain, string heard)
+    {
+        Show("@ExED", new Dictionary<char, ushort> { ['x'] = (ushort)terrain, ['E'] = BridgeEnd });
+        RideTheBike();
+
+        Assert.That(PressG(), Is.EqualTo(heard));
+    }
+
+    [TestCase(BikeBridge, "3 arriba", TestName = "On the bike, a bike bridge is passed under")]
+    [TestCase(BikeBridgeOverWater, "No hay camino", TestName = "On the bike, under a bike bridge over water there is water")]
+    public void OnTheBikeUnderABridge(int terrain, string heard)
+    {
+        Show(Corridor, new Dictionary<char, ushort> { ['x'] = (ushort)terrain });
+        RideTheBike();
+
+        Assert.That(PressG(), Is.EqualTo(heard));
+    }
+
+    // Very tall grass; deep, deeper, deepest and shallow snow; the muds; under a bridge over snow.
+    private static readonly int[] StopsTheBike = { 0x03, 0xA1, 0xA2, 0xA3, 0xA8, 0xA4, 0xA5, 0xA6, 0xA7, 0x75 };
+
+    [TestCaseSource(nameof(StopsTheBike))]
+    public void WhatTheBikeCantEnterIsAWallOnlyOnTheBike(int terrain)
+    {
+        Show(Corridor, new Dictionary<char, ushort> { ['x'] = (ushort)terrain });
+
+        Assert.That(PressG(), Is.EqualTo("3 arriba"), "on foot");
+        RideTheBike();
+        Assert.That(PressG(), Is.EqualTo("No hay camino"), "on the bike");
+    }
+
+    [TestCaseSource(nameof(StopsTheBike))]
+    public void TheBikeGoesRoundWhatItCantEnter(int terrain)
+    {
+        Show("D..\nx#.\n@..", new Dictionary<char, ushort> { ['x'] = (ushort)terrain });
+        RideTheBike();
+
+        Assert.That(PressG(), Is.EqualTo("2 a la derecha, 2 arriba, 2 a la izquierda"), "on the bike");
+    }
+
     [Test]
     public void ACellWithNoLandIsAWall()
     {
@@ -408,6 +467,8 @@ public sealed class WayTests
 
         Assert.That(PressG(), Is.EqualTo("4 abajo, 2 a la derecha, 4 arriba"));
     }
+
+    private void RideTheBike() => _places.AvatarState = RiddenBike.Riding;
 
     private void CanSurf(string drawing, IReadOnlyDictionary<char, ushort>? extra = null)
     {

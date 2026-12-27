@@ -37,8 +37,9 @@ internal sealed class WayOfMap
     public bool TryFind(OverworldView view, Tile from, IPointOfInterest point, LandCells cells, out IReadOnlyList<Stretch>? way)
     {
         way = null;
-        if (!TryReadStanding(view, cells, out var terrain, out var objects, out var blocked)
-            || !TryReadGround(view, terrain, blocked, out var ground))
+        if (view.ReadAvatarState() is not { } avatar
+            || !TryReadStanding(view, cells, avatar == AvatarState.OnBike, out var terrain, out var objects, out var blocked)
+            || !TryReadGround(view, avatar, terrain, blocked, out var ground))
         {
             return false;
         }
@@ -59,10 +60,11 @@ internal sealed class WayOfMap
     {
         var walked = new HashSet<Tile> { view.Player };
         floor = walked;
-        if (Terrain.Of(view, _rom, _landDataFile, new LandCells()) is not { } terrain
+        if (view.ReadAvatarState() is not { } avatar
+            || Terrain.Of(view, _rom, _landDataFile, new LandCells(), avatar == AvatarState.OnBike) is not { } terrain
             || view.ReadMapObjects() is not { } objects
             || TilesShutBy(view, Standing(objects).Where(each => !VeilstoneGym.Stands(each))) is not { } shut
-            || !TryReadGround(view, terrain, shut, out var ground))
+            || !TryReadGround(view, avatar, terrain, shut, out var ground))
         {
             return false;
         }
@@ -79,7 +81,7 @@ internal sealed class WayOfMap
     public bool TryReadPool(OverworldView view, out PoolFloor? pool)
     {
         pool = null;
-        if (!TryReadStanding(view, new LandCells(), out var terrain, out var objects, out var shut))
+        if (!TryReadStanding(view, new LandCells(), onBike: false, out var terrain, out var objects, out var shut))
         {
             return false;
         }
@@ -92,10 +94,10 @@ internal sealed class WayOfMap
     private static IGround PoolGround(Terrain terrain, WaterLevel level) => new PastoriaGround(terrain, level);
 
     // What a way walks on and among: the terrain, the map objects and the tiles they shut.
-    private bool TryReadStanding(OverworldView view, LandCells cells, out Terrain terrain,
+    private bool TryReadStanding(OverworldView view, LandCells cells, bool onBike, out Terrain terrain,
         out IReadOnlyList<MapObjectRecord> objects, out HashSet<Tile> blocked)
     {
-        var read = Terrain.Of(view, _rom, _landDataFile, cells);
+        var read = Terrain.Of(view, _rom, _landDataFile, cells, onBike);
         var found = view.ReadMapObjects();
         var shut = found is null ? null : Blocked(view, found);
         terrain = read!;
@@ -105,16 +107,11 @@ internal sealed class WayOfMap
     }
 
     // The one place that picks a map's ground. That of a player who surfs, or can, goes over the water. In the Pastoria
-    // Gym it minds the water's level, and shuts the buttons that would move it; false when the avatar's state, whether the
-    // player can surf, or that level there, can't be read.
-    private static bool TryReadGround(OverworldView view, Terrain terrain, HashSet<Tile> shut, out IGround ground)
+    // Gym it minds the water's level, and shuts the buttons that would move it; false when whether the player can surf, or
+    // that level there, can't be read.
+    private static bool TryReadGround(OverworldView view, AvatarState avatar, Terrain terrain, HashSet<Tile> shut, out IGround ground)
     {
         ground = terrain;
-        if (view.ReadAvatarState() is not { } avatar)
-        {
-            return false;
-        }
-
         var surfing = avatar == AvatarState.Surfing;
         if (surfing || view.Map != PastoriaGym.Map)
         {

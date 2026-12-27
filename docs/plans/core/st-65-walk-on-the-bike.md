@@ -112,11 +112,11 @@ round what the bike can't enter, over the bike bridges, and says "No hay camino"
 
 ## 6. Steps
 
-- [ ] `IPad.Hold` with `run`, with the [tool's plan](../tool/st-65-walk-on-the-bike.md); `FakePad`.
-- [ ] `AvatarState.OnBike`, `ReadBike`; the fakes' bike; Shift+G rides in the slow gear: the first scenario.
-- [ ] `BikeBrake`, its tests and those of `WalkTests` in the fast gear; the second scenario.
-- [ ] `BikeTiles` in `Terrain`; `WayTests`.
-- [ ] `docs/user-guide.md` and `docs/user-guide.es.md`: Shift+G on the bike, that it keeps the gear, that it can roll on
+- [x] `IPad.Hold` with `run`, with the [tool's plan](../tool/st-65-walk-on-the-bike.md); `FakePad`.
+- [x] `AvatarState.OnBike`, `ReadBike`; the fakes' bike; Shift+G rides in the slow gear: the first scenario.
+- [x] `BikeBrake`, its tests and those of `WalkTests` in the fast gear; the second scenario.
+- [x] `BikeTiles` in `Terrain`; `WayTests`.
+- [x] `docs/user-guide.md` and `docs/user-guide.es.md`: Shift+G on the bike, that it keeps the gear, that it can roll on
   after "Parado", and Cycling Road.
 - [ ] On the player's game, hidden, from the slots in Canalave City
   ([walking with the tool itself](../../implementation/trace-kit.md#walking-with-the-tool-itself)): to a door, a person and
@@ -140,6 +140,17 @@ round what the bike can't enter, over the bike bridges, and says "No hay camino"
   again needs nothing else.
 
 ## 9. Implementation
+
+- `BikeBrake` has no tests of its own: it is internal, and the suite uses the core's public surface. Its table (each speed
+  against the steps left) is checked by what the walk holds in one frame, in
+  `OnTheBike` tests of `WalkTests`. A stop with 0 steps left is only checked by the thing faced from rest.
+- The tests of the walk on the bike are in a second file of `WalkTests` (`WalkTests.OnTheBike.cs`), and the fake's bike in
+  `RiddenBike`, not in `WalkingGame`.
+- `BikeMotion` has its own file.
+- The connection of the brake's tests is Snowpoint City's, one tile wide: beside Twinleaf Town's there are others where
+  the way could end.
+- The way's `Terrain` is the bike's to its end, also past water that takes the player off it: what only walking crosses
+  there stays a wall until the player is ashore and the way is worked out again.
 
 ## 10. Review
 

@@ -3,10 +3,11 @@ using System.Linq;
 
 namespace AccessiblePlatinum.Core;
 
-/// <summary>How the player moves over the overworld; the bike is one of the others.</summary>
+/// <summary>How the player moves over the overworld.</summary>
 internal enum AvatarState
 {
     OnFoot,
+    OnBike,
     Surfing,
     Other,
 }
@@ -46,7 +47,18 @@ internal sealed class OverworldView
     private const uint AvatarStateOffset = 0x1C;
     private const int AvatarStateSize = 4;
     private const uint OnFootState = 0;
+    private const uint OnBikeState = 1;
     private const uint SurfingState = 2;
+
+    // Also of PlayerAvatar: its movement flags, its speed and its PlayerData, which starts with the bike's gear
+    // (docs/implementation/riding-the-bike.md).
+    private const uint MovementFlagsOffset = 0x00;
+    private const uint CyclingRoadFlag = 0x8;
+    private const uint SpeedOffset = 0x24;
+    private const uint PlayerDataOffset = 0x38;
+    private const int WordSize = 4;
+    private const int GearSize = 2;
+    private const int FastGear = 1;
 
     // FieldTask: the data of its own, a pointer (include/field_task.h).
     private const uint TaskDataOffset = 0x0C;
@@ -130,9 +142,30 @@ internal sealed class OverworldView
         return LittleEndian.UInt32(state, 0) switch
         {
             OnFootState => AvatarState.OnFoot,
+            OnBikeState => AvatarState.OnBike,
             SurfingState => AvatarState.Surfing,
             _ => AvatarState.Other,
         };
+    }
+
+    /// <summary>How the bike goes, for a player on it; null when it can't be read.</summary>
+    public BikeMotion? ReadBike()
+    {
+        var flags = new byte[WordSize];
+        var speed = new byte[WordSize];
+        var gear = new byte[GearSize];
+        if (!MainRam.Contains(_avatar)
+            || !_memory.TryReadBytes(_avatar + MovementFlagsOffset, flags)
+            || !_memory.TryReadBytes(_avatar + SpeedOffset, speed)
+            || !MainRam.TryReadPointer(_memory, _avatar + PlayerDataOffset, out var playerData)
+            || !_memory.TryReadBytes(playerData, gear))
+        {
+            return null;
+        }
+
+        // On Cycling Road letting go doesn't brake: the game takes the bike down the slope (plan core/st-65, D4).
+        var onCyclingRoad = (LittleEndian.UInt32(flags, 0) & CyclingRoadFlag) != 0;
+        return new BikeMotion((int)LittleEndian.UInt32(speed, 0), LittleEndian.UInt16(gear, 0) == FastGear && !onCyclingRoad);
     }
 
     /// <summary>The game being played, as the overworld keeps it: the rival's name and the player's gender.</summary>

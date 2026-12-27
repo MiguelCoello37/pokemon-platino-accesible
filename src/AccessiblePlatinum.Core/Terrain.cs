@@ -89,10 +89,12 @@ internal sealed class Terrain : IGround
     private readonly int _width;
     private readonly int _height;
     private readonly LandCells _cells;
+    private readonly bool _onBike;
     private IReadOnlyList<ushort>? _cellMaps;
 
-    private Terrain(OverworldView view, IRom rom, int file, int width, int height, LandCells cells)
+    private Terrain(OverworldView view, IRom rom, int file, int width, int height, LandCells cells, bool onBike)
     {
+        _onBike = onBike;
         _cells = cells;
         _view = view;
         _rom = rom;
@@ -105,8 +107,8 @@ internal sealed class Terrain : IGround
     public bool Unreadable { get; private set; }
 
     /// <summary>Null when the map matrix can't be read. `cells` keeps the land read, for another frame of the same map.</summary>
-    public static Terrain? Of(OverworldView view, IRom rom, int landDataFile, LandCells cells) =>
-        view.ReadMatrixSize() is { } size ? new Terrain(view, rom, landDataFile, size.Width, size.Height, cells) : null;
+    public static Terrain? Of(OverworldView view, IRom rom, int landDataFile, LandCells cells, bool onBike = false) =>
+        view.ReadMatrixSize() is { } size ? new Terrain(view, rom, landDataFile, size.Width, size.Height, cells, onBike) : null;
 
     /// <summary>The direction the warp on a tile has to be pushed in to lead out; null where there is none.</summary>
     public Heading? WarpPush(Tile tile) =>
@@ -155,7 +157,7 @@ internal sealed class Terrain : IGround
             || behaviour == Waterfall
             || (behaviour >= FirstLedge && behaviour <= LastLedge)
             // A bike bridge is only passed under on foot, and under a bridge over water there is water.
-            || (onBridge && behaviour >= FirstBikeBridge && behaviour <= LastBridge)
+            || (_onBike ? BikeTiles.Stop(behaviour, onBridge, heading) : onBridge && behaviour >= FirstBikeBridge && behaviour <= LastBridge)
             || (!onBridge && BridgesOverWater.Contains(behaviour))
             || IsOneWay(from.Tile, behaviour, heading))
         {

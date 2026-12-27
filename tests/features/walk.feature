@@ -215,7 +215,6 @@ Feature: Walk
       | a battle       |
       | a conversation |
       | the start menu |
-      | the bike       |
 
   # ST-63: AC 10
   Scenario: Other shortcuts don't change the walk

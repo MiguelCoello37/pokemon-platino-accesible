@@ -21,15 +21,17 @@ internal sealed class BizHawkPad : IPad
     private bool _holding;
     private bool _holdingA;
     private Heading? _direction;
+    private bool _running;
     private bool _overridden;
 
     public bool PlayerHoldsDirection { get; private set; }
 
-    public void Hold(Heading? direction)
+    public void Hold(Heading? direction, bool run = false)
     {
         _holding = true;
         _holdingA = false;
         _direction = direction;
+        _running = run;
     }
 
     public void HoldA()
@@ -37,12 +39,14 @@ internal sealed class BizHawkPad : IPad
         _holding = true;
         _holdingA = true;
         _direction = null;
+        _running = false;
     }
 
     public void Release()
     {
         _holding = false;
         _holdingA = false;
+        _running = false;
     }
 
     /// <summary>
@@ -63,8 +67,8 @@ internal sealed class BizHawkPad : IPad
         overrides.SetButton(Down, _direction == Heading.Down);
         overrides.SetButton(Left, _direction == Heading.Left);
         overrides.SetButton(Right, _direction == Heading.Right);
-        // B runs with a direction. Without one it is the player's, who says No with it to the question of Surf.
-        if (_direction is not null)
+        // Not wanted, B isn't overridden: it is the player's, who changes the bike's gear and says No to the question of Surf with it.
+        if (_running)
         {
             overrides.SetButton(RunButton, true);
         }

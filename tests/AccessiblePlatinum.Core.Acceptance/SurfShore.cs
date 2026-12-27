@@ -158,7 +158,7 @@ public sealed class SurfShore
 
     private bool FacesWater()
     {
-        if (!_places.InOverworld || _places.Busy || _places.AvatarState != 0)
+        if (!_places.InOverworld || _places.Busy || _places.AvatarState == Surfing)
         {
             return false;
         }

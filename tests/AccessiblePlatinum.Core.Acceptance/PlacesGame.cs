@@ -86,6 +86,13 @@ public sealed class PlacesGame
     private const uint TaskOffset = 0x10;
     private const uint AvatarOffset = 0x3C;
     private const uint AvatarStateOffset = 0x1C;
+    // Also of PlayerAvatar: the movement flags, whose bit 3 is Cycling Road's, the speed, and the pointer to PlayerData,
+    // whose first 2 bytes are the bike's gear (docs/implementation/riding-the-bike.md).
+    private const uint MovementFlagsOffset = 0x00;
+    private const uint CyclingRoadFlag = 0x8;
+    private const uint SpeedOffset = 0x24;
+    private const uint PlayerDataOffset = 0x38;
+    private const uint PlayerDataLength = 0x100;
     // As long as the other structures: a battle's reader takes the word at 0x3C for a battler and reads its box there.
     private const uint AvatarLength = 0x1000;
     private const uint SomeTask = 0x02001000;
@@ -100,6 +107,7 @@ public sealed class PlacesGame
     private readonly uint _managerAddress;
     private readonly uint _objectsAddress;
     private readonly uint _avatarAddress;
+    private readonly uint _playerDataAddress;
     private (int X, int Z)? _playerObject;
     private bool _busy;
     private int _avatarState;
@@ -127,6 +135,7 @@ public sealed class PlacesGame
         _managerAddress = memory.Allocate(ManagerLength);
         _objectsAddress = memory.Allocate(ObjectLength * ObjectRoom);
         _avatarAddress = memory.Allocate(AvatarLength);
+        _playerDataAddress = memory.Allocate(PlayerDataLength);
         _mapMatrix = _mapMatrixAddress;
         _field = field;
         _save = save;
@@ -166,6 +175,18 @@ public sealed class PlacesGame
             _memory.WriteUInt32(_avatarAddress + AvatarStateOffset, (uint)value);
         }
     }
+
+    /// <summary>The bike's speed, 0 to 3.</summary>
+    public int BikeSpeed { get; set; }
+
+    /// <summary>Whether the bike is in the fast gear.</summary>
+    public bool FastGear { get; set; }
+
+    /// <summary>Whether the player is up on Cycling Road's bridge, where the game takes the bike down.</summary>
+    public bool OnCyclingRoad { get; set; }
+
+    /// <summary>Whether the bike's gear can be read.</summary>
+    public bool GearReadable { get; set; } = true;
 
     /// <summary>How the player moves can't be read any more, until the screen is written again.</summary>
     public void ForgetTheAvatarState() => _memory.Forget(_avatarAddress + AvatarStateOffset);
@@ -401,6 +422,10 @@ public sealed class PlacesGame
         _memory.WriteUInt32(_field.Address + 0x38, _managerAddress);
         _memory.WriteUInt32(_field.Address + AvatarOffset, _avatarAddress);
         _memory.WriteUInt32(_avatarAddress + AvatarStateOffset, (uint)AvatarState);
+        _memory.WriteUInt32(_avatarAddress + MovementFlagsOffset, OnCyclingRoad ? CyclingRoadFlag : 0);
+        _memory.WriteUInt32(_avatarAddress + SpeedOffset, (uint)BikeSpeed);
+        _memory.WriteUInt32(_avatarAddress + PlayerDataOffset, GearReadable ? _playerDataAddress : 0);
+        _memory.WriteUInt16(_playerDataAddress, (ushort)(FastGear ? 1 : 0));
         WriteObjects();
         _memory.WriteUInt32(_locationAddress + 0x00, (uint)_map);
         _memory.WriteUInt32(_locationAddress + 0x04, 0xFFFFFFFF);

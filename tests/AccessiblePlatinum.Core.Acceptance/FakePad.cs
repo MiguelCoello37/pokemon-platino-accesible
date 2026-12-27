@@ -13,8 +13,11 @@ public sealed class FakePad : IPad
 
     public bool AHeld { get; private set; }
 
-    /// <summary>B goes with every direction the project holds.</summary>
-    public bool BHeld => Holding && Wanted is not null;
+    /// <summary>Whether the project holds B.</summary>
+    public bool BHeld { get; private set; }
+
+    /// <summary>How many times the project has pressed B.</summary>
+    public int BPresses { get; private set; }
 
     /// <summary>How many times the project has pressed A.</summary>
     public int APresses { get; private set; }
@@ -25,13 +28,16 @@ public sealed class FakePad : IPad
     public void HoldA()
     {
         APresses += AHeld ? 0 : 1;
+        BHeld = false;
         Holding = true;
         Wanted = null;
         AHeld = true;
     }
 
-    public void Hold(Heading? direction)
+    public void Hold(Heading? direction, bool run = false)
     {
+        BPresses += run && !BHeld ? 1 : 0;
+        BHeld = run;
         AHeld = false;
         Holding = true;
         Wanted = direction;
@@ -39,6 +45,7 @@ public sealed class FakePad : IPad
 
     public void Release()
     {
+        BHeld = false;
         AHeld = false;
         Holding = false;
         Wanted = null;
