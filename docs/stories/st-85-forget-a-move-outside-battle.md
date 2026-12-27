@@ -1,7 +1,6 @@
 ---
 id: ST-85
-state: ready
-holder: tech-lead-st-85
+state: planned
 scenarios: tests/features/learn-move.feature
 ---
 # ST-85 — Hear the moves when a Pokémon learns a new one outside a battle
