@@ -62,6 +62,7 @@ create its file and add its row here.
 | [hidden path](hidden-path.md) | A connection the game keeps out of the outdoors until late; heard once opened. | secret path, locked connection |
 | [step](step.md) | Moving one tile left, right, up or down, never diagonally; a place is heard with the steps to its nearest door. | tile, square, distance |
 | [way](way.md) | The walking path to what J and L have selected, round what blocks it, said by G as its stretches in order. | route (a road of the game), directions |
+| [gear](gear.md) | Which of its two speeds the bike goes at, the slow or the fast one; B changes it. | speed (how fast it goes at a moment), mode |
 | [walk](walk.md) | The project moving the character along the way to what is selected, when the player presses Shift+G. | auto-walk, autopilot, teleport |
 | [ledge](ledge.md) | A tile jumped over one way, carrying the player two tiles on; a wall from the other sides. | cliff, drop, slope |
 | [bridge](bridge.md) | A walkway with a level of its own, got on only by its ends; what is under it is walked separately. | overpass, walkway, elevated path |

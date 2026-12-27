@@ -14,8 +14,7 @@ public sealed class RiddenBike
     private const int SlowFrames = 6;
     private const int FirstSlowFrames = 7;
 
-    // The frames of a step in the fast gear, by the speed it is taken at.
-    private static readonly int[] FastFrames = { 13, 8, 6, 4 };
+    private static readonly int[] FastFramesBySpeed = { 13, 8, 6, 4 };
 
     private readonly PlacesGame _places;
     private readonly FakePad _pad;
@@ -79,7 +78,7 @@ public sealed class RiddenBike
             return null;
         }
 
-        StepFrames = FastFrames[_places.BikeSpeed];
+        StepFrames = FastFramesBySpeed[_places.BikeSpeed];
         _places.BikeSpeed--;
         return _heading;
     }
@@ -87,13 +86,13 @@ public sealed class RiddenBike
     public void StartSliding()
     {
         _places.BikeSpeed = FullSpeed;
-        StepFrames = FastFrames[FullSpeed];
+        StepFrames = FastFramesBySpeed[FullSpeed];
     }
 
     private void SpeedUp()
     {
         var speed = _places.BikeSpeed;
-        StepFrames = _places.FastGear ? FastFrames[speed] : speed == 0 ? FirstSlowFrames : SlowFrames;
+        StepFrames = _places.FastGear ? FastFramesBySpeed[speed] : speed == 0 ? FirstSlowFrames : SlowFrames;
         _places.BikeSpeed = _places.FastGear ? System.Math.Min(FullSpeed, speed + 1) : 1;
     }
 }

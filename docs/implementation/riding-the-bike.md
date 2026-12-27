@@ -41,6 +41,10 @@ corner before it, by the same rule. Traced with 11 routes in each gear (straight
 4 tiles after them, two corners in a row): all ended on their tile, with no tile off the route. Three of them without
 the rule went 2 tiles too far.
 
+Traced again with the walk itself (ST-65): eight walks that had to brake, all exact. Let go at any other frame, at full
+speed, the bike goes on 2 tiles or 3: the third when it was already entering the next one, 2 frames or so before the map
+object takes it.
+
 ## Where it can't go
 
 From `PlayerAvatar_CheckBikeCollision` and `PlayerAvatar_WillBeOnBikeBridge`, not traced:

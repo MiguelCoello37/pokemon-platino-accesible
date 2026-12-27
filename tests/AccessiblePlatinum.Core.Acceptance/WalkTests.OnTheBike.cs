@@ -29,16 +29,15 @@ public sealed partial class WalkTests
         Assert.That(Heard.Last(), Is.EqualTo("Has llegado"));
     }
 
-    // How many of the first 4 distances to the end, from 1 step, the bike is let go at.
     [TestCase(0, 0)]
     [TestCase(1, 1)]
     [TestCase(2, 2)]
     [TestCase(3, 2)]
-    public void InTheFastGearTheBikeIsLetGoWhenItsSpeedNeedsIt(int speed, int letGoAt)
+    public void InTheFastGearTheBikeIsLetGoWhenItsSpeedNeedsIt(int speed, int mostStepsLeftToLetGo)
     {
         for (var steps = 1; steps <= 4; steps++)
         {
-            Assert.That(HeldOnTheWayUp(steps, speed, fast: true), Is.EqualTo(steps <= letGoAt ? null : Heading.Up), $"{steps} steps left");
+            Assert.That(HeldOnTheWayUp(steps, speed, fast: true), Is.EqualTo(steps <= mostStepsLeftToLetGo ? null : Heading.Up), $"{steps} steps left");
             Assert.That(HeldOnTheWayUp(steps, speed, fast: false), Is.EqualTo(Heading.Up), $"{steps} steps left, in the slow gear");
         }
     }
@@ -188,7 +187,6 @@ public sealed partial class WalkTests
         Assert.That(_tool.Pad.Holding, Is.False);
     }
 
-    // What the walk holds in a frame at that speed, with the bike where it is.
     private Heading? HeldOnTheWayUp(int steps, int speed, bool fast)
     {
         ShowTheWayToAConnection(StepsOf($"{steps} up"));

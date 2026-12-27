@@ -66,8 +66,7 @@ public sealed class WalkingGame
     // A direction held when a step ended: the character turns and walks into what is there without coming to rest.
     private Heading? _inMotion;
 
-    // Where the bike goes next without coming to rest.
-    private Heading? _riding;
+    private Heading? _bikeRollsTo;
 
     /// <summary>A door that doesn't open: pushing into it sets the task, which ends on the same map.</summary>
     public bool DoorsLocked { get; set; }
@@ -97,7 +96,7 @@ public sealed class WalkingGame
     public void WalkToTheEnd()
     {
         Frames(SettlingFrames);
-        for (var frame = 0; _pad.Holding || _stepLength > 0 || _riding is not null || _entering > 0 || _shore is not null; frame++)
+        for (var frame = 0; _pad.Holding || _stepLength > 0 || _bikeRollsTo is not null || _entering > 0 || _shore is not null; frame++)
         {
             NUnit.Framework.Assert.That(frame, NUnit.Framework.Is.LessThan(MostFrames), "the walk doesn't end");
             Frame();
@@ -153,16 +152,16 @@ public sealed class WalkingGame
             Step();
             if (_stepLength == 0 && _bike.IsRidden)
             {
-                _riding = _bike.Next();
+                _bikeRollsTo = _bike.Next();
             }
             else if (_stepLength == 0)
             {
                 _inMotion = _pad.GameDirection;
             }
         }
-        else if (_riding is { } onwards)
+        else if (_bikeRollsTo is { } onwards)
         {
-            _riding = null;
+            _bikeRollsTo = null;
             Ride(onwards);
         }
         else if (_inMotion is { } turned && TurnsInMotionInto(turned))

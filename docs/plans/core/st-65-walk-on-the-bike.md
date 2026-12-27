@@ -151,8 +151,29 @@ round what the bike can't enter, over the bike bridges, and says "No hay camino"
   the way could end.
 - The way's `Terrain` is the bike's to its end, also past water that takes the player off it: what only walking crosses
   there stays a wall until the player is ashore and the way is worked out again.
+- The last step onto a tile the bike can't enter isn't a way either (`Terrain.StopsBike`): the last step doesn't ask
+  `Step`, which the plan missed.
+- "Gear" is in the glossary, with rolling on and Cycling Road.
+- On the player's game, hidden, from the two save states in Canalave City (2026-12-27): three doors and three people in the
+  fast gear, a door and a person in the slow one; all ended where the way said, with B never held and the gear kept. The
+  city has no signpost the tool goes to and no connection, so nothing there is braked for: a throwaway copy of the core
+  took people as things faced from rest, and eight walks to them (seven in the fast gear, last stretches of 1 to 24 tiles)
+  stopped on the tile before the person or the corner, none past it. On foot, B is still held. The core took 14 ms or less
+  a frame but for one frame of 101 ms.
+- Stopped by the player at full speed, the bike went on 2 or 3 tiles after "Parado", by the frame of the press: the third
+  is the one it was already entering. The story and the guide keep "up to two" (the user, 2026-12-27).
 
 ## 10. Review
+
+| Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|
+| generic-spec | hard | WayOfMap.LastStepOf | the way's last step could enter snow, mud, very tall grass or a bridge across, on the bike | fixed, with its tests in `WayTests` |
+| standards-core | hard | docs/glossary | the bike's gears had no entry | fixed: [gear](../../glossary/gear.md) |
+| standards-core | hard | WalkingGame, RiddenBike, WalkTests.OnTheBike | comments saying what | fixed with names |
+| generic-standards | judgement | Terrain.Step | the bike bridge's comment headed the bike's rules too | fixed: each rule on its own line |
+| generic-standards | judgement | BikeTiles, Terrain | the bike bridges' range twice | fixed: only in `BikeTiles` |
+| generic-standards | judgement | BikeTiles.Stop | reads as an order to the bike | fixed: `Blocks` |
+| spec | judgement | docs/user-guide.md, .es.md | "without getting off" isn't true where the way goes into the water | fixed in both |
 
 ## 11. Retro
 

@@ -169,6 +169,11 @@ internal sealed class WayOfMap
             return MoveKind.Step;
         }
 
+        if (terrain.StopsBike(from, heading))
+        {
+            return null;
+        }
+
         var onWater = terrain.IsWater(from.Tile.Step(heading));
         if (from.OnWater)
         {

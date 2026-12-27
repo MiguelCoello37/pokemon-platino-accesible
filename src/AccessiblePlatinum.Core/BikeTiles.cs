@@ -8,17 +8,19 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal static class BikeTiles
 {
+    // Behaviours (include/constants/field/map_tile_behaviors.h).
     private const int FirstBridgeUpAndDown = 0x76;
     private const int LastBridgeUpAndDown = 0x79;
     private const int FirstBridgeSideways = 0x7A;
     private const int LastBridgeSideways = 0x7D;
 
     // Very tall grass, the four snows, the two muds with and without grass, and the snow under a bridge over it.
-    private static readonly HashSet<int> Walls = new() { 0x03, 0xA1, 0xA2, 0xA3, 0xA8, 0xA4, 0xA5, 0xA6, 0xA7, BridgeOverSnow };
-    private const int BridgeOverSnow = 0x75;
+    private static readonly HashSet<int> Walls = new() { 0x03, 0xA1, 0xA2, 0xA3, 0xA8, 0xA4, 0xA5, 0xA6, 0xA7, 0x75 };
+
+    public static bool IsBikeBridge(int behaviour) => behaviour is >= FirstBridgeUpAndDown and <= LastBridgeSideways;
 
     /// <summary>Whether a step in a heading onto a tile, up on a bridge or not, is one the bike can't take.</summary>
-    public static bool Stop(int behaviour, bool onBridge, Heading heading)
+    public static bool Blocks(int behaviour, bool onBridge, Heading heading)
     {
         if (!onBridge)
         {

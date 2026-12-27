@@ -122,6 +122,27 @@ public sealed class WayTests
         Assert.That(PressG(), Is.EqualTo("2 a la derecha, 2 arriba, 2 a la izquierda"), "on the bike");
     }
 
+    [TestCaseSource(nameof(StopsTheBike))]
+    public void OnTheBikeTheWayDoesntEndOnWhatTheBikeCantEnter(int terrain)
+    {
+        _map.Show("C\n.\n@", GameDoors.Maps["SNOWPOINT_CITY"].Number, (0, 0), (351, 238), new Dictionary<char, ushort> { ['C'] = (ushort)terrain });
+        Assert.That(PressG(), Is.EqualTo("2 arriba"), "on foot");
+        RideTheBike();
+
+        Assert.That(PressG(), Is.EqualTo("No hay camino"), "on the bike");
+    }
+
+    [Test]
+    public void OnTheBikeTheWayEndsOnTheTileOfAnAccessTheBikeCanEnter()
+    {
+        // Twinleaf Town's access, 110 to 113: its tile in front of the player is snow, the one beside it isn't.
+        _map.Show("xC\n..\n@.", GameDoors.Maps["TWINLEAF_TOWN"].Number, (1, 0), (111, 863), new Dictionary<char, ushort> { ['x'] = 0xA1 }, standing: (110, 865));
+        Assert.That(PressG(), Is.EqualTo("2 arriba"), "on foot");
+        RideTheBike();
+
+        Assert.That(PressG(), Is.EqualTo("1 a la derecha, 2 arriba"), "on the bike");
+    }
+
     [Test]
     public void ACellWithNoLandIsAWall()
     {

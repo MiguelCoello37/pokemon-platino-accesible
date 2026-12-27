@@ -53,7 +53,6 @@ internal sealed class Terrain : IGround
     // (src/map_object_move.c, MapObject_DetermineElevatedBridgeStatus).
     private const int BridgeEnd = 0x70;
     private const int FirstBridge = 0x71;
-    private const int FirstBikeBridge = 0x76;
     private const int LastBridge = 0x7D;
     private static readonly HashSet<int> BridgesOverWater = new() { 0x73, 0x78, 0x7C };
     private const int Counter = 0x80;
@@ -152,12 +151,13 @@ internal sealed class Terrain : IGround
         }
 
         var behaviour = to & BehaviourMask;
-        var onBridge = behaviour == BridgeEnd || (from.OnBridge && IsBridge(behaviour));
+        var onBridge = IsOnBridge(from, behaviour);
         if (SurfableWater.Contains(behaviour)
             || behaviour == Waterfall
             || (behaviour >= FirstLedge && behaviour <= LastLedge)
-            // A bike bridge is only passed under on foot, and under a bridge over water there is water.
-            || (_onBike ? BikeTiles.Stop(behaviour, onBridge, heading) : onBridge && behaviour >= FirstBikeBridge && behaviour <= LastBridge)
+            || StopsBike(from, heading)
+            // On foot a bike bridge is only passed under, and under a bridge over water there is water.
+            || (!_onBike && onBridge && BikeTiles.IsBikeBridge(behaviour))
             || (!onBridge && BridgesOverWater.Contains(behaviour))
             || IsOneWay(from.Tile, behaviour, heading))
         {
@@ -166,6 +166,10 @@ internal sealed class Terrain : IGround
 
         return new Spot(tile, onBridge);
     }
+
+    /// <summary>Whether the walker is on the bike and the next tile in a heading is one it can't be ridden onto.</summary>
+    public bool StopsBike(Spot from, Heading heading) =>
+        _onBike && BehaviourAt(from.Tile.Step(heading)) is { } behaviour && BikeTiles.Blocks(behaviour, IsOnBridge(from, behaviour), heading);
 
     /// <summary>
     /// Where a step onto water, or under a bridge over it, takes a surfing walker, with the terrain's walls and one-way
@@ -281,6 +285,9 @@ internal sealed class Terrain : IGround
     private bool IsOneWay(Tile from, int entered, Heading heading) =>
         Blocking[heading.Opposite()].Contains(entered)
         || (Read(from) is { } left && Blocking[heading].Contains(left & BehaviourMask));
+
+    // An end takes the walker up, and the bridge's tiles keep them there.
+    private static bool IsOnBridge(Spot from, int entered) => entered == BridgeEnd || (from.OnBridge && IsBridge(entered));
 
     private static bool IsBridge(int behaviour) => behaviour >= FirstBridge && behaviour <= LastBridge;
 
