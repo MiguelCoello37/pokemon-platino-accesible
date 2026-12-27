@@ -128,6 +128,12 @@ Pokémon?", "¿Dar a qué Pokémon?", "¿Enseñar a qué Pokémon?"
 - The user chose one story for the people and the Bag over two. If the plan
   doesn't fit the increment, the people (criteria 1, 2, 4, 5 and 9) and the Bag
   are where it splits.
+- Settled with the user while planning, 2026-12-27: the list of moves counts only
+  the moves the Pokémon knows ("1 de 2" with two), and the Sacred Ash, which asks
+  nothing, is heard only by its messages. Unit tests cover both.
+- Traced while planning, by rewriting what the screen opens for: the Day Care, a
+  trade, a stone, a move already known and the Yes/No that gives up learning.
+  Still not seen: an egg and a stone that works.
 
 ## Retro
 

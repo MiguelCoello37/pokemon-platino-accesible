@@ -96,3 +96,50 @@ opens the screen in mode 0, as from the start menu. Choosing an item opens it in
 - Answering empties that window while the state is still 10. After yes, state 11 and its text come one frame later. After no,
   mode 0 and state 1 come two frames later.
 - Closing the last message sets mode 0 and state 1 on the same frame.
+
+## Open for something else (ST-87)
+
+Traced hidden on 2026-12-27 in the player's game. The move deleter, items, TMs and giving were opened as the player does.
+The Day Care, a trade, a stone and a known move were reached by rewriting the mode, the item or the move of the `PartyMenu`
+before the screen started.
+
+`PartyMenu`: the `Party` (pointer) at + 0x00, the item at + 0x24 and the move to teach at + 0x26 (2 bytes each).
+
+| Mode | Open for | Chooses in state |
+|---|---|---|
+| 3 | A person who asks for a Pokémon, with no menu | 1 |
+| 5 | Using an item | 4 |
+| 6 | Teaching a TM or an HM | 21 |
+| 7, 8 | Coming back from choosing the move to forget: after a TM, after a Rare Candy | none |
+| 9 | Giving an item from the Bag | 8 |
+| 16 | An evolution stone | 4 |
+| 18 | The Day Care | 1 |
+| 19 | A trade | 1 |
+
+- **What it asks** is in the `String` at + 0x6A4 from the first frame of state 0, with no text printer. In modes 7 and 8 a
+  message follows and nothing is asked. The Sacred Ash (mode 5, state 7) asks nothing: its text is empty (from the
+  decompilation).
+- **The Day Care's menu** is state 2, with three options in the window of a Pokémon's menu.
+- **The list of moves** of a PP item is state 6: a `Menu` in the window at + 0x244, always with four rows. The value of an
+  empty row's `StringList` entry (+ 4) is 0xFFFFFFFD, and it can't be selected. The list wraps only with four moves. B goes
+  back to state 4 with the question restored.
+- **Messages**: 5 while an item is used, 24 while one is written, 25 until A or B, 11 the last one after giving. With an
+  item that has no effect the cursor goes to 7.
+- **The Yes/No** of teaching, forgetting and giving up is state 27: the `Menu` at + 0x700, with its window outside the
+  application and the application's `BgConfig`. The options at + 0x6FC are 0. Answering empties the window on that frame.
+- **Leaving** with B sets the cursor to 7 and state 32 on the same frame.
+
+### The word instead of the HP
+
+In modes 6 and 16 each panel shows a word, drawn and not kept as text. The rule below matched the screen for the player's
+six Pokémon with TM06, TM15, TM26 and TM55. A stone was seen only on Pokémon it doesn't work on, and an egg not at all.
+
+- Words, in bank 453: 175 able, 176 unable, 177 already learned, 178 the stone works, 179 it doesn't.
+- An egg is always unable. A Pokémon that knows the move has learned it.
+- **TMs**: ROM file 396 (`poketool/personal/pl_personal.narc`), one member of 44 bytes per species; at + 28, 128 bits, one
+  per TM and HM, from item 328 (TM01) to 427 (HM08). A form other than 0 has its own member: Deoxys 495 + form, Wormadam
+  498 + form, Giratina 500 + form, Shaymin 501 + form, Rotom 502 + form.
+- **Stones**: ROM file 392 (`poketool/personal/evo.narc`), one member per species with seven entries of method, parameter
+  and species (2 bytes each). The methods of a stone are 7, 16 (only male) and 17 (only female), with the item as
+  parameter.
+- A member of the screen has its form at + 0x11 (1 byte).
