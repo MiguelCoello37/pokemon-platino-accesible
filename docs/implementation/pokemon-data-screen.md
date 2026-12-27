@@ -158,25 +158,47 @@ Read on 2026-12-19 from the user's Spanish ROM (`RomText`-style read of the mess
   (`TEXT_BANK_ABILITY_NAMES` and `TEXT_BANK_ABILITY_DESCRIPTIONS`, the lines of `generated/text_banks.txt` minus one).
   Ability 65 is "Espesura": "Potencia los ataques de tipo Planta en un apuro.", with a line break after "de".
 
-## Choosing a move to forget, after an evolution (ST-85)
+## Choosing a move to forget (ST-85)
 
-Traced on 2026-12-27 in the Spanish Platinum, from copies of slot 1 (Floatzel choosing a move to forget for Crunch) and
-slot 2 (the question of giving up). The page opened in the overworld, by a TM or a tutor, wasn't traced.
+Traced on 2026-12-27 in the Spanish Platinum, frame by frame, from copies of slot 1 (Floatzel choosing a move to forget
+for Crunch, after an evolution) and slot 2 (the question of giving up); and, going on from slot 1 to the overworld, with
+a TM (Toxic) taught to the fifth Pokémon of the team.
 
-- **It is the same screen, but not the overworld's child**: after an evolution the running screen's data
-  (`0x021BF880`) are the `PokemonSummaryScreen`, whose +0x24C points to its arguments, but the `FieldSystem` doesn't
-  lead to its manager. The manager is as ever (`execState` +0x10, `procState` +0x14, arguments +0x18, data +0x1C).
-- **Arguments**: mode (+0x12) 2, data type 1, one Pokémon (+0x13 1, +0x14 0), the move to learn at +0x18 (2 bytes; 242
-  in the trace). The evolution fills only some: the player's name and ID were 0.
+- **What tells the screen**: `gSystem.vblankCallback` (`0x021BF87C`, just before the running screen's data) is the
+  function that draws the running screen: `0x0208C6A5` for the Pokémon data (`PokemonSummaryScreenVBlank`) and
+  `0x0207C5C1` for an evolution (`Evolution_VBlankCallback`). It is 0 between screens. It is set when the screen's data are
+  complete and cleared when it leaves, whoever opened it.
+- **It isn't always the overworld's child**: after a battle's evolution the `FieldSystem`'s child is the battle, whose
+  data are the `EvolutionData`, and the page's manager is at its +0x38. With a TM the page is the child.
+- **Who opens it** (mode 2 in the decompilation): an evolution, a TM or a level gained in the start menu
+  (`start_menu.c`), a tutor and the move deleter (`unk_0203D1B8.c`) and the move reminder (`move_reminder.c`, over its
+  own application).
+- **Arguments**: mode (+0x12) 2, the move to learn at +0x18 (2 bytes). After an evolution: data type 0, one Pokémon
+  (+0x13 1, +0x14 0), the player's name and ID 0. With a TM: data type 1, +0x13 1 and **+0x14 the place in the team** (4),
+  so the place can be past the count.
 - **The cursor** (+0x6A5) is 0 to 3 for a move and 4 for the new one. The four moves, PP and maximum PP are the usual
   fields; the new move's PP aren't among them.
-- **Steps** (`procState`): 9 choosing, 10 the HM warning, which replaces the description and empties the class, power
-  and accuracy until A or B. A on a move that can be forgotten, or B, fades out.
-- **Pages** (+0x6A4): 3 battle moves, 5 contest moves with left or right; the cursor stays.
+- **Without a move to learn** (+0x18 is 0, the move deleter; traced by writing that 0 while a TM's page opened): the
+  fifth entry is "SALIR" (entry 146 of bank 455), with nothing beside, and an HM move is forgotten with no warning.
+- **Steps** (`procState`): 0 and 1 fading in (17 frames, everything already readable), 9 choosing, 10 the HM warning, 18
+  and 19 fading out. A on a move that can be forgotten, or B, goes to 18 on the next frame; the drawing function is
+  cleared 18 frames after the press.
+- **The HM warning** replaces the description until A or B; left and right do nothing meanwhile. On the battle moves
+  page it empties the class, power and accuracy too. Its text is entry 156 of bank 455.
+- **The last text the screen wrote** is the `String` at +0x694: the selected move's description, or the warning exactly
+  while it is on, on both pages. After the cursor moves it takes one more frame, and after a page change about four,
+  with other texts in between. On "SALIR" it keeps the text from before.
+- **Pages** (+0x6A4): 3 battle moves, 5 contest moves with left or right, in one write; the cursor stays.
 - **The evolution** (`EvolutionData`, `include/evolution.h`) is the running screen's data while the page isn't open:
   +0x00 its `BgConfig`, +0x38 the page's manager, +0x3C the page's arguments, +0x40 the Yes/No's `Menu`, +0x64 its
-  state (a byte; 35 in the question of giving up, 15 in the message after answering No).
+  state (a byte; 21 in the question of forgetting, 35 in the question of giving up).
 - **Its Yes/No** is a `Menu` of 2 options with the cursor at +0x15, as the overworld's; its window's `BgConfig` is the
-  evolution's while open. Once answered, +0x40 keeps pointing at the freed `Menu`, which held other values.
+  evolution's while open. It opens some 5 frames after the question's text printer goes. On the answer the window's
+  `BgConfig` is 0 in the next frame at most, and +0x40 keeps pointing at the freed `Menu`, which holds other values
+  about two frames later.
+- **From Yes to the page**: about 75 frames, 41 of them with no screen. From the page back to the evolution, 8 frames
+  with no screen, and the next message some 35 later.
+- **The messages** are written by text printer 0, which goes for some 60 frames between one and the next: `TextBoxSpeech`
+  says each once (checked running the core over dumps).
 - The question of giving up answered with No goes back to "wants to learn", then "can't learn more than four", then
   the question of forgetting one.
