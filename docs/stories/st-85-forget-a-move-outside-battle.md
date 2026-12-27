@@ -2,10 +2,13 @@
 id: ST-85
 state: planned
 scenarios: tests/features/learn-move.feature
+plan: docs/plans/core/st-85-forget-a-move-outside-battle.md
 ---
 # ST-85 — Hear the moves when a Pokémon learns a new one outside a battle
 
 [Docs](../index.md) · [Stories](index.md)
+
+**Plans:** [core](../plans/core/st-85-forget-a-move-outside-battle.md)
 
 As a player, I want to hear my Pokémon's moves and the one it wants to learn, and the answers to the game's questions about it, so that I choose which one it forgets when it learns outside a battle.
 
