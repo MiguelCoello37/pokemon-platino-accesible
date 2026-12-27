@@ -38,6 +38,7 @@ internal static class TeamScreen
     private const uint FieldSystemOffset = 0x1C;
     private const uint ModeOffset = 0x20;
     private const byte StartMenuMode = 0;
+    private const byte GivenItemMode = 10;
 
     // PartyMenuMember: the name (a pointer to a String), HP, maximum and level (2 bytes each), the held item (2 bytes, 0 for none),
     // 2 bytes of status icon (bits 0 to 11), hidden gender (bit 12) and gender (bits 13 and 14), whether it is an egg and whether the slot is taken.
@@ -57,19 +58,32 @@ internal static class TeamScreen
     private const int PresentOffset = 0x29;
 
     /// <summary>
-    /// The team screen of the start menu; null when there is none, when it is fading out or open for
-    /// something else, or when anything but a name can't be read.
+    /// The application of the team screen of the start menu, or of the one that comes back from the Bag with an item
+    /// to give, and its mode; null when there is none, when it is open for something else, or when anything can't be read.
     /// </summary>
-    public static TeamScreenView? Find(IMemory memory, AddressTable addresses)
+    public static (OverworldApplication Screen, byte Mode)? FindApplication(IMemory memory, AddressTable addresses)
     {
         if (OverworldApplication.Find(memory, addresses) is not { } screen
-            || screen.State is FadingOut or FadedOut
             || !MainRam.TryReadPointer(memory, screen.Data + PartyMenuOffset, out var partyMenu)
             || screen.Arguments != partyMenu
             || !MainRam.TryReadPointer(memory, partyMenu + FieldSystemOffset, out var owner)
             || owner != screen.FieldSystem
             || !memory.TryReadByte(partyMenu + ModeOffset, out var mode)
-            || mode != StartMenuMode)
+            || mode is not (StartMenuMode or GivenItemMode))
+        {
+            return null;
+        }
+
+        return (screen, mode);
+    }
+
+    /// <summary>
+    /// The team screen that <see cref="FindApplication"/> finds; null when there is none, when it is fading out,
+    /// or when anything but a name can't be read.
+    /// </summary>
+    public static TeamScreenView? Find(IMemory memory, AddressTable addresses)
+    {
+        if (FindApplication(memory, addresses) is not var (screen, mode) || screen.State is FadingOut or FadedOut)
         {
             return null;
         }
@@ -89,6 +103,8 @@ internal static class TeamScreen
 
         var shown = screen.State switch
         {
+            // Fading in with an item to give, the screen writes before the player chooses.
+            FadingIn when mode == GivenItemMode => TeamMode.Other,
             FadingIn or ChoosingMember => TeamMode.Choosing,
             MemberMenu or ItemMenu => TeamMode.Menu,
             ChoosingDestination => TeamMode.Moving,

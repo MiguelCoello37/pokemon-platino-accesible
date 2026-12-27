@@ -229,6 +229,12 @@ public enum MessageId
     /// <summary>Arguments: a quantity above one.</summary>
     BagUnits,
     BagOneUnit,
+
+    /// <summary>Arguments: how many Poffins the player has, not one, and how many fit.</summary>
+    Poffins,
+
+    /// <summary>Arguments: how many Poffins fit.</summary>
+    OnePoffin,
     BagClose,
 
     /// <summary>Arguments: a TM's number, its move's name.</summary>

@@ -4,9 +4,20 @@ using System.Linq;
 
 namespace AccessiblePlatinum.Core.Acceptance;
 
+/// <summary>What the game opens the Bag for.</summary>
+public enum BagPurpose
+{
+    StartMenu,
+    GiveToTheTeam,
+    GiveToThePc,
+    Plant,
+    CookPoffins,
+}
+
 /// <summary>
-/// The Bag of the start menu as the game keeps it, as far as the tool can tell from its memory:
-/// the `FieldSystem` the game points to, its process manager and the child that runs the Bag, the
+/// The Bag as the game keeps it, as far as the tool can tell from its memory:
+/// the `FieldSystem` the game points to, its process manager and the child that runs the Bag (or
+/// the PC's or the Poffins' application, which runs it from its own data), the
 /// controller, the context with its eight pockets, the items and the list with its entries. The
 /// states are the ones the trace of the player's game saw. The items are invented, and their
 /// descriptions go in the cartridge. Plain numbers, as in every fake (plan core/st-27, section 5).
@@ -16,6 +27,9 @@ public sealed class BagGame : IMenuGame
     /// <summary>Where the game keeps its Bag manager, context and list, for the tests that tamper with them.</summary>
     internal uint ManagerAddress => _managerAddress;
 
+    /// <summary>The manager of the PC's or the Poffins' application, which runs the Bag from its data.</summary>
+    internal uint HostManagerAddress => _hostManagerAddress;
+
     internal uint ContextAddress => _contextAddress;
 
     internal uint ListAddress => _listAddress;
@@ -24,7 +38,6 @@ public sealed class BagGame : IMenuGame
     public const string CloseEntry = "<the entry that closes the Bag>";
 
     private const uint FieldSystemPointerAddress = 0x021C09DC;
-
 
     private const uint ManagerLength = 0x20;
     private const uint ControllerLength = 0x170;
@@ -38,6 +51,7 @@ public sealed class BagGame : IMenuGame
     private const uint ChangingPocket = 2;
     private const uint MovingAnItem = 3;
     private const uint ItemMenu = 4;
+    private const uint Refusal = 15;
     private const uint Closing = 24;
     private const int FramesToChangePocket = 26;
 
@@ -59,12 +73,23 @@ public sealed class BagGame : IMenuGame
         "Objetos", "Botiquín", "Poké Balls", "MT y MO", "Bayas", "Cartas", "Objetos de batalla", "Objetos clave",
     };
 
+    // What each purpose writes: the context's mode, the state that shows the list, the pockets in the context's slots
+    // and, when another application runs the Bag, where its data points to the Bag's manager (plan core/st-86, section 1).
+    private static readonly Dictionary<BagPurpose, Opening> Openings = new()
+    {
+        [BagPurpose.StartMenu] = new(0, ListShown, new[] { 0, 1, 2, 3, 4, 5, 6, 7 }, null),
+        [BagPurpose.GiveToTheTeam] = new(1, 14, new[] { 0, 1, 2, 3, 4, 5, 6, 7 }, null),
+        [BagPurpose.GiveToThePc] = new(1, 14, new[] { 0, 1, 2, 3, 4, 6, 7 }, 0x210),
+        [BagPurpose.Plant] = new(3, 23, new[] { BerriesPocket }, null),
+        [BagPurpose.CookPoffins] = new(4, ListShown, new[] { BerriesPocket }, 0x1C),
+    };
+
+    private const uint HostLength = 0x300;
     private const uint ItemsLength = 0x1000;
     private const uint EntriesLength = 0x1000;
     private const uint OtherScreenLength = 0x1000;
 
     private readonly FakeMemory _memory;
-    private readonly uint _fieldAddress;
     private readonly uint _processManagerAddress;
     private readonly uint _managerAddress;
     private readonly uint _controllerAddress;
@@ -74,18 +99,26 @@ public sealed class BagGame : IMenuGame
     private readonly uint _listAddress;
     private readonly uint _entriesAddress;
     private readonly uint _otherScreenAddress;
+    private readonly uint _hostManagerAddress;
+    private readonly uint _hostAddress;
     private readonly FakeRom _rom;
     private readonly GameFrames _frames;
+    private readonly FieldSystem _field;
+    private readonly SaveData _save;
+    private Opening _opening = Openings[BagPurpose.StartMenu];
     private readonly List<Entry>[] _pockets = Enumerable.Range(0, PocketNames.Length).Select(_ => new List<Entry>()).ToArray();
     private readonly Dictionary<string, int> _itemNumbers = new();
     private int _registered;
     private int _pocket;
     private int _selected;
 
-    public BagGame(FakeMemory memory, FakeRom rom, GameFrames frames)
+    public BagGame(FakeMemory memory, FakeRom rom, GameFrames frames, FieldSystem field, SaveData save)
     {
         _memory = memory;
-        _fieldAddress = memory.Allocate(8);
+        _field = field;
+        _save = save;
+        _hostManagerAddress = memory.Allocate(ManagerLength);
+        _hostAddress = memory.Allocate(HostLength);
         _processManagerAddress = memory.Allocate(8);
         _managerAddress = memory.Allocate(ManagerLength);
         _controllerAddress = memory.Allocate(ControllerLength);
@@ -151,6 +184,13 @@ public sealed class BagGame : IMenuGame
 
     public int IndexOfItem(int pocket, int item) => _pockets[pocket].FindIndex(entry => entry.Item == item) + 1;
 
+    /// <summary>The Bag opens for that, on a pocket, with its first entry selected unless another is given.</summary>
+    public void OpenFor(BagPurpose purpose, int pocket, int? selected)
+    {
+        _opening = Openings[purpose];
+        Appear(pocket, selected);
+    }
+
     /// <summary>The Bag opens on a pocket: the list shows while the picture fades in, and then it stays.</summary>
     public void Appear(int pocket, int? selected)
     {
@@ -161,7 +201,7 @@ public sealed class BagGame : IMenuGame
         IsOnScreen = true;
         Write(ListAppearing, listShown: true);
         _frames.Frame();
-        Write(ListShown, listShown: true);
+        Write(_opening.ListState, listShown: true);
         _frames.Frame();
     }
 
@@ -170,9 +210,31 @@ public sealed class BagGame : IMenuGame
     {
         _frames.ReleaseButtons();
         _selected = selected;
-        Write(ListShown, listShown: true);
+        Write(_opening.ListState, listShown: true);
         _frames.SetButtons(button, button, button);
         _frames.Frame();
+    }
+
+    /// <summary>A button goes down and neither the selection nor the pocket changes.</summary>
+    public void PressAndStay(ushort button) => Press(button, _selected);
+
+    /// <summary>
+    /// A on an item that can't be held: the refusal's state with the list still in memory. It writes no frame: the
+    /// message the game writes from that same frame does.
+    /// </summary>
+    public void Refuse()
+    {
+        _frames.ReleaseButtons();
+        Write(Refusal, listShown: true);
+        _frames.SetButtons(Pad.A, Pad.A, Pad.A);
+    }
+
+    /// <summary>A closes the refusal's message. It writes no frame: the text box that closes does.</summary>
+    public void CloseRefusal()
+    {
+        _frames.ReleaseButtons();
+        Write(_opening.ListState, listShown: true);
+        _frames.SetButtons(Pad.A, Pad.A, Pad.A);
     }
 
     /// <summary>The player changes pocket: the list is freed in the frame of the press, and the new one isn't there yet.</summary>
@@ -197,7 +259,7 @@ public sealed class BagGame : IMenuGame
             _frames.Frame();
         }
 
-        Write(ListShown, listShown: true);
+        Write(_opening.ListState, listShown: true);
         _frames.Frame();
     }
 
@@ -223,7 +285,7 @@ public sealed class BagGame : IMenuGame
     public void ListComesBack()
     {
         _frames.ReleaseButtons();
-        Write(ListShown, listShown: true);
+        Write(_opening.ListState, listShown: true);
         _frames.Frame();
     }
 
@@ -275,11 +337,11 @@ public sealed class BagGame : IMenuGame
     private void Write(uint state, bool listShown, uint execState = 2)
     {
         _memory.Fill(_managerAddress, ManagerLength);
-        _memory.WriteUInt32(FieldSystemPointerAddress, _fieldAddress);
-        _memory.Fill(_fieldAddress, 8);
-        _memory.WriteUInt32(_fieldAddress + 0x00, _processManagerAddress);
+        _memory.WriteUInt32(FieldSystemPointerAddress, _field.Address);
+        _memory.WriteUInt32(_field.Address + 0x00, _processManagerAddress);
         _memory.Fill(_processManagerAddress, 8);
-        _memory.WriteUInt32(_processManagerAddress + 0x04, _managerAddress);
+        _memory.WriteUInt32(_processManagerAddress + 0x04, _opening.HostOffset is null ? _managerAddress : _hostManagerAddress);
+        WriteHost();
         var manager = _managerAddress;
         _memory.WriteUInt32(manager + 0x10, execState);
         _memory.WriteUInt32(manager + 0x14, state);
@@ -300,12 +362,38 @@ public sealed class BagGame : IMenuGame
         Tamper?.Invoke(_memory);
     }
 
+    // The application that runs the Bag from its own data: it runs, its data isn't the running screen's.
+    private void WriteHost()
+    {
+        _memory.Fill(_hostManagerAddress, ManagerLength);
+        _memory.WriteUInt32(_hostManagerAddress + 0x10, 2);
+        _memory.WriteUInt32(_hostManagerAddress + 0x1C, _hostAddress);
+        _memory.Fill(_hostAddress, HostLength);
+        if (_opening.HostOffset is { } offset)
+        {
+            _memory.WriteUInt32(_hostAddress + offset, _managerAddress);
+        }
+    }
+
     private void WriteContext()
     {
+        // The saved game at 0x00; the slots the Bag doesn't fill are zeros.
         _memory.Fill(_contextAddress, ContextLength);
-        for (var pocket = 0; pocket < PocketNames.Length; pocket++)
+        _memory.WriteUInt32(_contextAddress, _save.Address);
+        for (var index = 0; index < PocketNames.Length; index++)
         {
-            var slot = _contextAddress + 0x04 + (12 * (uint)pocket);
+            var slot = _contextAddress + 0x04 + (12 * (uint)index);
+            if (index >= _opening.Pockets.Length)
+            {
+                for (uint offset = 0; offset < 12; offset++)
+                {
+                    _memory.Write(slot + offset, 0);
+                }
+
+                continue;
+            }
+
+            var pocket = _opening.Pockets[index];
             var items = _itemsAddress + (0x100 * (uint)pocket);
             _memory.WriteUInt32(slot, items);
             _memory.Write(slot + 8, (byte)pocket);
@@ -317,8 +405,8 @@ public sealed class BagGame : IMenuGame
             }
         }
 
-        _memory.Write(_contextAddress + 0x64, (byte)_pocket);
-        _memory.Write(_contextAddress + 0x65, 0);
+        _memory.Write(_contextAddress + 0x64, (byte)Array.IndexOf(_opening.Pockets, _pocket));
+        _memory.Write(_contextAddress + 0x65, _opening.Mode);
     }
 
     // ListMenu: the options (a pointer) at 0x00, the window (a pointer, inside the controller) at 0x0C,
@@ -340,6 +428,8 @@ public sealed class BagGame : IMenuGame
         _memory.WriteUInt16(_listAddress + 0x2C, 0);
         _memory.WriteUInt16(_listAddress + 0x2E, (ushort)_selected);
     }
+
+    private sealed record Opening(byte Mode, uint ListState, int[] Pockets, uint? HostOffset);
 
     private sealed record Entry(string Name, int Item, int Quantity, string Description);
 }

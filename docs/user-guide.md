@@ -97,7 +97,7 @@ They work with the game's window in front.
 | H | In a battle, says the opposing Pokémon: name, level, gender, HP as a percentage and status. |
 | Shift+H | In a battle, says your Pokémon: name, level, gender, HP and status. |
 | Shift+E | In a battle, says how much experience your Pokémon has toward its next level. |
-| N | In a shop, says your money. |
+| N | In a shop, says your money. In the Bag opened to cook Poffins, how many Poffins you have. |
 | V | In the Veilstone Gym, says which punching bag to hit next and which way; in the Pastoria Gym, which button to step on. |
 
 On a Pokémon's data screen, and when forgetting a move (in battle or
@@ -119,6 +119,10 @@ now").
   they appear.
 - The option lists of conversations, and the Yes/No questions, with their
   position: "Info. controles, 1 de 3" ("Controls info, 1 of 3").
+- The Bag also when it opens to choose an item: to give it to a Pokémon of
+  your team or of the PC, to plant a berry and to cook Poffins. And what the
+  game answers when you give an item to a Pokémon of your team, with the
+  question of swapping it when the Pokémon already holds one.
 - The menu S opens, the Bag and its pockets, and the team: each Pokémon,
   its menu, changing the order, its information page and the trainer's
   notes: nature, when and where you met it (or where it hatched, if it came

@@ -10,7 +10,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 /// </summary>
 public sealed class SaveData
 {
-    private const uint Length = 0x20100;
+    private const uint Length = 0x20200;
     private const ushort FillerWord = FakeMemory.Filler * 0x0101;
     private const uint FillerDoubleWord = FakeMemory.Filler * 0x01010101u;
 
@@ -44,6 +44,12 @@ public sealed class SaveData
     private const uint TeamMemberLength = 0xEC;
     private const uint PartnerFlagByte = 0x36C;
     private const byte PartnerFlagBit = 1 << 1;
+    // The page of the Poffins (16): 100 slots of 8 bytes whose first byte is the kind, 30 in an empty one.
+    private const uint PoffinPageInfoOffset = 0x20124;
+    private const uint PoffinPageLocation = 0x6000;
+    private const uint PoffinLength = 8;
+    private const int PoffinSlots = 100;
+    private const byte NoPoffin = 30;
     private const int Surf = 57;
     private const int Tackle = 33;
 
@@ -62,7 +68,20 @@ public sealed class SaveData
         SetFenBadge(false);
         SetTravellingWithSomeone(false);
         SetTeam(Knowing(Tackle));
+        WritePageInfo(PoffinPageInfoOffset, 16, PoffinPageLocation);
+        SetPoffins(0);
     }
+
+    /// <summary>The player has that many Poffins, in the first slots, of kinds from 0 on.</summary>
+    public void SetPoffins(int count)
+    {
+        for (var slot = 0; slot < PoffinSlots; slot++)
+        {
+            _memory.Write(Address + BodyOffset + PoffinPageLocation + ((uint)slot * PoffinLength), slot < count ? (byte)(slot % NoPoffin) : NoPoffin);
+        }
+    }
+
+    public void ForgetThePoffins() => _memory.Forget(Address + BodyOffset + PoffinPageLocation);
 
     /// <summary>The badge the game asks for to surf, among the ones before it.</summary>
     public void SetFenBadge(bool has) =>

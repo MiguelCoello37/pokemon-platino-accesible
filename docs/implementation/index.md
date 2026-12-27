@@ -17,6 +17,7 @@ is corrected here, with the date.
 | [main-menu.md](main-menu.md) | The title screen, the main menu and the warning of New Game: which application runs, their states, the options and the saved game's data. |
 | [bizhawk-config.md](bizhawk-config.md) | BizHawk 2.11.1's `config.ini`: how BizHawk reads and writes it, and the settings the project writes. |
 | [battle-health-box.md](battle-health-box.md) | The battle box's experience fields, when memory runs ahead of the bar on screen, and when a box comes and goes. |
+| [bag-screen.md](bag-screen.md) | The Bag: where it is in memory from each screen that opens it, its modes and states, and the Poffins of the saved game. |
 | [bizhawk-input.md](bizhawk-input.md) | How a frame's input is built, and how a tool tells the player's buttons from its own. |
 | [bizhawk-memory.md](bizhawk-memory.md) | The memory domains BizHawk gives for a DS game, the cartridge among them. |
 | [bizhawk-window.md](bizhawk-window.md) | BizHawk's main window: its size with each layout, its menus and dialogs, and how a script sees them, drives them or runs BizHawk hidden. |

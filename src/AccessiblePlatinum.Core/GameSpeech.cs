@@ -90,7 +90,9 @@ internal sealed class GameSpeech
         _partyGauges = new PartyGaugeSpeech(memory, addresses, speech, _textBoxes, language);
         _battlePresses = new BattlePresses(memory, addresses);
         _lists = new ListSpeech(() => RowanLists.Find(memory, addresses), speech, language);
-        _yesNo = new ListSpeech(() => OverworldYesNo.Find(memory, addresses) ?? EvolutionYesNo.Find(memory, addresses), speech, language);
+        _yesNo = new ListSpeech(
+            () => OverworldYesNo.Find(memory, addresses) ?? EvolutionYesNo.Find(memory, addresses) ?? TeamYesNo.Find(memory, addresses),
+            speech, language);
         _conversationList = new ListSpeech(() => ConversationOptionList.Find(memory, addresses), speech, language);
         _pokeBall = new PokeBallWait(memory, addresses, speech, touchScreen, touchKey, language);
     }
@@ -159,7 +161,7 @@ internal sealed class GameSpeech
     /// Says again what is on screen: with the region map, the square of its cursor (ST-75); with a Pokémon's data, the whole page (ST-54); with the page to choose a move to forget, its selected entry or warning (ST-85); with the battle's switch screen, its selected entry or button, or over a message its page (ST-69); with the team screen, its selected entry or menu option, or over a message of the screen its page (ST-52, ST-53); with the PC's team window, its selected entry (ST-68); with the start menu, its option alone,
     /// interrupting, even over a page left under it (plan core/st-17, D3); otherwise
     /// the page, interrupting, then the selected option and the prompt; with the Bag's list, the description of
-    /// its selected entry, interrupting (ST-27); with a shop's list of items on sale, the
+    /// its selected entry, interrupting (ST-27, ST-86); with a shop's list of items on sale, the
     /// description of the selected item (ST-48). False when
     /// something couldn't be spoken; with nothing, says nothing.
     /// </summary>
@@ -203,10 +205,12 @@ internal sealed class GameSpeech
 
         if (_team.OnScreen)
         {
-            return _team.Repeat();
+            var repeated = _team.Repeat();
+            return _yesNo.Repeat() && repeated;
         }
 
-        if (_pcTeam.OnScreen)
+        // A Bag opened over the PC leaves its team window under it (plan core/st-86, D4).
+        if (_pcTeam.OnScreen && !_bag.IsOpen)
         {
             return _pcTeam.Repeat();
         }
@@ -237,8 +241,12 @@ internal sealed class GameSpeech
 
     public bool Touch() => _pokeBall.Touch();
 
-    /// <summary>Says the money with N, where the screen shows it (ST-48).</summary>
-    public bool Money() => _shop.Money();
+    /// <summary>N: the money, where the shop shows it (ST-48), or the Poffins, in the Bag that shows them (ST-86).</summary>
+    public bool Money()
+    {
+        var spoken = _shop.Money();
+        return _bag.Poffins() && spoken;
+    }
 
     /// <summary>
     /// J, K or L: with a Pokémon's data on screen, a datum of the page (ST-54); on the page to choose a move to forget, a datum of the entry (ST-85); on a sheet of the forget-move screen, a datum of the move (ST-62); otherwise selects a place of the

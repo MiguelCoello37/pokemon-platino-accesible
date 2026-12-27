@@ -128,11 +128,11 @@ The tool and the launcher don't change.
 
 ## 6. Steps
 
-- [ ] Step 1 — `BagGame` on the shared `FieldSystem`, and `OverworldApplication.FindInChild`; suite green.
-- [ ] Step 2 — `BagScreen` with the four Bags, and T over the PC: the Bag scenarios but the Poffins'.
-- [ ] Step 3 — `ReadPoffinCount`, the two messages and N: the two scenarios of criterion 4.
-- [ ] Step 4 — `TeamScreen` in mode 10 and `TeamSpeech`: giving to a Pokémon that holds nothing.
-- [ ] Step 5 — `TeamYesNo` and `GameSpeech`: the four scenarios of the swap.
+- [x] Step 1 — `BagGame` on the shared `FieldSystem`, and `OverworldApplication.FindInChild`; suite green.
+- [x] Step 2 — `BagScreen` with the four Bags, and T over the PC: the Bag scenarios but the Poffins'.
+- [x] Step 3 — `ReadPoffinCount`, the two messages and N: the two scenarios of criterion 4.
+- [x] Step 4 — `TeamScreen` in mode 10 and `TeamSpeech`: giving to a Pokémon that holds nothing.
+- [x] Step 5 — `TeamYesNo` and `GameSpeech`: the four scenarios of the swap.
 - [ ] Step 6 — An implementation note with the Bag's facts of section 1, the glossary's "Poffin", both user guides (the Bag's
   places and N) and ISSUE-02; then the check by ear.
 
@@ -154,6 +154,11 @@ None.
 - **D5** — `Shortcut.Money` keeps its name: it is the key's, and renaming it would touch the tool for nothing heard.
 
 ## 9. Implementation
+
+- The red run came before the steps: every fake and step was written first, the fourteen scenarios failed with the
+  Bag unheard, and then the core was written in one go. So steps 1 to 5 have no green suite between them.
+- The Bag's note is [bag-screen.md](../../implementation/bag-screen.md).
+- The scenarios' new steps are in their own binding, `BagFromOtherScreensSteps`, not in `BagSteps` or `TeamSteps`.
 
 ## 10. Review
 

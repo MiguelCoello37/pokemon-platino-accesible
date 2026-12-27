@@ -4,7 +4,8 @@ namespace AccessiblePlatinum.Core;
 /// The Bag as the game keeps it (pret/pokeplatinum, commit 79f40c4: include/applications/bag/defs.h,
 /// include/bag_context.h, include/bag.h, src/field_system.c, src/applications/bag/main.c). While it is open
 /// the running screen's data is its `BagController`, but the state of the Bag is in its `ApplicationManager`,
-/// which only the `FieldSystem` leads to (plan core/st-27, section 1). Traced in the Spanish Platinum only.
+/// which only the `FieldSystem` leads to (plan core/st-27, section 1), through the PC's or the Poffins' application
+/// when one of them runs it (plan core/st-86, section 1). Traced in the Spanish Platinum only.
 /// </summary>
 internal static class BagScreen
 {
@@ -12,6 +13,8 @@ internal static class BagScreen
     private const uint ListAppearing = 0;
     private const uint ListShown = 1;
     private const uint ChangingPocketState = 2;
+    private const uint GivingList = 14;
+    private const uint PlantingList = 23;
     private const uint Closing = 24;
 
     // BagController: the list's window is inside it; the BagContext and the Bag (pointers); the list and its entries (pointers).
@@ -22,7 +25,7 @@ internal static class BagScreen
     private const uint EntriesOffset = 0x160;
 
     // BagContext: 8 pockets of 12 bytes from 0x04: the items (a pointer), the pocket's number (at 8) and its list's entries (at 9);
-    // then the current pocket's index and the mode, 0 for the Bag of the start menu.
+    // then the current pocket's index and the mode, 0 for the Bag of the start menu. The saved game's pointer is first.
     private const int PocketsOffset = 0x04;
     private const int PocketSize = 12;
     private const int PocketCount = 8;
@@ -33,6 +36,15 @@ internal static class BagScreen
     private const int ContextLength = 0x66;
     private const byte StartMenuMode = 0;
 
+    // The other modes that open it to choose one item (plan core/st-86, section 1); selling and cooking with others aren't read.
+    private const byte GiveMode = 1;
+    private const byte PlantMode = 3;
+    private const byte CookPoffinsMode = 4;
+
+    // Where the PC's and the Poffins' application keep the manager of the Bag they run, in their data.
+    private const uint PcBagManagerOffset = 0x210;
+    private const uint PoffinBagManagerOffset = 0x1C;
+
     // The list has an empty entry first, the one that closes the Bag after the items, and another empty one.
     private const int ExtraEntries = 3;
 
@@ -41,17 +53,17 @@ internal static class BagScreen
     private const uint RegisteredItemOffset = 0x770;
 
     /// <summary>
-    /// The Bag of the start menu; null when there is none, when it is closing or opened from elsewhere, or when
-    /// anything can't be read. Its list is null in every state but the two that show it.
+    /// The Bag of the start menu, or one opened to choose an item; null when there is none, when it is closing or
+    /// opened for something else, or when anything can't be read. Its list is null in every state but those that show it.
     /// </summary>
     public static BagView? Find(IMemory memory, AddressTable addresses)
     {
         var context = new byte[ContextLength];
-        if (OverworldApplication.Find(memory, addresses) is not { } application
-            || !MainRam.TryReadPointer(memory, application.Data + ContextOffset, out var bagContext)
-            || application.Arguments != bagContext
-            || !memory.TryReadBytes(bagContext, context)
-            || context[ModeOffset] != StartMenuMode)
+        var found = Read(memory, OverworldApplication.Find(memory, addresses), context)
+            ?? Read(memory, OverworldApplication.FindInChild(memory, addresses, PcBagManagerOffset), context)
+            ?? Read(memory, OverworldApplication.FindInChild(memory, addresses, PoffinBagManagerOffset), context);
+        if (found is not { } application
+            || context[ModeOffset] is not (StartMenuMode or GiveMode or PlantMode or CookPoffinsMode))
         {
             return null;
         }
@@ -69,11 +81,23 @@ internal static class BagScreen
             return null;
         }
 
-        var list = state is ListAppearing or ListShown
+        var showsList = state is ListShown or GivingList or PlantingList;
+        var list = showsList || state == ListAppearing
             ? ReadList(memory, controller, context, slot)
             : null;
-        return new BagView(list, state == ChangingPocketState || (state == ListShown && list is null));
+        var changingPocket = state == ChangingPocketState || (showsList && list is null);
+        var savedGame = new SavedGame(memory, LittleEndian.UInt32(context, 0));
+        return new BagView(list, changingPocket, context[ModeOffset] == CookPoffinsMode, savedGame);
     }
+
+    // The application, when it is a Bag: its data, the controller, and its arguments point to the same context, read into `context`.
+    private static OverworldApplication? Read(IMemory memory, OverworldApplication? application, byte[] context) =>
+        application is not null
+            && MainRam.TryReadPointer(memory, application.Data + ContextOffset, out var bagContext)
+            && application.Arguments == bagContext
+            && memory.TryReadBytes(bagContext, context)
+            ? application
+            : null;
 
     private static BagList? ReadList(IMemory memory, uint controller, byte[] context, int slot)
     {

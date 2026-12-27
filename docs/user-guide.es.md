@@ -94,7 +94,7 @@ Funcionan con la ventana del juego delante.
 | H | En un combate, dice el Pokémon rival: nombre, nivel, sexo, vida en porcentaje y estado. |
 | Mayúsculas+H | En un combate, dice tu Pokémon: nombre, nivel, sexo, vida y estado. |
 | Mayúsculas+E | En un combate, dice cuánta experiencia tiene tu Pokémon para el siguiente nivel. |
-| N | En una tienda, dice tu dinero. |
+| N | En una tienda, dice tu dinero. En la Mochila que se abre para cocinar pokochos, cuántos pokochos tienes. |
 | V | En el Gimnasio de Rocavelo, dice qué saco de boxeo golpear ahora y hacia dónde; en el de Pradera, qué botón pisar. |
 
 En la pantalla de datos de un Pokémon, y al olvidar un movimiento (en combate
@@ -113,6 +113,10 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   a página, según aparecen.
 - Las listas de opciones de las conversaciones, y los Sí/No, con su
   posición: «Info. controles, 1 de 3».
+- La Mochila también cuando se abre para elegir un objeto: para dárselo a un
+  Pokémon de tu equipo o del PC, para plantar una baya y para cocinar
+  pokochos. Y lo que responde el juego al dar un objeto a un Pokémon de tu
+  equipo, con la pregunta de si cambiarlo cuando ya lleva uno.
 - El menú que abre S, la Mochila y sus bolsillos,
   y el equipo: cada Pokémon, su menú, cambiar el orden y su página de
   información y las notas del entrenador: naturaleza, cuándo y dónde lo

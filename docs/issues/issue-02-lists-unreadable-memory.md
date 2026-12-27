@@ -21,7 +21,8 @@ and T says nothing of it.
 Since ST-18 the overworld's Yes/No does the same: with the memory unreadable
 it counts as closed, so its answer stops, and T says nothing of it.
 
-Since ST-85 the evolution's Yes/No does the same (`EvolutionYesNo.Find`).
+Since ST-85 the evolution's Yes/No does the same (`EvolutionYesNo.Find`), and
+since ST-86 the team screen's (`TeamYesNo.Find`).
 
 ## Root cause
 

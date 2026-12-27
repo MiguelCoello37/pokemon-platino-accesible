@@ -60,9 +60,10 @@ internal sealed class TeamSpeech
     // Two Pokémon change places under a still cursor and a menu closes without moving it: the mode tells (plan core/st-53, D2).
     private string? Started(TeamScreenView? previous, TeamScreenView view, Buttons pressed)
     {
+        // One that appears writing something, as after giving an item, says the entry once choosing comes back.
         if (previous is null)
         {
-            return _sentence.Entry(view);
+            return view.Mode == TeamMode.Other ? null : _sentence.Entry(view);
         }
 
         return view.Mode switch

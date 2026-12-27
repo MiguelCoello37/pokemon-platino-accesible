@@ -224,6 +224,24 @@ public sealed class TeamTests
         Assert.That(_speech.Said.Last(), Is.EqualTo((message, true)));
     }
 
+    [TestCase(9u, false, TestName = "NoYesNoBeforeItsState")]
+    [TestCase(10u, true, TestName = "NoYesNoOffTheApplicationsLayers")]
+    public void NoYesNoOfTheTeamScreen(uint state, bool otherLayers)
+    {
+        _team.Tamper = memory =>
+        {
+            memory.WriteUInt32(_team.ManagerAddress + 0x14, state);
+            if (otherLayers)
+            {
+                memory.WriteUInt32(_team.ApplicationAddress, 0x02199F00);
+            }
+        };
+
+        _team.AskToSwap(0, Question, new[] { "Vale", "Paso" }, "Vale");
+
+        Assert.That(Heard("Vale, 1 de 2"), Is.Zero);
+    }
+
     private void NothingWasSaid() => Assert.That(_speech.Said, Has.Count.EqualTo(_tool.MessagesAtStart));
 
     private int Heard(string text) => _speech.Said.Count(said => said.Text == text);

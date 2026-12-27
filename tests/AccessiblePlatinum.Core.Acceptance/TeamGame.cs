@@ -30,6 +30,10 @@ public sealed class TeamGame
     private const uint Menu = 2;
     private const uint ItemMenu = 15;
     private const uint Message = 17;
+    private const uint AskingToSwap = 9;
+    private const uint SwapYesNo = 10;
+    private const uint LastMessage = 11;
+    private const uint Giving = 16;
     private const uint Moving = 28;
     private const uint Sliding = 29;
     private const uint FadingOut = 32;
@@ -50,6 +54,9 @@ public sealed class TeamGame
     private const int PartyMenuBank = 453;
     private const int LeaveEntry = 1;
 
+    // The mode of the screen that comes back from the Bag with an item to give (plan core/st-86).
+    private const byte GivingAnItem = 10;
+
     private readonly FakeMemory _memory;
     private readonly FieldSystem _field;
     private readonly FakeRom _rom;
@@ -60,7 +67,11 @@ public sealed class TeamGame
     private readonly uint _applicationAddress;
     private readonly uint _menuAddress;
     private readonly uint _optionsAddress;
+    private readonly uint _answerWindowAddress;
+    private readonly uint _bgConfigAddress;
     private readonly TextBoxGame _textBox;
+    private IReadOnlyList<string>? _answers;
+    private bool _answerWindowOpen;
     private readonly List<Member> _members = new();
     private byte _cursor;
     private uint _state = Choosing;
@@ -81,6 +92,8 @@ public sealed class TeamGame
         _applicationAddress = memory.Allocate(ApplicationLength);
         _menuAddress = memory.Allocate(MenuLength);
         _optionsAddress = memory.Allocate(OptionsLength);
+        _answerWindowAddress = memory.Allocate(MenuLength);
+        _bgConfigAddress = memory.Allocate(MenuLength);
     }
 
     public void Add(string name, int level, string gender, int hp, int maximumHp) =>
@@ -188,12 +201,100 @@ public sealed class TeamGame
         _textBox.EndPrinterKeepingTheBox();
     }
 
+    /// <summary>The screen comes back from the Bag, gives the item and writes its last message.</summary>
+    public void SayAfterGiving(int cursor, string message)
+    {
+        ComeBackToGive(cursor);
+        _members[cursor].HeldItem = 149;
+        _textBox.OpenNewTextBox(TextBoxGame.Page(message), written: 1);
+        Frame(LastMessage);
+        _textBox.FinishWriting();
+        _textBox.EndPrinterKeepingTheBox();
+    }
+
+    /// <summary>The screen comes back from the Bag to a Pokémon that holds an item: the question and its Yes/No.</summary>
+    public void AskToSwap(int cursor, string question, IReadOnlyList<string> answers, string selected)
+    {
+        ComeBackToGive(cursor);
+        _textBox.OpenNewTextBox(TextBoxGame.Page(question), written: 1);
+        Frame(AskingToSwap);
+        _textBox.FinishWriting();
+        _textBox.KeepPageOnScreenUnderAMenu();
+        _answers = answers;
+        _answerWindowOpen = true;
+        _selected = IndexOf(answers, selected);
+        FakeOptions.Write(_memory, _optionsAddress, answers);
+        Frame(SwapYesNo);
+    }
+
+    public void PressInAnswer(ushort button, string selected)
+    {
+        _frames.ReleaseButtons();
+        _selected = IndexOf(_answers!, selected);
+        _frames.SetButtons(button, button, button);
+        Frame(SwapYesNo);
+    }
+
+    /// <summary>Yes: the window is emptied, and a frame later the last message starts.</summary>
+    public void SwapAndSay(string message)
+    {
+        EmptyTheAnswerWindow();
+        _state = LastMessage;
+        Write(_state);
+        _textBox.OpenNewTextBox(TextBoxGame.Page(message), written: 1);
+        _textBox.FinishWriting();
+        _textBox.EndPrinterKeepingTheBox();
+    }
+
+    /// <summary>No: the window is emptied, and two frames later the player is choosing again.</summary>
+    public void DontSwap()
+    {
+        EmptyTheAnswerWindow();
+        Frame(SwapYesNo);
+        GoBackToChoosing();
+    }
+
     public void CloseMessage()
     {
         _frames.ReleaseButtons();
         _frames.SetButtons(Pad.A, Pad.A, Pad.A);
+        if (Mode == GivingAnItem)
+        {
+            GoBackToChoosing();
+            return;
+        }
+
         _textBox.CloseTextBox();
         Frame(Choosing);
+    }
+
+    private void ComeBackToGive(int cursor)
+    {
+        _cursor = (byte)cursor;
+        _options = null;
+        Mode = GivingAnItem;
+        _frames.ReleaseButtons();
+        Frame(FadingIn);
+        Frame(Giving);
+    }
+
+    private void EmptyTheAnswerWindow()
+    {
+        _frames.ReleaseButtons();
+        _answerWindowOpen = false;
+        _frames.SetButtons(Pad.A, Pad.A, Pad.A);
+        Frame(SwapYesNo);
+        _frames.ReleaseButtons();
+    }
+
+    // The mode and the state change on the same frame as the text box closes.
+    private void GoBackToChoosing()
+    {
+        Mode = 0;
+        _answers = null;
+        _state = Choosing;
+        Write(_state);
+        _textBox.CloseTextBox();
     }
 
     public void Press(ushort button, int cursor)
@@ -226,9 +327,11 @@ public sealed class TeamGame
         Frame(state);
     }
 
-    private int IndexOf(string option)
+    private int IndexOf(string option) => IndexOf(_options!, option);
+
+    private static int IndexOf(IReadOnlyList<string> options, string option)
     {
-        var index = _options!.ToList().IndexOf(option);
+        var index = options.ToList().IndexOf(option);
         return index >= 0 ? index : throw new ArgumentException($"The menu has no option \"{option}\"");
     }
 
@@ -240,6 +343,13 @@ public sealed class TeamGame
         _memory.WriteUInt32(_applicationAddress + 0x6A4, _question);
         _memory.WriteUInt32(_applicationAddress + 0x6FC, _optionsAddress);
         _memory.WriteUInt32(_applicationAddress + 0x700, _menuAddress);
+        _memory.WriteUInt32(_applicationAddress + 0x00, _bgConfigAddress);
+        if (_answers is not null)
+        {
+            WriteAnswers();
+            return;
+        }
+
         if (_options is null)
         {
             return;
@@ -250,6 +360,18 @@ public sealed class TeamGame
         _memory.WriteUInt32(_menuAddress + 0x04, _applicationAddress + window);
         _memory.Write(_menuAddress + 0x09, 1);
         _memory.Write(_menuAddress + 0x0A, (byte)_options.Count);
+        _memory.Write(_menuAddress + 0x15, (byte)_selected);
+    }
+
+    // The Yes/No: its window is outside the application, drawn on the application's layers until answered.
+    private void WriteAnswers()
+    {
+        _memory.Fill(_answerWindowAddress, MenuLength);
+        _memory.WriteUInt32(_answerWindowAddress + 0x00, _answerWindowOpen ? _bgConfigAddress : 0);
+        _memory.WriteUInt32(_menuAddress + 0x00, _optionsAddress);
+        _memory.WriteUInt32(_menuAddress + 0x04, _answerWindowAddress);
+        _memory.Write(_menuAddress + 0x09, 1);
+        _memory.Write(_menuAddress + 0x0A, (byte)_answers!.Count);
         _memory.Write(_menuAddress + 0x15, (byte)_selected);
     }
 

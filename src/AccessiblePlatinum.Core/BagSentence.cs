@@ -15,6 +15,10 @@ internal sealed class BagSentence
     public string Opening(BagList list) =>
         Messages.Text(MessageId.Sentences, _language, Pocket(list), Entry(list));
 
+    public string Poffins(int count) => count == 1
+        ? Messages.Text(MessageId.OnePoffin, _language, SavedGame.PoffinSlots)
+        : Messages.Text(MessageId.Poffins, _language, count, SavedGame.PoffinSlots);
+
     /// <summary>The selected entry, with its position among the pocket's and the entry that closes the Bag.</summary>
     public string Entry(BagList list)
     {

@@ -36,7 +36,7 @@ public enum Shortcut
     /// <summary>Say the player's Pokémon in battle, as their boxes on the top screen show them.</summary>
     PlayerPokemon,
 
-    /// <summary>Say the money the player has, where the screen shows it: a shop's list of items on sale.</summary>
+    /// <summary>Say the money the player has, where the screen shows it: a shop's list of items on sale; in the Bag opened to cook Poffins, the Poffins.</summary>
     Money,
 
     /// <summary>Say how full the experience bar of the player's Pokémon in battle is.</summary>

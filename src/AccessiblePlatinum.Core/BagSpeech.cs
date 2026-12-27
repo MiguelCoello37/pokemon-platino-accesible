@@ -4,7 +4,8 @@ namespace AccessiblePlatinum.Core;
 /// Says the Bag's pocket and selected entry when its list appears, and the entry alone each time
 /// the selection moves or the player presses past either end; stops it when the list goes, which
 /// is when the player changes pocket, chooses, moves an item or closes the Bag. T says the
-/// description of the selected entry. Keeps the list it saw in the last frame (plan core/st-27, section 2).
+/// description of the selected entry, and N the Poffins in the Bag that shows them. Keeps the Bag it saw
+/// in the last frame (plan core/st-27, section 2; plan core/st-86).
 /// </summary>
 internal sealed class BagSpeech
 {
@@ -14,7 +15,7 @@ internal sealed class BagSpeech
     private readonly ItemWords _words;
     private readonly ISpeech _speech;
     private readonly string _language;
-    private BagList? _list;
+    private BagView? _view;
     private bool _sayPocket = true;
 
     public BagSpeech(IMemory memory, AddressTable addresses, ItemWords words, ISpeech speech, string language)
@@ -27,8 +28,11 @@ internal sealed class BagSpeech
         _language = language;
     }
 
+    /// <summary>Whether the Bag was on screen in the last frame, with its list or not.</summary>
+    public bool IsOpen => _view is not null;
+
     /// <summary>Whether the Bag's list was on screen in the last frame.</summary>
-    public bool OnScreen => _list is not null;
+    public bool OnScreen => _view?.List is not null;
 
     /// <summary>Looks at the game after a frame, given the buttons that went down in it. False when it couldn't be spoken.</summary>
     public bool AfterFrame(Buttons pressed)
@@ -40,9 +44,10 @@ internal sealed class BagSpeech
             _sayPocket = true;
         }
 
-        var previous = _list;
-        _list = view?.List;
-        if (_list is null)
+        var previous = _view?.List;
+        _view = view;
+        var list = view?.List;
+        if (list is null)
         {
             if (previous is not null)
             {
@@ -54,29 +59,43 @@ internal sealed class BagSpeech
         if (_sayPocket)
         {
             _sayPocket = false;
-            return _speech.Speak(_sentence.Opening(_list), interrupt: true);
+            return _speech.Speak(_sentence.Opening(list), interrupt: true);
         }
 
         // A list with none before: the way back from an item's menu, a message or moving an item.
-        if (previous is null || _list.Selected != previous.Selected)
+        if (previous is null || list.Selected != previous.Selected)
         {
-            return _speech.Speak(_sentence.Entry(_list), interrupt: true);
+            return _speech.Speak(_sentence.Entry(list), interrupt: true);
         }
 
-        var pastTheEnd = ((pressed & Buttons.Up) != 0 && _list.SelectedIsFirst)
-            || ((pressed & Buttons.Down) != 0 && _list.ClosesTheBag);
-        return !pastTheEnd || _speech.Speak(_sentence.Entry(_list), interrupt: true);
+        var pastTheEnd = ((pressed & Buttons.Up) != 0 && list.SelectedIsFirst)
+            || ((pressed & Buttons.Down) != 0 && list.ClosesTheBag);
+        return !pastTheEnd || _speech.Speak(_sentence.Entry(list), interrupt: true);
     }
 
     /// <summary>Says the description of the selected entry, interrupting. False when it couldn't be spoken; with no list, says nothing.</summary>
     public bool Repeat()
     {
-        if (_list is null)
+        if (_view?.List is not { } list)
         {
             return true;
         }
 
-        var text = (_list.ClosesTheBag ? _words.CloseBagDescription() : _words.Description(_list.Item)) ?? Messages.Text(MessageId.MemoryUnreadable, _language);
+        var text = (list.ClosesTheBag ? _words.CloseBagDescription() : _words.Description(list.Item)) ?? Messages.Text(MessageId.MemoryUnreadable, _language);
+        return _speech.Speak(text, interrupt: true);
+    }
+
+    /// <summary>Says how many Poffins the player has, interrupting. False when it couldn't be spoken; in a Bag that doesn't show them, says nothing.</summary>
+    public bool Poffins()
+    {
+        if (_view is not { ShowsPoffins: true } view)
+        {
+            return true;
+        }
+
+        var text = view.SavedGame.ReadPoffinCount() is { } count
+            ? _sentence.Poffins(count)
+            : Messages.Text(MessageId.MemoryUnreadable, _language);
         return _speech.Speak(text, interrupt: true);
     }
 }

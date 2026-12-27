@@ -12,6 +12,9 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal sealed class SavedGame
 {
+    /// <summary>How many Poffins the saved game has room for.</summary>
+    public const int PoffinSlots = 100;
+
     // SaveData: its body, and the table of where the body keeps each page: the id, the size and the
     // place (4 bytes each), 16 bytes each.
     private const uint BodyOffset = 0x14;
@@ -33,6 +36,12 @@ internal sealed class SavedGame
     private const int BitsPerByte = 8;
     private const int TeamSize = 6;
     private const uint MiscPage = 10;
+
+    // The page of the Poffins: 100 slots of 8 bytes whose first byte is the kind, 30 in an empty slot, not 0
+    // (include/poffin.h; plan core/st-86, section 1).
+    private const uint PoffinPage = 16;
+    private const int PoffinLength = 8;
+    private const byte NoPoffin = 30;
     private const uint GenderOffset = 0x1C;
     private const byte Girl = 1;
     private const uint RivalNameOffset = 0x724;
@@ -82,6 +91,18 @@ internal sealed class SavedGame
         }
 
         return (LittleEndian.UInt32(bytes, 0), bytes.Skip(MapFeaturesIdLength).ToArray());
+    }
+
+    /// <summary>How many Poffins the player has; null when it can't be read.</summary>
+    public int? ReadPoffinCount()
+    {
+        var bytes = new byte[PoffinSlots * PoffinLength];
+        if (Page(PoffinPage) is not { } page || !_memory.TryReadBytes(page, bytes))
+        {
+            return null;
+        }
+
+        return Enumerable.Range(0, PoffinSlots).Count(slot => bytes[slot * PoffinLength] != NoPoffin);
     }
 
     /// <summary>Whether the player is a girl; null when it can't be read.</summary>

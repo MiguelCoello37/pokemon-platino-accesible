@@ -98,6 +98,9 @@ public sealed class PcGame
         _graphicsAddress = memory.Allocate(GraphicsLength);
     }
 
+    /// <summary>Where the game keeps the PC's process manager and application, for the tests that open the Bag over it.</summary>
+    internal uint ProcessManagerAddress => _processManagerAddress;
+
     /// <summary>The PC's mode that moves Pokémon between boxes, where the window slides in and out.</summary>
     public const byte MovePokemonMode = 2;
 
