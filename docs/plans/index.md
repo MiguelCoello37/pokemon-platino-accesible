@@ -75,3 +75,5 @@ Per-component indexes: [core](core/index.md), [tool](tool/index.md),
 | [st-83-surf-to-selected](core/st-83-surf-to-selected.md) | core | [ST-83](../stories/st-83-surf-to-selected.md) |
 | [st-84-surf-from-land](core/st-84-surf-from-land.md) | core | [ST-84](../stories/st-84-surf-from-land.md) |
 | [st-84-surf-from-land](tool/st-84-surf-from-land.md) | tool | [ST-84](../stories/st-84-surf-from-land.md) |
+| [st-65-walk-on-the-bike](core/st-65-walk-on-the-bike.md) | core | [ST-65](../stories/st-65-walk-on-the-bike.md) |
+| [st-65-walk-on-the-bike](tool/st-65-walk-on-the-bike.md) | tool | [ST-65](../stories/st-65-walk-on-the-bike.md) |

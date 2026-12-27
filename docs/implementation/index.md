@@ -34,3 +34,4 @@ is corrected here, with the date.
 | [region-map.md](region-map.md) | The region map of Fly, the Bag and the wall: where it is in memory, its cursor, names, descriptions and fly destinations, and traces of the real game. |
 | [surfing.md](surfing.md) | How the player goes over the water, ashore and into it: the state, the tasks, the question of Surf and its conditions, traced on Route 218. |
 | [starting-to-surf.md](starting-to-surf.md) | What lets the player surf and where the saved game keeps it, and each frame from A at the shore to the water. |
+| [riding-the-bike.md](riding-the-bike.md) | The bike: where its speed and gear are, how each gear stops, how to brake on a tile, where it can't go, and traces of the real game. |

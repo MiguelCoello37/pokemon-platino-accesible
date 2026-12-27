@@ -72,3 +72,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-83-surf-to-selected](st-83-surf-to-selected.md) | [ST-83](../../stories/st-83-surf-to-selected.md) |
 | [st-84-surf-from-land](st-84-surf-from-land.md) | [ST-84](../../stories/st-84-surf-from-land.md) |
 | [st-85-forget-a-move-outside-battle](st-85-forget-a-move-outside-battle.md) | [ST-85](../../stories/st-85-forget-a-move-outside-battle.md) |
+| [st-65-walk-on-the-bike](st-65-walk-on-the-bike.md) | [ST-65](../../stories/st-65-walk-on-the-bike.md) |

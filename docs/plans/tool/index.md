@@ -26,3 +26,4 @@ BizHawk tool; one plan per story, named after it.
 | [st-63-walk-to-selected](st-63-walk-to-selected.md) | [ST-63](../../stories/st-63-walk-to-selected.md) |
 | [st-74-veilstone-gym-hint](st-74-veilstone-gym-hint.md) | [ST-74](../../stories/st-74-veilstone-gym-hint.md) |
 | [st-84-surf-from-land](st-84-surf-from-land.md) | [ST-84](../../stories/st-84-surf-from-land.md) |
+| [st-65-walk-on-the-bike](st-65-walk-on-the-bike.md) | [ST-65](../../stories/st-65-walk-on-the-bike.md) |
