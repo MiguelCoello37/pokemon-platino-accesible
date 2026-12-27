@@ -25,7 +25,8 @@ internal static class BagScreen
     private const uint EntriesOffset = 0x160;
 
     // BagContext: 8 pockets of 12 bytes from 0x04: the items (a pointer), the pocket's number (at 8) and its list's entries (at 9);
-    // then the current pocket's index and the mode, 0 for the Bag of the start menu. The saved game's pointer is first.
+    // then the current pocket's index and the mode, 0 for the Bag of the start menu. 
+    private const int SaveDataOffset = 0x00;
     private const int PocketsOffset = 0x04;
     private const int PocketSize = 12;
     private const int PocketCount = 8;
@@ -86,7 +87,7 @@ internal static class BagScreen
             ? ReadList(memory, controller, context, slot)
             : null;
         var changingPocket = state == ChangingPocketState || (showsList && list is null);
-        var savedGame = new SavedGame(memory, LittleEndian.UInt32(context, 0));
+        var savedGame = new SavedGame(memory, LittleEndian.UInt32(context, SaveDataOffset));
         return new BagView(list, changingPocket, context[ModeOffset] == CookPoffinsMode, savedGame);
     }
 

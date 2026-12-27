@@ -430,6 +430,8 @@ public sealed class TeamGame
 
     internal uint ManagerAddress => _managerAddress;
 
+    internal uint AnswerWindowAddress => _answerWindowAddress;
+
     // PartyMenuMember: name (a pointer), species, HP, maximum, level, held item, icon and gender bits, egg, present.
     private void WriteMember(uint address, Member? member)
     {

@@ -224,6 +224,17 @@ public sealed class TeamTests
         Assert.That(_speech.Said.Last(), Is.EqualTo((message, true)));
     }
 
+    [Test]
+    public void NoYesNoOfTheTeamScreenOnceItsWindowIsEmptied()
+    {
+        // The application's layers, and the window's pointer to them left at zero from the first frame.
+        _team.Tamper = memory => memory.WriteUInt32(_team.AnswerWindowAddress, 0);
+
+        _team.AskToSwap(0, Question, new[] { "Vale", "Paso" }, "Vale");
+
+        Assert.That(Heard("Vale, 1 de 2"), Is.Zero);
+    }
+
     [TestCase(9u, false, TestName = "NoYesNoBeforeItsState")]
     [TestCase(10u, true, TestName = "NoYesNoOffTheApplicationsLayers")]
     public void NoYesNoOfTheTeamScreen(uint state, bool otherLayers)

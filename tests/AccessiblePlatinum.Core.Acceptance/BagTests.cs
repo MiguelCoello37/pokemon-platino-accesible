@@ -108,6 +108,8 @@ public sealed class BagTests
     [TestCase(BagPurpose.GiveToThePc, 0x18u, 0x02199F00u, TestName = "NoBagOfThePcWhoseArgumentsPointElsewhere")]
     [TestCase(BagPurpose.CookPoffins, 0x10u, 3u, TestName = "NoBagOfThePoffinsWhoseManagerDoesntRun")]
     [TestCase(BagPurpose.CookPoffins, 0x18u, 0x02199F00u, TestName = "NoBagOfThePoffinsWhoseArgumentsPointElsewhere")]
+    [TestCase(BagPurpose.GiveToThePc, 0x1Cu, 0x02199F00u, TestName = "NoBagOfThePcThatIsntTheRunningScreen")]
+    [TestCase(BagPurpose.CookPoffins, 0x1Cu, 0x02199F00u, TestName = "NoBagOfThePoffinsThatIsntTheRunningScreen")]
     public void NoBagInAnotherApplicationThatIsntIt(BagPurpose purpose, uint offset, uint value)
     {
         _bag.AddBerry(1, "Baya Roja", 3);

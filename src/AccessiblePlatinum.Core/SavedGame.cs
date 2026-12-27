@@ -6,7 +6,8 @@ namespace AccessiblePlatinum.Core;
 /// <summary>
 /// The game being played as the overworld keeps it in memory, a `SaveData`
 /// (pret/pokeplatinum, commit 79f40c4: include/savedata.h, src/savedata.c,
-/// include/savedata_misc.h): only what the places' names and whether the player can surf need. The layout is the
+/// include/savedata_misc.h): only what the places' names, whether the player can surf
+/// and the Bag's Poffins need. The layout is the
 /// decompilation's; a trace of the Spanish Platinum found it as it says (plan
 /// core/st-19, section 1).
 /// </summary>

@@ -162,6 +162,23 @@ None.
 
 ## 10. Review
 
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| 1 | generic-standards | hard | `SavedGame.cs:7` | The class summary no longer says all it reads: the Poffins. | fixed |
+| 2 | generic-standards | hard | `BagScreen.cs:85` | The saved game's offset in the context is a bare 0. | fixed |
+| 3 | generic-standards | judgement | `BagScreen.cs:43` | The PC's and the Poffins' offsets cite the plan, not a source file. | justified: found by trace, in the screen module as every other |
+| 4 | generic-standards | judgement | `BagView.cs:13` | Takes a whole `SavedGame` for one count. | justified: the plan's design; the count is read only on the press |
+| 5 | generic-standards | judgement | `GameSpeech.cs`, `Shortcut.cs` | `Money` now also says Poffins. | justified: D5 |
+| 6 | generic-standards | judgement | `TeamGame.cs` | The held item 149 is repeated in the fakes and steps. | justified: any non-zero item, as the older team steps |
+| 7 | generic-standards | judgement | `BagScreen.cs` `Find` | Without a Bag, the overworld's child is read up to three times a frame. | justified: a few reads |
+| 8 | generic-standards, generic-spec | judgement | `TeamSpeech.cs:66` | A team screen first seen over a message is silent from the start menu too. | justified: the plan's rule; no normal path finds it so |
+| 9 | generic-standards, generic-spec | judgement | `TeamTests.cs`, `BagTests.cs` | No unit test of the Yes/No with its window emptied (plan §5), nor of a hosted Bag that isn't the running screen. | fixed: two tests |
+| 10 | generic-standards | judgement | `TeamYesNo.cs` | No test with its two pointers unreadable. | justified: as the other Yes/No finders (ISSUE-02) |
+| 11 | generic-spec | judgement | `TeamGame.cs` `AskToSwap` | The question is one page in the fake; the game writes two. | justified: pages are the text boxes'; checked by ear |
+| 12 | generic-spec | judgement | `BagGame.cs` `WriteHost` | The PC scenarios run with no PC team window under the Bag. | justified: the window speaks only on changes, and T has its unit test |
+| 13 | standards-core | judgement | `BagScreen.cs:43` | The plan gives where a Bag hangs from to `OverworldApplication`; the offsets are `BagScreen`'s. | justified: they are the Bag's own layout; `OverworldApplication` only follows a pointer |
+| 14 | standards-core | judgement | `BagTests.cs` | D2, D3 and D4 are heard by the player and have unit tests only, no scenario (atdd). | justified: edge cases the plan lists as unit tests |
+
 ## 11. Retro
 
 ### Planning
