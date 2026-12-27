@@ -96,6 +96,20 @@ Feature: Learning a move outside a battle
     Then what was being spoken has stopped
     And the player hasn't heard "tipo viento"
 
+  # ST-85: AC 11
+  @pending
+  Scenario: With no move to learn the last entry says the game's word to leave
+    Given the page to choose a move to forget appears in the overworld with no move to learn and "Remojón" selected
+    Then the last thing the player hears is "Remojón, tipo agua, especial, potencia 80, precisión 85, 5 de 15 PP. Moja al rival."
+    When the player presses down and the entry to leave is selected
+    Then the last thing the player hears is "Cancelar"
+    When the player presses L
+    Then the player has heard "Cancelar" 2 times
+    When the player presses T
+    Then the player has heard "Cancelar" 3 times
+    When the player presses right and the contest moves page appears
+    Then the last thing the player hears is "Mov. Fiesta. Cancelar"
+
   # ST-85: AC 9
   @pending
   Scenario: The evolution's Yes/No is heard after its question

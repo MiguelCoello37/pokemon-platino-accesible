@@ -23,6 +23,10 @@ same page opens in the overworld, as when a TM teaches a move
 (`src/evolution.c`, `src/start_menu.c` and
 `src/applications/pokemon_summary_screen` in `pret/pokeplatinum`).
 
+The move deleter of Canalave City opens it too, with no move to learn: the
+fifth entry is then the game's word to leave, and HM moves can be forgotten
+(`src/unk_0203D1B8.c`).
+
 ## Gherkin
 
 - [tests/features/learn-move.feature](../../tests/features/learn-move.feature)
@@ -39,8 +43,8 @@ same page opens in the overworld, as when a TM teaches a move
    interrupting what was being spoken.
 4. L says the next piece of data of the selected move, J the one before and K
    the same one again, from the name, going round. T says the whole move again.
-5. When the selected move can't be forgotten (an HM move), A says the game's
-   warning, and T repeats it. When the warning goes away, the selected move is
+5. With a move to learn, when the selected one can't be forgotten (an HM move), A
+   says the game's warning, and T repeats it. When the warning goes away, the selected move is
    heard again.
 6. Changing to the contest moves page says its title and the selected move with
    its PP: "Mov. Concurso. Rapidez, 20 de 20 PP"; moving there says each move
@@ -59,6 +63,9 @@ same page opens in the overworld, as when a TM teaches a move
     BizHawk's slot 1 (Floatzel choosing which move to forget) and slot 2 (the
     question of giving up Triturar), the five moves, Surf's warning, both pages,
     J, K, L and T, and both questions with their answers are heard.
+11. When the page opens with no move to learn, as at the move deleter, the fifth
+    entry is heard as the game's word alone ("Salir"), on both pages, and J, K, L
+    and T say it too. The Pokémon's moves are heard as in the other criteria.
 
 ## Scenario delta
 
@@ -70,6 +77,7 @@ same page opens in the overworld, as when a TM teaches a move
 - + tests/features/learn-move.feature: The contest moves page says its title and the move with its PP
 - + tests/features/learn-move.feature: Going back to the battle moves page says everything the move does
 - + tests/features/learn-move.feature: Closing the page to choose a move stops it being spoken
+- + tests/features/learn-move.feature: With no move to learn the last entry says the game's word to leave
 - + tests/features/learn-move.feature: The evolution's Yes/No is heard after its question
 - + tests/features/learn-move.feature: Moving in the evolution's Yes/No says the new answer at once
 - + tests/features/learn-move.feature: T says the evolution's question and then the selected answer
@@ -88,9 +96,11 @@ same page opens in the overworld, as when a TM teaches a move
 ## Retro
 
 - Corrections: the product owner recommended two stories, the page and the
-  Yes/No; the user wanted both in one.
+  Yes/No; the user wanted both in one. While planning, the user added the move
+  deleter's page.
 - Repeated questions: none.
-- Escaped: none.
+- Escaped: the move deleter, which opens the same page with no move to learn; the
+  tech lead found it reading who opens the page.
 - Gates: `scripts/sanchin check`.
 - Friction: none. The player's two save states and the trace kit showed every
   state the criteria name after an evolution; the page in the overworld wasn't
