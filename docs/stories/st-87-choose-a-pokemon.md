@@ -1,6 +1,6 @@
 ---
 id: ST-87
-state: pending
+state: ready
 scenarios: tests/features/choose-pokemon.feature
 ---
 # ST-87 — Hear the team screen when a person or the Bag asks for a Pokémon
