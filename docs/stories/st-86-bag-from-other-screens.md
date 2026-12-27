@@ -3,10 +3,13 @@ id: ST-86
 state: ready
 holder: tech-lead-st-86
 scenarios: tests/features/bag.feature, tests/features/party.feature
+plan: docs/plans/core/st-86-bag-from-other-screens.md
 ---
 # ST-86 — Hear the Bag wherever it opens to choose an item
 
 [Docs](../index.md) · [Stories](index.md)
+
+**Plans:** [core](../plans/core/st-86-bag-from-other-screens.md)
 
 As a player, I want to hear the Bag when it opens to give an item, plant a berry
 or cook Poffins, and what the game answers when I give an item to a Pokémon of my
@@ -89,13 +92,13 @@ appears after choosing an item to give: what the game writes comes first.
 - The Bag opened to sell, which says the money first: [ST-50](st-50-shop-sell.md).
 - The menu of a chosen berry in the Bag opened to cook Poffins ("Vale", "Ver
   ficha", "Salir"), the sheet of the berry, and the cooking: the menu goes with
-  that of the Bag's items, a [proposal](../proposals/index.md).
+  that of the Bag's items, [ST-88](st-88-bag-item-menu.md).
 - Cooking Poffins with other players, which needs their consoles.
 - The PC's boxes, and what they write after giving an item: a
   [proposal](../proposals/index.md).
 - Writing a mail given to a Pokémon: a [proposal](../proposals/index.md).
 - Giving an item from the Bag's own menu, which opens the team screen to choose
-  the Pokémon: a [proposal](../proposals/index.md).
+  the Pokémon: [ST-87](st-87-choose-a-pokemon.md).
 
 ## Notes for planning
 

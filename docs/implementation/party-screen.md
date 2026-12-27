@@ -76,3 +76,23 @@ The status icon is `PokemonSummaryScreen_StatusIconAnimIdx`: 1 paralyzed, 2 froz
 The screen's messages ("Elige un Pokémon.") are printed at once (`TEXT_SPEED_NO_TRANSFER`), with no text printer.
 The button's word is in the ROM's message bank 453 (`TEXT_BANK_PARTY_MENU`), entry 1 (from the decompilation; heard
 right from the Spanish ROM on 2026-12-12).
+
+## After giving an item (ST-86)
+
+Traced frame by frame on 2026-12-27, from the Bag opened by "Dar" ("Give") to Luxray. Closing that Bag with nothing chosen
+opens the screen in mode 0, as from the start menu. Choosing an item opens it in **mode 10**, with the cursor on the Pokémon:
+
+| State | What shows |
+|---|---|
+| 0 | Fading in, about 30 frames. |
+| 16 | The item is given or the question prepared, 3 frames. |
+| 9 | The Pokémon already holds an item: what it holds and, on a second page, the question. |
+| 10 | The Yes/No of the question, 2 frames after its text ends. |
+| 11 | The last message, until A or B. |
+
+- A text printer (slot 0) writes the texts of 9 and 11.
+- The Yes/No is the `Menu` at + 0x700. Its window is outside the application, and its layers are the application's `BgConfig`
+  (+ 0x00). The selected answer changes on the frame of the key.
+- Answering empties that window while the state is still 10. After yes, state 11 and its text come one frame later. After no,
+  mode 0 and state 1 come two frames later.
+- Closing the last message sets mode 0 and state 1 on the same frame.
