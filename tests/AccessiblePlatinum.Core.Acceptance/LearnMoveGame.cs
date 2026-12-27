@@ -107,6 +107,25 @@ public sealed class LearnMoveGame
         _frames.Frame();
     }
 
+    /// <summary>A save state is loaded: the cursor and the last text jump together, in one frame.</summary>
+    public void LoadState(int cursor, string? warning)
+    {
+        _cursor = cursor;
+        _memory.Write(_application + 0x6A5, (byte)cursor);
+        if (warning is null)
+        {
+            WriteDescription(cursor);
+        }
+        else
+        {
+            _warning = warning;
+            WriteWords();
+            WriteLastText(warning);
+        }
+
+        _frames.Frame();
+    }
+
     /// <summary>A on a move that can't be forgotten: the game writes its warning where the description was.</summary>
     public void Warn(string warning)
     {

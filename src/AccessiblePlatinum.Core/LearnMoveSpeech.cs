@@ -1,6 +1,3 @@
-using System;
-using System.Linq;
-
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
@@ -47,25 +44,16 @@ internal sealed class LearnMoveSpeech
             return true;
         }
 
-        if (previous is null)
+        // A save state can bring the warning, or take it away, together with another selection.
+        if (previous is null || view.Page != previous.Page || view.Cursor != previous.Cursor)
         {
             _data.Reset();
-            return Say(_sentence.Entry(view)?.Whole);
+            _warning = WarningIn(view.LastText);
+            var entry = previous is null || view.Page == previous.Page ? _sentence.Entry(view)?.Whole : _sentence.Titled(view);
+            return Say(_warning ?? entry);
         }
 
-        if (view.Page != previous.Page)
-        {
-            _data.Reset();
-            return Say(_sentence.Titled(view));
-        }
-
-        if (view.Cursor != previous.Cursor)
-        {
-            _data.Reset();
-            return Say(_sentence.Entry(view)?.Whole);
-        }
-
-        if (Same(view.LastText, previous.LastText))
+        if (GameString.Same(view.LastText, previous.LastText))
         {
             return true;
         }
@@ -89,9 +77,6 @@ internal sealed class LearnMoveSpeech
 
     private string? WarningIn(ushort[]? text) =>
         text is not null && _sentence.Warning() is { } warning && GameText.Speech(text, 0, text.Length) == warning ? warning : null;
-
-    private static bool Same(ushort[]? one, ushort[]? other) =>
-        one is null || other is null ? one == other : one.SequenceEqual(other);
 
     private bool Say(string? words) => _speech.Speak(words ?? Messages.Text(MessageId.MemoryUnreadable, _language), interrupt: true);
 }

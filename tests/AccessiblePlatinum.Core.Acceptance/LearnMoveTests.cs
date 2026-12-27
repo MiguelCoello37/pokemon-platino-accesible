@@ -35,6 +35,29 @@ public sealed class LearnMoveTests
     }
 
     [Test]
+    public void AStateLoadedOntoTheWarningSaysItAndTRepeatsIt()
+    {
+        _page.Appear(evolved: true, wantsToLearn: true, cursor: 0);
+
+        _page.LoadState(LearnMoveGame.NewEntry, Warning);
+        _tool.Press(Shortcut.RepeatPage, held: false);
+
+        Assert.That(_tool.Speech.Said.TakeLast(2), Is.EqualTo(new[] { (Warning, true), (Warning, true) }));
+    }
+
+    [Test]
+    public void AStateLoadedOffTheWarningLeavesItBehind()
+    {
+        _page.Appear(evolved: true, wantsToLearn: true, cursor: 0);
+        _page.Warn(Warning);
+
+        _page.LoadState(LearnMoveGame.NewEntry, warning: null);
+        _tool.Press(Shortcut.RepeatPage, held: false);
+
+        Assert.That(_tool.Speech.Said.Last().Text, Does.StartWith("Nuevo: Chispa"));
+    }
+
+    [Test]
     public void RightUnderTheWarningSaysNothing()
     {
         _page.Appear(evolved: true, wantsToLearn: true, cursor: 0);
@@ -70,15 +93,12 @@ public sealed class LearnMoveTests
         Assert.That(_tool.Speech.Said.Skip(_tool.MessagesAtStart), Is.EqualTo(new[] { (Messages.Text(MessageId.MemoryUnreadable, "es"), true) }));
     }
 
-    // gSystem.vblankCallback, the function that draws the running screen.
-    private const uint DrawingAddress = 0x021BF87C;
-
     [TestCase(0x0207C5C1u)]
     [TestCase(0u)]
     public void ThePageIsntHeardWhenItsFunctionIsntTheOneDrawing(uint drawing)
     {
         _page.Appear(evolved: true, wantsToLearn: true, cursor: 0);
-        _tool.Memory.WriteUInt32(DrawingAddress, drawing);
+        _tool.Memory.WriteUInt32(RunningScreen.DrawingAddress, drawing);
         _frames.Frame();
         var said = _tool.Speech.Said.Count;
 
@@ -91,7 +111,7 @@ public sealed class LearnMoveTests
     public void ThePageIsntHeardWhenTheDrawingFunctionCantBeRead()
     {
         _page.Appear(evolved: true, wantsToLearn: true, cursor: 0);
-        _tool.Memory.Forget(DrawingAddress);
+        _tool.Memory.Forget(RunningScreen.DrawingAddress);
         _frames.Frame();
         var said = _tool.Speech.Said.Count;
 

@@ -175,6 +175,21 @@ None.
 
 ## 10. Review
 
+On 2026-12-27, over `b6e6e66..61b3c24`. The project pass, over planning documents and project rules, added nothing.
+The user decided findings 1 and 2 and left the internal ones to the developer.
+
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| 1 | generic-spec | judgement | `LearnMoveSpeech.cs` | A save state loaded during the HM warning, or onto it, left the warning stale or unheard | Fixed, with two unit tests |
+| 2 | generic-standards | judgement | `LearnMoveSpeech.cs` | With the warning's words unreadable, A on an HM move says nothing | Left: with the cartridge unreadable the moves already say so (user) |
+| 3 | generic-standards | judgement | `LearnMoveSpeech.cs`, `PokemonDataView.cs` | The comparison of two texts was written twice | Fixed: `GameString.Same` |
+| 4 | generic-standards | judgement | `LearnMoveTests.cs` | The drawing function's address repeated `RunningScreen`'s | Fixed |
+| 5 | generic-standards | judgement | `SheetSentence.cs` | Joins data as `MovesPageSentence` does | Left: one line, a different list |
+| 6 | generic-standards | judgement | `EvolutionYesNoGame.cs`, `LearnMoveGame.cs` | Write layouts other fakes also write | Left: each fake writes its own screen's memory, as traced |
+| 7 | generic-standards | judgement | `LearnMoveScreen.cs` | Takes offsets made `internal` in two readers | Left: the plan's design |
+| 8 | generic-standards | judgement | `LearnMoveSentence.cs` | Takes the page enum to tell two pages | Left: it also gives the page to `Title` through the view |
+| 9 | generic-standards | judgement | `LearnMoveTests.cs` | Unit tests of what the player hears | Left: states no criterion names; the plan lists them |
+
 ## 11. Retro
 
 ### Planning

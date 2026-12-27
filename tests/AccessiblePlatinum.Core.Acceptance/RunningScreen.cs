@@ -8,7 +8,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 public static class RunningScreen
 {
     // gSystem is at 0x021BF87C in the Spanish Platinum (plan core/st-07, section 1).
-    private const uint DrawingAddress = 0x021BF87C;
+    public const uint DrawingAddress = 0x021BF87C;
     private const uint PointerAddress = 0x021BF880;
 
     /// <summary>The screen whose data is at the address runs, drawn by the function given; 0 for none we know.</summary>

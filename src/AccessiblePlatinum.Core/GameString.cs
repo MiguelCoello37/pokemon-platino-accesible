@@ -48,6 +48,10 @@ internal static class GameString
         return characters;
     }
 
+    /// <summary>Whether two readings are the same text; two that couldn't be read are.</summary>
+    public static bool Same(ushort[]? first, ushort[]? second) =>
+        first is null || second is null ? first == second : first.SequenceEqual(second);
+
     /// <summary>
     /// A trainer's name as the game keeps it in a fixed room, with no `String` around it: up to `capacity` characters
     /// from `offset`, ended by the terminator, which isn't part of it.

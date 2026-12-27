@@ -156,8 +156,5 @@ internal sealed class PokemonDataFields
 
     public bool SameReading(PokemonDataFields other) =>
         _read.SequenceEqual(other._read)
-        && Same(SpeciesName, other.SpeciesName) && Same(Nickname, other.Nickname) && Same(TrainerName, other.TrainerName);
-
-    private static bool Same(ushort[]? first, ushort[]? second) =>
-        first is null || second is null ? first == second : first.SequenceEqual(second);
+        && GameString.Same(SpeciesName, other.SpeciesName) && GameString.Same(Nickname, other.Nickname) && GameString.Same(TrainerName, other.TrainerName);
 }
