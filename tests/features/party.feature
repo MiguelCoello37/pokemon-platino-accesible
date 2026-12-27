@@ -125,3 +125,84 @@ Feature: Team screen
     Then the player has heard "Has guardado la Baya." 2 times
     When the player closes the message of the team screen
     Then the last thing the player hears is "Turtwig, nivel 5, macho, 17 de 23 PS, 1 de 2"
+
+  # ST-86: AC 6
+  @pending
+  Scenario: Giving an item says what the game writes and then the Pokémon
+    Given the pocket "Botiquín" has:
+      | item | quantity | description       |
+      | Tila | 3        | Calma los nervios |
+    And the Bag opens to give an item to the second Pokémon on the pocket "Botiquín", with "Tila" selected
+    And the player is still hearing "Botiquín, 1 objeto. Tila, 3 unidades, 1 de 2"
+    When the player chooses "Tila" and the team screen says "Starly ya tiene la Tila."
+    Then "Botiquín, 1 objeto. Tila, 3 unidades, 1 de 2" stops being spoken
+    And the last thing the player hears is "Starly ya tiene la Tila."
+    And the player has heard "Starly, nivel 3, hembra, 14 de 14 PS, 2 de 2" 0 times
+    When the player presses T
+    Then the player has heard "Starly ya tiene la Tila." 2 times
+    When the player closes the message of the team screen
+    Then the last thing the player hears is "Starly, nivel 3, hembra, 14 de 14 PS, lleva objeto, 2 de 2"
+
+  # ST-86: AC 7
+  @pending
+  Scenario: Giving an item to a Pokémon that holds one asks whether to swap it
+    Given the pocket "Botiquín" has:
+      | item | quantity | description       |
+      | Tila | 3        | Calma los nervios |
+    And the second Pokémon already holds an item
+    And the Bag opens to give an item to the second Pokémon on the pocket "Botiquín", with "Tila" selected
+    And the player is still hearing "Botiquín, 1 objeto. Tila, 3 unidades, 1 de 2"
+    When the player chooses "Tila" and the team screen asks "¿Cambiar el objeto?" with "Vale" selected
+    Then "Botiquín, 1 objeto. Tila, 3 unidades, 1 de 2" stops being spoken
+    And the player hears "Vale, 1 de 2" after "¿Cambiar el objeto?"
+    And nothing interrupted "¿Cambiar el objeto?"
+    When the player presses down and the team screen's answer "Paso" is selected
+    Then "Paso, 2 de 2" interrupts "Vale, 1 de 2"
+
+  # ST-86: AC 7
+  @pending
+  Scenario: T repeats the question of swapping the item and then the answer
+    Given the pocket "Botiquín" has:
+      | item | quantity | description       |
+      | Tila | 3        | Calma los nervios |
+    And the second Pokémon already holds an item
+    And the Bag opens to give an item to the second Pokémon on the pocket "Botiquín", with "Tila" selected
+    And the player is still hearing "Botiquín, 1 objeto. Tila, 3 unidades, 1 de 2"
+    And the player chooses "Tila" and the team screen asks "¿Cambiar el objeto?" with "Vale" selected
+    When the player presses T
+    Then the repetition of "¿Cambiar el objeto?" interrupts what was being spoken
+    And the player hears "Vale, 1 de 2" after "¿Cambiar el objeto?"
+    And the player has heard "Vale, 1 de 2" 2 times
+
+  # ST-86: AC 6, 8
+  @pending
+  Scenario: Swapping the item says what the game writes and then the Pokémon
+    Given the pocket "Botiquín" has:
+      | item | quantity | description       |
+      | Tila | 3        | Calma los nervios |
+    And the second Pokémon already holds an item
+    And the Bag opens to give an item to the second Pokémon on the pocket "Botiquín", with "Tila" selected
+    And the player is still hearing "Botiquín, 1 objeto. Tila, 3 unidades, 1 de 2"
+    And the player chooses "Tila" and the team screen asks "¿Cambiar el objeto?" with "Vale" selected
+    And the player is still hearing "Vale, 1 de 2"
+    When the player answers "Vale" and the team screen says "Cambiado por la Tila."
+    Then "Vale, 1 de 2" stops being spoken
+    And the last thing the player hears is "Cambiado por la Tila."
+    When the player closes the message of the team screen
+    Then the last thing the player hears is "Starly, nivel 3, hembra, 14 de 14 PS, lleva objeto, 2 de 2"
+
+  # ST-86: AC 8
+  @pending
+  Scenario: Not swapping the item says the Pokémon again
+    Given the pocket "Botiquín" has:
+      | item | quantity | description       |
+      | Tila | 3        | Calma los nervios |
+    And the second Pokémon already holds an item
+    And the Bag opens to give an item to the second Pokémon on the pocket "Botiquín", with "Tila" selected
+    And the player is still hearing "Botiquín, 1 objeto. Tila, 3 unidades, 1 de 2"
+    And the player chooses "Tila" and the team screen asks "¿Cambiar el objeto?" with "Vale" selected
+    And the player presses down and the team screen's answer "Paso" is selected
+    And the player is still hearing "Paso, 2 de 2"
+    When the player answers "Paso" and the team screen goes back to choosing
+    Then "Paso, 2 de 2" stops being spoken
+    And the last thing the player hears is "Starly, nivel 3, hembra, 14 de 14 PS, lleva objeto, 2 de 2"

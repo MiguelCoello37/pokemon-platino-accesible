@@ -12,15 +12,15 @@ a story through the product owner.
 | Ways that push rocks, go up and down waterfalls, ride the bike or cross to another map. | [ST-43](../stories/st-43-way-to-selected.md) |
 | A way never goes up a bike slope, which the game pushes a walker back down. | [ST-43](../stories/st-43-way-to-selected.md) |
 | The details of the game that saving shows: place, name, badges, Pokédex and time. | [ST-18](../stories/st-18-overworld-yes-no.md) |
-| The menu of an item in the Bag (use, give, trash, assign), with what the game says and asks after it. The user wants it right after ST-27. | [ST-27](../stories/st-27-bag-items.md) |
 | Moving an item of the Bag to another position with Select. | [ST-27](../stories/st-27-bag-items.md) |
 | The shops of seals, of Underground goods, of accessories and the exchange of Battle Points. | [ST-48](../stories/st-48-shop-items.md) |
 | The data page and the moves page of a Pokémon in the battle's switch screen, with the sheet of each move. | [ST-69](../stories/st-69-battle-switch.md) |
-| The team screen when using, giving or teaching something from the Bag. | [ST-52](../stories/st-52-party-screen.md) |
 | The data of a Pokémon opened from the PC. | [ST-54](../stories/st-54-summary-info.md) |
 | Feeding Poffins, which shows how the condition changes. | [ST-58](../stories/st-58-summary-condition.md) |
-| Giving an item from the team screen: the Bag it opens, and hearing the team screen on the way back. | [ST-53](../stories/st-53-party-pokemon-menu.md) |
 | The Yes/No the team screen asks when taking or reading mail. | [ST-53](../stories/st-53-party-pokemon-menu.md) |
+| Writing a mail given to a Pokémon. | [ST-86](../stories/st-86-bag-from-other-screens.md) |
+| The menu of a berry in the Bag opened to cook Poffins, the sheet of the berry, and the cooking. | [ST-86](../stories/st-86-bag-from-other-screens.md) |
+| How much each stat rises when a Pokémon goes up a level, and the new values, in a battle and with a Rare Candy. | [ST-87](../stories/st-87-choose-a-pokemon.md) |
 | The Pokédex: its list, the page of each Pokémon and the map of where it lives. | Product review, 2026-12-26 |
 | The boxes of the PC: going through them, and withdrawing, depositing and moving Pokémon. | Product review, 2026-12-26 |
 | The puzzles of the gyms of Eterna, Canalave, Snowpoint (its ice) and Sunyshore. | Product review, 2026-12-26 |
