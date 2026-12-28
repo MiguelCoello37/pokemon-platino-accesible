@@ -1,0 +1,103 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace AccessiblePlatinum.Core;
+
+/// <summary>
+/// The Canalave Gym as the game keeps it while it is on screen (ST-91): the walls of its floors and the table of its
+/// lifts, in the overlay the game loads with it (pret/pokeplatinum, commit 79f40c4: src/overlay008/gym_features.c,
+/// sCanalaveGymCollisionMaps and sCanalavePlatformPaths), and where each lift is, in the saved game
+/// (docs/implementation/canalave-gym.md).
+/// </summary>
+internal sealed class CanalaveGym
+{
+    public const uint Map = 35;
+
+    // The id of the persisted map features of the gym (DYNAMIC_MAP_FEATURES_CANALAVE_GYM); the buffer's first 4 bytes
+    // are the lifts' bits.
+    private const uint GymFeaturesId = 3;
+
+    private const int FloorCount = 4;
+    private const int WallsLength = FloorCount * GymFloors.Side * GymFloors.Side;
+    private const byte Wall = 1;
+
+    // A lift of the table: its model, then x, height in tiles and z of its end A, and of its end B, a byte each.
+    private const int LiftCount = 24;
+    private const int LiftLength = 16;
+    private const int EndAOffset = 4;
+    private const int EndBOffset = 7;
+    private const int EndHeightOffset = 1;
+    private const int EndZOffset = 2;
+    private const int HeightPerTile = 16;
+
+    private readonly IMemory _memory;
+    private readonly AddressTable _addresses;
+
+    public CanalaveGym(IMemory memory, AddressTable addresses)
+    {
+        _memory = memory;
+        _addresses = addresses;
+    }
+
+    /// <summary>False when something can't be read, or what is there isn't the gym's, as before the game has loaded it.</summary>
+    public bool TryRead(OverworldView view, out GymFloors floors)
+    {
+        floors = null!;
+        var walls = new byte[WallsLength];
+        var table = new byte[LiftCount * LiftLength];
+        if (!TryReadLifts(view, out var bits)
+            || bits is null
+            || !_memory.TryReadBytes(_addresses.CanalaveWalls, walls)
+            || !_memory.TryReadBytes(_addresses.CanalaveLifts, table)
+            || walls.Any(each => each > Wall))
+        {
+            return false;
+        }
+
+        var lifts = new List<GymLift>();
+        for (var number = 0; number < LiftCount; number++)
+        {
+            if (EndAt(table, (number * LiftLength) + EndAOffset) is not { } a || EndAt(table, (number * LiftLength) + EndBOffset) is not { } b)
+            {
+                return false;
+            }
+
+            lifts.Add(new GymLift(number, a, b));
+        }
+
+        floors = new GymFloors(walls.Select(each => each == Wall).ToArray(), lifts, bits.Value);
+        return true;
+    }
+
+    /// <summary>
+    /// Where each lift is, a bit each. False when the saved game can't be read or doesn't keep this gym's lifts; `bits`
+    /// is null outside the gym.
+    /// </summary>
+    public static bool TryReadLifts(OverworldView view, out uint? bits)
+    {
+        bits = null;
+        if (view.Map != Map)
+        {
+            return true;
+        }
+
+        if (view.SavedGame.ReadMapFeatures() is not { Id: GymFeaturesId } features)
+        {
+            return false;
+        }
+
+        bits = LittleEndian.UInt32(features.Buffer, 0);
+        return true;
+    }
+
+    // Null when it isn't on one of the floors.
+    private static LiftEnd? EndAt(byte[] table, int offset)
+    {
+        var tile = new Tile(table[offset], table[offset + EndZOffset]);
+        var height = table[offset + EndHeightOffset] * HeightPerTile;
+        return tile.X < GymFloors.Side && tile.Z < GymFloors.Side
+            && height % GymFloors.FloorHeight == 0 && height / GymFloors.FloorHeight < FloorCount
+            ? new LiftEnd(tile, height)
+            : null;
+    }
+}

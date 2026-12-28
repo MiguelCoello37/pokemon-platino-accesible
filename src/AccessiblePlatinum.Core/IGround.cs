@@ -15,6 +15,9 @@ internal interface IGround
     /// <summary>Where a jump in a heading lands the walker; null when there is none to take.</summary>
     Spot? Jump(Spot from, Heading heading);
 
+    /// <summary>Whether a spot is on the floor of what the way goes to: everywhere, on a ground with one floor.</summary>
+    bool AtGoalsLevel(Spot spot);
+
     /// <summary>Whether a way can end on the next tile, whatever wall or thing is there.</summary>
     bool CanEnd(Spot from, Heading heading);
 }

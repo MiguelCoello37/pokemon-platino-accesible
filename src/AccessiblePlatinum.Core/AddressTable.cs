@@ -7,7 +7,7 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 public sealed class AddressTable
 {
-    public AddressTable(uint textPrinterSlots, uint pressedButtons, uint screenData, uint rowanHeap, uint pokeBallWaitState, uint fieldSystem, uint mainTaskManager, uint runningApplication, GameApplication titleScreen, GameApplication mainMenu, uint screenDrawing, uint pokemonDataDrawing, uint evolutionDrawing)
+    public AddressTable(uint textPrinterSlots, uint pressedButtons, uint screenData, uint rowanHeap, uint pokeBallWaitState, uint fieldSystem, uint mainTaskManager, uint runningApplication, GameApplication titleScreen, GameApplication mainMenu, uint screenDrawing, uint pokemonDataDrawing, uint evolutionDrawing, uint canalaveWalls, uint canalaveLifts)
     {
         RunningApplication = runningApplication;
         TitleScreen = titleScreen;
@@ -22,6 +22,8 @@ public sealed class AddressTable
         ScreenDrawing = screenDrawing;
         PokemonDataDrawing = pokemonDataDrawing;
         EvolutionDrawing = evolutionDrawing;
+        CanalaveWalls = canalaveWalls;
+        CanalaveLifts = canalaveLifts;
     }
 
     /// <summary>
@@ -85,4 +87,13 @@ public sealed class AddressTable
 
     /// <summary>The main menu's application (docs/implementation/main-menu.md).</summary>
     public GameApplication MainMenu { get; }
+
+    /// <summary>
+    /// The walls of the Canalave Gym's floors (`sCanalaveGymCollisionMaps` in pret/pokeplatinum's
+    /// src/overlay008/gym_features.c), there while the gym is on screen (docs/implementation/canalave-gym.md).
+    /// </summary>
+    public uint CanalaveWalls { get; }
+
+    /// <summary>The table of the Canalave Gym's lifts (`sCanalavePlatformPaths`, in the same place).</summary>
+    public uint CanalaveLifts { get; }
 }

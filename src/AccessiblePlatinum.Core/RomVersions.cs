@@ -24,7 +24,9 @@ public static class RomVersions
                 // Traced on 2026-12-25 (docs/implementation/main-menu.md): the opening shares the title screen's overlay, so the function tells them apart.
                 runningApplication: 0x02101F28, titleScreen: new GameApplication(overlay: 77, main: 0x021D103D), mainMenu: new GameApplication(overlay: 97, main: 0x0222C025),
                 // The functions that draw the running screen, traced on 2026-12-27 (docs/implementation/pokemon-data-screen.md).
-                screenDrawing: 0x021BF87C, pokemonDataDrawing: 0x0208C6A5, evolutionDrawing: 0x0207C5C1),
+                screenDrawing: 0x021BF87C, pokemonDataDrawing: 0x0208C6A5, evolutionDrawing: 0x0207C5C1,
+                // The Canalave Gym's walls and lifts, found on 2026-12-28 in a dump of the user's game in the gym (docs/implementation/canalave-gym.md).
+                canalaveWalls: 0x0224D255, canalaveLifts: 0x0224CD88),
             // Its cartridge's numbers were found on 2026-12-08 by a script over the user's ROM (plan core/st-20, section 1):
             // msgdata/pl_msg.narc is file 379 and poketool/waza/pl_waza_tbl.narc file 420; the banks decode right as src/message.c says.
             // The actions menu's words were read the same day in the same way (plan core/st-21, section 1).

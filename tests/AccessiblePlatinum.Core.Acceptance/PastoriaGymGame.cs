@@ -32,6 +32,7 @@ public sealed class PastoriaGymGame : IWalkingGym, IHintedGym
     private readonly PlacesGame _places;
     private readonly SaveData _save;
     private readonly DrawnMap _drawn;
+    private readonly WalkingGame _walking;
     private (int X, int Z) _stoodOn;
     private (int X, int Z) _location;
     private int _frame = -1;
@@ -43,7 +44,7 @@ public sealed class PastoriaGymGame : IWalkingGym, IHintedGym
         _places = places;
         _save = save;
         _drawn = drawn;
-        walking.Gym = this;
+        _walking = walking;
     }
 
     public static IReadOnlyList<(int X, int Z, int Colour)> Buttons { get; } = new[]
@@ -73,6 +74,7 @@ public sealed class PastoriaGymGame : IWalkingGym, IHintedGym
 
     public void Show(int water, int x, int z)
     {
+        _walking.Gym = this;
         Water = water;
         _frame = -1;
         _stoodOn = _location = (x, z);

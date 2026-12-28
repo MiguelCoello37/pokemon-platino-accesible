@@ -63,7 +63,7 @@ public sealed class CanalaveGymSteps
     public void GivenThePlayerHasSelectedTheTrainer(int x, int z, int floor) => Select(Trainers[(x, z, floor)].Name);
 
     [Given("the player has selected the exit")]
-    public void GivenThePlayerHasSelectedTheExit() => Select("Salida");
+    public void GivenThePlayerHasSelectedTheExit() => Select("Puerta");
 
     [Given(@"^the player has walked with Shift\+G to the trainer at (\d+),(\d+) on floor (\d)$")]
     public void GivenThePlayerHasWalkedToTheTrainer(int x, int z, int floor)
@@ -118,7 +118,7 @@ public sealed class CanalaveGymSteps
     public void ThenTheCharacterStandsNextTo(int x, int z, int floor)
     {
         var from = _places.PlayerObject;
-        Assert.That(_gym.Floor, Is.EqualTo(floor), "the floor");
+        Assert.That(_gym.Floor, Is.EqualTo(floor), () => $"the floor, at {from}, having heard: {string.Join(" | ", _tool.Speech.Said.Select(said => said.Text))}");
         var towards = Enum.GetValues<Heading>().Where(heading => WalkingGame.Next(from.X, from.Z, heading) == (x, z)).ToList();
         Assert.That(towards, Is.Not.Empty, $"the character at {from} is next to {(x, z)}");
         Assert.That(_places.PlayerFacing, Is.EqualTo(towards[0].ToFacing()), "the way the character looks");

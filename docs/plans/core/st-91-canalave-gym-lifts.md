@@ -215,11 +215,11 @@ can't be taken for a battle, nor the reverse. Every other map keeps its ground, 
 ## 6. Steps
 
 - [x] 1 — The suite's gym, its floors and the steps: the scenarios red for the right reason. `@pending` stays until the close.
-- [ ] 2 — `AtGoalsLevel` in `IGround` and "already there" in `WayOfMap`: nothing heard changes, the whole suite green.
-- [ ] 3 — `Spot.Lifts`, and `Ride` in `Move`, `Stretch` and `WayFinder`, with its units; the messages and `WaySentence`.
-- [ ] 4 — `CanalaveGym`, `GymFloors` and the addresses, with the units of memory.
-- [ ] 5 — `CanalaveGround` in `WayOfMap`: G's scenarios green (criteria 3 to 6).
-- [ ] 6 — `LiftWatch`, `GymRide` and the walk: Shift+G's scenarios green (criteria 1, 2 and 7 to 9).
+- [x] 2 — `AtGoalsLevel` in `IGround` and "already there" in `WayOfMap`: nothing heard changes, the whole suite green.
+- [x] 3 — `Spot.Lifts`, and `Ride` in `Move`, `Stretch` and `WayFinder`, with its units; the messages and `WaySentence`.
+- [x] 4 — `CanalaveGym`, `GymFloors` and the addresses, with the units of memory.
+- [x] 5 — `CanalaveGround` in `WayOfMap`: G's scenarios green (criteria 3 to 6).
+- [x] 6 — `LiftWatch`, `GymRide` and the walk: Shift+G's scenarios green (criteria 1, 2 and 7 to 9).
 - [ ] 7 — With the player's permission, [the trace kit](../../implementation/trace-kit.md) with `-Tool`, hidden and silent, over
   slot 1: G and Shift+G to the trainer at 14,3 and to the Leader, with a ride of each direction, what is said and when; a
   trainer beside a lift; and the time of a press. What a slot holds is looked at first: the player changes them.
@@ -250,6 +250,17 @@ They fit the 2 days.
 - **D8** — No player-facing choice was open after the story; the technical ones are the tech-lead's, as the player asked.
 
 ## 9. Implementation
+
+Built as designed. What changed against the plan:
+
+- **The floors of section 5** had a wall at the third floor's end of lift 11, (29,9): the row of the walls goes from 9 to
+  16, not from 10. The game's own tile is open. With the wall the Leader had no way.
+- **The way back of "The way rides a lift from where the player left it"** is "3 a la izquierda, 9 abajo…", not "2 a la
+  izquierda, 10 abajo…". The walk works its way out again after each step, as on any map, and of two ways as short takes
+  the one that goes sideways first: it ends under the trainer, not to their left. The steps and the rides are the same.
+- `GymLift` keeps its ends as `LiftEnd`, a tile and a height, which also tell where the people stand.
+- `CanalaveGym.TryReadLifts` is false when the saved game keeps another map's features while in the gym.
+- In the suite, a gym takes the walk when it is shown, not when it is made: a step of another gym's took it.
 
 ## 10. Review
 

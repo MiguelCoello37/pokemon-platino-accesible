@@ -93,6 +93,24 @@ public enum MessageId
 
     /// <summary>Starting to surf down (ST-84); no arguments.</summary>
     SurfDown,
+
+    /// <summary>A gym lift that takes the player to a floor above (ST-91); no arguments.</summary>
+    LiftGoesUp,
+
+    /// <summary>A gym lift that takes the player to a floor below (ST-91); no arguments.</summary>
+    LiftGoesDown,
+
+    /// <summary>A gym lift that slides to the left (ST-91); no arguments.</summary>
+    PlatformLeft,
+
+    /// <summary>A gym lift that slides to the right (ST-91); no arguments.</summary>
+    PlatformRight,
+
+    /// <summary>A gym lift that slides up the map (ST-91); no arguments.</summary>
+    PlatformUp,
+
+    /// <summary>A gym lift that slides down the map (ST-91); no arguments.</summary>
+    PlatformDown,
     Here,
     NoPlaces,
 

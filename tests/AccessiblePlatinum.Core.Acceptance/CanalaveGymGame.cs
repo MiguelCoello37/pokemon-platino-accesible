@@ -90,6 +90,9 @@ public sealed class CanalaveGymGame : IWalkingGym
     /// <summary>What the game does on the frame a ride ends, before the character is free.</summary>
     public Action? AsTheLiftStops { get; set; }
 
+    /// <summary>Stepping on a lift does nothing: something else may take the character there.</summary>
+    public bool LiftsStandStill { get; set; }
+
     bool IWalkingGym.Hitting => Riding && _frame >= StepEnds;
 
     void IWalkingGym.Tick()
@@ -127,14 +130,9 @@ public sealed class CanalaveGymGame : IWalkingGym
     /// <summary>A tile of a floor from 1 becomes something no wall is.</summary>
     public void WriteWall(int floor, int x, int z, byte value) => _memory.Write(WallAddress(floor - 1, x, z), value);
 
-    /// <summary>An end of a lift becomes another tile.</summary>
-    public void WriteEndA(int lift, byte x, byte heightInTiles, byte z)
-    {
-        var address = LiftsAddress + (LiftLength * (uint)lift);
-        _memory.Write(address + 4, x);
-        _memory.Write(address + 5, heightInTiles);
-        _memory.Write(address + 6, z);
-    }
+    /// <summary>A lift of the table goes between other two tiles, each on a floor from 1.</summary>
+    public void WriteLift(int lift, (int X, int Z, int Floor) a, (int X, int Z, int Floor) b) =>
+        WriteLift(lift, new LiftStop(a.X, a.Z, a.Floor - 1), new LiftStop(b.X, b.Z, b.Floor - 1));
 
     /// <summary>The saved game keeps another map's features.</summary>
     public void KeepOtherFeatures() => _save.SetMapFeatures(FeaturesId + 1, BitConverter.GetBytes(_bits));
@@ -152,7 +150,7 @@ public sealed class CanalaveGymGame : IWalkingGym
             var here = new LiftStop(stands.X, stands.Z, Floor - 1);
             var rests = stands == _stoodOn ? -1 : Array.FindIndex(Lifts, each => here == each.A || here == each.B);
             _stoodOn = stands;
-            if (rests >= 0 && here == EndOf(rests))
+            if (rests >= 0 && here == EndOf(rests) && !LiftsStandStill)
             {
                 _lift = rests;
                 _frame = 0;
@@ -223,21 +221,25 @@ public sealed class CanalaveGymGame : IWalkingGym
             }
         }
 
-        // The model (4 bytes), each end's x, height in tiles and z, the floor of each, whether it starts at B, and padding.
         for (var lift = 0; lift < Lifts.Length; lift++)
         {
-            var address = LiftsAddress + (LiftLength * (uint)lift);
-            var (a, b) = Lifts[lift];
-            _memory.WriteUInt32(address, 0x101);
-            var bytes = new[]
-            {
-                a.X, a.Floor * HeightInTiles, a.Z, b.X, b.Floor * HeightInTiles, b.Z, a.Floor, b.Floor,
-                (int)((BitsOnComingIn >> lift) & 1), 0, 0, 0,
-            };
-            for (var i = 0; i < bytes.Length; i++)
-            {
-                _memory.Write(address + 4 + (uint)i, (byte)bytes[i]);
-            }
+            WriteLift(lift, Lifts[lift].A, Lifts[lift].B);
+        }
+    }
+
+    // The model (4 bytes), each end's x, height in tiles and z, the floor of each, whether it starts at B, and padding.
+    private void WriteLift(int lift, LiftStop a, LiftStop b)
+    {
+        var address = LiftsAddress + (LiftLength * (uint)lift);
+        _memory.WriteUInt32(address, 0x101);
+        var bytes = new[]
+        {
+            a.X, a.Floor * HeightInTiles, a.Z, b.X, b.Floor * HeightInTiles, b.Z, a.Floor, b.Floor,
+            (int)((BitsOnComingIn >> lift) & 1), 0, 0, 0,
+        };
+        for (var i = 0; i < bytes.Length; i++)
+        {
+            _memory.Write(address + 4 + (uint)i, (byte)bytes[i]);
         }
     }
 

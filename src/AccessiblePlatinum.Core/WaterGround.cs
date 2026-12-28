@@ -76,6 +76,8 @@ internal sealed class WaterGround : IGround
 
     public Spot? Jump(Spot from, Heading heading) => from.OnWater ? null : _terrain.Jump(from, heading);
 
+    public bool AtGoalsLevel(Spot spot) => true;
+
     public bool CanEnd(Spot from, Heading heading) =>
         _terrain.CanEnd(from, heading)
         // A tile with no height may be the wall the way ends at.

@@ -42,6 +42,8 @@ internal sealed class PastoriaGround : IGround
 
     public Spot? Jump(Spot from, Heading heading) => null;
 
+    public bool AtGoalsLevel(Spot spot) => true;
+
     public bool CanEnd(Spot from, Heading heading) =>
         _terrain.CanEnd(from, heading) && Reached(from, from.Tile.Step(heading)) is not null;
 

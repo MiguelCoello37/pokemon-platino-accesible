@@ -32,6 +32,7 @@ internal sealed class Walking
     private readonly AddressTable _addresses;
     private readonly IPad _pad;
     private readonly WayOfMap _ways;
+    private readonly LiftWatch _lifts;
     private readonly ISpeech _speech;
     private readonly string _language;
 
@@ -60,12 +61,17 @@ internal sealed class Walking
     private Landing? _landing;
     private StartingToSurf? _surfing;
 
-    public Walking(IMemory memory, AddressTable addresses, IPad pad, WayOfMap ways, ISpeech speech, string language)
+    // The character has stepped on a gym lift that is about to carry them: until it does, memory looks as after a ride.
+    private bool _boarding;
+    private GymRide? _ride;
+
+    public Walking(IMemory memory, AddressTable addresses, IPad pad, WayOfMap ways, LiftWatch lifts, ISpeech speech, string language)
     {
         _memory = memory;
         _addresses = addresses;
         _pad = pad;
         _ways = ways;
+        _lifts = lifts;
         _speech = speech;
         _language = language;
     }
@@ -99,6 +105,8 @@ internal sealed class Walking
         _entering = false;
         _landing = null;
         _surfing = null;
+        _boarding = false;
+        _ride = null;
     }
 
     /// <summary>The player stops the walk where the character is, interrupting. False when it couldn't be spoken.</summary>
@@ -150,6 +158,11 @@ internal sealed class Walking
             return _pad.PlayerHoldsDirection ? StopForThePlayer() : Apply(_surfing.OnBusy());
         }
 
+        if (view is { Busy: true } && MapObjects.Player(view.ReadMapObjects() ?? Array.Empty<MapObjectRecord>()) is { } carried && Rides(view, carried, out var spoken))
+        {
+            return spoken;
+        }
+
         if (view is null || view.Busy)
         {
             if (_entering)
@@ -191,7 +204,54 @@ internal sealed class Walking
         }
 
         _location = view.Player;
+        if (_ride is not null)
+        {
+            // Up or down the tile is the same, and the way isn't.
+            _ride = null;
+            _boarding = false;
+            _point = null;
+        }
+
+        if (!_lifts.See(view))
+        {
+            return Unreadable();
+        }
+
         return _pad.PlayerHoldsDirection ? StopForThePlayer() : Go(view);
+    }
+
+    // Whether a busy frame is a gym lift's, carrying the character: the walk says it as it starts, and waits.
+    private bool Rides(OverworldView view, MapObjectRecord player, out bool spoken)
+    {
+        spoken = true;
+        if (_ride is null)
+        {
+            _ride = _lifts.Started(view, player);
+            if (_ride is null)
+            {
+                return false;
+            }
+
+            spoken = _speech.Speak(WaySentence.Announcing(_ride.Ride, _language), interrupt: false);
+        }
+
+        if (!_ride.CanStillBe(player.Tile, player.Height))
+        {
+            return false;
+        }
+
+        // A platform that slides takes the location many tiles away.
+        _location = view.Player;
+        if (_pad.PlayerHoldsDirection)
+        {
+            spoken = StopForThePlayer();
+        }
+        else
+        {
+            _pad.Hold(null);
+        }
+
+        return true;
     }
 
     private bool Apply(SurfFrame frame)
@@ -268,9 +328,17 @@ internal sealed class Walking
         // The player's object takes the tile it goes to as the step starts; the location follows (plan core/st-63, section 1).
         var moved = player.Tile != _tile || player.Facing != _facing;
         _still = moved || _point is null ? 0 : _still + 1;
+        // Not where the walk starts nor where a ride has left them: that lift has already moved.
+        _boarding = player.Tile == _tile ? _boarding : _point is not null && _lifts.RestsAt(view, player);
         _sinceStep = player.Tile != _tile ? 0 : _sinceStep + 1;
         _tile = player.Tile;
         _facing = player.Facing;
+
+        if (_boarding)
+        {
+            _pad.Hold(null);
+            return _still < MostStillFrames || NoWay();
+        }
 
         var others = objects.Where(each => each.LocalId != MapObjects.PlayerLocalId).ToList();
         if (_point is null || moved || !StandWhereTheyStood(others, _seen))

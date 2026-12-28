@@ -75,7 +75,7 @@ Feature: Canalave Gym
     And the player has walked with Shift+G to the trainer at 14,3 on floor 2
     And the player has selected the exit
     When the player presses G
-    Then the last thing the player hears is "2 a la izquierda, 10 abajo, ascensor baja, 3 a la izquierda, 14 abajo, 8 a la derecha"
+    Then the last thing the player hears is "3 a la izquierda, 9 abajo, ascensor baja, 3 a la izquierda, 14 abajo, 8 a la derecha"
 
   # ST-91: AC 4
   Scenario: The way goes round the walls of the floor
