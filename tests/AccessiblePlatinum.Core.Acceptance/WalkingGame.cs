@@ -24,6 +24,7 @@ public sealed class WalkingGame
     private const int LocationLag = 2;
     private const int FramesToEnter = 36;
     private const int SettlingFrames = 10;
+    private const int MostFramesToWait = 400;
 
     // Behaviours of the drawing's characters that can be walked on; "X" is an exit mat, pushed down to leave.
     private const string Floor = ".@,CX";
@@ -105,6 +106,16 @@ public sealed class WalkingGame
         }
 
         Frames(SettlingFrames);
+    }
+
+    /// <summary>Frames until something has happened, far sooner than a whole walk.</summary>
+    public void WaitUntil(Func<bool> done, string otherwise)
+    {
+        for (var frame = 0; !done(); frame++)
+        {
+            NUnit.Framework.Assert.That(frame, NUnit.Framework.Is.LessThan(MostFramesToWait), otherwise);
+            Frame();
+        }
     }
 
     /// <summary>Frames until the character has started this many steps.</summary>

@@ -12,15 +12,15 @@ internal sealed class CanalaveGround : IGround
 {
     private readonly Terrain _terrain;
     private readonly GymFloors _floors;
-    private readonly HashSet<LiftEnd> _standing;
+    private readonly HashSet<FloorTile> _standing;
     private readonly int _goalHeight;
 
     /// <param name="standing">Where the people stand: their tile and their floor's height.</param>
-    public CanalaveGround(Terrain terrain, GymFloors floors, IEnumerable<LiftEnd> standing, int goalHeight)
+    public CanalaveGround(Terrain terrain, GymFloors floors, IEnumerable<FloorTile> standing, int goalHeight)
     {
         _terrain = terrain;
         _floors = floors;
-        _standing = new HashSet<LiftEnd>(standing);
+        _standing = new HashSet<FloorTile>(standing);
         _goalHeight = goalHeight;
     }
 
@@ -29,14 +29,15 @@ internal sealed class CanalaveGround : IGround
     // Between two floors, or over a wall, a lift is carrying the player: its bit already says where it leaves them.
     public Spot Start(Tile tile, bool onBridge, int height)
     {
-        var carrying = _floors.IsWall(tile, height) ? _floors.LiftOver(tile, height) : null;
-        return carrying is { } lift ? At(lift.EndOf(_floors.Bits), _floors.Bits) : new Spot(tile, false, height, Lifts: _floors.Bits);
+        var place = new FloorTile(tile, height);
+        var carrying = _floors.IsWall(place) ? _floors.LiftOver(place) : null;
+        return At(carrying is { } lift ? lift.EndOf(_floors.Bits) : place, _floors.Bits);
     }
 
     public Spot? Step(Spot from, Heading heading)
     {
-        var next = new LiftEnd(from.Tile.Step(heading), from.Height);
-        if (_floors.IsWall(next.Tile, next.Height) || _standing.Contains(next))
+        var next = new FloorTile(from.Tile.Step(heading), from.Height);
+        if (_floors.IsWall(next) || _standing.Contains(next))
         {
             return null;
         }
@@ -52,5 +53,5 @@ internal sealed class CanalaveGround : IGround
 
     public bool CanEnd(Spot from, Heading heading) => AtGoalsLevel(from);
 
-    private static Spot At(LiftEnd place, uint lifts) => new(place.Tile, false, place.Height, Lifts: lifts);
+    private static Spot At(FloorTile place, uint lifts) => new(place.Tile, false, place.Height, Lifts: lifts);
 }

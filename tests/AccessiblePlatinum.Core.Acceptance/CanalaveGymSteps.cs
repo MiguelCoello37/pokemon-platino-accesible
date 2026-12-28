@@ -11,14 +11,13 @@ namespace AccessiblePlatinum.Core.Acceptance;
 public sealed class CanalaveGymSteps
 {
     internal const int Byron = 132;
-    internal const string ByronsName = "Acerón";
+    private const string ByronsName = "Acerón";
 
     private const int FirstLift = 1;
     private const int LeaderX = 16;
     private const int LeaderZ = 3;
     private const int LeaderFloor = 4;
     private const int MostPresses = 30;
-    private const int MostFrames = 400;
     private const int SettlingFrames = 20;
 
     private static readonly string[] Rides =
@@ -77,8 +76,8 @@ public sealed class CanalaveGymSteps
     [Given("a trainer has stopped the character once off the lift, and the battle is over")]
     public void GivenATrainerHasStoppedTheCharacter()
     {
-        WaitUntil(() => _gym.Moving, "no lift moves");
-        WaitUntil(() => !_gym.Riding, "the lift doesn't stop");
+        _walking.WaitUntil(() => _gym.Moving, "no lift moves");
+        _walking.WaitUntil(() => !_gym.Riding, "the lift doesn't stop");
         _walking.WalkSteps(_walking.Steps.Count + 1);
         _walking.Frames(SettlingFrames - 1);
         _places.Busy = true;
@@ -93,7 +92,7 @@ public sealed class CanalaveGymSteps
     [When("the player presses a direction while the lift goes up")]
     public void WhenThePlayerPressesADirectionDuringTheRide()
     {
-        WaitUntil(() => _gym.Moving, "no lift moves");
+        _walking.WaitUntil(() => _gym.Moving, "no lift moves");
         _walking.Frames(SettlingFrames);
         _tool.Pad.PlayerDirection = Heading.Left;
         _walking.Frames(3);
@@ -103,7 +102,7 @@ public sealed class CanalaveGymSteps
     [When("the lift stops")]
     public void WhenTheLiftStops()
     {
-        WaitUntil(() => !_gym.Riding, "the lift doesn't stop");
+        _walking.WaitUntil(() => !_gym.Riding, "the lift doesn't stop");
         _walking.Frames(SettlingFrames);
     }
 
@@ -140,18 +139,9 @@ public sealed class CanalaveGymSteps
         }
 
         _gym.AddPerson(Byron, LeaderX, LeaderZ, LeaderFloor);
+        _places.Leader = ByronsName;
     }
 
-    private void WaitUntil(Func<bool> done, string otherwise)
-    {
-        for (var frame = 0; !done(); frame++)
-        {
-            Assert.That(frame, Is.LessThan(MostFrames), otherwise);
-            _walking.Frame();
-        }
-    }
-
-    // L goes through the category until the point named is the selected.
     private void Select(string name)
     {
         _placesSteps.Press("K", held: false);

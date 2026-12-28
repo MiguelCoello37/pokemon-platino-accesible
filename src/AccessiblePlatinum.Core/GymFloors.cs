@@ -16,7 +16,7 @@ internal sealed class GymFloors
     private readonly IReadOnlyList<GymLift> _lifts;
 
     // By each of its ends, as no two lifts share one: the search asks it at every step.
-    private readonly Dictionary<LiftEnd, GymLift> _liftOfEnd = new();
+    private readonly Dictionary<FloorTile, GymLift> _liftOfEnd = new();
 
     /// <param name="walls">Whether each tile is a wall: by floors, by rows, by columns.</param>
     /// <param name="bits">Where each lift is: its bit set, at its end B.</param>
@@ -34,9 +34,10 @@ internal sealed class GymFloors
 
     public uint Bits { get; }
 
-    /// <summary>Whether a tile can't be stood on, at the height of a floor; past the floors and between them, neither.</summary>
-    public bool IsWall(Tile tile, int height)
+    /// <summary>Whether a tile can't be stood on, past the floors and between them, neither.</summary>
+    public bool IsWall(FloorTile place)
     {
+        var (tile, height) = place;
         var floor = height / FloorHeight;
         var index = (((floor * Side) + tile.Z) * Side) + tile.X;
         return height % FloorHeight != 0 || height < 0 || tile.X < 0 || tile.X >= Side || tile.Z < 0 || tile.Z >= Side
@@ -44,15 +45,15 @@ internal sealed class GymFloors
     }
 
     /// <summary>The lift that rests on a tile with these bits; null when none does.</summary>
-    public GymLift? LiftAt(LiftEnd place, uint bits) =>
+    public GymLift? LiftAt(FloorTile place, uint bits) =>
         _liftOfEnd.TryGetValue(place, out var lift) && lift.EndOf(bits) == place ? lift : null;
 
-    /// <summary>The lift that goes over a tile at a height; null when none does.</summary>
-    public GymLift? LiftOver(Tile tile, int height) => Only(_lifts.Where(each => each.Crosses(tile, height)));
+    /// <summary>The lift that goes over a place; null when none does.</summary>
+    public GymLift? LiftOver(FloorTile place) => Only(_lifts.Where(each => each.Crosses(place)));
 
     /// <summary>The lift with someone on its line whose bit isn't the one it had; null when none is.</summary>
-    public GymLift? LiftMoved(Tile tile, int height, uint before) =>
-        Only(_lifts.Where(each => each.EndOf(before) != each.EndOf(Bits) && each.Crosses(tile, height)));
+    public GymLift? LiftMoved(FloorTile someone, uint before) =>
+        Only(_lifts.Where(each => each.EndOf(before) != each.EndOf(Bits) && each.Crosses(someone)));
 
     private static GymLift? Only(IEnumerable<GymLift> found) => found.Cast<GymLift?>().FirstOrDefault();
 }

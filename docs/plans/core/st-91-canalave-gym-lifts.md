@@ -258,7 +258,8 @@ Built as designed. What changed against the plan:
 - **The way back of "The way rides a lift from where the player left it"** is "3 a la izquierda, 9 abajo…", not "2 a la
   izquierda, 10 abajo…". The walk works its way out again after each step, as on any map, and of two ways as short takes
   the one that goes sideways first: it ends under the trainer, not to their left. The steps and the rides are the same.
-- `GymLift` keeps its ends as `LiftEnd`, a tile and a height, which also tell where the people stand.
+- `FloorTile`, a tile and a height, is what a lift's ends, the people standing and the player's place are; `GymRide` is
+  given the lift and the bits, and works out its end and its `Ride`.
 - `CanalaveGym.TryReadLifts` is false when the saved game keeps another map's features while in the gym.
 - In the suite, a gym takes the walk when it is shown, not when it is made: a step of another gym's took it.
 - `GymFloors` keeps the lifts by their ends: the search asks for one at every step, and going through the 24 made the
@@ -275,6 +276,26 @@ What step 7 saw in the real game, over slot 1, hidden and with the player's perm
   have a median of 11.1 ms and a longest of 15, under the 16.7 of a frame.
 
 ## 10. Review
+
+Over `d82468c...a7aa47a`. The generic review's two briefs, given this project's standards, story and plan; then the
+project's pass, by the developer, over the constitution, the scenario delta and the superseded criterion: nothing new.
+
+| Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|
+| generic-standards | hard | `LiftWatch`, `Walking.Start` | The lifts' bits outlived a walk: a lift the player rode between two walks could be taken for the next one's ride. | Fixed, with a test: a walk begins by forgetting them. |
+| generic-standards, generic-spec | hard | `Walking.AfterFrame` | People who can't be read during a ride ended the walk in silence. | Fixed, with a test: it says so. |
+| generic-standards, generic-spec | hard | `LiftWatch.Started`, `RestsAt` | A gym that can't be read is "no ride" and "no lift". | Justified: the busy frame may be the exit's, with the gym already going from memory, and a false message there is worse; on a free frame the way, worked out on that same frame, says it. |
+| generic-spec | judgement | `GymRide.CanStillBe` | A state loaded during a ride, itself with the character taken, was followed as the ride. | Fixed, with a test: off the lift's line it isn't the ride. |
+| generic-standards | judgement | `CanalaveGround.Start` | On an end's own tile, in the frames before the lift moves off, G answers from that tile. | Justified: section 4 has it as a risk; there the tile alone doesn't tell a rider from who walks over it. |
+| generic-standards | hard | `PastoriaGymSteps` | The Leader's name was chosen by the map. | Fixed: each gym says its own Leader. |
+| generic-standards | judgement | `WayOfMap`, `Walking` | A second reason to change: the gyms' rules, and the lifts. | Justified: `TryReadGround` is the one place that picks a ground, and what a ride is lives in `LiftWatch` and `GymRide`; the walk only waits. |
+| generic-standards | judgement | `LiftEnd` | It also named where people stand, and tile and height still went loose. | Fixed: `FloorTile`, passed whole. |
+| generic-standards | judgement | `WayOfMap.MoveOf`, `LiftWatch.Started` | Both work out the ride. | Fixed in part: `GymRide` does it from the lift. `MoveOf` keeps its own: the search has spots, not lifts. |
+| generic-standards | judgement | `Walking`, `CanalaveGym`, `CanalaveGymSteps` | Comments that said what. | Fixed. |
+| generic-standards | judgement | `CanalaveGymTests`, `CanalaveGymSteps` | The same wait twice. | Fixed: `WalkingGame.WaitUntil`. |
+| generic-spec | judgement | Both guides | They read as if every ride were said "Ascensor sube". | Fixed. |
+
+The final code was walked again to the Leader in the real game, hidden: the same 13 rides.
 
 ## 11. Retro
 

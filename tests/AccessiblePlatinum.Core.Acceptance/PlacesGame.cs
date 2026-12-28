@@ -155,6 +155,9 @@ public sealed class PlacesGame
 
     public int Map => _map;
 
+    /// <summary>The name of the Leader of the gym on screen.</summary>
+    public string Leader { get; set; } = "";
+
     /// <summary>The tile of the player's map object: the location's, unless a step is taking it ahead.</summary>
     public (int X, int Z) PlayerObject
     {

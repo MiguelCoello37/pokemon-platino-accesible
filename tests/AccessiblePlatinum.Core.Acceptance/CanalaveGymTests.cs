@@ -12,7 +12,6 @@ public sealed class CanalaveGymTests
 {
     private const int Girl = 6;
     private const int FirstLift = 1;
-    private const int MostFrames = 400;
 
     private ToolSession _tool = null!;
     private PlacesGame _places = null!;
@@ -166,8 +165,8 @@ public sealed class CanalaveGymTests
         _gym.AsTheLiftStops = () => _places.Busy = true;
 
         PressShiftG();
-        WaitUntil(() => _gym.Moving);
-        WaitUntil(() => !_gym.Riding);
+        _walking.WaitUntil(() => _gym.Moving, "no lift moves");
+        _walking.WaitUntil(() => !_gym.Riding, "the lift doesn't stop");
         _walking.Frames(20);
 
         Assert.That(_tool.Pad.Holding, Is.False);
@@ -180,15 +179,69 @@ public sealed class CanalaveGymTests
         _gym.Show(10, 13, 1);
         _gym.AddPerson(Girl, 14, 3, 2);
         PressShiftG();
-        WaitUntil(() => _gym.Moving);
+        _walking.WaitUntil(() => _gym.Moving, "no lift moves");
         _walking.Frames(5);
 
         PressShiftG();
-        WaitUntil(() => !_gym.Riding);
+        _walking.WaitUntil(() => !_gym.Riding, "the lift doesn't stop");
         _walking.Frames(40);
 
         Assert.That(Heard.Last(), Is.EqualTo("Parado"));
         Assert.That((_places.PlayerObject, _gym.Floor), Is.EqualTo(((11, 13), 2)));
+    }
+
+    [Test]
+    public void ALiftThePlayerRodeBetweenTwoWalksIsntTheNextWalksRide()
+    {
+        _gym.Show(10, 13, 1);
+        _gym.AddPerson(Girl, 14, 3, 2);
+        PressShiftG();
+        _walking.Frame();
+        PressShiftG();
+        _walking.Frames(3);
+        StepOntoALift(Heading.Right);
+        _walking.WaitUntil(() => !_gym.Riding, "the lift doesn't stop");
+        _walking.Frames(20);
+
+        PressShiftG();
+        _places.Busy = true;
+        _walking.Frames(5);
+
+        Assert.That(_tool.Pad.Holding, Is.False);
+        Assert.That(Heard, Does.Not.Contain("Ascensor sube"));
+    }
+
+    [Test]
+    public void AStateLoadedDuringARideEndsTheWalk()
+    {
+        _gym.Show(10, 13, 1);
+        _gym.AddPerson(Girl, 14, 3, 2);
+        PressShiftG();
+        _walking.WaitUntil(() => _gym.Moving, "no lift moves");
+        _walking.Frames(5);
+
+        _places.StandAt(10, 16);
+        _walking.WaitUntil(() => !_gym.Riding, "the lift doesn't stop");
+        _walking.Frames(5);
+
+        Assert.That(_tool.Pad.Holding, Is.False);
+        Assert.That(Heard.Last(), Is.EqualTo("Ascensor sube"));
+    }
+
+    [Test]
+    public void PeopleWhoCantBeReadDuringARideEndTheWalkSayingSo()
+    {
+        _gym.Show(10, 13, 1);
+        _gym.AddPerson(Girl, 14, 3, 2);
+        PressShiftG();
+        _walking.WaitUntil(() => _gym.Moving, "no lift moves");
+        _walking.Frames(5);
+
+        _places.SetObjectsReadable(false);
+        _walking.Frames(2);
+
+        Assert.That(_tool.Pad.Holding, Is.False);
+        Assert.That(Heard.Last(), Is.EqualTo("No puedo leer la memoria del juego"));
     }
 
     // Seen from the lift she is one step away, but the lift hasn't gone up and come back yet.
@@ -213,7 +266,7 @@ public sealed class CanalaveGymTests
         var before = Heard.Count;
 
         StepOntoALift(Heading.Right);
-        WaitUntil(() => !_gym.Riding);
+        _walking.WaitUntil(() => !_gym.Riding, "the lift doesn't stop");
         _walking.Frames(20);
 
         Assert.That(_gym.Floor, Is.EqualTo(2), "the floor the lift goes to");
@@ -240,17 +293,8 @@ public sealed class CanalaveGymTests
     private void StepOntoALift(Heading heading)
     {
         _tool.Pad.PlayerDirection = heading;
-        WaitUntil(() => _gym.Moving);
+        _walking.WaitUntil(() => _gym.Moving, "no lift moves");
         _tool.Pad.PlayerDirection = null;
         _walking.Frames(10);
-    }
-
-    private void WaitUntil(System.Func<bool> done)
-    {
-        for (var frame = 0; !done(); frame++)
-        {
-            Assert.That(frame, Is.LessThan(MostFrames), "it never happens");
-            _walking.Frame();
-        }
     }
 }

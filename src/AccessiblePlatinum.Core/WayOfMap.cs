@@ -119,9 +119,9 @@ internal sealed class WayOfMap
         return read is not null && shut is not null;
     }
 
-    // The one place that picks a map's ground. The Canalave Gym's has its own walls, and nobody surfs indoors. That of a player who surfs, or can, goes over the water. In the Pastoria
-    // Gym it minds the water's level, and shuts the buttons that would move it; false when whether the player can surf, or
-    // that level there, can't be read.
+    // The one place that picks a map's ground. The Canalave Gym's has its own walls, and nobody surfs indoors. That of a
+    // player who surfs, or can, goes over the water. In the Pastoria Gym it minds the water's level, and shuts the buttons
+    // that would move it; false when what the ground needs can't be read.
     private bool TryReadGround(OverworldView view, AvatarState avatar, Terrain terrain, IReadOnlyList<MapObjectRecord> objects,
         HashSet<Tile> shut, int goalHeight, out IGround ground)
     {
@@ -133,7 +133,7 @@ internal sealed class WayOfMap
                 return false;
             }
 
-            ground = new CanalaveGround(terrain, floors, Standing(objects).Select(each => new LiftEnd(each.Tile, each.Height)), goalHeight);
+            ground = new CanalaveGround(terrain, floors, Standing(objects).Select(FloorTile.Of), goalHeight);
             return true;
         }
 
@@ -174,8 +174,8 @@ internal sealed class WayOfMap
         if (ground.Step(from, heading) is { } step)
         {
             var kind = from.OnWater == step.OnWater ? MoveKind.Step : step.OnWater ? MoveKind.Surf : MoveKind.Ashore;
-            var onto = new LiftEnd(from.Tile.Step(heading), from.Height);
-            return new Move(step, kind, step.Lifts == from.Lifts ? null : onto.RideTo(new LiftEnd(step.Tile, step.Height)));
+            var onto = new FloorTile(from.Tile.Step(heading), from.Height);
+            return new Move(step, kind, step.Lifts == from.Lifts ? null : onto.RideTo(new FloorTile(step.Tile, step.Height)));
         }
 
         return ground.Jump(from, heading) is { } landing && !blocked.Contains(landing.Tile) ? new Move(landing, MoveKind.Jump) : null;

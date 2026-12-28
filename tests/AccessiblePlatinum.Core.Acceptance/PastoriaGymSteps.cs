@@ -38,6 +38,7 @@ public sealed class PastoriaGymSteps
     {
         _gym.Show(Level(water), x, z);
         _places.AddObject(CrasherWake, LeaderX, LeaderZ, facing: 1);
+        _places.Leader = "Mananti";
     }
 
     [Given(@"^the player is in the Pastoria Gym with the water " + Water + @", 1 step from the button at (\d+),(\d+)$")]
@@ -53,7 +54,7 @@ public sealed class PastoriaGymSteps
     public void GivenThePlayerHasSelectedTheButton(int x, int z) => Select(NameOf(x, z));
 
     [Given("the player has selected the Leader")]
-    public void GivenThePlayerHasSelectedTheLeader() => Select(_places.Map == CanalaveGymGame.Map ? CanalaveGymSteps.ByronsName : "Mananti");
+    public void GivenThePlayerHasSelectedTheLeader() => Select(_places.Leader);
 
     [When(@"^the player steps down onto the button at (\d+),(\d+)$")]
     public void WhenThePlayerStepsDownOnto(int x, int z)

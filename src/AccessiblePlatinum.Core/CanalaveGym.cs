@@ -90,14 +90,14 @@ internal sealed class CanalaveGym
         return true;
     }
 
-    // Null when it isn't on one of the floors.
-    private static LiftEnd? EndAt(byte[] table, int offset)
+    // Null off the floors: before the overlay is loaded, memory holds something else there.
+    private static FloorTile? EndAt(byte[] table, int offset)
     {
         var tile = new Tile(table[offset], table[offset + EndZOffset]);
         var height = table[offset + EndHeightOffset] * HeightPerTile;
         return tile.X < GymFloors.Side && tile.Z < GymFloors.Side
             && height % GymFloors.FloorHeight == 0 && height / GymFloors.FloorHeight < FloorCount
-            ? new LiftEnd(tile, height)
+            ? new FloorTile(tile, height)
             : null;
     }
 }

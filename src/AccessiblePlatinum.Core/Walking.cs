@@ -107,6 +107,7 @@ internal sealed class Walking
         _surfing = null;
         _boarding = false;
         _ride = null;
+        _lifts.Forget();
     }
 
     /// <summary>The player stops the walk where the character is, interrupting. False when it couldn't be spoken.</summary>
@@ -158,9 +159,19 @@ internal sealed class Walking
             return _pad.PlayerHoldsDirection ? StopForThePlayer() : Apply(_surfing.OnBusy());
         }
 
-        if (view is { Busy: true } && MapObjects.Player(view.ReadMapObjects() ?? Array.Empty<MapObjectRecord>()) is { } carried && Rides(view, carried, out var spoken))
+        if (view is { Busy: true })
         {
-            return spoken;
+            if (view.ReadMapObjects() is not { } objects || MapObjects.Player(objects) is not { } player)
+            {
+                if (_ride is not null)
+                {
+                    return Unreadable();
+                }
+            }
+            else if (Rides(view, player, out var spoken))
+            {
+                return spoken;
+            }
         }
 
         if (view is null || view.Busy)
@@ -220,7 +231,7 @@ internal sealed class Walking
         return _pad.PlayerHoldsDirection ? StopForThePlayer() : Go(view);
     }
 
-    // Whether a busy frame is a gym lift's, carrying the character: the walk says it as it starts, and waits.
+    // Without this the busy frames of a gym lift would end the walk, as those of a battle do.
     private bool Rides(OverworldView view, MapObjectRecord player, out bool spoken)
     {
         spoken = true;
@@ -235,7 +246,7 @@ internal sealed class Walking
             spoken = _speech.Speak(WaySentence.Announcing(_ride.Ride, _language), interrupt: false);
         }
 
-        if (!_ride.CanStillBe(player.Tile, player.Height))
+        if (!_ride.CanStillBe(FloorTile.Of(player)))
         {
             return false;
         }

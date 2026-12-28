@@ -198,9 +198,9 @@ now").
 - The Canalave Gym: its lifts and moving platforms are part of the way. G
   says each one as a stretch of its own, "ascensor sube", "ascensor baja" or
   "plataforma a la izquierda" ("lift goes up", "lift goes down", "platform
-  left"; also right, up and down), and Shift+G rides them: you
-  hear "Ascensor sube" ("Lift goes up") as each ride starts, and the
-  character walks on when it stops. An arrow during a ride says "Parado"
+  left"; also right, up and down), and Shift+G rides them: as
+  each ride starts you hear which one it is, "Ascensor sube" ("Lift goes up")
+  for example, and the character walks on when it stops. An arrow during a ride says "Parado"
   ("Stopped"); the lift finishes its ride and the character stays there. The
   way is the shortest one and doesn't avoid the trainers: when one stops you
   to battle, press Shift+G again afterwards to go on.
