@@ -75,3 +75,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-65-walk-on-the-bike](st-65-walk-on-the-bike.md) | [ST-65](../../stories/st-65-walk-on-the-bike.md) |
 | [st-86-bag-from-other-screens](st-86-bag-from-other-screens.md) | [ST-86](../../stories/st-86-bag-from-other-screens.md) |
 | [st-87-choose-a-pokemon](st-87-choose-a-pokemon.md) | [ST-87](../../stories/st-87-choose-a-pokemon.md) |
+| [st-91-canalave-gym-lifts](st-91-canalave-gym-lifts.md) | [ST-91](../../stories/st-91-canalave-gym-lifts.md) |

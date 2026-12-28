@@ -3,6 +3,7 @@ id: ST-91
 state: ready
 holder: tech-lead
 scenarios: tests/features/canalave-gym.feature
+plan: docs/plans/core/st-91-canalave-gym-lifts.md
 ---
 # ST-91 — In the Canalave Gym, Shift+G and G take the lifts that lead to what is selected
 
@@ -13,6 +14,8 @@ what I have selected, and G to say that same way, so that I reach its trainers a
 its Leader without having to see where each lift goes.
 
 Depends on ST-43 and ST-63.
+
+**Plans:** [core](../plans/core/st-91-canalave-gym-lifts.md)
 
 The Canalave Gym has four floors, one over another, joined by 24
 [gym lifts](../glossary/gym-lift.md): some go up and down, others slide across a

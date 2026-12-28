@@ -13,7 +13,13 @@ tiles. Running isn't allowed in it (`header.json`).
   until the next step: right after a ride only + 0x74 is right.
 - The walls aren't in the land's terrain, which has no wall inside the gym: they are `sCanalaveGymCollisionMaps`
   (`src/overlay008/gym_features.c:881`), 32×32 for each floor, 1 a wall. Until ST-91, G's way goes through them.
+- They are in overlay 8, which the game loads with the gym (`src/overlay005/fieldmap.c`) at `0x02249B80`, file 8 of the
+  cartridge, uncompressed. In the Spanish Platinum they start at `0x0224D255`, 4096 bytes. A dump of the player's game in
+  the gym has the whole overlay equal to the cartridge's (2026-12-28).
+- With them the game asks nothing of the terrain: they alone say whether a tile stops the player
+  (`TerrainCollisionManager_WillPlayerCollide`).
 - Every open tile of every floor has a BDHC height of that floor, so the ground's height decides nothing more.
+- Each person's + 0x74 is their floor's height too, 0, 160, 320 or 480 (same dump).
 - A map object is in the way only if its coarse height is less than 2 from the walker's (`sub_02063F00`,
   `src/map_object_move.c`).
 
@@ -22,6 +28,9 @@ tiles. Running isn't allowed in it (`header.json`).
 - `sCanalavePlatformPaths` (`gym_features.c:1020`): 24, each with its ends A and B (x, height in tiles, z). By index: 0
   and 19 are red and go between the first and the fourth floor; 1 to 9 and 11 go up or down one floor; 10, 12 to 15, 20
   and 21 slide in x; 16 to 18, 22 and 23 in z.
+- In memory the table is at `0x0224CD88` (Spanish Platinum), 16 bytes each: the model (4 bytes), A and B (x, height in tiles
+  and z, a byte each), the floor of A and of B (a byte each) and whether it starts at B (2 bytes).
+- No two lifts share an end, and every tile between the ends of a sliding one is a wall of its floor.
 - The saved game's map features ([hearthome-gym.md](hearthome-gym.md)) have id 3 (`DYNAMIC_MAP_FEATURES_CANALAVE_GYM`),
   and the buffer's first 4 bytes have a bit for each lift: 1, it is at B. Coming in from the city sets `0x00AD0DC0`
   (`src/persisted_map_features_init.c:22`).
