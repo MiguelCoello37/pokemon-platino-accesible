@@ -214,7 +214,7 @@ can't be taken for a battle, nor the reverse. Every other map keeps its ground, 
 
 ## 6. Steps
 
-- [ ] 1 — The suite's gym, its floors and the steps: the scenarios red for the right reason. `@pending` stays until the close.
+- [x] 1 — The suite's gym, its floors and the steps: the scenarios red for the right reason. `@pending` stays until the close.
 - [ ] 2 — `AtGoalsLevel` in `IGround` and "already there" in `WayOfMap`: nothing heard changes, the whole suite green.
 - [ ] 3 — `Spot.Lifts`, and `Ride` in `Move`, `Stretch` and `WayFinder`, with its units; the messages and `WaySentence`.
 - [ ] 4 — `CanalaveGym`, `GymFloors` and the addresses, with the units of memory.

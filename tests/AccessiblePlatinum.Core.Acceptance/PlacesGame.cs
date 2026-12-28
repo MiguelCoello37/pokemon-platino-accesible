@@ -69,6 +69,9 @@ public sealed class PlacesGame
     // MapObjectManager: the room for objects at 0x04 and the array at 0x124; a MapObject is 0x128 bytes. Its fields (docs/implementation/map-objects.md).
     private const uint ManagerLength = 0x130;
     private const uint ObjectDataOffset = 0x38;
+    private const uint ObjectHeightOffset = 0x74;
+    private const int HeightFraction = 4096;
+    private const int HeightOutOfReach = 32;
     private const int ObjectRoom = 64;
     private const uint ObjectLength = 0x128;
     private const uint PlayerLocalId = 255;
@@ -202,7 +205,9 @@ public sealed class PlacesGame
         }
     }
 
-    public bool Occupied(int x, int z) => _objects.Any(each => each.InUse && each.Shown && each.X == x && each.Z == z);
+    /// <summary>Whether someone stands on a tile, in the player's way: not from another floor, two tiles of height away or more.</summary>
+    public bool Occupied(int x, int z) => _objects.Any(each => each.InUse && each.Shown && each.X == x && each.Z == z
+        && (each.Height is not { } height || Math.Abs(height - PlayerHeight) < HeightOutOfReach));
 
     public bool InUse(int id) => _objects[id - 1].InUse;
 
@@ -436,11 +441,11 @@ public sealed class PlacesGame
 
     /// <summary>
     /// A person or a thing of the map appears at a tile, looking the way (0 up, 1 down, 2 left, 3 right), and a frame passes;
-    /// the handle the other calls take, its place among the map's objects. `data` is the word the map keeps with it.
+    /// the handle the other calls take, its place among the map's objects. `data` is the word the map keeps with it, and `height` where it stands, on a map with floors.
     /// </summary>
-    public int AddObject(int looks, int x, int z, int facing, bool shown = true, int? localId = null, int data = 0, int script = ObjectScript)
+    public int AddObject(int looks, int x, int z, int facing, bool shown = true, int? localId = null, int data = 0, int script = ObjectScript, int? height = null)
     {
-        _objects.Add(new FakeObject(localId ?? _objects.Count + 1, looks, x, z, facing, shown, data, script));
+        _objects.Add(new FakeObject(localId ?? _objects.Count + 1, looks, x, z, facing, shown, data, script, height));
         _frames.Frame();
         return _objects.Count;
     }
@@ -510,7 +515,7 @@ public sealed class PlacesGame
         var (playerX, playerZ) = PlayerObject;
         WriteObject(0, StatusInUse | (_onBridge ? StatusOnBridge : 0), PlayerLocalId, 1, 0, PlayerFacing, X, Z, playerX, playerZ, 0);
         // pos.y of the map object, 12 bits of fraction (docs/implementation/pastoria-gym.md).
-        _memory.WriteUInt32(_objectsAddress + 0x74, (uint)(PlayerHeight * 4096));
+        _memory.WriteUInt32(_objectsAddress + ObjectHeightOffset, (uint)(PlayerHeight * HeightFraction));
         for (var slot = 1; slot < ObjectRoom; slot++)
         {
             if (slot - 1 < _objects.Count)
@@ -518,6 +523,10 @@ public sealed class PlacesGame
                 var each = _objects[slot - 1];
                 var status = (each.InUse ? StatusInUse : 0) | (each.Shown ? 0 : StatusHidden);
                 WriteObject(slot, status, (uint)each.LocalId, (uint)_map, each.Looks, each.Facing, each.InitialX, each.InitialZ, each.X, each.Z, each.Data, each.Script);
+                if (each.Height is { } height)
+                {
+                    _memory.WriteUInt32(_objectsAddress + (ObjectLength * (uint)slot) + ObjectHeightOffset, (uint)(height * HeightFraction));
+                }
             }
             else
             {
@@ -557,8 +566,9 @@ public sealed class PlacesGame
 
     private sealed class FakeObject
     {
-        public FakeObject(int localId, int looks, int x, int z, int facing, bool shown, int data, int script)
+        public FakeObject(int localId, int looks, int x, int z, int facing, bool shown, int data, int script, int? height)
         {
+            Height = height;
             Data = data;
             Script = script;
             LocalId = localId;
@@ -568,6 +578,8 @@ public sealed class PlacesGame
             Facing = facing;
             Shown = shown;
         }
+
+        public int? Height { get; }
 
         public int LocalId { get; }
 

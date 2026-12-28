@@ -53,7 +53,7 @@ public sealed class PastoriaGymSteps
     public void GivenThePlayerHasSelectedTheButton(int x, int z) => Select(NameOf(x, z));
 
     [Given("the player has selected the Leader")]
-    public void GivenThePlayerHasSelectedTheLeader() => Select("Mananti");
+    public void GivenThePlayerHasSelectedTheLeader() => Select(_places.Map == CanalaveGymGame.Map ? CanalaveGymSteps.ByronsName : "Mananti");
 
     [When(@"^the player steps down onto the button at (\d+),(\d+)$")]
     public void WhenThePlayerStepsDownOnto(int x, int z)

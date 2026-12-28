@@ -23,7 +23,6 @@ public sealed class WalkingGame
     private const char LedgeDown = 'v';
     private const int LocationLag = 2;
     private const int FramesToEnter = 36;
-    private const int MostFrames = 2000;
     private const int SettlingFrames = 10;
 
     // Behaviours of the drawing's characters that can be walked on; "X" is an exit mat, pushed down to leave.
@@ -59,6 +58,9 @@ public sealed class WalkingGame
 
     /// <summary>How long the task that takes a surfing player ashore lasts; longer, as with an event waiting there.</summary>
     public int FramesAshore { get; set; } = AshoreFrames;
+
+    /// <summary>How long a walk may last before the test gives it up.</summary>
+    public int MostFrames { get; set; } = 2000;
 
     /// <summary>What the map's gym does to the character, when it is one with a puzzle on its floor.</summary>
     internal IWalkingGym? Gym { get; set; }
