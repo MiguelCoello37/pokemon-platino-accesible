@@ -120,8 +120,8 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
 - El equipo cuando alguien te pide un Pokémon (el borrador de movimientos, un
   tutor, un intercambio, la guardería) o cuando usas, das o enseñas algo de la
   Mochila: lo que pregunta el juego y cada Pokémon, la pregunta de cambiar su
-  objeto o de olvidar un movimiento, los movimientos cuyos PP recupera un
-  objeto, y lo que pasa. Con una MT, una MO o una piedra evolutiva oyes, en
+  objeto o de olvidar un movimiento, los movimientos cuyos PP recupera o
+  sube un objeto, y lo que pasa. Con una MT, una MO o una piedra evolutiva oyes, en
   lugar de los PS, la palabra del juego que dice si puede aprender el
   movimiento o si la piedra le sirve: «Torterra, APTO, nivel 38».
 - El menú que abre S, la Mochila y sus bolsillos,
@@ -195,6 +195,7 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   que se responde tocando la pantalla. Para empezar, pide ayuda a alguien
   que vea o usa una partida ya empezada.
 - Comprar varias unidades en una tienda y vender.
+- Elegir un Pokémon para un concurso o para el Frente de Batalla.
 - El resto de páginas de los datos de un Pokémon (condición,
   movimientos de concurso, cintas…).
 - En el mapa de Sinnoh, buscar un lugar con J, K y L y las descripciones de

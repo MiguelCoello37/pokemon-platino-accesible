@@ -56,43 +56,34 @@ internal sealed class TeamSentence
     /// What both screens say of a member: its heading, HP and condition, or the word for an egg. Null when its
     /// name can't be read. The screen of the team adds its item.
     /// </summary>
-    public string? MemberLine(TeamMemberView member)
-    {
-        if (member.IsEgg)
-        {
-            return Messages.Text(MessageId.Egg, _language);
-        }
-
-        if (member.Name is not { } name || PokemonHeading.Of(name, member.Level, member.Gender, _language) is not { } heading)
-        {
-            return null;
-        }
-
-        return WithCondition(Join(heading, Messages.Text(MessageId.HpOf, _language, member.Hp, member.MaximumHp)), member);
-    }
+    public string? MemberLine(TeamMemberView member) => Line(member, word: null);
 
     public string Join(string first, string second) => Messages.Text(MessageId.Joined, _language, first, second);
 
-    // The word goes right after the name, or after the egg's. Without it the player could take the Pokémon for able: null (plan core/st-87, D3).
-    private string? Worded(TeamMemberView member, WordedPanel panel)
+    // Without its word the player could take the Pokémon for able: null (plan core/st-87, D3).
+    private string? Worded(TeamMemberView member, WordedPanel panel) =>
+        _panelWords.Of(panel) is { } word ? Line(member, word) : null;
+
+    // The panel's word goes right after the name, or after the egg's, and takes the place of the HP.
+    private string? Line(TeamMemberView member, string? word)
     {
-        if (_panelWords.Of(panel) is not { } word)
+        if (member.IsEgg)
+        {
+            var egg = Messages.Text(MessageId.Egg, _language);
+            return word is null ? egg : Join(egg, word);
+        }
+
+        if (member.Name is not { } name || PokemonHeading.Parts(name, member.Level, member.Gender, _language) is not { } heading)
         {
             return null;
         }
 
-        if (member.IsEgg)
-        {
-            return Join(Messages.Text(MessageId.Egg, _language), word);
-        }
-
-        return member.Name is { } name && PokemonHeading.Parts(name, member.Level, member.Gender, _language) is { } parts
-            ? WithCondition(new[] { parts[0], word }.Concat(parts.Skip(1)).Aggregate(Join), member)
-            : null;
+        var parts = word is null
+            ? heading.Append(Messages.Text(MessageId.HpOf, _language, member.Hp, member.MaximumHp))
+            : new[] { heading[0], word }.Concat(heading.Skip(1));
+        var line = parts.Aggregate(Join);
+        return Condition(member.Condition) is { } condition ? Join(line, Messages.Text(condition, _language)) : line;
     }
-
-    private string WithCondition(string line, TeamMemberView member) =>
-        Condition(member.Condition) is { } condition ? Join(line, Messages.Text(condition, _language)) : line;
 
     private string WithItem(string line, TeamMemberView member) =>
         member.HoldsItem && !member.IsEgg ? Join(line, Messages.Text(MessageId.HoldsItem, _language)) : line;

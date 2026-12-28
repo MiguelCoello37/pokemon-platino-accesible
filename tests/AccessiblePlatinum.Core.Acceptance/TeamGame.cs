@@ -66,21 +66,11 @@ public sealed class TeamGame
     private const int LeaveEntry = 1;
     private const int FirstPanelWordEntry = 175;
 
-    // The cartridge's data by species: the TMs each one learns, and how it evolves.
-    private const int SpeciesDataFile = 396;
-    private const int EvolutionsFile = 392;
-    private const int SpeciesDataMembers = 508;
-    private const int SpeciesMemberLength = 44;
-    private const int MachinesOffset = 28;
-    private const int FirstMachine = 328;
     private const int FirstSpecies = 387;
     private const ushort TM04 = 331;
     private const ushort FireStone = 82;
-    private const ushort OtherStone = 83;
     private const ushort TaughtMove = 92;
     private const ushort OtherMove = 33;
-    private const ushort ByStone = 7;
-    private const ushort ByLevel = 4;
 
     private const int MoveRows = 4;
     private const uint EmptyRow = 0xFFFFFFFD;
@@ -178,7 +168,7 @@ public sealed class TeamGame
         {
             ItemInUse ??= use == TeamUse.Teach ? TM04 : FireStone;
             WriteParty();
-            WriteSpecies();
+            FakeSpeciesData.Write(_rom, _members, ItemInUse.Value);
         }
 
         _frames.ReleaseButtons();
@@ -415,7 +405,7 @@ public sealed class TeamGame
     // The mode and the state change on the same frame as the text box closes.
     private void GoBackToChoosing()
     {
-        Mode = 0;
+        Mode = (byte)TeamUse.StartMenu;
         _answers = null;
         _state = Choosing;
         Write(_state);
@@ -441,7 +431,6 @@ public sealed class TeamGame
         _frames.Frame();
     }
 
-    // The state in which the player chooses, for what the screen is open for.
     private uint ChoosingState => (TeamUse)Mode switch
     {
         TeamUse.UseItem or TeamUse.Stone => ChoosingForAnItem,
@@ -450,7 +439,6 @@ public sealed class TeamGame
         _ => Choosing,
     };
 
-    // Each Pokémon of the party with its species (block A), its moves and whether it is an egg (block B).
     private void WriteParty()
     {
         for (var slot = 0; slot < _members.Count; slot++)
@@ -467,40 +455,6 @@ public sealed class TeamGame
                 _memory.Write(_partyAddress + 8 + ((uint)slot * PartyMemberLength) + (uint)i, bytes[i]);
             }
         }
-    }
-
-    // A species that doesn't learn the TM learns every other, and one the stone doesn't work on evolves with another
-    // stone and at the level with the stone's number: reading the wrong place gives the wrong word.
-    private void WriteSpecies()
-    {
-        var species = Enumerable.Range(0, SpeciesDataMembers).Select(_ => new byte[SpeciesMemberLength]).ToArray();
-        var evolutions = Enumerable.Range(0, SpeciesDataMembers).Select(_ => new byte[SpeciesMemberLength]).ToArray();
-        foreach (var member in _members)
-        {
-            var data = species[member.SpeciesDataMember ?? member.Species];
-            var bit = ItemInUse!.Value - FirstMachine;
-            for (var machine = 0; machine < 128; machine++)
-            {
-                if ((machine == bit) == member.LearnsTheMachine)
-                {
-                    data[MachinesOffset + (machine / 8)] |= (byte)(1 << (machine % 8));
-                }
-            }
-
-            WriteEvolution(evolutions[member.Species], 0, ByLevel, ItemInUse.Value);
-            WriteEvolution(evolutions[member.Species], 1, ByStone, OtherStone);
-            WriteEvolution(evolutions[member.Species], 6, member.StoneMethod, member.EvolvesWithTheStone ? ItemInUse.Value : OtherStone);
-        }
-
-        _rom.SetFile(SpeciesDataFile, FakeRom.Archive(species));
-        _rom.SetFile(EvolutionsFile, FakeRom.Archive(evolutions));
-    }
-
-    private static void WriteEvolution(byte[] data, int entry, ushort method, ushort parameter)
-    {
-        BitConverter.GetBytes(method).CopyTo(data, entry * 6);
-        BitConverter.GetBytes(parameter).CopyTo(data, (entry * 6) + 2);
-        BitConverter.GetBytes((ushort)1).CopyTo(data, (entry * 6) + 4);
     }
 
     private void Open(uint state, string question, IReadOnlyList<string> options, string selected, int? actions = null)
@@ -708,7 +662,7 @@ public sealed class TeamGame
         public bool EvolvesWithTheStone { get; set; }
 
         /// <summary>How it evolves with a stone: 7 whatever its gender, 16 only a male, 17 only a female.</summary>
-        public ushort StoneMethod { get; set; } = ByStone;
+        public ushort StoneMethod { get; set; } = FakeSpeciesData.ByStone;
 
         public List<string> FieldMoves { get; } = new();
 

@@ -159,19 +159,19 @@ internal static class TeamScreen
                 return null;
             }
 
-            panel = ReadPanel(arguments, members, cursor, team[cursor], mode == TeachMode);
+            panel = ReadPanel(arguments, members, cursor, team[cursor].Gender, team[cursor].IsEgg, mode == TeachMode);
         }
 
         return new TeamScreenView(team, cursor == LeaveCursor ? team.Count : cursor, shown, question, menu, panel);
     }
 
-    private static WordedPanel ReadPanel(byte[] arguments, byte[] members, int slot, TeamMemberView member, bool teaches) => new(
+    private static WordedPanel ReadPanel(byte[] arguments, byte[] members, int slot, PokemonGender gender, bool isEgg, bool teaches) => new(
         LittleEndian.UInt32(arguments, PartyOffset),
         slot,
         LittleEndian.UInt16(members, (slot * MemberSize) + SpeciesOffset),
         members[(slot * MemberSize) + FormOffset],
-        member.Gender,
-        member.IsEgg,
+        gender,
+        isEgg,
         LittleEndian.UInt16(arguments, ItemOffset),
         teaches ? LittleEndian.UInt16(arguments, MoveOffset) : null);
 
@@ -198,7 +198,7 @@ internal static class TeamScreen
             return null;
         }
 
-        var count = CountChoosable(memory, menu);
+        var count = CountChoosable(memory, menu.Choices, menu.Count);
         if (menu.CursorPos >= count || StringLists.ReadOption(memory, options, menu.CursorPos) is not { } characters)
         {
             return null;
@@ -208,8 +208,8 @@ internal static class TeamScreen
     }
 
     // The list of moves always has four rows, the empty ones last and never selected (plan core/st-87, D1).
-    private static int CountChoosable(IMemory memory, MenuView menu) =>
-        Enumerable.Range(0, menu.Count).Count(row => !StringLists.IsHeading(memory, menu.Choices, row));
+    private static int CountChoosable(IMemory memory, uint options, int rows) =>
+        Enumerable.Range(0, rows).Count(row => !StringLists.IsHeading(memory, options, row));
 
     // The team fills the slots from the first one.
     private static IReadOnlyList<TeamMemberView> ReadTeam(IMemory memory, byte[] members)

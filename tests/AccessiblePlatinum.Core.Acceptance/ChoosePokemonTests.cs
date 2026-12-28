@@ -153,7 +153,8 @@ public sealed class ChoosePokemonTests
     [TestCase(TeamUse.Stone)]
     public void AWordThatCantBeReadMakesTheEntryUnreadable(TeamUse use)
     {
-        // The words' bank is in the cartridge, and so are both tables.
+        // An egg's word comes from no table: only the word itself is missing.
+        _team[0].IsEgg = true;
         _tool.Rom.Readable = false;
 
         _team.OpenFor(use, Question, 0);
@@ -170,6 +171,16 @@ public sealed class ChoosePokemonTests
         _team.OpenFor(use, Question, 0);
 
         Assert.That(Last, Is.EqualTo(Unreadable));
+    }
+
+    [Test]
+    public void AQuestionThatCantBeReadLeavesTheEntry()
+    {
+        _team.Tamper = memory => memory.WriteUInt32(_team.ApplicationAddress + 0x6A4, 0);
+
+        _team.OpenFor(TeamUse.Person, Question, 0);
+
+        Assert.That(Last, Is.EqualTo(Turtwig));
     }
 
     [Test]

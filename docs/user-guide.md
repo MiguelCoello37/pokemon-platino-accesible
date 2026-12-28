@@ -126,7 +126,8 @@ now").
 - The team when a person asks you for a Pokémon (the move deleter, a tutor, a
   trade, the Day Care) or when you use, give or teach something from the Bag:
   what the game asks and each Pokémon, the question of swapping its item or of
-  forgetting a move, the moves whose PP an item restores, and what happens.
+  forgetting a move, the moves whose PP an item restores or raises, and what
+  happens.
   With a TM, an HM or an evolution stone you hear, instead of the HP, the
   game's word for whether it can learn the move or the stone works on it:
   "Torterra, APTO, nivel 38" ("Torterra, ABLE, level 38").
@@ -202,6 +203,7 @@ now").
   touching the screen. To begin, ask a sighted person for help or use a
   game already started.
 - Buying several units in a shop, and selling.
+- Choosing a Pokémon for a contest or for the Battle Frontier.
 - The other pages of a Pokémon's data (condition, contest moves,
   ribbons…).
 - On the map of Sinnoh, finding a place with J, K and L, and the descriptions

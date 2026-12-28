@@ -128,6 +128,9 @@ before the screen started.
 - **The Yes/No** of teaching, forgetting and giving up is state 27: the `Menu` at + 0x700, with its window outside the
   application and the application's `BgConfig`. The options at + 0x6FC are 0. Answering empties the window on that frame.
 - **Leaving** with B sets the cursor to 7 and state 32 on the same frame.
+- Heard with the built tool on 2026-12-28, hidden and writing its speech to a file, in every mode of the table but 8. The
+  words of the Spanish ROM are "APTO", "NO APTO" and "APRENDIDO"; 179, a stone that doesn't work, reads "NO APTO" too.
+  Between the question of a Yes/No and its options there are 3 frames of state 26; state 22 is teaching the move.
 
 ### The word instead of the HP
 

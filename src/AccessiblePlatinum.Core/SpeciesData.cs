@@ -9,9 +9,7 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal sealed class SpeciesData
 {
-    // TM01 to TM92 and HM01 to HM08 (include/constants/items.h), a bit each after the 28 bytes of the species' data.
-    private const int FirstMachine = 328;
-    private const int LastMachine = 427;
+    // TM01 to TM92 and then HM01 to HM08, a bit each after the 28 bytes of the species' data.
     private const uint MachinesOffset = 28;
     private const int MachinesLength = 16;
     private const int BitsPerByte = 8;
@@ -48,13 +46,13 @@ internal sealed class SpeciesData
     /// <summary>Whether a species in a form learns what a TM or an HM teaches, by its item number; null when it isn't one or can't be read.</summary>
     public bool? LearnsMachine(int species, int form, int item)
     {
-        if (item is < FirstMachine or > LastMachine)
+        if (item is < ItemNumbers.FirstTm or > ItemNumbers.LastHm)
         {
             return null;
         }
 
         var member = form != 0 && FormMembers.TryGetValue(species, out var forms) ? forms + form : species;
-        var machine = item - FirstMachine;
+        var machine = item - ItemNumbers.FirstTm;
         return Read(_speciesDataFile, member, MachinesOffset, MachinesLength) is { } machines
             ? (machines[machine / BitsPerByte] & (1 << (machine % BitsPerByte))) != 0
             : null;

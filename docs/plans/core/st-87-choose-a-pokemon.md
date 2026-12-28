@@ -154,7 +154,37 @@ None.
 
 ## 9. Implementation
 
+- ST-86 landed as its plan said: nothing of section 2 changed.
+- The scenarios were seen red together, all 21 because the screen was silent; then the core was written in one go, so steps 2
+  to 6 have no green suite between them.
+- `CountChoosable` counts the rows with an action of every menu of the screen, not only of the list of moves: the others have
+  no empty row.
+- Traced with the built tool in the player's game, hidden, its speech to a file, on 2026-12-28: the move deleter; an Antidote
+  with no effect; PP Up and its moves; giving an Antidote over a held item; Tóxico and Excavar on the whole team; forgetting a
+  move, and giving up before and after the page to choose it. Rewriting the arguments: the Day Care, a trade, a stone and a
+  known move. The two tables were read in the ROM for Eevee, Pikachu, Nidorina, Kirlia, Snorunt, Sunkern and the five species
+  with forms. Still not seen: an egg, a stone that works, and mode 8.
+
 ## 10. Review
+
+Generic and project passes went to two sub-agents, one for the standards and one for the spec.
+
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| 1 | generic-standards | judgement | `SpeciesData.cs` | The first TM repeats `ItemNumbers.FirstTm`. | fixed |
+| 2 | generic-standards | judgement | `TeamSentence.cs` | `Worded` repeats `MemberLine`. | fixed: one `Line` |
+| 3 | generic-standards | judgement | `TeamScreen.cs` | No test with a question that can't be read. | fixed |
+| 4 | generic-standards | judgement | `TeamGame.cs` | Two comments say what the code does. | fixed |
+| 5 | generic-standards | judgement | `TeamUse.cs` | `StartMenu` is unused. | fixed: used |
+| 6 | standards-core | judgement | `TeamSpeech.cs` | A question that can't be read is left out and nothing says so. | justified: as the screen's menus (ISSUE-02); the entry is heard |
+| 7 | standards-core | hard | `TeamScreen.cs` | `CountChoosable` takes a whole `MenuView` for two values (solid, I). | fixed |
+| 8 | standards-core | hard | `TeamScreen.cs` | `ReadPanel` takes a whole `TeamMemberView` for two values (solid, I). | fixed |
+| 9 | standards-core | judgement | `TeamScreen.cs` | The reader knows that the start menu's question isn't said. | justified: the plan's design (section 2) |
+| 10 | standards-core | judgement | `TeamGame.cs` | The fake also writes the cartridge's tables and the party. | fixed in part: the tables are `FakeSpeciesData`; the party is the screen's argument |
+| 11 | standards-core | judgement | `ChoosePokemonTests.cs` | Offsets as loose numbers in the tests that tamper. | justified: plain numbers on purpose, as in `TeamTests` |
+| 12 | spec | hard | `ChoosePokemonTests.cs` | The unreadable word's test fails earlier, at the species' data. | fixed: with an egg |
+| 13 | spec | judgement | user guides | Contests and the Battle Frontier aren't among what isn't heard. | fixed |
+| 14 | spec | judgement | user guides | They say PP restored, not raised. | fixed |
 
 ## 11. Retro
 
