@@ -41,7 +41,7 @@ internal sealed class CanalaveGround : IGround
             return null;
         }
 
-        return _floors.LiftAt(next.Tile, next.Height, from.Lifts) is { } lift
+        return _floors.LiftAt(next, from.Lifts) is { } lift
             ? At(lift.OtherEnd(from.Lifts), lift.Moved(from.Lifts))
             : At(next, from.Lifts);
     }

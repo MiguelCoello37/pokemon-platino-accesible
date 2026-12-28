@@ -15,6 +15,9 @@ internal sealed class GymFloors
     private readonly IReadOnlyList<bool> _walls;
     private readonly IReadOnlyList<GymLift> _lifts;
 
+    // By each of its ends, as no two lifts share one: the search asks it at every step.
+    private readonly Dictionary<LiftEnd, GymLift> _liftOfEnd = new();
+
     /// <param name="walls">Whether each tile is a wall: by floors, by rows, by columns.</param>
     /// <param name="bits">Where each lift is: its bit set, at its end B.</param>
     public GymFloors(IReadOnlyList<bool> walls, IReadOnlyList<GymLift> lifts, uint bits)
@@ -22,6 +25,11 @@ internal sealed class GymFloors
         _walls = walls;
         _lifts = lifts;
         Bits = bits;
+        foreach (var lift in lifts)
+        {
+            _liftOfEnd[lift.A] = lift;
+            _liftOfEnd[lift.B] = lift;
+        }
     }
 
     public uint Bits { get; }
@@ -36,7 +44,8 @@ internal sealed class GymFloors
     }
 
     /// <summary>The lift that rests on a tile with these bits; null when none does.</summary>
-    public GymLift? LiftAt(Tile tile, int height, uint bits) => Only(_lifts.Where(each => each.EndOf(bits) == new LiftEnd(tile, height)));
+    public GymLift? LiftAt(LiftEnd place, uint bits) =>
+        _liftOfEnd.TryGetValue(place, out var lift) && lift.EndOf(bits) == place ? lift : null;
 
     /// <summary>The lift that goes over a tile at a height; null when none does.</summary>
     public GymLift? LiftOver(Tile tile, int height) => Only(_lifts.Where(each => each.Crosses(tile, height)));

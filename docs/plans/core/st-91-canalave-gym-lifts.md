@@ -220,7 +220,7 @@ can't be taken for a battle, nor the reverse. Every other map keeps its ground, 
 - [x] 4 — `CanalaveGym`, `GymFloors` and the addresses, with the units of memory.
 - [x] 5 — `CanalaveGround` in `WayOfMap`: G's scenarios green (criteria 3 to 6).
 - [x] 6 — `LiftWatch`, `GymRide` and the walk: Shift+G's scenarios green (criteria 1, 2 and 7 to 9).
-- [ ] 7 — With the player's permission, [the trace kit](../../implementation/trace-kit.md) with `-Tool`, hidden and silent, over
+- [x] 7 — With the player's permission, [the trace kit](../../implementation/trace-kit.md) with `-Tool`, hidden and silent, over
   slot 1: G and Shift+G to the trainer at 14,3 and to the Leader, with a ride of each direction, what is said and when; a
   trainer beside a lift; and the time of a press. What a slot holds is looked at first: the player changes them.
 - [ ] 8 — The player's guide in both languages, `scripts/check` green, the build installed (`scripts/install-tool.ps1`)
@@ -261,6 +261,18 @@ Built as designed. What changed against the plan:
 - `GymLift` keeps its ends as `LiftEnd`, a tile and a height, which also tell where the people stand.
 - `CanalaveGym.TryReadLifts` is false when the saved game keeps another map's features while in the gym.
 - In the suite, a gym takes the walk when it is shown, not when it is made: a step of another gym's took it.
+- `GymFloors` keeps the lifts by their ends: the search asks for one at every step, and going through the 24 made the
+  frame of each step of a far walk take 22 ms (25.8 the longest).
+
+What step 7 saw in the real game, over slot 1, hidden and with the player's permission:
+
+- **The walk to the Leader**, with the trainers calmed: the 13 rides in the scenario's order and "Has llegado". To the
+  trainer of the second floor and back out of the gym: "Ascensor sube", "Has llegado"; "Ascensor baja", "Has llegado".
+- **A trainer as the lift stops**: there are 3 free frames before their task, the walk ends in silence with the D-pad
+  released and the trainer's words are read.
+- **A direction during the ride**: "Parado", the lift finishes and the character stays at its end.
+- **The time**: G answers in 4 to 25 ms, 56 the first time. In the walk to the Leader, the 80 frames that took over 8 ms
+  have a median of 11.1 ms and a longest of 15, under the 16.7 of a frame.
 
 ## 10. Review
 

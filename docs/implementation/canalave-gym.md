@@ -60,3 +60,7 @@ A throwaway search over tile, floor and bits, with the gym's people in the way:
   that they didn't fight: to the Leader (168 steps), to the trainer at (27,5) on the second floor (141) and to the one
   at (14,3) there (12). The tile, the height and the bits were the search's after every step.
 - With the trainers as they are, they stop the character on the way: the one at (22,16) at (22,13).
+- A trainer who sees the lift's end takes the character 3 frames after the ride's task ends, before another step: the
+  trainer of (22,16) was put two and three tiles from the end of lift 1, and two from the end of the one at (24,13), on
+  the second floor (map object: tiles + 0x4C, + 0x58 and + 0x64, position + 0x70, height + 0x74, direction + 0x28).
+- A direction pressed by the player during a ride does nothing: the lift finishes and the character stays at its end.

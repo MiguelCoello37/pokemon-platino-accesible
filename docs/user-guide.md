@@ -195,6 +195,15 @@ now").
   verde 2" ("Hint: Green button 2"), and when you can already reach him, "El
   camino al líder está abierto" ("The way to the Leader is open"). While the
   water moves it says "Ahora no" ("Not now").
+- The Canalave Gym: its lifts and moving platforms are part of the way. G
+  says each one as a stretch of its own, "ascensor sube", "ascensor baja" or
+  "plataforma a la izquierda" ("lift goes up", "lift goes down", "platform
+  left"; also right, up and down), and Shift+G rides them: you
+  hear "Ascensor sube" ("Lift goes up") as each ride starts, and the
+  character walks on when it stops. An arrow during a ride says "Parado"
+  ("Stopped"); the lift finishes its ride and the character stays there. The
+  way is the shortest one and doesn't avoid the trainers: when one stops you
+  to battle, press Shift+G again afterwards to go on.
 
 ## What isn't heard yet
 

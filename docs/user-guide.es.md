@@ -187,6 +187,14 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   ¿Te atascas? V dice el siguiente botón de un camino más corto hasta el
   líder: «Pista: Botón verde 2», y cuando ya puedes llegar, «El camino al
   líder está abierto». Mientras el agua se mueve dice «Ahora no».
+- El gimnasio de Ciudad Canal: sus ascensores y plataformas forman parte del
+  camino. G dice cada uno como un tramo aparte, «ascensor sube», «ascensor
+  baja» o «plataforma a la izquierda» (o a la derecha, arriba, abajo), y
+  Mayúsculas+G se monta en ellos: oyes «Ascensor sube» cuando empieza cada
+  trayecto, y el personaje sigue andando cuando se para. Una flecha durante el
+  trayecto dice «Parado»; el ascensor termina y el personaje se queda allí. El
+  camino es el más corto y no esquiva a los entrenadores: si uno te para para
+  combatir, pulsa después Mayúsculas+G otra vez para seguir.
 
 ## Lo que todavía no se oye
 

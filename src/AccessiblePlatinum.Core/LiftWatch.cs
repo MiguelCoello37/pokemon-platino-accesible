@@ -19,7 +19,7 @@ internal sealed class LiftWatch
 
     /// <summary>Whether a lift rests on the player's tile.</summary>
     public bool RestsAt(OverworldView view, MapObjectRecord player) =>
-        _bits is { } bits && _gym.TryRead(view, out var floors) && floors.LiftAt(player.Tile, player.Height, bits) is not null;
+        _bits is { } bits && _gym.TryRead(view, out var floors) && floors.LiftAt(new LiftEnd(player.Tile, player.Height), bits) is not null;
 
     /// <summary>
     /// The ride a busy frame starts: that of the lift that has moved since the last free frame with the player on it. The
