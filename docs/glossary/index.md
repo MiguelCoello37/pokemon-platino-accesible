@@ -53,6 +53,7 @@ create its file and add its row here.
 | [punching bag](punching-bag.md) | Each bag hanging from rails in the Veilstone Gym, which slides when hit and knocks down the stacks of tyres it runs into. | sandbag, sack |
 | [hint](hint.md) | What V says in the Veilstone Gym, which punching bag to hit next and which way, and in the Pastoria Gym, which button to step on next; only when asked. | solution, tip, help |
 | [gym button](gym-button.md) | Each orange, green or blue button on the floor of the Pastoria Gym, which moves the water; a place of the gym. | switch, valve, yellow button |
+| [gym lift](gym-lift.md) | Each plate of the Canalave Gym that takes the player to its other end when stepped on: up or down a floor, or across a gap. | elevator, moving floor |
 | [water level](water-level.md) | How high the water of the Pastoria Gym is: down, at the middle or up; it decides which walkways can be walked. | tide, water height |
 | [sign](sign.md) | A board the game shows on the map, with a text read with A; heard as "Cartel". | board, notice, poster |
 | [berry patch](berry-patch.md) | A patch of soft soil on the map where berries are planted and picked; heard by its state. | berry tree, berry plant, soil |
