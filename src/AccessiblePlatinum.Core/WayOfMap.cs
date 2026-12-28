@@ -251,7 +251,7 @@ internal sealed class WayOfMap
     private static int PlayerHeight(IReadOnlyList<MapObjectRecord> objects) => MapObjects.Player(objects)?.Height ?? 0;
 
     private static IEnumerable<MapObjectRecord> Standing(IReadOnlyList<MapObjectRecord> objects) => objects
-        .Where(each => each.InUse && (!each.Hidden || VeilstoneGym.Stands(each)) && each.LocalId != MapObjects.PlayerLocalId);
+        .Where(each => each.InUse && each.Solid && (!each.Hidden || VeilstoneGym.Stands(each)) && each.LocalId != MapObjects.PlayerLocalId);
 
     private static HashSet<Tile>? TilesShutBy(OverworldView view, IEnumerable<MapObjectRecord> standing)
     {

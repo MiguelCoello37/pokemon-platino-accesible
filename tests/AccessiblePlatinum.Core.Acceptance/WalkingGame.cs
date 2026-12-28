@@ -27,7 +27,7 @@ public sealed class WalkingGame
     private const int MostFramesToWait = 400;
 
     // Behaviours of the drawing's characters that can be walked on; "X" is an exit mat, pushed down to leave.
-    private const string Floor = ".@,CX";
+    private const string Floor = ".@,CXQ";
     private const string Doors = "DMd";
 
     private readonly PlacesGame _places;

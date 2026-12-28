@@ -1,6 +1,6 @@
 ---
 id: ISSUE-09
-state: in progress
+state: resolved
 date: 2026-12-28
 ---
 # ISSUE-09 — With a companion following the player, G says there is no way
@@ -34,7 +34,22 @@ Walk one step through the companion, who is then behind, and press G again.
 Who the game lets the player walk through doesn't shut a way ([ST-43](../stories/st-43-way-to-selected.md), criteria 1
 and 6). Everyone else still does.
 
+## Resolution
+
+The core reads bit 18 of each map object's status, and `WayOfMap` takes as standing in the way only who is solid. Scenarios in
+[ways.feature](../../tests/features/ways.feature) and [walk.feature](../../tests/features/walk.feature), marked `# ISSUE-09`.
+
+Checked on 2026-12-28 from a copy of the save in slot 1: the fixed core says the way to both stairs, the people and the
+Poké Balls of the map, and in the real game (hidden, with the tool walking) the character went from (39, 27) through
+Riley's tile, down the stairs and on to (25, 26), 25 tiles in all. There the overworld was left, probably for a wild
+battle, so that walk didn't get to the stairs it was going to. The other companions aren't traced.
+
+Review findings: the walk through a companion had no scenario; added.
+
 ## Retro
 
-- Corrections:
-- Escaped:
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: ST-43 took everyone on the map as solid; no trace of it had a companion.
+- Gates: `scripts/check --no-pending`.
+- Friction: the first look at the save rebuilt its RAM from the state file, which took several tries; the trace kit gives it.

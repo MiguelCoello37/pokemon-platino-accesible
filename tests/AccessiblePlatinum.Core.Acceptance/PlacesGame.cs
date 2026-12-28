@@ -78,6 +78,7 @@ public sealed class PlacesGame
     private const uint StatusInUse = 0x1;
     private const uint StatusHidden = 0x200;
     private const uint StatusOnBridge = 0x10000000;
+    private const uint StatusNotSolid = 0x40000;
 
     private const uint MapHeaderDataLength = 0x1000;
     private const uint LocationLength = 0x1000;
@@ -209,7 +210,7 @@ public sealed class PlacesGame
     }
 
     /// <summary>Whether someone stands on a tile, in the player's way: not from another floor, two tiles of height away or more.</summary>
-    public bool Occupied(int x, int z) => _objects.Any(each => each.InUse && each.Shown && each.X == x && each.Z == z
+    public bool Occupied(int x, int z) => _objects.Any(each => each.InUse && each.Shown && each.Solid && each.X == x && each.Z == z
         && (each.Height is not { } height || Math.Abs(height - PlayerHeight) < HeightOutOfReach));
 
     public bool InUse(int id) => _objects[id - 1].InUse;
@@ -446,9 +447,9 @@ public sealed class PlacesGame
     /// A person or a thing of the map appears at a tile, looking the way (0 up, 1 down, 2 left, 3 right), and a frame passes;
     /// the handle the other calls take, its place among the map's objects. `data` is the word the map keeps with it, and `height` where it stands, on a map with floors.
     /// </summary>
-    public int AddObject(int looks, int x, int z, int facing, bool shown = true, int? localId = null, int data = 0, int script = ObjectScript, int? height = null)
+    public int AddObject(int looks, int x, int z, int facing, bool shown = true, int? localId = null, int data = 0, int script = ObjectScript, int? height = null, bool solid = true)
     {
-        _objects.Add(new FakeObject(localId ?? _objects.Count + 1, looks, x, z, facing, shown, data, script, height));
+        _objects.Add(new FakeObject(localId ?? _objects.Count + 1, looks, x, z, facing, shown, data, script, height) { Solid = solid });
         _frames.Frame();
         return _objects.Count;
     }
@@ -524,7 +525,7 @@ public sealed class PlacesGame
             if (slot - 1 < _objects.Count)
             {
                 var each = _objects[slot - 1];
-                var status = (each.InUse ? StatusInUse : 0) | (each.Shown ? 0 : StatusHidden);
+                var status = (each.InUse ? StatusInUse : 0) | (each.Shown ? 0 : StatusHidden) | (each.Solid ? 0 : StatusNotSolid);
                 WriteObject(slot, status, (uint)each.LocalId, (uint)_map, each.Looks, each.Facing, each.InitialX, each.InitialZ, each.X, each.Z, each.Data, each.Script);
                 if (each.Height is { } height)
                 {
@@ -603,6 +604,8 @@ public sealed class PlacesGame
         public int Facing { get; set; }
 
         public bool Shown { get; }
+
+        public bool Solid { get; init; } = true;
 
         public bool InUse { get; set; } = true;
     }

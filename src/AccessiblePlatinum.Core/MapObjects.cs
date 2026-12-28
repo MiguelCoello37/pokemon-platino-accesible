@@ -37,6 +37,8 @@ internal static class MapObjects
     private const int DataOffset = 0x38;
     private const uint InUseBit = 0x1;
     private const uint HiddenBit = 0x200;
+    // MAP_OBJ_STATUS_18: the game's collisions skip the object, as with who follows the player (src/map_object_move.c, sub_02063F00).
+    private const uint NotSolidBit = 0x40000;
     // MAP_OBJ_STATUS_ON_ELEVATED_BRIDGE (include/constants/map_object.h).
     private const uint OnBridgeBit = 0x10000000;
 
@@ -73,6 +75,7 @@ internal static class MapObjects
             objects.Add(new MapObjectRecord(
                 (status & InUseBit) != 0,
                 (status & HiddenBit) != 0,
+                (status & NotSolidBit) == 0,
                 (int)LittleEndian.UInt32(bytes, LocalIdOffset),
                 LittleEndian.UInt32(bytes, MapHeaderOffset),
                 (int)LittleEndian.UInt32(bytes, GraphicsOffset),

@@ -3,8 +3,8 @@ Feature: Walk
   A map is drawn one tile per character, with up at the top: "@" the player, "."
   floor, "#" wall, "v" a ledge jumped down, "D" the door of the Pokémon Center,
   "G" a girl looking down, "B" a Poké Ball, "T" a tree to cut, "R" a rock to
-  break, "~" water. The tile under a surfing player is water. Past the drawing there
-  is no map.
+  break, "~" water, "Q" a girl who follows the player. The tile under a surfing player
+  is water. Past the drawing there is no map.
 
   Background:
     Given the game's memory holds a ROM header with game code "CPUS" and revision 0
@@ -24,6 +24,20 @@ Feature: Walk
     And the walk ends
     Then the player has heard, in this order, "Caminando hasta Centro Pokémon" and "Has llegado"
     And the character has gone 2 right, 3 down, 2 left, 1 up
+
+  # ISSUE-09
+  Scenario: The walk goes through whoever follows the player
+    Given the map is:
+      """
+      #D#
+      #.#
+      #Q#
+      #@#
+      """
+    And the player has selected the Pokémon Center
+    When the player presses Shift+G
+    And the walk ends
+    Then the character has gone 3 up
 
   # ST-63: AC 2
   Scenario: The character runs with the running shoes

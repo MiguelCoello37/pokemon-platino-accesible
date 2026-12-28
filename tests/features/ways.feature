@@ -7,7 +7,8 @@ Feature: Ways
   "B" a Poké Ball, "T" a tree to cut, "R" a rock to break, "S" a rock to push, "~" water,
   "N" the Pokémon Center's nurse, "=" a counter, "H" a bridge, "E" the end of a
   bridge, "K" a bike bridge, "W" a bridge over water, "A" the player up on a bridge,
-  "P" a landing stage at the height of the water, "F" a waterfall. The tile under a surfing player is water.
+  "P" a landing stage at the height of the water, "F" a waterfall, "Q" a girl who
+  follows the player. The tile under a surfing player is water.
   Past the drawing there is no map.
 
   Background:
@@ -413,6 +414,19 @@ Feature: Ways
     And the player has selected the Pokémon Center
     When the player presses G
     Then the last thing the player hears is "4 arriba"
+
+  # ISSUE-09
+  Scenario: Whoever follows the player doesn't shut the way
+    Given the map is:
+      """
+      #@#
+      #Q#
+      #.#
+      #D#
+      """
+    And the player has selected the Pokémon Center
+    When the player presses G
+    Then the last thing the player hears is "3 abajo"
 
   # ISSUE-05
   Scenario: Under a bridge over water there is water

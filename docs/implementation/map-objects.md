@@ -18,6 +18,10 @@ every offset below was seen in the real game.
   Bit 28 (`0x10000000`) is set while the walker is up on a bridge (`MAP_OBJ_STATUS_ON_ELEVATED_BRIDGE`); seen
   on the player on 2026-12-12, from the save state in slot 1. The height is at `0x68`, between the two
   tile coordinates: 14 on that bridge and 10 on the ground under it (ISSUE-05).
+- Bit 18 (`0x40000`, `MAP_OBJ_STATUS_18`) is set on whoever isn't solid: the game's collisions skip them and the player walks
+  through. Seen on 2026-12-28 on Riley following the player on Iron Island (`status` `0x4C001`; `movementType`, at `0x14`,
+  48, `MOVEMENT_TYPE_FOLLOW_PLAYER`). The game sets it when anyone starts to follow (`src/unk_02069BE0.c`), so the other
+  companions should have it too, which isn't traced (ISSUE-09).
 - The player is `localID` 255 and `mapHeaderID` 1, not the map's number: its tile is the player's.
 - The others have the map's number in `mapHeaderID` (411 in Twinleaf Town, the same as the location's).
 - A `localID` can repeat: two records had 3 (a person, and graphics 94 with `status` bit 25 set, a

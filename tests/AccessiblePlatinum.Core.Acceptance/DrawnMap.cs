@@ -34,6 +34,7 @@ public sealed class DrawnMap
         ['@'] = 0,
         ['C'] = 0,
         ['G'] = 0,
+        ['Q'] = 0,
         ['B'] = 0,
         ['N'] = 0,
         [','] = 0x02,
@@ -208,6 +209,7 @@ public sealed class DrawnMap
             switch (each.Character)
             {
                 case 'G': _places.AddObject(Girl, each.X, each.Z, facing: 1); break;
+                case 'Q': _places.AddObject(Girl, each.X, each.Z, facing: 1, solid: false); break;
                 case 'N': _places.AddObject(Nurse, each.X, each.Z, facing: 1); break;
                 case 'B': _places.AddObject(MapItemSteps.PokeBall, each.X, each.Z, facing: 1); break;
                 case 'C': Connection = (each.X, each.Z); break;
