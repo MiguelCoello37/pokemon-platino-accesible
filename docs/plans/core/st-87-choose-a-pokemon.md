@@ -125,14 +125,14 @@ stay null: contests (13), the Frontier (2, 17, 22, 23), mail, Poffins, capsules 
 
 ## 6. Steps
 
-- [ ] Step 1 — `TeamGame` in the new modes and the steps of the scenarios; run them and see each red for its reason.
-- [ ] Step 2 — `TeamScreen` with the modes and states, and `TeamSpeech` with the question: criteria 1, 2, 4 (a person's egg)
+- [x] Step 1 — `TeamGame` in the new modes and the steps of the scenarios; run them and see each red for its reason.
+- [x] Step 2 — `TeamScreen` with the modes and states, and `TeamSpeech` with the question: criteria 1, 2, 4 (a person's egg)
   and 9.
-- [ ] Step 3 — The Day Care's menu and the list of moves: criterion 5, and T over a message (6).
-- [ ] Step 4 — `TeamYesNo` in state 27: criteria 7 and 8.
-- [ ] Step 5 — `SpeciesData`, with its unit tests.
-- [ ] Step 6 — `PanelWords`, `WordedPanel` and `TeamSentence`: criteria 3 and 4.
-- [ ] Step 7 — The glossary's "panel word" and "team screen", which is no longer only the start menu's; both user guides;
+- [x] Step 3 — The Day Care's menu and the list of moves: criterion 5, and T over a message (6).
+- [x] Step 4 — `TeamYesNo` in state 27: criteria 7 and 8.
+- [x] Step 5 — `SpeciesData`, with its unit tests.
+- [x] Step 6 — `PanelWords`, `WordedPanel` and `TeamSentence`: criteria 3 and 4.
+- [x] Step 7 — The glossary's "panel word" and "team screen", which is no longer only the start menu's; both user guides;
   then the check by ear.
 
 It fits the increment of 2 days with ST-86 merged: one screen that already exists, one new rule. If it doesn't, steps 5 and
@@ -164,6 +164,7 @@ None.
   move, and giving up before and after the page to choose it. Rewriting the arguments: the Day Care, a trade, a stone and a
   known move. The two tables were read in the ROM for Eevee, Pikachu, Nidorina, Kirlia, Snorunt, Sunkern and the five species
   with forms. Still not seen: an egg, a stone that works, and mode 8.
+- Criterion 10, checked by ear on 2026-12-28 with the DLLs of `d93a729`, from slot 1: all right.
 
 ## 10. Review
 
@@ -198,3 +199,15 @@ Generic and project passes went to two sub-agents, one for the standards and one
 - Friction: the trace kit was copied and extended again, now to rewrite a screen's arguments before it opens, which reached
   five uses no save state had. ST-86 was planned at the same time over the same screen: reading its plan before writing this
   one settled what each builds.
+
+### Delivery
+
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: nothing to the check by ear. The reviews found no defect in behaviour; one unit test the plan listed (the
+  unreadable word) passed without reaching what it names, found by the spec review.
+- Gates: `dotnet test`, `dotnet format`, `scripts/sanchin check`, the dated rules, both reviews. The end-to-end suite was
+  not run: the tool and the launcher don't change.
+- Friction: none in the code. A throwaway copy of BizHawk and of the tool, its speech written to a file beside the trace
+  kit's actions, heard every use before the player did, in several runs at once; it was built by hand from the note of
+  ST-83. `scripts/install-tool.ps1` still records no commit from a worktree.

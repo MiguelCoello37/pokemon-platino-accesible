@@ -61,7 +61,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-85](st-85-forget-a-move-outside-battle.md) — Hear the moves when a Pokémon learns a new one outside a battle | functional | implemented |
 | [ST-65](st-65-walk-on-the-bike.md) — Shift+G walks to what is selected while on the bike | functional | implemented |
 | [ST-86](st-86-bag-from-other-screens.md) — Hear the Bag wherever it opens to choose an item | functional | implemented |
-| [ST-87](st-87-choose-a-pokemon.md) — Hear the team screen when a person or the Bag asks for a Pokémon | functional | in progress |
+| [ST-87](st-87-choose-a-pokemon.md) — Hear the team screen when a person or the Bag asks for a Pokémon | functional | implemented |
 | [ST-88](st-88-bag-item-menu.md) — Hear the menu of an item in the Bag | functional | pending |
 | [ST-89](st-89-contest-pokemon.md) — Hear the team screen when choosing a Pokémon for a contest | functional | pending |
 | [ST-90](st-90-frontier-pokemon.md) — Hear the team screen when choosing the Pokémon for the Battle Frontier | functional | pending |

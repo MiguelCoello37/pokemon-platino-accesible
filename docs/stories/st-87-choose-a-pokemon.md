@@ -1,6 +1,7 @@
 ---
 id: ST-87
-state: in progress
+state: implemented
+date: 2026-12-28
 scenarios: tests/features/choose-pokemon.feature
 plan: docs/plans/core/st-87-choose-a-pokemon.md
 ---
