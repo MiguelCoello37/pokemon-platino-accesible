@@ -223,7 +223,7 @@ can't be taken for a battle, nor the reverse. Every other map keeps its ground, 
 - [x] 7 — With the player's permission, [the trace kit](../../implementation/trace-kit.md) with `-Tool`, hidden and silent, over
   slot 1: G and Shift+G to the trainer at 14,3 and to the Leader, with a ride of each direction, what is said and when; a
   trainer beside a lift; and the time of a press. What a slot holds is looked at first: the player changes them.
-- [ ] 8 — The player's guide in both languages, `scripts/check` green, the build installed (`scripts/install-tool.ps1`)
+- [x] 8 — The player's guide in both languages, `scripts/check` green, the build installed (`scripts/install-tool.ps1`)
   and criterion 10 by ear.
 
 They fit the 2 days.
@@ -310,8 +310,13 @@ The final code was walked again to the Leader in the real game, hidden: the same
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: nothing to the check by ear. One scenario of the way back expected a way as short but in another order: the plan
+  had worked it out in one go, and the walk does it again after each step. The reviews found three defects in unusual
+  moments, a lift ridden between two walks, people who can't be read and a state loaded during a ride.
+- Gates: `scripts/check`, with and without the pending scenarios, and both reviews. The end-to-end suite was not run: the
+  tool and the launcher don't change.
+- Friction: the kit was copied and extended again, now to log each frame, to calm the trainers and to put one beside a
+  lift; which person was the goal changed with where they stood, and two runs were lost to it. `scripts/install-tool.ps1`
+  still records no commit from a worktree.

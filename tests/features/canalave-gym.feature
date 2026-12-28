@@ -1,4 +1,3 @@
-@pending
 Feature: Canalave Gym
   The Canalave Gym has four floors joined by lifts. Stepping on one takes the
   player to its other end, up, down or across a gap. Shift+G rides those that lead

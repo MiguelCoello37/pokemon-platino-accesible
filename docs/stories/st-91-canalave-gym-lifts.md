@@ -1,6 +1,7 @@
 ---
 id: ST-91
-state: in progress
+state: implemented
+date: 2026-12-28
 scenarios: tests/features/canalave-gym.feature
 plan: docs/plans/core/st-91-canalave-gym-lifts.md
 ---
