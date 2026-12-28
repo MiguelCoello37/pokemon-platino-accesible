@@ -1,7 +1,8 @@
 -- Plays actions.txt, one per line, on the game BizHawk opened, then closes BizHawk.
 -- See docs/implementation/trace-kit.md for each action.
 local dir = os.getenv("AP_TRACE")
-local log = io.open(dir .. "/out/log.txt", "w")
+-- Appends, because the traced tool writes what it says into the same file.
+local log = io.open(dir .. "/out/log.txt", "a")
 
 local function frames(n, pad)
   for _ = 1, n do
@@ -81,6 +82,34 @@ local function put(x, z)
   memory.write_s32_le(location + 0x0C - 0x02000000, z, "Main RAM")
 end
 
+-- Rewrites what the team screen opens for, in the frame its arguments appear (docs/implementation/party-screen.md).
+local FIELD_SYSTEM_POINTER = 0x021C09DC
+local USE_ITEM = 5
+local function openTeamAs(mode, item, move)
+  for _ = 1, 300 do
+    emu.frameadvance()
+    local child = u32(u32(u32(FIELD_SYSTEM_POINTER)) + 0x04)
+    if child > 0x02000000 and u32(child + 0x10) == 1 and u32(child + 0x18) > 0x02000000 then
+      local arguments = u32(child + 0x18) - 0x02000000
+      if memory.read_u8(arguments + 0x20, "Main RAM") == USE_ITEM then
+        memory.write_u8(arguments + 0x20, mode, "Main RAM")
+        memory.write_u16_le(arguments + 0x24, item, "Main RAM")
+        memory.write_u16_le(arguments + 0x26, move, "Main RAM")
+        return
+      end
+    end
+  end
+  log:write("the team screen never opened to use an item\n")
+end
+
+-- One of the project's keys: the traced tool presses it in the next frame.
+local function key(name)
+  local f = io.open(dir .. "/key.txt", "w")
+  f:write(name)
+  f:close()
+  frames(2)
+end
+
 for line in io.lines(dir .. "/actions.txt") do
   local verb, a, b, c = line:match("^(%S+)%s*(%S*)%s*(%S*)%s*(%S*)")
   if verb == nil or verb:sub(1, 1) == "#" then
@@ -89,6 +118,9 @@ for line in io.lines(dir .. "/actions.txt") do
   elseif verb == "wait" then frames(tonumber(a))
   -- A short hold, then two frames with nothing pressed, so the next press is a new one.
   elseif verb == "press" then frames(tonumber(b) or 4, { [a] = true }); frames(2)
+  elseif verb == "rep" then for _ = 1, tonumber(a) do frames(4, { [b] = true }); frames(tonumber(c)) end
+  elseif verb == "key" then key(a)
+  elseif verb == "team" then openTeamAs(tonumber(a), tonumber(b), tonumber(c))
   elseif verb == "touch" then touch(tonumber(a), tonumber(b), tonumber(c) or 4); frames(2)
   elseif verb == "put" then put(tonumber(a), tonumber(b)); frames(2)
   elseif verb == "track" then track(tonumber(a), b ~= "" and b or nil)

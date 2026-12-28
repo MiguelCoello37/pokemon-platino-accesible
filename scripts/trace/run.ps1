@@ -11,10 +11,15 @@ param(
     # Outside the repository and without spaces: BizHawk's command line breaks on them (ST-20).
     [string] $Work = "$env:TEMP\ap-trace",
     [string] $Rom,
+    # With the project's tool, as build-tool.ps1 left it: what it says goes into the log.
+    [switch] $Tool,
     [int] $TimeoutSeconds = 240
 )
 $ErrorActionPreference = 'Stop'
-$bizhawk = "$env:USERPROFILE\AccessiblePlatinum\BizHawk"
+$player = "$env:USERPROFILE\AccessiblePlatinum\BizHawk"
+$bizhawk = if ($Tool) { "$env:TEMP\ap-trace-tool\BizHawk" } else { $player }
+$dll = "$bizhawk\ExternalTools\AccessiblePlatinum.Tool.dll"
+if ($Tool -and -not (Test-Path $dll)) { throw 'No tool to trace with: run build-tool.ps1 first.' }
 $exe = "$bizhawk\EmuHawk.exe"
 $here = $PSScriptRoot
 
@@ -27,23 +32,32 @@ $romCopy = "$Work\rom.nds"
 if (-not (Test-Path $romCopy) -or (Get-Item $romCopy).Length -ne (Get-Item $Rom).Length) { Copy-Item $Rom $romCopy -Force }
 
 # Copies, so a run can never touch the player's slots or saved game.
-Get-ChildItem "$bizhawk\NDS\State" -Filter '*.QuickSave?.State' | ForEach-Object {
+Get-ChildItem "$player\NDS\State" -Filter '*.QuickSave?.State' | ForEach-Object {
     if ($_.Name -match 'QuickSave(\d)\.State$') { Copy-Item $_.FullName "$Work\slot$($Matches[1]).State" -Force }
 }
-Copy-Item "$bizhawk\NDS\SaveRAM\*" "$Work\saveram" -Force -ErrorAction SilentlyContinue
+Copy-Item "$player\NDS\SaveRAM\*" "$Work\saveram" -Force -ErrorAction SilentlyContinue
 
 # The player's own settings, but silent, as fast as it can go, never asking to update, and saving the game in $Work.
 $utf8 = New-Object Text.UTF8Encoding $false
-$config = [IO.File]::ReadAllText("$bizhawk\config.ini", $utf8)
+$config = [IO.File]::ReadAllText("$player\config.ini", $utf8)
 $saveRam = ($Work -replace '\\', '/') + '/saveram'
 $config = $config -replace '"SoundEnabled": true', '"SoundEnabled": false' `
     -replace '"Unthrottled": false', '"Unthrottled": true' `
     -replace '"ClockThrottle": true', '"ClockThrottle": false' `
     -replace '"UpdateAutoCheckEnabled": true', '"UpdateAutoCheckEnabled": false' `
     -replace '"Path": "\./SaveRAM"', ('"Path": "' + $saveRam + '"')
+$openTool = ''
+if ($Tool) {
+    # BizHawk asks before it runs a tool whose hash its settings do not hold.
+    $trusted = '"TrustedExtTools": { "' + $dll.Replace('\', '\\') + '": "SHA512:' + (Get-FileHash $dll -Algorithm SHA512).Hash + '" }'
+    $config = [regex]::Replace($config, '(?s)"TrustedExtTools": \{.*?\}', [Text.RegularExpressions.MatchEvaluator] { $trusted })
+    $openTool = '--open-ext-tool-dll AccessiblePlatinum.Tool '
+}
 [IO.File]::WriteAllText("$Work\config.ini", $config, $utf8)
 Copy-Item "$here\actions.lua" "$Work\actions.lua" -Force
 Copy-Item $Actions "$Work\actions.txt" -Force
+# States saved by an earlier run and kept next to the actions.
+Get-ChildItem (Split-Path (Resolve-Path $Actions).ProviderPath -Parent) -Filter *.State | Copy-Item -Destination $Work -Force
 $env:AP_TRACE = $Work -replace '\\', '/'
 
 Add-Type -TypeDefinition @"
@@ -57,13 +71,15 @@ public static class HiddenDesktop {
   [DllImport("kernel32.dll")] public static extern bool TerminateProcess(IntPtr h, uint code);
 }
 "@
+# One per work folder, so several runs can go at once.
+$desktop = Split-Path $Work -Leaf
 # GENERIC_ALL: the desktop is only for this run; nothing the player sees is on it.
-$null = [HiddenDesktop]::CreateDesktop('ap-probe', [IntPtr]::Zero, [IntPtr]::Zero, 0, 0x10000000, [IntPtr]::Zero)
+$null = [HiddenDesktop]::CreateDesktop($desktop, [IntPtr]::Zero, [IntPtr]::Zero, 0, 0x10000000, [IntPtr]::Zero)
 $si = New-Object HiddenDesktop+SI
 $si.cb = [Runtime.InteropServices.Marshal]::SizeOf($si)
-$si.desk = 'ap-probe'
+$si.desk = $desktop
 $pi = New-Object HiddenDesktop+PI
-$cmd = "`"$exe`" --config `"$Work\config.ini`" --lua `"$Work\actions.lua`" `"$romCopy`""
+$cmd = "`"$exe`" --config `"$Work\config.ini`" $openTool--lua `"$Work\actions.lua`" `"$romCopy`""
 if (-not [HiddenDesktop]::CreateProcess($exe, $cmd, [IntPtr]::Zero, [IntPtr]::Zero, $false, 0, [IntPtr]::Zero, $bizhawk, [ref]$si, [ref]$pi)) {
     throw 'BizHawk did not start.'
 }
@@ -71,4 +87,4 @@ if ([HiddenDesktop]::WaitForSingleObject($pi.p, $TimeoutSeconds * 1000) -ne 0) {
     [void][HiddenDesktop]::TerminateProcess($pi.p, 1)
     "Timed out after $TimeoutSeconds s; BizHawk (pid $($pi.pid)) was stopped."
 }
-Get-Content "$Work\out\log.txt" -ErrorAction SilentlyContinue
+Get-Content "$Work\out\log.txt" -Encoding UTF8 -ErrorAction SilentlyContinue

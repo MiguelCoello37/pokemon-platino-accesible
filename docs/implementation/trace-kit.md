@@ -22,6 +22,7 @@ powershell -ExecutionPolicy Bypass -File \\wsl.localhost\ubuntu\home\miguel\proj
   repository and without spaces, which break BizHawk's command line.
 - `-Rom` is the game; by default the `.nds` in the repository's root. It is
   copied to `rom.nds` in the work folder.
+- States left by `save` are loaded from the folder of the actions' file too: they are copied into the work folder.
 - `-TimeoutSeconds` stops BizHawk if the actions never end (240 by default).
 
 It copies the player's slots (`slot1.State` to `slot9.State`) and saved game
@@ -41,11 +42,14 @@ One per line in a text file; blank lines and lines starting with `#` are skipped
 | `load slot3.State` | Loads a copied slot, then two frames. |
 | `wait 20` | Lets 20 frames pass. |
 | `press A [4]` | Holds a button 4 frames (or the number given), then two frames with nothing. Names as BizHawk's DS pad: `A`, `B`, `X`, `Y`, `Up`, `Down`, `Left`, `Right`, `L`, `R`, `Start`, `Select`. |
+| `rep 3 Right 40` | Presses a button 3 times, 4 frames each, with 40 frames after each press. |
+| `key RepeatPage` | Presses one of the project's keys, by its name in `Shortcut.cs`; only with [`-Tool`](#hearing-the-tool-itself). |
 | `touch 128 96 [4]` | Touches the touch screen at x, y for 4 frames, then two frames with nothing. |
 | `shot name` | `out\name.png`: both screens, the top one on the left. |
 | `dump name` | `out\name.bin`: the 4 MiB of main RAM, from `0x02000000`. |
 | `save name.State` | Saves the state in the work folder, to load it in a later run. |
 | `track 60 [Down+B]` | Holds the buttons (joined with `+`; none if left out) for 60 frames and logs, each frame, the player's map object tile and the location in `out\log.txt`. |
+| `team 6 328 264` | After the press that uses an item on a Pokémon, makes the [team screen](party-screen.md) open for another mode, item and move: to hear what a person far away in the story asks. What the game does with the answer isn't that person's. |
 | `put 587 642` | Writes the player's tile in its map object and in the location, then two frames. The screen's camera doesn't follow it, so a picture right after shows the old place. |
 
 **Moving the character far with `put` can leave the game walking on another land.** The game keeps up to four lands
@@ -57,15 +61,31 @@ each starting with its tiles; 4 bytes, the cell of the matrix and the tile, 4 by
 four the character is on. That one's tiles must be those of the cell. `put` doesn't write the height either (`pos.y`, + 0x74
 of the map object), which decides what can be walked where the ground has levels.
 
-## Walking with the tool itself
+## Hearing the tool itself
 
-The kit presses the game's buttons, not the project's keys. To hear what the core says and watch it walk on the real
-game (ST-83): build, in a folder under `%TEMP%`, a copy of the tool that calls `GameSession.Press` on given frames and
-writes its speech to a file, into a copy of the BizHawk folder (`BIZHAWK_HOME` set to it); run it on the hidden desktop
-with `--load-state` and `--open-ext-tool-dll AccessiblePlatinum.Tool`, a `config.ini` as the kit's whose
-`TrustedExtTools` has the SHA-512 of that DLL. Nothing is heard and the player's install isn't touched.
+With `-Tool`, the project's own tool runs on the traced game, and what it would say goes into `out\log.txt` among the
+actions: a flow can be checked before asking the player to listen (ST-83, ST-87).
 
-Wild Pokémon end a long walk over water (ST-84). That throwaway tool can give itself a repel: page 25 of the saved game
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\trace\build-tool.ps1
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\trace\run.ps1 -Tool -Actions C:\path\actions.txt
+```
+
+- `build-tool.ps1` copies the player's BizHawk and the code into `%TEMP%\ap-trace-tool` and builds there a tool that
+  writes instead of speaking: nothing is heard and the player's install isn't touched. Run it again after each change to
+  the code. `-Checkout` builds a story's worktree.
+- `[812] SAY! text` is a text that interrupts, and `SAY+` one that waits its turn. The number is the tool's own count of
+  frames, not the one after `@` in the actions.
+- Start the actions with `wait 600`: BizHawk starts the tool a second time soon after opening (between its frames 115 and
+  276 in the traces of 2026-12-28), and it says "Listo" again and forgets what it had said, in the middle of the flow.
+- To this tool the speech is never busy: what depends on a text still being said must be checked by ear.
+- `run-all.ps1 -Folder C:\path [-Tool]` plays all the `.txt` files of a folder at once and prints their logs. Three or
+  four at a time: each is a BizHawk going as fast as it can.
+
+Wild Pokémon end a long walk over water (ST-84). A throwaway action can give the character a repel: page 25 of the saved game
 (`FieldSystem + 0x0C`, found as in [starting to surf](starting-to-surf.md)), byte `0x14F`, is how many steps are left of
 it (`SpecialEncounter.repelSteps`, pret/pokeplatinum `include/struct_defs/special_encounter.h`). Writing 250 before the
 walk keeps them away (traced on Route 218).

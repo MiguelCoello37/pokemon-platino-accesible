@@ -119,7 +119,7 @@ round what the bike can't enter, over the bike bridges, and says "No hay camino"
 - [x] `docs/user-guide.md` and `docs/user-guide.es.md`: Shift+G on the bike, that it keeps the gear, that it can roll on
   after "Parado", and Cycling Road.
 - [x] On the player's game, hidden, from the slots in Canalave City
-  ([walking with the tool itself](../../implementation/trace-kit.md#walking-with-the-tool-itself)): to a door, a person and
+  ([walking with the tool itself](../../implementation/trace-kit.md#hearing-the-tool-itself)): to a door, a person and
   a signpost, in both gears. Then by ear, criterion 3.
 
 ## 7. Open questions
