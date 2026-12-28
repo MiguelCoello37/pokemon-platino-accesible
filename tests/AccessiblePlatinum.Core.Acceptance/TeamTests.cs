@@ -36,7 +36,7 @@ public sealed class TeamTests
     [Test]
     public void NothingWithAnotherMode()
     {
-        _team.Mode = 5;
+        _team.Mode = (byte)TeamUse.Contest;
         _team.Appear(0);
 
         NothingWasSaid();

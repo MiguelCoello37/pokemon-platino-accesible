@@ -7,8 +7,10 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 public sealed class RomTable
 {
-    public RomTable(int textsFile, int moveDataFile, int moveNamesBank, int typeNamesBank, int speciesNamesBank, BattleTexts battleTexts, ItemTexts itemTexts, int landDataFile, int itemDataFile, TeamTexts teamTexts, int moveDescriptionsBank, ForgetMoveTexts forgetMoveTexts, BattleSwitchTexts battleSwitchTexts, BattleBagTexts battleBagTexts, MainMenuTexts mainMenuTexts, PokemonDataTexts pokemonDataTexts, RegionMapTexts regionMapTexts)
+    public RomTable(int textsFile, int moveDataFile, int moveNamesBank, int typeNamesBank, int speciesNamesBank, BattleTexts battleTexts, ItemTexts itemTexts, int landDataFile, int itemDataFile, TeamTexts teamTexts, int moveDescriptionsBank, ForgetMoveTexts forgetMoveTexts, BattleSwitchTexts battleSwitchTexts, BattleBagTexts battleBagTexts, MainMenuTexts mainMenuTexts, PokemonDataTexts pokemonDataTexts, RegionMapTexts regionMapTexts, int speciesDataFile, int evolutionsFile)
     {
+        SpeciesDataFile = speciesDataFile;
+        EvolutionsFile = evolutionsFile;
         RegionMapTexts = regionMapTexts;
         MainMenuTexts = mainMenuTexts;
         BattleBagTexts = battleBagTexts;
@@ -39,6 +41,12 @@ public sealed class RomTable
 
     /// <summary>The file of the items' data, `itemtool/itemdata/pl_item_data.narc`: one member per item with data.</summary>
     public int ItemDataFile { get; }
+
+    /// <summary>The file of the species' data, `poketool/personal/pl_personal.narc`: one member per species, then those of some forms.</summary>
+    public int SpeciesDataFile { get; }
+
+    /// <summary>The file of the species' evolutions, `poketool/personal/evo.narc`: one member per species.</summary>
+    public int EvolutionsFile { get; }
 
     /// <summary>The bank of the moves' names, by move number.</summary>
     public int MoveNamesBank { get; }

@@ -117,6 +117,13 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   Pokémon de tu equipo o del PC, para plantar una baya y para cocinar
   pokochos. Y lo que responde el juego al dar un objeto a un Pokémon de tu
   equipo, con la pregunta de si cambiarlo cuando ya lleva uno.
+- El equipo cuando alguien te pide un Pokémon (el borrador de movimientos, un
+  tutor, un intercambio, la guardería) o cuando usas, das o enseñas algo de la
+  Mochila: lo que pregunta el juego y cada Pokémon, la pregunta de cambiar su
+  objeto o de olvidar un movimiento, los movimientos cuyos PP recupera un
+  objeto, y lo que pasa. Con una MT, una MO o una piedra evolutiva oyes, en
+  lugar de los PS, la palabra del juego que dice si puede aprender el
+  movimiento o si la piedra le sirve: «Torterra, APTO, nivel 38».
 - El menú que abre S, la Mochila y sus bolsillos,
   y el equipo: cada Pokémon, su menú, cambiar el orden y su página de
   información y las notas del entrenador: naturaleza, cuándo y dónde lo

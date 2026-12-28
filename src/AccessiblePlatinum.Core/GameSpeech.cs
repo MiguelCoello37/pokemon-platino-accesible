@@ -78,7 +78,7 @@ internal sealed class GameSpeech
         _experience = new ExperienceSpeech(memory, addresses, speech, language);
         _presses = new NewPresses(memory, addresses);
         _textBoxes = new TextBoxSpeech(memory, addresses, speech);
-        var teamSentence = new TeamSentence(words, version.Rom.TeamTexts, language);
+        var teamSentence = new TeamSentence(words, version.Rom.TeamTexts, new PanelWords(memory, new SpeciesData(rom, version.Rom.SpeciesDataFile, version.Rom.EvolutionsFile), words, version.Rom.TeamTexts), language);
         _team = new TeamSpeech(memory, addresses, teamSentence, _textBoxes, speech);
         var switchWords = new BattleSwitchWords(version.Rom.BattleSwitchTexts, words, moveWords);
         _battleSwitch = new BattleSwitchSpeech(memory, addresses, new BattleSwitchSentence(teamSentence, switchWords, language), _textBoxes, speech);

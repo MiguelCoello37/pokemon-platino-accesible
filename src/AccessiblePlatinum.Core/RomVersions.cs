@@ -45,7 +45,8 @@ public static class RomVersions
                 // Found in the user's ROM on 2026-12-11 (docs/implementation/shop-menu.md).
                 itemDataFile: 377,
                 // TEXT_BANK_PARTY_MENU and its button's word, from the decompilation (docs/implementation/party-screen.md).
-                teamTexts: new TeamTexts(bank: 453, leaveEntry: 1),
+                // The panels' words, traced in the user's game on 2026-12-27.
+                teamTexts: new TeamTexts(bank: 453, leaveEntry: 1, ableEntry: 175, unableEntry: 176, learnedEntry: 177, stoneWorksEntry: 178, stoneFailsEntry: 179),
                 // The moves' descriptions and the forget-move screen's words (docs/implementation/forget-move-screen.md).
                 moveDescriptionsBank: 646,
                 forgetMoveTexts: new ForgetMoveTexts(bank: 3, physical: 54, status: 55, special: 56, confirm: 58, confirmNew: 59, hmWarning: 60),
@@ -76,7 +77,10 @@ public static class RomVersions
                     skills: new SkillsTexts(labelFirstEntry: 110, abilityNamesBank: 610, abilityDescriptionsBank: 612)),
                 // Fly's question, entry 0 of the region map's bank, read in the Spanish ROM on 2026-12-26
                 // (docs/implementation/region-map.md).
-                regionMapTexts: new RegionMapTexts(bank: 615, flyQuestion: 0))),
+                regionMapTexts: new RegionMapTexts(bank: 615, flyQuestion: 0),
+                // Found in the user's ROM on 2026-12-27 (docs/implementation/party-screen.md).
+                speciesDataFile: 396,
+                evolutionsFile: 392)),
     };
 
     /// <summary>The supported version with this game code and revision; null when there is none.</summary>

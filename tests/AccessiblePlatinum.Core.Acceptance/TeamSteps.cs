@@ -103,7 +103,7 @@ public sealed class TeamSteps
     [When("the player closes the message of the team screen")]
     public void WhenThePlayerClosesTheMessage() => _team.CloseMessage();
 
-    private static int Slot(string ordinal) => ordinal switch
+    internal static int Slot(string ordinal) => ordinal switch
     {
         "first" => 0,
         "second" => 1,

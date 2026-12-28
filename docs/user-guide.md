@@ -123,6 +123,13 @@ now").
   your team or of the PC, to plant a berry and to cook Poffins. And what the
   game answers when you give an item to a Pokémon of your team, with the
   question of swapping it when the Pokémon already holds one.
+- The team when a person asks you for a Pokémon (the move deleter, a tutor, a
+  trade, the Day Care) or when you use, give or teach something from the Bag:
+  what the game asks and each Pokémon, the question of swapping its item or of
+  forgetting a move, the moves whose PP an item restores, and what happens.
+  With a TM, an HM or an evolution stone you hear, instead of the HP, the
+  game's word for whether it can learn the move or the stone works on it:
+  "Torterra, APTO, nivel 38" ("Torterra, ABLE, level 38").
 - The menu S opens, the Bag and its pockets, and the team: each Pokémon,
   its menu, changing the order, its information page and the trainer's
   notes: nature, when and where you met it (or where it hatched, if it came

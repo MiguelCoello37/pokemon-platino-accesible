@@ -1,9 +1,9 @@
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
-/// Says what the team screen starts showing: the selected entry when the screen appears, the cursor moves or
-/// choosing comes back; the menu of a Pokémon with its question, and its options as they are selected; the
-/// question of the change of order. It stops when the screen goes, and T says it again (ST-52, ST-53).
+/// Says what the team screen starts showing: when it appears, what it asks a Pokémon for, if it does, and the selected
+/// entry; the entry alone when the cursor moves or choosing comes back; the menu of a Pokémon with its question, and its options as they are selected; the
+/// question of the change of order. It stops when the screen goes, and T says it again (ST-52, ST-53, ST-87).
 /// </summary>
 internal sealed class TeamSpeech
 {
@@ -63,7 +63,12 @@ internal sealed class TeamSpeech
         // One that appears writing something, as after giving an item, says the entry once choosing comes back.
         if (previous is null)
         {
-            return view.Mode == TeamMode.Other ? null : _sentence.Entry(view);
+            return view switch
+            {
+                { Mode: TeamMode.Other } => null,
+                { Mode: TeamMode.Choosing, Question: { } question } => _sentence.AskedEntry(question, view),
+                _ => _sentence.Entry(view),
+            };
         }
 
         return view.Mode switch

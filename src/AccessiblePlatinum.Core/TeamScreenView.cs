@@ -8,22 +8,26 @@ internal sealed class TeamScreenView
     // A menu with this many options or more wraps at its ends (pret/pokeplatinum: src/applications/party_menu, loopAround).
     private const int OptionsToWrap = 4;
 
-    public TeamScreenView(IReadOnlyList<TeamMemberView> members, int cursor, TeamMode mode, ushort[]? question, ListView? menu)
+    public TeamScreenView(IReadOnlyList<TeamMemberView> members, int cursor, TeamMode mode, ushort[]? question, ListView? menu, WordedPanel? panel)
     {
         Members = members;
         Cursor = cursor;
         Mode = mode;
         Question = question;
         Menu = menu;
+        Panel = panel;
     }
 
     public TeamMode Mode { get; }
 
-    /// <summary>What the game asks over the menu or while moving, in its characters; null when it can't be read.</summary>
+    /// <summary>What the game asks over the menu, while moving or, but from the start menu, for a Pokémon, in its characters; null when it can't be read.</summary>
     public ushort[]? Question { get; }
 
     /// <summary>The open menu; null outside <see cref="TeamMode.Menu"/> and while it can't be read.</summary>
     public ListView? Menu { get; }
+
+    /// <summary>The selected Pokémon's panel when it shows a word and not the HP; null otherwise, and on the button that leaves.</summary>
+    public WordedPanel? Panel { get; }
 
     public bool MenuWraps => Menu is { } menu && menu.Count >= OptionsToWrap;
 
@@ -41,7 +45,7 @@ internal enum TeamMode
     /// <summary>Choosing a Pokémon or the button that leaves.</summary>
     Choosing,
 
-    /// <summary>With the menu of a Pokémon or of its item open.</summary>
+    /// <summary>With the menu of a Pokémon or of its item open, or the list of its moves.</summary>
     Menu,
 
     /// <summary>Choosing where to move a Pokémon.</summary>
