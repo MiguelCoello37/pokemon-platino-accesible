@@ -1,6 +1,6 @@
 ---
 id: ST-87
-state: planned
+state: in progress
 scenarios: tests/features/choose-pokemon.feature
 plan: docs/plans/core/st-87-choose-a-pokemon.md
 ---
