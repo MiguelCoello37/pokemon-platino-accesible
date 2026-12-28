@@ -16,7 +16,7 @@ is corrected here, with the date.
 | [pastoria-gym.md](pastoria-gym.md) | The Pastoria Gym's buttons and water: where they are, where the saved game keeps the level, how the ground's heights decide what can be walked, and the puzzle. |
 | [main-menu.md](main-menu.md) | The title screen, the main menu and the warning of New Game: which application runs, their states, the options and the saved game's data. |
 | [bizhawk-config.md](bizhawk-config.md) | BizHawk 2.11.1's `config.ini`: how BizHawk reads and writes it, and the settings the project writes. |
-| [battle-health-box.md](battle-health-box.md) | The battle box's experience fields, and when memory runs ahead of the bar on screen. |
+| [battle-health-box.md](battle-health-box.md) | The battle box's experience fields, when memory runs ahead of the bar on screen, and when a box comes and goes. |
 | [bizhawk-input.md](bizhawk-input.md) | How a frame's input is built, and how a tool tells the player's buttons from its own. |
 | [bizhawk-memory.md](bizhawk-memory.md) | The memory domains BizHawk gives for a DS game, the cartridge among them. |
 | [bizhawk-window.md](bizhawk-window.md) | BizHawk's main window: its size with each layout, its menus and dialogs, and how a script sees them, drives them or runs BizHawk hidden. |

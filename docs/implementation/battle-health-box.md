@@ -31,3 +31,28 @@ the gauge task that follows.
 
 In the trace's level up, the box's `command` (0x4C) is 38 (`BATTLE_COMMAND_REFRESH_HP_GAUGE`) from step 7 to step 15
 and through the next gauge steps (3, 4), until the draw writes 25 (`BATTLE_COMMAND_UPDATE_EXP_GAUGE`).
+
+## When a box comes and goes
+
+Traced for [ST-81](../stories/st-81-pokemon-comes-out.md) on 2026-12-26, one line per frame, in a single battle against a
+trainer (Stunky and then Golbat against Staravia, Torterra and Buizel). `sliding` is the box's byte 0x4F: bit 0 the
+direction (1 is out), bit 1 done.
+
+| Moment | `sliding` | The rest of the box |
+|---|---|---|
+| Battle started, nothing out yet | 0 | HP, maximum and level 0; the `BattleMon` already has the name |
+| Its data is written | as it was: 0 the first time, 3 after another left | `state` 0, the new HP, level and gender |
+| Sliding in, from the next frame | 0 | `state` 1 |
+| In, 12 or 13 frames later | 2 | `state` 2 |
+| Sliding out (changed, or fainted) | 1, and 3 when done | the old data; the name changes to the next Pokémon's while it is still 3 |
+
+- **`sliding` going to 2 is the Pokémon coming out**, once each time: at the start, on a change, after a fainting on either
+  side, and when the same Pokémon comes back later. All the data and the name are the new ones by then.
+- The Bag and the screen to change Pokémon, opened and closed with no change, write nothing in the boxes. A hit and the
+  experience bar change the HP and `state`, never `sliding`.
+- The next text comes soon after the box is in: 19 frames after the opponent's at the start ("¡Adelante, …!"), about 100
+  to 180 in the other cases. The data are still being spoken by then, so the text has to wait.
+- In `BattleSystem_HideHealthboxes` and `BattleSystem_ShowHealthboxes` (`battle_system.c`) the box is hidden and shown
+  through its sprite, without `HealthBox_Scroll`: read in the decompilation, not traced.
+
+Not traced: a wild battle, the Safari Zone, a double battle, one with a partner, and a Pokémon forced out by a move.
