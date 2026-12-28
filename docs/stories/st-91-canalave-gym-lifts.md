@@ -1,6 +1,7 @@
 ---
 id: ST-91
 state: ready
+holder: tech-lead
 scenarios: tests/features/canalave-gym.feature
 ---
 # ST-91 — In the Canalave Gym, Shift+G and G take the lifts that lead to what is selected
