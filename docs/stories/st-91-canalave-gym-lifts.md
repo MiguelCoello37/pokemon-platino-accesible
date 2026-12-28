@@ -1,7 +1,6 @@
 ---
 id: ST-91
-state: ready
-holder: tech-lead
+state: planned
 scenarios: tests/features/canalave-gym.feature
 plan: docs/plans/core/st-91-canalave-gym-lifts.md
 ---
