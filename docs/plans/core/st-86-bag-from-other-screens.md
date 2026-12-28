@@ -133,7 +133,7 @@ The tool and the launcher don't change.
 - [x] Step 3 — `ReadPoffinCount`, the two messages and N: the two scenarios of criterion 4.
 - [x] Step 4 — `TeamScreen` in mode 10 and `TeamSpeech`: giving to a Pokémon that holds nothing.
 - [x] Step 5 — `TeamYesNo` and `GameSpeech`: the four scenarios of the swap.
-- [ ] Step 6 — An implementation note with the Bag's facts of section 1, the glossary's "Poffin", both user guides (the Bag's
+- [x] Step 6 — An implementation note with the Bag's facts of section 1, the glossary's "Poffin", both user guides (the Bag's
   places and N) and ISSUE-02; then the check by ear.
 
 It fits the increment of 2 days.
@@ -159,6 +159,7 @@ None.
   Bag unheard, and then the core was written in one go. So steps 1 to 5 have no green suite between them.
 - The Bag's note is [bag-screen.md](../../implementation/bag-screen.md).
 - The scenarios' new steps are in their own binding, `BagFromOtherScreensSteps`, not in `BagSteps` or `TeamSteps`.
+- Criterion 9, checked by ear on 2026-12-28 with the DLLs of `570932f`, from slots 2 to 5: all right.
 
 ## 10. Review
 
@@ -189,3 +190,14 @@ None.
 - Gates: `scripts/sanchin check`.
 - Friction: the trace kit has no way to log a screen's fields each frame, so its scripts were copied and extended again, as in
   ST-75. The index of the implementation notes had another session's changes, so the Bag's note is left for delivery.
+
+### Delivery
+
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: nothing to the check by ear. The reviews found no defect in behaviour; a test the plan listed (the Yes/No with
+  its window emptied) was missing, found by both generic reviews.
+- Gates: `dotnet test`, `dotnet format`, `scripts/sanchin check`, the dated rules, both reviews. The end-to-end suite was
+  not run: the tool and the launcher don't change.
+- Friction: `scripts/install-tool.ps1` on a worktree's network path can't read the commit (git's "dubious ownership"),
+  so `installed.json` records none, as in ST-65 and ST-75.

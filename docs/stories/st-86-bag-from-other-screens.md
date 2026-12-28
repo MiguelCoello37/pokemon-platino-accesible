@@ -1,6 +1,7 @@
 ---
 id: ST-86
-state: in progress
+state: implemented
+date: 2026-12-28
 scenarios: tests/features/bag.feature, tests/features/party.feature
 plan: docs/plans/core/st-86-bag-from-other-screens.md
 ---

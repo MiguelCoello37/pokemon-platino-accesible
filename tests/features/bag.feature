@@ -181,7 +181,6 @@ Feature: Bag
     Then the player has heard "Calma los nervios" 1 time
 
   # ST-86: AC 1
-  @pending
   Scenario Outline: The Bag opened from another screen says the pocket, its items and the selected entry
     Given the pocket "Bayas" has 3 units of the berry number 1, "Baya Roja"
     When the Bag opens to <purpose> on the pocket "<pocket>", with its first item selected
@@ -195,7 +194,6 @@ Feature: Bag
       | cook Poffins                          | Bayas    | Bayas, 1 objeto. 1. Baya Roja, 3 unidades, 1 de 2 |
 
   # ST-86: AC 1
-  @pending
   Scenario: Moving in the Bag opened to give an item is heard as from the start menu
     Given the Bag opens to give an item to a Pokémon of the team on the pocket "Botiquín", with "Tila" selected
     When the player presses down and "Jarabe" is selected
@@ -205,7 +203,6 @@ Feature: Bag
     Then the player has heard "Cerrar bolsa, 3 de 3" 2 times
 
   # ST-86: AC 1
-  @pending
   Scenario: Changing pocket in the Bag opened to give an item says the new one
     Given the pocket "Objetos" is empty
     And the Bag opens to give an item to a Pokémon of the team on the pocket "Objetos"
@@ -216,7 +213,6 @@ Feature: Bag
     Then the last thing the player hears is "Botiquín, 2 objetos. Tila, 3 unidades, 1 de 3"
 
   # ST-86: AC 2
-  @pending
   Scenario: Left and right say nothing in a Bag with only the berries
     Given the pocket "Bayas" has 3 units of the berry number 1, "Baya Roja"
     And the Bag opens to plant a berry on the pocket "Bayas", with "Baya Roja" selected
@@ -226,7 +222,6 @@ Feature: Bag
     And the last thing the player hears is "Bayas, 1 objeto. 1. Baya Roja, 3 unidades, 1 de 2"
 
   # ST-86: AC 3
-  @pending
   Scenario Outline: T says the description in the Bag opened from another screen
     Given the Bag opens to <purpose> on the pocket "Botiquín", with "Tila" selected
     When the player presses T
@@ -238,7 +233,6 @@ Feature: Bag
       | give an item to a Pokémon of the PC   |
 
   # ST-86: AC 4
-  @pending
   Scenario: N says the Poffins in the Bag opened to cook them
     Given the pocket "Bayas" has 3 units of the berry number 1, "Baya Roja"
     And the player has 12 Poffins
@@ -248,7 +242,6 @@ Feature: Bag
     And the last thing the player hears is "Tienes 12 pokochos de 100"
 
   # ST-86: AC 4
-  @pending
   Scenario: N says nothing in a Bag that shows no Poffins
     Given the player has 12 Poffins
     And the Bag opens to give an item to a Pokémon of the team on the pocket "Botiquín", with "Tila" selected
@@ -257,7 +250,6 @@ Feature: Bag
     And the last thing the player hears is "Botiquín, 2 objetos. Tila, 3 unidades, 1 de 3"
 
   # ST-86: AC 5
-  @pending
   Scenario Outline: An item that can't be held says the game's answer and then the entry again
     Given the pocket "Objetos clave" has the key items "Patines" and "Linterna", with "Linterna" assigned to the Y button
     And the Bag opens to <purpose> on the pocket "Objetos clave", with "Patines" selected
@@ -274,7 +266,6 @@ Feature: Bag
       | give an item to a Pokémon of the PC   |
 
   # ST-86: AC 1
-  @pending
   Scenario Outline: Closing the Bag opened from another screen stops the entry being spoken
     Given the pocket "Bayas" has 3 units of the berry number 1, "Baya Roja"
     And the Bag opens to <purpose> on the pocket "Bayas", with "Baya Roja" selected

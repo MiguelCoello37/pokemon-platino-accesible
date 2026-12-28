@@ -127,7 +127,6 @@ Feature: Team screen
     Then the last thing the player hears is "Turtwig, nivel 5, macho, 17 de 23 PS, 1 de 2"
 
   # ST-86: AC 6
-  @pending
   Scenario: Giving an item says what the game writes and then the Pokémon
     Given the pocket "Botiquín" has:
       | item | quantity | description       |
@@ -144,7 +143,6 @@ Feature: Team screen
     Then the last thing the player hears is "Starly, nivel 3, hembra, 14 de 14 PS, lleva objeto, 2 de 2"
 
   # ST-86: AC 7
-  @pending
   Scenario: Giving an item to a Pokémon that holds one asks whether to swap it
     Given the pocket "Botiquín" has:
       | item | quantity | description       |
@@ -160,7 +158,6 @@ Feature: Team screen
     Then "Paso, 2 de 2" interrupts "Vale, 1 de 2"
 
   # ST-86: AC 7
-  @pending
   Scenario: T repeats the question of swapping the item and then the answer
     Given the pocket "Botiquín" has:
       | item | quantity | description       |
@@ -175,7 +172,6 @@ Feature: Team screen
     And the player has heard "Vale, 1 de 2" 2 times
 
   # ST-86: AC 6, 8
-  @pending
   Scenario: Swapping the item says what the game writes and then the Pokémon
     Given the pocket "Botiquín" has:
       | item | quantity | description       |
@@ -192,7 +188,6 @@ Feature: Team screen
     Then the last thing the player hears is "Starly, nivel 3, hembra, 14 de 14 PS, lleva objeto, 2 de 2"
 
   # ST-86: AC 8
-  @pending
   Scenario: Not swapping the item says the Pokémon again
     Given the pocket "Botiquín" has:
       | item | quantity | description       |
