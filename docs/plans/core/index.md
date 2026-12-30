@@ -79,3 +79,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-92-iron-island-lifts](st-92-iron-island-lifts.md) | [ST-92](../../stories/st-92-iron-island-lifts.md) |
 | [st-76-region-map-places](st-76-region-map-places.md) | [ST-76](../../stories/st-76-region-map-places.md) |
 | [st-45-way-through-obstacles](st-45-way-through-obstacles.md) | [ST-45](../../stories/st-45-way-through-obstacles.md) |
+| [st-95-maps-with-rules-of-their-own](st-95-maps-with-rules-of-their-own.md) | [ST-95](../../stories/st-95-maps-with-rules-of-their-own.md) |

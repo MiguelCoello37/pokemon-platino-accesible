@@ -3,10 +3,13 @@ id: ST-95
 state: ready
 holder: st-95-planning
 kind: technical
+plan: docs/plans/core/st-95-maps-with-rules-of-their-own.md
 ---
 # ST-95 — A map with rules of its own is added in one place
 
 [Docs](../index.md) · [Stories](index.md)
+
+**Plans:** [core](../plans/core/st-95-maps-with-rules-of-their-own.md)
 
 Implements [decision 0004](../architecture/decisions/0004-solid.md), points 1
 and 2: the open/closed principle of the
