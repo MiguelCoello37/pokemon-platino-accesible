@@ -54,6 +54,8 @@ create its file and add its row here.
 | [hint](hint.md) | What V says in the Veilstone Gym, which punching bag to hit next and which way, and in the Pastoria Gym, which button to step on next; only when asked. | solution, tip, help |
 | [gym button](gym-button.md) | Each orange, green or blue button on the floor of the Pastoria Gym, which moves the water; a place of the gym. | switch, valve, yellow button |
 | [gym lift](gym-lift.md) | Each plate of the Canalave Gym that takes the player to its other end when stepped on: up or down a floor, or across a gap. | elevator, moving floor |
+| [slide](slide.md) | What the character does on the ice of the Snowpoint Gym after a push, until something stops them. | skid, glide, ice step |
+| [snowball](snowball.md) | Each ball of snow on the ice of the Snowpoint Gym, which breaks when slid into with speed; an obstacle of the gym. | snow boulder, ice ball |
 | [room lift](room-lift.md) | The plate of a room of Iron Island's cave that takes the player between its high part and its low one when stepped on. | elevator, moving floor |
 | [water level](water-level.md) | How high the water of the Pastoria Gym is: down, at the middle or up; it decides which walkways can be walked. | tide, water height |
 | [sign](sign.md) | A board the game shows on the map, with a text read with A; heard as "Cartel". | board, notice, poster |

@@ -15,6 +15,7 @@ is corrected here, with the date.
 | [veilstone-gym.md](veilstone-gym.md) | The Veilstone Gym's punching bags and tyres: how they are among the map objects, where the rails are, what a hit does, and traces of the real game. |
 | [pastoria-gym.md](pastoria-gym.md) | The Pastoria Gym's buttons and water: where they are, where the saved game keeps the level, how the ground's heights decide what can be walked, and the puzzle. |
 | [canalave-gym.md](canalave-gym.md) | The Canalave Gym's four floors and 24 lifts: where the walls and the lifts' places are, a ride frame by frame, and the ways walked in the real game. |
+| [snowpoint-gym.md](snowpoint-gym.md) | The Snowpoint Gym's ice: how a slide goes tile by tile, its slopes and speed, when a snowball breaks, the puzzle, and the slides traced in the real game. |
 | [iron-island-lifts.md](iron-island-lifts.md) | The lifts of Iron Island's cave: the rooms' two heights, where the saved game keeps the lift, and the rides traced in the real game, on foot and by bike. |
 | [main-menu.md](main-menu.md) | The title screen, the main menu and the warning of New Game: which application runs, their states, the options and the saved game's data. |
 | [bizhawk-config.md](bizhawk-config.md) | BizHawk 2.11.1's `config.ini`: how BizHawk reads and writes it, and the settings the project writes. |
