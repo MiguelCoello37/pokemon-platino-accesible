@@ -121,8 +121,20 @@ public sealed class IronIslandGame : IWalkingGym
         // The ground of the tile the player stands on, of the two a lift that is up gives its own.
         var tile = _room.Drawing.Split('\n')[z][x];
         _places.PlayerHeight = tile == LiftTile && high ? HighHeight : Heights[tile];
-        _drawn.Show(_room.Drawing, _room.Map, (0, 0), (0, 0), Terrain, heights: Heights, standing: (x, z));
+        _places.PlayerObject = (x, z);
+        Draw(_room.Drawing);
     }
+
+    /// <summary>A bookshelf stands on a tile of the room shown: what the player faces from rest to examine.</summary>
+    public void PutABookshelf(int x, int z)
+    {
+        var rows = _room.Drawing.Split('\n');
+        rows[z] = rows[z].Remove(x, 1).Insert(x, "b");
+        Draw(string.Join("\n", rows));
+    }
+
+    private void Draw(string drawing) =>
+        _drawn.Show(drawing, _room.Map, (0, 0), (0, 0), Terrain, heights: Heights, standing: _places.PlayerObject);
 
     /// <summary>The saved game has the lift down or up, wherever the player is.</summary>
     public void LeaveTheLift(bool up)

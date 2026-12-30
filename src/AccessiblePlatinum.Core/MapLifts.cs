@@ -41,7 +41,7 @@ internal sealed class MapLifts
             return true;
         }
 
-        if (view.Map != CanalaveGym.Map || !_gym.TryRead(view, out var floors))
+        if (!_gym.TryRead(view, out var floors))
         {
             return false;
         }

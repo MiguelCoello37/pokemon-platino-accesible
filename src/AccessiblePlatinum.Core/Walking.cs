@@ -259,8 +259,7 @@ internal sealed class Walking
 
         // A platform that slides takes the location many tiles away.
         _location = view.Player;
-        var held = HoldStill();
-        spoken &= held;
+        spoken &= HoldStill();
         return true;
     }
 

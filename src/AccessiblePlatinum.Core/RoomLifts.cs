@@ -8,6 +8,7 @@ internal static class RoomLifts
 {
     // DYNAMIC_MAP_FEATURES_PLATFORM_LIFT_ROOM, whose buffer starts with where the lift is and which it is, 2 bytes each.
     private const uint FeaturesId = 7;
+    private const int WhereOffset = 0;
     private const int WhichOffset = 2;
     private const int Up = 1;
 
@@ -44,7 +45,7 @@ internal static class RoomLifts
         bits = 0;
         if (view.SavedGame.ReadMapFeatures() is not { Id: FeaturesId } features
             || LittleEndian.UInt16(features.Buffer, WhichOffset) != room.SavedNumber
-            || LittleEndian.UInt16(features.Buffer, 0) is var where && where > Up)
+            || LittleEndian.UInt16(features.Buffer, WhereOffset) is var where && where > Up)
         {
             return false;
         }

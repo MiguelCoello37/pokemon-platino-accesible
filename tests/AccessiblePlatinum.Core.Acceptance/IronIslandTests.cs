@@ -127,20 +127,42 @@ public sealed class IronIslandTests
         Assert.That(Heard, Has.Count.EqualTo(before));
     }
 
+    // Braked, the bike would still roll onto the lift: what tells is the D-pad let go on the way there.
     [TestCase(1)]
     [TestCase(2)]
     public void TheBikeIsntBrakedBeforeARide(int stepsAfter)
     {
-        _game.Show(Room, high: false, 10, 11);
+        _game.Show(Room, high: false, 9, 15);
         _places.AvatarState = RiddenBike.Riding;
         _places.FastGear = true;
-        AddAndSelectTheGirl(9, 11 - stepsAfter - 1);
+        // Faced from rest: the one kind of goal the bike is braked for a stretch ahead of.
+        _game.PutABookshelf(9, 11 - stepsAfter - 1);
+        Select($"{stepsAfter + 5} arriba");
 
         PressShiftG();
+        while (!_game.Riding)
+        {
+            _walking.Frame();
+            Assert.That(_game.Riding || _tool.Pad.GameDirection == Heading.Up, $"the D-pad, at {_places.PlayerObject}");
+        }
+
         _walking.WalkToTheEnd();
 
         Assert.That(Heard.Skip(Heard.Count - 2), Is.EqualTo(new[] { "Ascensor sube", "Has llegado" }));
         Assert.That(_places.AvatarState, Is.EqualTo(RiddenBike.Riding));
+    }
+
+    [TestCase("B1F's right room", 11, 22, 7, 26)]
+    [TestCase("B2F's left room", 19, 43, 15, 48)]
+    public void ShiftGRidesTheOtherRoomsLifts(string room, int x, int z, int goalX, int goalZ)
+    {
+        _game.Show(room, high: true, x, z);
+        AddAndSelectTheGirl(goalX, goalZ);
+
+        PressShiftG();
+        _walking.WalkToTheEnd();
+
+        Assert.That(Heard.Skip(Heard.Count - 2), Is.EqualTo(new[] { "Ascensor baja", "Has llegado" }));
     }
 
     [Test]
@@ -162,13 +184,20 @@ public sealed class IronIslandTests
     private void AddAndSelectTheGirl(int x, int z)
     {
         _places.AddObject(Girl, x, z, facing: 1);
+        Select(text => text.StartsWith("Chica, ", System.StringComparison.Ordinal));
+    }
+
+    private void Select(string where) => Select(text => text.EndsWith(", " + where, System.StringComparison.Ordinal));
+
+    private void Select(System.Func<string, bool> isIt)
+    {
         _tool.Press(Shortcut.SelectedPlace, held: false);
-        for (var presses = 0; presses < MostPresses && !Heard.Last().StartsWith("Chica, ", System.StringComparison.Ordinal); presses++)
+        for (var presses = 0; presses < MostPresses && !isIt(Heard.Last()); presses++)
         {
             _tool.Press(Shortcut.NextPlace, held: false);
         }
 
-        Assert.That(Heard.Last(), Does.StartWith("Chica, "));
+        Assert.That(isIt(Heard.Last()), () => string.Join(" | ", Heard));
     }
 
     private string PressG()

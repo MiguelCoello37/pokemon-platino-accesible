@@ -129,12 +129,12 @@ would be rows, and a property of the row that `Step` minds.
 
 ## 6. Steps
 
-- [ ] 1 — The suite's rooms, their game and the steps: the scenarios red for the right reason. `@pending` stays until the close.
-- [ ] 2 — `Lift`, `LiftRide` and `LiftSet`, out of the gym's: nothing heard changes, the whole suite green.
-- [ ] 3 — `RoomLifts` and `MapLifts`, with the units of memory; `LiftWatch` over `MapLifts`.
-- [ ] 4 — `RoomLiftGround` in `WayOfMap`: G's scenarios green (criterion 3).
-- [ ] 5 — `IsAboutToMove`, the ride's frames and `BikeBrake`: Shift+G's scenarios green (criteria 1, 2, 4 and 5).
-- [ ] 6 — With the player's permission, [the trace kit](../../implementation/trace-kit.md) with `-Tool`, hidden and silent: in B3F, G
+- [x] 1 — The suite's rooms, their game and the steps: the scenarios red for the right reason. `@pending` stays until the close.
+- [x] 2 — `Lift`, `LiftRide` and `LiftSet`, out of the gym's: nothing heard changes, the whole suite green.
+- [x] 3 — `RoomLifts` and `MapLifts`, with the units of memory; `LiftWatch` over `MapLifts`.
+- [x] 4 — `RoomLiftGround` in `WayOfMap`: G's scenarios green (criterion 3).
+- [x] 5 — `IsAboutToMove`, the ride's frames and `BikeBrake`: Shift+G's scenarios green (criteria 1, 2, 4 and 5).
+- [x] 6 — With the player's permission, [the trace kit](../../implementation/trace-kit.md) with `-Tool`, hidden and silent: in B3F, G
   and Shift+G to the exit and to the stairs, on foot and by bike in both gears, the ride back and a direction during a
   ride; in B2F, Shift+G from one stairs to the other, and the time of a press. What a slot holds is looked at first: the
   player changes them.
@@ -162,7 +162,39 @@ They fit the 2 days.
 
 ## 9. Implementation
 
+As planned, with these differences:
+
+- **A lift left in the other part gives no ride.** `RoomLiftGround.Step` also asks for the tile's height to be that of
+  the lift's end. With section 2's rule alone, a walker below would step onto a lift that is up, at the land's own height,
+  and ride it down to where they are. The game never leaves a lift in the other part.
+- The suite tells a room's two doors apart by where they are from the player, not by name: the real maps name them by
+  their own tables. `WalkSteps`'s "the character has gone ..." now takes only ways that start with a number, so that
+  "has gone through the door at" is the cave's.
+- Section 1 no longer cites the gym's ride by its path: this story renamed it.
+
+**Traced** (2026-12-30, with the trace kit, hidden and silent, on copies of the player's slot 1): in B3F, from 10,11, G
+and Shift+G to the exit, out of the cave; Shift+G down from on top of the lift to the stairs; a direction during the ride
+("Parado", and the character stays on the lift at the top); the exit by bike in both gears. In B2F's left room, Shift+G
+from the stairs at 14,48 to those going up, through B2F into B1F, stopped once by the Repel's end and taken up again. A G
+press took under 0.1 s in both rooms. In B1F's right room, Shift+G from 6,26 to the stairs going up rode the lift and went
+on in the high part; that walk was not followed to its end.
+
 ## 10. Review
+
+Two generic reviews (standards and spec) and the project's, over `9fe56de..HEAD`. The player left the internal findings to
+the developer.
+
+| Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|
+| spec | hard | `IronIslandTests` | The bike's unit walked to a person, whom nothing is braked for: it passed without the change. | Fixed: it faces a bookshelf and asks the D-pad to stay held up to the lift; red without the change. |
+| standards-core, generic-standards | hard | `RoomLifts.TryReadBits` | A loose offset beside a named one. | Fixed: `WhereOffset`. |
+| generic-standards | judgement | `MapLifts.TryRead` | A check of the gym's map that reading the gym already makes. | Fixed. |
+| generic-standards | judgement | `WayOfMap`, `Walking.Rides` | A comment left unwrapped, and a variable for nothing. | Fixed. |
+| generic-standards | judgement | `IronIslandTests` | Shift+G was tested only in B3F. | Fixed: a case for each of the other two rooms. |
+| standards-core, generic-standards | judgement | `WayOfMap`, `MapLifts` | Which lifts a map has is asked in three places. | Kept: `WayOfMap` is the one place that picks grounds, and ST-93's lifts are rows of the table. |
+| generic-standards | judgement | `IronIslandTests` | No unit for a saved game or heights that can't be read during a walk. | Kept: they go through the paths ST-91 and ST-43 already test. |
+| standards-core | judgement | `IronIslandGame`, the feature | The cave is no gym, yet its fake is an `IWalkingGym`; the feature says "the cave's lift", not "room lift". | Kept: the interface is the suite's for any floor with a puzzle, and the feature's words are the story's. |
+| spec | judgement | `BikeBrake` | Corners before the lift aren't braked for either. | Kept, the player's choice (2026-12-30): it is the plan's rule, and the way is worked out again after an overshoot. |
 
 ## 11. Retro
 
