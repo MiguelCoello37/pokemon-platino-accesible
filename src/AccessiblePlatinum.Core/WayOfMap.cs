@@ -119,8 +119,8 @@ internal sealed class WayOfMap
         return read is not null && shut is not null;
     }
 
-    // The one place that picks a map's ground. The Canalave Gym's has its own walls, and nobody surfs indoors. That of a
-    // player who surfs, or can, goes over the water. In the Pastoria Gym it minds the water's level, and shuts the buttons
+    // The one place that picks a map's ground. The Canalave Gym's has its own walls, and nobody surfs indoors. A room of
+    // Iron Island's cave with a lift minds the heights. That of a player who surfs, or can, goes over the water. In the Pastoria Gym it minds the water's level, and shuts the buttons
     // that would move it; false when what the ground needs can't be read.
     private bool TryReadGround(OverworldView view, AvatarState avatar, Terrain terrain, IReadOnlyList<MapObjectRecord> objects,
         HashSet<Tile> shut, int goalHeight, out IGround ground)
@@ -134,6 +134,18 @@ internal sealed class WayOfMap
             }
 
             ground = new CanalaveGround(terrain, floors, Standing(objects).Select(FloorTile.Of), goalHeight);
+            return true;
+        }
+
+        // The rooms have no water.
+        if (RoomLifts.Of(view.Map) is { } room)
+        {
+            if (!RoomLifts.TryReadBits(view, room, out var bits))
+            {
+                return false;
+            }
+
+            ground = new RoomLiftGround(terrain, room, bits);
             return true;
         }
 

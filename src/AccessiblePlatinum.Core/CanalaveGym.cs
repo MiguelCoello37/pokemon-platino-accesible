@@ -54,7 +54,7 @@ internal sealed class CanalaveGym
             return false;
         }
 
-        var lifts = new List<GymLift>();
+        var lifts = new List<Lift>();
         for (var number = 0; number < LiftCount; number++)
         {
             if (EndAt(table, (number * LiftLength) + EndAOffset) is not { } a || EndAt(table, (number * LiftLength) + EndBOffset) is not { } b)
@@ -62,10 +62,10 @@ internal sealed class CanalaveGym
                 return false;
             }
 
-            lifts.Add(new GymLift(number, a, b));
+            lifts.Add(new Lift(number, a, b));
         }
 
-        floors = new GymFloors(walls.Select(each => each == Wall).ToArray(), lifts, bits.Value);
+        floors = new GymFloors(walls.Select(each => each == Wall).ToArray(), new LiftSet(lifts, bits.Value));
         return true;
     }
 

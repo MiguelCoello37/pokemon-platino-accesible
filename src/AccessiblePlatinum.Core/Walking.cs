@@ -61,9 +61,9 @@ internal sealed class Walking
     private Landing? _landing;
     private StartingToSurf? _surfing;
 
-    // The character has stepped on a gym lift that is about to carry them: until it does, memory looks as after a ride.
+    // The character has stepped on a lift that is about to carry them: until it does, memory looks as after a ride.
     private bool _boarding;
-    private GymRide? _ride;
+    private LiftRide? _ride;
 
     public Walking(IMemory memory, AddressTable addresses, IPad pad, WayOfMap ways, LiftWatch lifts, ISpeech speech, string language)
     {
@@ -231,7 +231,7 @@ internal sealed class Walking
         return _pad.PlayerHoldsDirection ? StopForThePlayer() : Go(view);
     }
 
-    // Without this the busy frames of a gym lift would end the walk, as those of a battle do.
+    // Without this the busy frames of a lift would end the walk, as those of a battle do.
     private bool Rides(OverworldView view, MapObjectRecord player, out bool spoken)
     {
         spoken = true;
@@ -240,7 +240,13 @@ internal sealed class Walking
             _ride = _lifts.Started(view, player);
             if (_ride is null)
             {
-                return false;
+                if (!_lifts.IsAboutToMove(view, player))
+                {
+                    return false;
+                }
+
+                spoken = HoldStill();
+                return true;
             }
 
             spoken = _speech.Speak(WaySentence.Announcing(_ride.Ride, _language), interrupt: false);
@@ -253,15 +259,20 @@ internal sealed class Walking
 
         // A platform that slides takes the location many tiles away.
         _location = view.Player;
+        var held = HoldStill();
+        spoken &= held;
+        return true;
+    }
+
+    // While the game carries the character the D-pad is held empty, and a direction of the player's stops the walk.
+    private bool HoldStill()
+    {
         if (_pad.PlayerHoldsDirection)
         {
-            spoken = StopForThePlayer();
-        }
-        else
-        {
-            _pad.Hold(null);
+            return StopForThePlayer();
         }
 
+        _pad.Hold(null);
         return true;
     }
 

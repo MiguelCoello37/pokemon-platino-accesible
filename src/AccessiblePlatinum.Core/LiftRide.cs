@@ -1,22 +1,23 @@
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
-/// The task the game runs while a gym lift carries the player, which a walk under way outlives, as it does
-/// <see cref="Landing"/> (frames traced, docs/implementation/canalave-gym.md).
+/// The task the game runs while a lift carries the player, which a walk under way outlives, as it does
+/// <see cref="Landing"/> (frames traced, docs/implementation/canalave-gym.md and iron-island-lifts.md).
 /// </summary>
-internal sealed class GymRide
+internal sealed class LiftRide
 {
-    // Busy frames: the longest ride takes 124, and the task ends 5 after the character is at the end (traced); the rest is margin.
-    private const int MostFrames = 200;
+    // Busy frames: the longest ride takes 262, in Iron Island's cave, and the task ends 5 after the character is at the end
+    // (traced); the rest is margin.
+    private const int MostFrames = 320;
     private const int MostFramesAtTheEnd = 12;
 
-    private readonly GymLift _lift;
+    private readonly Lift _lift;
     private readonly FloorTile _end;
     private int _frames;
     private int _framesAtTheEnd;
 
     /// <param name="bits">Where each lift is, once this one has begun to move.</param>
-    public GymRide(GymLift lift, uint bits)
+    public LiftRide(Lift lift, uint bits)
     {
         _lift = lift;
         _end = lift.EndOf(bits);

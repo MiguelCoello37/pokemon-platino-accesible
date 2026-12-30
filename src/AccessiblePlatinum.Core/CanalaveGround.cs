@@ -30,8 +30,8 @@ internal sealed class CanalaveGround : IGround
     public Spot Start(Tile tile, bool onBridge, int height)
     {
         var place = new FloorTile(tile, height);
-        var carrying = _floors.IsWall(place) ? _floors.LiftOver(place) : null;
-        return At(carrying is { } lift ? lift.EndOf(_floors.Bits) : place, _floors.Bits);
+        var carrying = _floors.IsWall(place) ? _floors.Lifts.LiftOver(place) : null;
+        return At(carrying is { } lift ? lift.EndOf(_floors.Lifts.Bits) : place, _floors.Lifts.Bits);
     }
 
     public Spot? Step(Spot from, Heading heading)
@@ -42,7 +42,7 @@ internal sealed class CanalaveGround : IGround
             return null;
         }
 
-        return _floors.LiftAt(next, from.Lifts) is { } lift
+        return _floors.Lifts.LiftAt(next, from.Lifts) is { } lift
             ? At(lift.OtherEnd(from.Lifts), lift.Moved(from.Lifts))
             : At(next, from.Lifts);
     }

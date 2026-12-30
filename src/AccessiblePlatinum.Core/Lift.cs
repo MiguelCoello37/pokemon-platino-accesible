@@ -1,7 +1,10 @@
 namespace AccessiblePlatinum.Core;
 
-/// <summary>A lift of the Canalave Gym (glossary: gym lift): its number, which is its bit in the saved game, and its ends.</summary>
-internal readonly record struct GymLift(int Number, FloorTile A, FloorTile B)
+/// <summary>
+/// A lift the player rides by stepping on it (glossary: gym lift, room lift): its number, which is its bit among its map's,
+/// and its ends.
+/// </summary>
+internal readonly record struct Lift(int Number, FloorTile A, FloorTile B)
 {
     /// <summary>The bits of the lifts once this one has moved.</summary>
     public uint Moved(uint bits) => bits ^ (1u << Number);

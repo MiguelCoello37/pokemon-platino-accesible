@@ -1,36 +1,51 @@
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
-/// The lifts of the Canalave Gym as a walk minds them (plan core/st-91, section 2): which one the character has stepped
-/// on, and which one has started to carry them. On any other map it finds none.
+/// The lifts of a map as a walk minds them (plans core/st-91 and core/st-92, section 2): which one the character has
+/// stepped on, and which one has started to carry them. On a map with none it finds none.
 /// </summary>
 internal sealed class LiftWatch
 {
-    private readonly CanalaveGym _gym;
-    private uint? _bits;
+    // Busy frames a lift may take to move once its task has started: 1 traced in Iron Island's cave; the rest is margin.
+    private const int MostFramesToMove = 4;
 
-    public LiftWatch(CanalaveGym gym)
+    private readonly MapLifts _map;
+    private uint? _bits;
+    private int _busyFrames;
+
+    public LiftWatch(MapLifts map)
     {
-        _gym = gym;
+        _map = map;
     }
 
     /// <summary>A walk begins: the lifts may have moved since the last one.</summary>
     public void Forget() => _bits = null;
 
     /// <summary>A frame with the character free: where each lift is. False when it can't be read.</summary>
-    public bool See(OverworldView view) => CanalaveGym.TryReadLifts(view, out _bits);
+    public bool See(OverworldView view)
+    {
+        _busyFrames = 0;
+        return _map.TryReadBits(view, out _bits);
+    }
 
     /// <summary>Whether a lift rests on the player's tile.</summary>
     public bool RestsAt(OverworldView view, MapObjectRecord player) =>
-        _bits is { } bits && _gym.TryRead(view, out var floors) && floors.LiftAt(FloorTile.Of(player), bits) is not null;
+        _bits is { } bits && _map.TryRead(view, out var lifts) && lifts.LiftAt(FloorTile.Of(player), bits) is not null;
 
     /// <summary>
-    /// The ride a busy frame starts: that of the lift that has moved since the last free frame with the player on it. The
-    /// game moves its bit and starts the task in one call. Null when the task is something else, or the gym can't be
-    /// read: the task may be the exit's, with the gym already going from memory.
+    /// Whether the task of a busy frame may still turn out to be a ride: the cave's lift moves one frame after its task
+    /// starts. Asked once a busy frame.
     /// </summary>
-    public GymRide? Started(OverworldView view, MapObjectRecord player) =>
-        _bits is { } before && _gym.TryRead(view, out var floors) && floors.LiftMoved(FloorTile.Of(player), before) is { } lift
-            ? new GymRide(lift, floors.Bits)
+    public bool IsAboutToMove(OverworldView view, MapObjectRecord player) =>
+        ++_busyFrames <= MostFramesToMove && RestsAt(view, player);
+
+    /// <summary>
+    /// The ride a busy frame starts: that of the lift that has moved since the last free frame with the player on it. Null
+    /// when the task is something else, or the lifts can't be read: the task may be the gym's exit, with the gym already
+    /// going from memory.
+    /// </summary>
+    public LiftRide? Started(OverworldView view, MapObjectRecord player) =>
+        _bits is { } before && _map.TryRead(view, out var lifts) && lifts.LiftMoved(FloorTile.Of(player), before) is { } lift
+            ? new LiftRide(lift, lifts.Bits)
             : null;
 }

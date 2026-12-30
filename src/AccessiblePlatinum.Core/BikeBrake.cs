@@ -19,8 +19,8 @@ internal static class BikeBrake
     // The steps to where the first stretch has to be stopped in; null when it hasn't: a corner is turned at any speed.
     private static int? StepsToStop(IReadOnlyList<Stretch> way, WalkEnd end)
     {
-        // The water stops the bike by itself, and past it the player is off the bike.
-        if (way.Count == 0 || way.Any(stretch => stretch.Kind == MoveKind.Surf))
+        // The water stops the bike by itself, and past it the player is off the bike. A lift stops it dead at any speed.
+        if (way.Count == 0 || way.Any(stretch => stretch.Kind == MoveKind.Surf || stretch.Ride is not null))
         {
             return null;
         }
