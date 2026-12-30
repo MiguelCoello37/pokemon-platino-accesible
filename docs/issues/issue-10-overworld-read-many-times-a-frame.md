@@ -1,6 +1,6 @@
 ---
 id: ISSUE-10
-state: in progress
+state: resolved
 date: 2026-12-31
 ---
 # ISSUE-10 — The core reads the overworld many times in each frame
@@ -55,7 +55,40 @@ the player hears doesn't change:
 - A loaded save state is seen on the next frame.
 - Memory that can't be read is still handled as each module does today.
 
+## Resolution
+
+`GameSpeech.AfterFrame` reads the overworld once and hands it to `PointSpeech`, `Walking`, `BlueTileSpeech`,
+`WaterSpeech` and `BagHitSpeech`; nobody keeps it, and each key still reads its own. `OverworldView` reads the map objects
+the first time they are asked for and gives the same ones to all who ask that view.
+
+| The player | Reads in a frame, before | After |
+|---|---|---|
+| Stands still | 278 | 124 |
+| Has a person selected | 343 | 124 |
+| Walks with Shift+G | 417 | 125 |
+| Starts that walk, which looks for the way | 813 | 131 |
+| Hits a bag in the Veilstone Gym | 480 | 131 |
+
+Of the 124, 65 are the map objects and 8 the overworld; the rest are the other screens' own. `OverworldReadsTests` asks
+for one read of the location and of each map object in a frame, and holds the three points of the goal.
+
+`BizHawkDomain` still asks for the list of domains before every read, now fewer: BizHawk 2.11.1 reads another domain in
+silence when the name is unknown, and nothing tells the tool when the list changes. Not measured in the real game.
+
+Review findings:
+
+| Source | Kind | Where | Finding | Action |
+|---|---|---|---|---|
+| generic-spec | hard | `OverworldReadsTests.cs` | The test of the selection after an unreadable frame had one person, so it couldn't fail. | fixed |
+| generic-spec | hard | `OverworldReadsTests.cs` | The test of a hit with an unreadable frame broke it before the bag moved, when a forgotten hit starts again. | fixed |
+| generic-standards | judgement | `Walking.cs`, `BagHitSpeech.cs` | `readable` and `view` travel together. | left: two modules, and a type for them would be larger |
+| spec | judgement | this issue | `BizHawkDomain` is in the root cause and isn't changed. | recorded above |
+| spec | judgement | `OverworldReadsTests.cs` | The Pastoria and Hearthome Gyms aren't counted. | left: no other module reads the overworld in a frame |
+
 ## Retro
 
-- Corrections:
-- Escaped:
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: each story added a module that read the overworld for itself; no gate looked at the reads until the analysis.
+- Gates: `scripts/check --no-pending`. With the pending scenarios, the same 45 fail as before the fix, of stories not built yet.
+- Friction: none.

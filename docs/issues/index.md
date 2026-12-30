@@ -16,4 +16,4 @@ have known problems.
 | [ISSUE-07](issue-07-standing-on-a-thing.md) | Standing on an open thing tile, G says the player is there, but A does nothing. | open |
 | [ISSUE-08](issue-08-looks-has-several-reasons-to-change.md) | `Looks` changes for more than one reason (god-module). | open |
 | [ISSUE-09](issue-09-companion-shuts-the-way.md) | With a companion following the player, G says there is no way. | resolved |
-| [ISSUE-10](issue-10-overworld-read-many-times-a-frame.md) | The core reads the overworld many times in each frame. | in progress |
+| [ISSUE-10](issue-10-overworld-read-many-times-a-frame.md) | The core reads the overworld many times in each frame. | resolved |

@@ -126,8 +126,11 @@ public sealed class OverworldReadsTests
     [Test]
     public void AFrameThatCantBeReadLeavesTheSelection()
     {
-        Show("..G\n@..");
+        // Not the nearest, which a lost selection would say.
+        Show("..G..G\n@.....");
+        var nearest = Press(Shortcut.NextPlace);
         var selected = Press(Shortcut.NextPlace);
+        Assert.That(selected, Is.Not.EqualTo(nearest));
 
         FrameThatCantBeRead();
 
@@ -151,6 +154,10 @@ public sealed class OverworldReadsTests
     public void AFrameThatCantBeReadDuringAHitIsLetGo()
     {
         var gym = HitABag();
+        // The bag has left its tile and the tyres still stand: a hit forgotten here couldn't be started again.
+        _walking.WaitUntil(() => gym.BagTile((15, 26)) == (19, 26), "the bag never moves");
+        _walking.Frames(3);
+        Assert.That(Heard, Has.None.Contains("neumáticos derribados"));
 
         FrameThatCantBeRead();
         while (gym.Hitting)
@@ -158,7 +165,7 @@ public sealed class OverworldReadsTests
             _walking.Frame();
         }
 
-        Assert.That(Heard.Count(said => said == "Saco de boxeo, 4 a la derecha"), Is.EqualTo(1));
+        Assert.That(Heard.Count(said => said == "Saco de boxeo, 4 a la derecha, neumáticos derribados"), Is.EqualTo(1));
     }
 
     // With the frame before unread, nothing tells a step from a state loaded on the tile.
@@ -215,12 +222,13 @@ public sealed class OverworldReadsTests
         }
     }
 
-    // The bag's rail lets it go 4 tiles, with no tyres where it stops.
+    // The bag's rail lets it go 4 tiles, up to the tyres.
     private VeilstoneGymGame HitABag()
     {
         var gym = new VeilstoneGymGame(_places, _tool.Memory, _walking);
         gym.Show(14, 26);
         gym.AddBag(15, 26);
+        gym.AddTyres(20, 26);
         gym.Sends((15, 26), Heading.Right, 4);
         _places.PlayerFacing = 3;
         _walking.Frames(3);
