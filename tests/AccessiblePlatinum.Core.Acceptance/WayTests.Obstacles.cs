@@ -21,6 +21,16 @@ public sealed partial class WayTests
         Assert.That(WayToTheCenter(), Is.EqualTo("salta abajo, corta el árbol, 2 abajo"));
     }
 
+    [TestCase(".T.D\n.###\n@###", "2 arriba, corta el árbol a la derecha, 3 a la derecha", TestName = "A tree to the right is said to be there")]
+    [TestCase("@.\n#T\n#D", "1 a la derecha, corta el árbol abajo, 2 abajo", TestName = "A tree below is said to be there")]
+    public void WhereTheTreeIsIsSaid(string drawing, string heard)
+    {
+        Show(drawing);
+        CanUse(SaveData.ForestBadge, SaveData.Cut);
+
+        Assert.That(WayToTheCenter(), Is.EqualTo(heard));
+    }
+
     [Test]
     public void TwoObstaclesInARowAreTwoStretchesEach()
     {

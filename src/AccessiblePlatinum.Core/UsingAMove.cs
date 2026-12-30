@@ -26,19 +26,20 @@ internal abstract class UsingAMove
 
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
-    private readonly int _script;
     private int _frame;
 
     protected UsingAMove(IMemory memory, AddressTable addresses, int script, MoveKind kind, Tile target)
     {
         _memory = memory;
         _addresses = addresses;
-        _script = script;
+        Script = script;
         Kind = kind;
         Target = target;
     }
 
     public MoveKind Kind { get; }
+
+    protected int Script { get; }
 
     /// <summary>The tile A faces.</summary>
     public Tile Target { get; }
@@ -58,8 +59,8 @@ internal abstract class UsingAMove
     /// <summary>A frame with the overworld busy.</summary>
     public MoveFrame OnBusy()
     {
-        var script = RunningScript.Read(_memory, _addresses);
-        if (script == _script)
+        var running = RunningScript.Read(_memory, _addresses);
+        if (running == Script)
         {
             if (!Started)
             {
@@ -71,7 +72,7 @@ internal abstract class UsingAMove
         }
 
         _frame = 0;
-        return Started && OwnTaskFollows && script is null ? MoveFrame.HoldNothing : MoveFrame.Over;
+        return Started && OwnTaskFollows && running is null ? MoveFrame.HoldNothing : MoveFrame.Over;
     }
 
     // A goes only where the game asks for it (plan core/st-84, D4): an A too many would reach whatever it shows next.

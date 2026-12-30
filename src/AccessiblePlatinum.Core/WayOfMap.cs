@@ -68,8 +68,7 @@ internal sealed class WayOfMap
         if (stretches is null && missing.Values.Any(each => each.Count > 0))
         {
             lacking = (Search(_ => true) ?? Array.Empty<Stretch>())
-                .Where(stretch => stretch.Kind is MoveKind.Cut or MoveKind.Break)
-                .SelectMany(stretch => missing[ObstacleMove.Of(stretch.Kind)])
+                .SelectMany(stretch => ObstacleMove.Of(stretch.Kind) is { } move ? missing[move] : Array.Empty<MessageId>())
                 .Distinct()
                 .ToList();
         }
@@ -224,23 +223,23 @@ internal sealed class WayOfMap
         }
 
         // No ground is to carry over what the walker removed.
-        var from = new Spot(walker.Tile, walker.OnBridge, walker.Height, walker.OnWater, walker.Lifts);
+        var bare = walker with { Cleared = null };
         if (cleared is null && obstacles.TryGetValue(tile, out var obstacle))
         {
             // The game asks for the obstacle at the walker's height, so not from the water (plan core/st-45, D3).
-            return removes(obstacle) && !from.OnWater && ground.Step(from, heading) is { OnWater: false }
-                ? new Move(new Spot(from.Tile, from.OnBridge, from.Height, from.OnWater, from.Lifts, tile), obstacle.Kind)
+            return removes(obstacle) && !bare.OnWater && ground.Step(bare, heading) is { OnWater: false }
+                ? new Move(bare with { Cleared = tile }, obstacle.Kind)
                 : null;
         }
 
-        if (ground.Step(from, heading) is { } step)
+        if (ground.Step(bare, heading) is { } step)
         {
-            var kind = from.OnWater == step.OnWater ? MoveKind.Step : step.OnWater ? MoveKind.Surf : MoveKind.Ashore;
-            var onto = new FloorTile(from.Tile.Step(heading), from.Height);
-            return new Move(step, kind, step.Lifts == from.Lifts ? null : onto.RideTo(new FloorTile(step.Tile, step.Height)));
+            var kind = bare.OnWater == step.OnWater ? MoveKind.Step : step.OnWater ? MoveKind.Surf : MoveKind.Ashore;
+            var onto = new FloorTile(tile, bare.Height);
+            return new Move(step, kind, step.Lifts == bare.Lifts ? null : onto.RideTo(new FloorTile(step.Tile, step.Height)));
         }
 
-        return ground.Jump(from, heading) is { } landing && !blocked.Contains(landing.Tile) && !obstacles.ContainsKey(landing.Tile)
+        return ground.Jump(bare, heading) is { } landing && !blocked.Contains(landing.Tile) && !obstacles.ContainsKey(landing.Tile)
             ? new Move(landing, MoveKind.Jump)
             : null;
     }
@@ -304,14 +303,14 @@ internal sealed class WayOfMap
     private static HashSet<Tile>? Blocked(OverworldView view, IReadOnlyList<MapObjectRecord> objects, Dictionary<Tile, ObstacleMove> obstacles)
     {
         var standing = view.Map == CanalaveGym.Map ? Array.Empty<MapObjectRecord>() : Standing(objects).ToArray();
-        if (TilesShutBy(view, standing.Where(each => ObstacleMove.Of(each) is null)) is not { } shut)
+        if (TilesShutBy(view, standing.Where(each => ObstacleMove.Of(each.Script) is null)) is not { } shut)
         {
             return null;
         }
 
         foreach (var each in standing)
         {
-            if (ObstacleMove.Of(each) is { } obstacle && !shut.Contains(each.Tile))
+            if (ObstacleMove.Of(each.Script) is { } obstacle && !shut.Contains(each.Tile))
             {
                 obstacles[each.Tile] = obstacle;
             }

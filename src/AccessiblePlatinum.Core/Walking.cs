@@ -458,7 +458,7 @@ internal sealed class Walking
         return HoldTowards(heading, view, point);
     }
 
-    // The one under way, while the stretch still asks for it; null for a stretch the D-pad walks.
+    // The one under way is kept while the stretch still asks for it: a new one would forget the game has run its script.
     private UsingAMove? MoveFor(Stretch stretch, UsingAMove? under)
     {
         var target = _tile.Step(stretch.Heading);
@@ -467,12 +467,12 @@ internal sealed class Walking
             return under;
         }
 
-        return stretch.Kind switch
+        if (stretch.Kind == MoveKind.Surf)
         {
-            MoveKind.Surf => new StartingToSurf(_memory, _addresses, target),
-            MoveKind.Cut or MoveKind.Break => new ClearingTheWay(_memory, _addresses, ObstacleMove.Of(stretch.Kind), target),
-            _ => null,
-        };
+            return new StartingToSurf(_memory, _addresses, target);
+        }
+
+        return ObstacleMove.Of(stretch.Kind) is { } obstacle ? new ClearingTheWay(_memory, _addresses, obstacle, target) : null;
     }
 
     private bool HoldTowards(Heading heading, OverworldView view, IPointOfInterest point)

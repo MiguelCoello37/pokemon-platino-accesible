@@ -40,10 +40,11 @@ internal sealed class ObstacleMove
 
     public MoveKind Kind { get; }
 
-    /// <summary>The one that removes this map object; null for any other object.</summary>
-    public static ObstacleMove? Of(MapObjectRecord each) => All.FirstOrDefault(move => move.Script == each.Script);
+    /// <summary>The one that removes the object that runs this script; null for any other.</summary>
+    public static ObstacleMove? Of(int script) => All.FirstOrDefault(move => move.Script == script);
 
-    public static ObstacleMove Of(MoveKind kind) => All.Single(move => move.Kind == kind);
+    /// <summary>The one a move of a way is; null for a move that removes nothing.</summary>
+    public static ObstacleMove? Of(MoveKind kind) => All.FirstOrDefault(move => move.Kind == kind);
 
     /// <summary>
     /// The names of what the player lacks to use it, the move and then the badge; empty when they can, null when the saved

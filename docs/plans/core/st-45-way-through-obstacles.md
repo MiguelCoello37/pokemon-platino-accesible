@@ -162,7 +162,7 @@ alternative, one move of cost two onto the freed tile, would break the layers an
   `WalkTests`.
 - [x] `docs/user-guide.md` and `docs/user-guide.es.md`: G and Shift+G through obstacles, what is missing, and out with "G's way
   doesn't cut trees yet"; the glossary's [way](../../glossary/way.md).
-- [x] On the player's game, hidden, with `-Tool` ([the trace kit](../../implementation/trace-kit.md)): from slot 1 of
+- [ ] On the player's game, hidden, with `-Tool` ([the trace kit](../../implementation/trace-kit.md)): from slot 1 of
   2026-12-30, if it is still there, G to the four Poké Balls and Shift+G to one behind rocks, on foot and by bike; then,
   without the Coal Badge, what is missing. Then by ear, criterion 10.
 
@@ -198,7 +198,29 @@ What changed against this plan while implementing, and why.
 
 ## 10. Review
 
-Findings with source, kind, `file:line`, and what was done with each.
+Findings with source, kind, `file:line`, and what was done with each. The user left the internal ones to the developer
+(2026-12-30). No review found a behaviour that goes against the story.
+
+| Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|
+| generic-standards | judgement | `ObstacleMove.cs`, `BikeBrake.cs`, `Walking.cs`, `WayOfMap.cs` | The move kinds of the obstacles are listed in several switches. | Fixed: they all ask `ObstacleMove.Of`. The words stay in `WaySentence`, as every other move's. |
+| generic-standards | judgement | `ObstacleMove.cs` | Script numbers 10000 and 10001 bare in the table. | Justified: the table is their name, as `StartingToSurf.Question`. |
+| generic-standards | judgement | `WaySentence.cs` | `Cutting` and `Breaking` have the same shape. | Justified: each maps to its own ids, as `Jumping` and `GoingAshore`. |
+| generic-standards | judgement | `WayOfMap.cs` | `Spot` fields copied by hand. | Fixed: `with`. |
+| generic-standards | judgement | `ClearingTheWay.cs` | The script kept twice. | Fixed. |
+| generic-standards | judgement | tests | Script numbers repeated in the fakes. | Justified: the fakes keep their own plain numbers, so a wrong one in the core doesn't hide. |
+| generic-standards | judgement | `Walking.cs` | A comment that says what. | Fixed. |
+| generic-standards, generic-spec | judgement | `Walking.cs` | The way is worked out again after Surf too. | Justified: the player has moved, so it was already. |
+| generic-standards | judgement | `WayOfMap.cs` | What is missing can name more than a longer way would need. | Justified: criterion 5 asks for the shortest way's. |
+| generic-spec | judgement | `Walking.cs` | A direction after the game's Yes says "Parado", and the rock still breaks. | Kept, as with Surf (the user, 2026-12-30). |
+| generic-spec | judgement | plan §6 | The last step ticked before the check by ear. | Fixed: unticked until it. |
+| standards-core | hard | `ObstacleMove.cs` | `Of` took a whole map object, and threw for four of six kinds. | Fixed: a script, and null for a move that removes nothing. |
+| standards-core | judgement | `ObstacleMove.cs` | Badge and move numbers outside the address table. | Justified: they are the game's own ids, the same in every version, as `SurfRule`'s. |
+| standards-core | judgement | `ObstacleMove.cs` | The game's data and the words for what is lacking change for two reasons. | Justified: a new obstacle changes both at once (plan §2). |
+| standards-core | judgement | `WayOfMap.cs`, `Walking.cs` | Several reasons to change. | Justified: most of it was there; the story adds the second search to one and the choice of the move to the other. |
+| standards-core | judgement | `SavedGame.cs` | Stale summary. | Fixed. |
+| spec | judgement | `WayTests.Obstacles.cs` | "a la derecha" and "abajo" heard in no test. | Fixed: two cases. |
+| spec | judgement | user guides | "It says what you need" with no other way, more often than it does. | Fixed. |
 
 ## 11. Retro
 

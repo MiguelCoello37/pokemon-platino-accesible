@@ -21,7 +21,7 @@ internal static class BikeBrake
     {
         // The water stops the bike by itself, and past it the player is off the bike. A lift or an obstacle stops it dead at
         // any speed, and past an obstacle the way is worked out again.
-        if (way.Count == 0 || way.Any(stretch => stretch.Kind is MoveKind.Surf or MoveKind.Cut or MoveKind.Break || stretch.Ride is not null))
+        if (way.Count == 0 || way.Any(stretch => stretch.Kind == MoveKind.Surf || ObstacleMove.Of(stretch.Kind) is not null || stretch.Ride is not null))
         {
             return null;
         }
