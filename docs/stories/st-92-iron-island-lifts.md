@@ -2,6 +2,7 @@
 id: ST-92
 state: planned
 scenarios: tests/features/iron-island.feature
+plan: docs/plans/core/st-92-iron-island-lifts.md
 ---
 # ST-92 — In Iron Island's cave, Shift+G and G take the lifts that lead to what is selected
 
