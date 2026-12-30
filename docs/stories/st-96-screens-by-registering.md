@@ -1,7 +1,6 @@
 ---
 id: ST-96
-state: ready
-holder: st-96-planning
+state: planned
 kind: technical
 plan: docs/plans/core/st-96-screens-by-registering.md
 ---
