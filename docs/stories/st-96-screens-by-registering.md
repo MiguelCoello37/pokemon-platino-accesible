@@ -1,6 +1,6 @@
 ---
 id: ST-96
-state: pending
+state: ready
 kind: technical
 ---
 # ST-96 — A new screen is heard by being added to one list
