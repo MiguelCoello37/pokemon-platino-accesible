@@ -100,6 +100,21 @@ public sealed class IronIslandTests
     }
 
     [Test]
+    public void ALiftThatCantBeReadDuringAWalkEndsItSayingSo()
+    {
+        _game.Show(Room, high: false, 13, 15);
+        AddAndSelectTheGirl(2, 5);
+        PressShiftG();
+        _walking.WalkSteps(1);
+
+        _game.KeepOtherFeatures();
+        _walking.Frames(2);
+
+        Assert.That(_tool.Pad.Holding, Is.False);
+        Assert.That(Heard.Last(), Is.EqualTo("No puedo leer la memoria del juego"));
+    }
+
+    [Test]
     public void ADirectionBeforeTheLiftMovesStopsTheWalk()
     {
         _game.Show(Room, high: false, 10, 11);

@@ -210,6 +210,8 @@ public sealed class SaveData
         }
     }
 
+    public void ForgetTheMapFeatures() => _memory.Forget(Address + BodyOffset + MiscPageLocation + MapFeaturesOffset);
+
     public bool PlayerIsGirl { get; private set; }
 
     public void SetPlayerGender(bool isGirl)

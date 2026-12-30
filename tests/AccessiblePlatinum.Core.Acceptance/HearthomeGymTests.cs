@@ -63,6 +63,17 @@ public sealed class HearthomeGymTests
         Assert.That(_tool.Speech.Said.Last().Text, Is.EqualTo(Messages.Text(MessageId.NoPlaces, "es")));
     }
 
+    [Test]
+    public void ATrainerRoomsPuzzleThatCantBeReadIsMemoryThatCantBeRead([Values(Shortcut.NextPlace, Shortcut.Way)] Shortcut shortcut)
+    {
+        _map.Show("D\n.\n.\n@", GameDoors.Maps[FirstRoom].Number, (0, 3), (X, Z));
+        _save.ForgetTheMapFeatures();
+
+        _tool.Press(shortcut, held: false);
+
+        Assert.That(_tool.Speech.Said.Last().Text, Is.EqualTo("No puedo leer la memoria del juego"));
+    }
+
     // The mark waits for "You're there" when the walk goes to the tile itself (plan core/st-71, D1).
     [Test]
     public void AWalkToTheBlueTileSaysTheArrivalBeforeTheMark()

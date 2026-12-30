@@ -222,6 +222,26 @@ public sealed class PastoriaGymTests
         Assert.That(WayToTheGirl(), Is.EqualTo(Messages.Text(MessageId.MemoryUnreadable, "es")));
     }
 
+    // On any other map, whether the player can surf decides which ground the way goes over.
+    [Test]
+    public void OnFootWhetherThePlayerCanSurfIsntAsked()
+    {
+        Show("@.G", new LandBdhc().Flat(X, Z, 0).Flat(X + 1, Z, 0).Flat(X + 2, Z, 0));
+        _save.ForgetTheBadges();
+
+        Assert.That(WayToTheGirl(), Is.EqualTo("2 a la derecha"));
+    }
+
+    [Test]
+    public void ASurferGoesOverTheWaterWithoutAskingTheGymsLevel()
+    {
+        _map.Show("@~~G", PastoriaGymGame.Map, (0, 0), (X, Z));
+        _map.PutThePlayerSurfing();
+        _save.SetMapFeatures(2, new byte[] { 1 });
+
+        Assert.That(WayToTheGirl(), Is.EqualTo("3 a la derecha"));
+    }
+
     // The scenarios hear the gym in Spanish.
     [TestCase(MessageId.OrangeButton, "Orange button")]
     [TestCase(MessageId.GreenButton, "Green button")]

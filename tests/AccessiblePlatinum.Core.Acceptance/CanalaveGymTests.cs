@@ -244,6 +244,21 @@ public sealed class CanalaveGymTests
         Assert.That(Heard.Last(), Is.EqualTo("No puedo leer la memoria del juego"));
     }
 
+    [Test]
+    public void LiftsThatCantBeReadDuringAWalkEndItSayingSo()
+    {
+        _gym.Show(10, 16, 1);
+        _gym.AddPerson(Girl, 14, 3, 2);
+        PressShiftG();
+        _walking.WalkSteps(1);
+
+        _gym.KeepOtherFeatures();
+        _walking.Frames(2);
+
+        Assert.That(_tool.Pad.Holding, Is.False);
+        Assert.That(Heard.Last(), Is.EqualTo("No puedo leer la memoria del juego"));
+    }
+
     // Seen from the lift she is one step away, but the lift hasn't gone up and come back yet.
     [Test]
     public void SteppingOnALiftNextToTheGoalIsntHavingArrived()
