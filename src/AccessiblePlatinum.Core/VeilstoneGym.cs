@@ -14,7 +14,7 @@ internal readonly record struct BagHit(Tile Bag, Heading Heading);
 /// The facts are the decompilation's (pret/pokeplatinum, commit 79f40c4: src/overlay008/gym_features.c); what the
 /// Spanish Platinum was traced to do is in docs/implementation/veilstone-gym.md.
 /// </summary>
-internal sealed class VeilstoneGym : IMapWithStanding
+internal sealed class VeilstoneGym : IMapWithStanding, IMapWithPoints
 {
     public const uint Map = 133;
 
@@ -80,6 +80,13 @@ internal sealed class VeilstoneGym : IMapWithStanding
         "11111111111111111111111111111111",
     };
 
+    private readonly VisitNumbers _numbers;
+
+    public VeilstoneGym(VisitNumbers numbers)
+    {
+        _numbers = numbers;
+    }
+
     public bool Has(uint map) => map == Map;
 
     /// <summary>What is in the way on any map and, although the game marks them hidden, the bags and stacks of tyres.</summary>
@@ -135,22 +142,17 @@ internal sealed class VeilstoneGym : IMapWithStanding
         return new BagReach(tiles, tiles > 0 && isTyres(at.Step(heading)));
     }
 
-    /// <summary>The bags and tyres of the view's map, none elsewhere; null when the map objects can't be read.</summary>
-    public static IReadOnlyList<IPointOfInterest>? ObstaclesOf(OverworldView view, VisitNumbers numbers)
+    /// <summary>The gym's bags and tyres.</summary>
+    public IReadOnlyList<IPointOfInterest>? PointsOf(OverworldView view)
     {
-        if (view.Map != Map)
-        {
-            return System.Array.Empty<IPointOfInterest>();
-        }
-
         if (view.ReadMapObjects() is not { } objects)
         {
             return null;
         }
 
-        Number(objects, numbers);
+        Number(objects, _numbers);
         var tyres = TyresOf(objects);
-        return objects.Where(Stands).Select(each => PointOf(each, numbers, tyres)).ToList();
+        return objects.Where(Stands).Select(each => PointOf(each, _numbers, tyres)).ToList();
     }
 
     /// <summary>

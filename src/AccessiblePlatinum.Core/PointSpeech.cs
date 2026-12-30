@@ -17,23 +17,21 @@ internal sealed class PointSpeech
     private readonly PersonSentence _people;
     private readonly WayOfMap _ways;
     private readonly Walking _walking;
-    private readonly ExaminedOfMap _examined;
-    private readonly VisitNumbers _numbers;
+    private readonly PointsOfMap _points;
     private uint? _map;
     private PointKey? _selected;
     private Category _category = Category.All;
 
-    public PointSpeech(IMemory memory, AddressTable addresses, SpeciesWords species, ISpeech speech, string language, WayOfMap ways, Walking walking, ExaminedOfMap examined, VisitNumbers numbers)
+    public PointSpeech(IMemory memory, AddressTable addresses, PersonSentence people, ISpeech speech, string language, WayOfMap ways, Walking walking, PointsOfMap points)
     {
-        _numbers = numbers;
-        _examined = examined;
+        _points = points;
         _walking = walking;
         _ways = ways;
         _memory = memory;
         _addresses = addresses;
         _speech = speech;
         _language = language;
-        _people = new PersonSentence(species);
+        _people = people;
     }
 
     /// <summary>
@@ -48,7 +46,7 @@ internal sealed class PointSpeech
             Follow(view);
             ForgetAPersonNoLongerShown(view);
             // Seen every frame, so a Poké Ball picked up or a tree cut before the first press still counts for its neighbours' numbers.
-            PointsOfMap.Remember(view, _numbers);
+            _points.Remember(view);
         }
     }
 
@@ -155,7 +153,7 @@ internal sealed class PointSpeech
             return Say(Messages.Text(MessageId.WayHere, _language));
         }
 
-        _walking.Start(selected.Key, read => PointsOfMap.Read(read, _people, _numbers, _examined), view.Map, view.Player);
+        _walking.Start(selected.Key, _points.Read, view.Map, view.Player);
         return Say(Messages.Text(MessageId.WalkingTo, _language, name));
     }
 
@@ -215,7 +213,7 @@ internal sealed class PointSpeech
         }
 
         Follow(read);
-        if (PointsOfMap.Read(read, _people, _numbers, _examined) is not { } found)
+        if (_points.Read(read) is not { } found)
         {
             refusal = Messages.Text(MessageId.MemoryUnreadable, _language);
             return false;
@@ -241,8 +239,7 @@ internal sealed class PointSpeech
         {
             _map = view.Map;
             _selected = null;
-            _numbers.Reset();
-            _examined.Forget();
+            _points.Forget();
         }
     }
 

@@ -8,7 +8,7 @@ namespace AccessiblePlatinum.Core;
 /// the map (pret/pokeplatinum, commit 79f40c4: res/field/maps/pastoria_city_gym/events.json), and the saved game keeps
 /// the water as docs/implementation/pastoria-gym.md says.
 /// </summary>
-internal sealed class PastoriaGym : IMapWithGround
+internal sealed class PastoriaGym : IMapWithGround, IMapWithPoints
 {
     public const uint Map = 122;
 
@@ -45,6 +45,8 @@ internal sealed class PastoriaGym : IMapWithGround
         ground = new PastoriaGround(asked.Terrain, level, ButtonsThatMove(level));
         return true;
     }
+
+    public IReadOnlyList<IPointOfInterest>? PointsOf(OverworldView view) => ButtonsOf(view);
 
     /// <summary>The buttons of the view's map: none outside the gym.</summary>
     public static IReadOnlyList<GymButton> ButtonsOf(OverworldView view) =>

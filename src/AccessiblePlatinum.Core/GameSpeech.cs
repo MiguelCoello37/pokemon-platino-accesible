@@ -68,16 +68,19 @@ internal sealed class GameSpeech
         _bag = new BagSpeech(memory, addresses, itemWords, speech, language);
         _shop = new ShopSpeech(memory, addresses, new ShopSentence(new ItemPrices(rom, version.Rom.ItemDataFile), language), itemWords, speech, language);
         _clerkMenu = new ListSpeech(() => ShopScreen.Find(memory, addresses)?.ClerkMenu, speech, language);
+        var numbers = new VisitNumbers();
         var maps = new MapsWithRules(new IMapWithRules[]
         {
-            new VeilstoneGym(), new PastoriaGym(), new CanalaveGym(memory, addresses), new RoomLifts(IronIslandLifts.Rooms),
+            new HearthomeGym(), new VeilstoneGym(numbers), new PastoriaGym(),
+            new CanalaveGym(memory, addresses), new RoomLifts(IronIslandLifts.Rooms),
         });
         var ways = new WayOfMap(rom, version.Rom.LandDataFile, maps);
         _walking = new Walking(memory, addresses, pad, ways, new LiftWatch(maps), speech, language);
         _blueTile = new BlueTileSpeech(speech, language, _walking);
         _water = new WaterSpeech(speech, language);
-        var numbers = new VisitNumbers();
-        _places = new PointSpeech(memory, addresses, new SpeciesWords(words, version.Rom.SpeciesNamesBank), speech, language, ways, _walking, new ExaminedOfMap(rom, version.Rom.LandDataFile), numbers);
+        var people = new PersonSentence(new SpeciesWords(words, version.Rom.SpeciesNamesBank));
+        var points = new PointsOfMap(people, numbers, new ExaminedOfMap(rom, version.Rom.LandDataFile), maps);
+        _places = new PointSpeech(memory, addresses, people, speech, language, ways, _walking, points);
         _bagHits = new BagHitSpeech(speech, language, numbers);
         _hint = new HintSpeech(memory, addresses, speech, language,
             new IGymHint[] { new VeilstoneHint(ways, language, numbers), new PastoriaHint(ways, () => _water.Moving, language) });
