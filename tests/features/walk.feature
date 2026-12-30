@@ -261,7 +261,6 @@ Feature: Walk
     Then the character is inside the Pokémon Center
 
   # ST-45: AC 9
-  @pending
   Scenario: Where a move is missing, Shift+G says it too
     Given the map is:
       """
@@ -275,7 +274,6 @@ Feature: Walk
     Then the last thing the player hears is "No hay camino, hace falta la MO Golpe Roca"
 
   # ST-45: AC 7
-  @pending
   Scenario: The walk cuts a tree and goes on
     Given the map is:
       """
@@ -292,7 +290,6 @@ Feature: Walk
     And the character is inside the Pokémon Center
 
   # ST-45: AC 7
-  @pending
   Scenario: The walk breaks a rock and goes on
     Given the map is:
       """
@@ -309,7 +306,6 @@ Feature: Walk
     And the character is inside the Pokémon Center
 
   # ST-45: AC 8
-  @pending
   Scenario: A direction stops the walk before the move is used
     Given the map is:
       """

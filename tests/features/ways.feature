@@ -303,7 +303,6 @@ Feature: Ways
     Then the last thing the player hears is "salta abajo, 1 a la derecha"
 
   # ST-45: AC 1
-  @pending
   Scenario: The way cuts a tree and says where
     Given the map is:
       """
@@ -321,7 +320,6 @@ Feature: Ways
     Then the last thing the player hears is "2 arriba, corta el árbol, 4 arriba"
 
   # ST-45: AC 1
-  @pending
   Scenario: Where the player has to turn to the tree, the way says where it is
     Given the map is:
       """
@@ -335,7 +333,6 @@ Feature: Ways
     Then the last thing the player hears is "2 arriba, corta el árbol a la izquierda, 3 a la izquierda"
 
   # ST-45: AC 1, 2
-  @pending
   Scenario: The way breaks a rock when that is shortest
     Given the map is:
       """
@@ -351,7 +348,6 @@ Feature: Ways
     Then the last thing the player hears is "1 arriba, rompe la roca, 3 arriba"
 
   # ST-45: AC 2
-  @pending
   Scenario: A way round shorter than cutting goes round
     Given the map is:
       """
@@ -366,7 +362,6 @@ Feature: Ways
     Then the last thing the player hears is "3 arriba, 1 a la izquierda"
 
   # ST-45: AC 6
-  @pending
   Scenario: A rock to push is a wall
     Given the map is:
       """
@@ -379,7 +374,6 @@ Feature: Ways
     Then the last thing the player hears is "No hay camino"
 
   # ST-45: AC 3, 4
-  @pending
   Scenario Outline: Without what the move needs, the way goes round
     Given the map is:
       """
@@ -404,7 +398,6 @@ Feature: Ways
       | R        | Rock Smash | a Pokémon that knows it | a Pokémon of the team learns Rock Smash | rompe la roca  |
 
   # ST-45: AC 5
-  @pending
   Scenario Outline: With no way round, G says what is missing
     Given the map is:
       """
@@ -426,7 +419,6 @@ Feature: Ways
       | R        | Rock Smash | the badge and a Pokémon that knows it | No hay camino, hacen falta la MO Golpe Roca y la medalla Lignito   |
 
   # ST-45: AC 5
-  @pending
   Scenario: G says all that the way through would need
     Given the map is:
       """
@@ -443,7 +435,6 @@ Feature: Ways
     Then the last thing the player hears is "No hay camino, hacen falta la MO Golpe Roca y la MO Corte"
 
   # ST-45: AC 5
-  @pending
   Scenario: With no way even breaking rocks, G says only that
     Given the map is:
       """

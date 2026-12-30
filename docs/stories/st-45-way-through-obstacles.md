@@ -1,6 +1,7 @@
 ---
 id: ST-45
-state: in progress
+state: implemented
+date: 2026-12-31
 scenarios: tests/features/ways.feature, tests/features/walk.feature
 plan: docs/plans/core/st-45-way-through-obstacles.md
 ---

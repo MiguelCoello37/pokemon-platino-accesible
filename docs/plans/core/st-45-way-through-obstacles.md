@@ -162,7 +162,7 @@ alternative, one move of cost two onto the freed tile, would break the layers an
   `WalkTests`.
 - [x] `docs/user-guide.md` and `docs/user-guide.es.md`: G and Shift+G through obstacles, what is missing, and out with "G's way
   doesn't cut trees yet"; the glossary's [way](../../glossary/way.md).
-- [ ] On the player's game, hidden, with `-Tool` ([the trace kit](../../implementation/trace-kit.md)): from slot 1 of
+- [x] On the player's game, hidden, with `-Tool` ([the trace kit](../../implementation/trace-kit.md)): from slot 1 of
   2026-12-30, if it is still there, G to the four Poké Balls and Shift+G to one behind rocks, on foot and by bike; then,
   without the Coal Badge, what is missing. Then by ear, criterion 10.
 
@@ -195,6 +195,9 @@ What changed against this plan while implementing, and why.
   breaking rocks, G says only that" passed in red: they guard against cutting when it shouldn't, and a wall already
   did.
 - The guide also says that answering No stops the walk.
+- On the player's game, hidden (2026-12-30): G gave ways through rocks, Shift+G surfed, went ashore and broke three of
+  them, on foot and on the bike, and without the Coal Badge both said it was missing.
+- Criterion 10 (the user, 2026-12-30): checked by ear on their game, it works well.
 
 ## 10. Review
 
@@ -236,8 +239,11 @@ Findings with source, kind, `file:line`, and what was done with each. The user l
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none from the user; asked after the reviews, they kept that a direction after the game's Yes says
+  "Parado" while the rock still breaks.
+- Repeated questions: none.
+- Escaped: nothing seen by ear. The reviews found that `ObstacleMove.Of` threw for most kinds of move, and that the
+  guide promised what is missing more often than it is said.
+- Gates: `scripts/check --no-pending`, the generic reviews and the project reviews.
+- Friction: a hook refused writing to the scratchpad from a WSL project; `install-tool.ps1` run on the WSL checkout
+  records an unknown commit, as Windows git calls its owner dubious.
