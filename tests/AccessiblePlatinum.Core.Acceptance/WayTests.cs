@@ -6,7 +6,7 @@ using NUnit.Framework;
 namespace AccessiblePlatinum.Core.Acceptance;
 
 /// <summary>What the ground and the memory may hold that the scenarios don't show (plan core/st-43, section 5).</summary>
-public sealed class WayTests
+public sealed partial class WayTests
 {
     // The terrain a test draws with "x": behaviours of include/constants/field/map_tile_behaviors.h.
     private const ushort BlockNorthward = 0x32;

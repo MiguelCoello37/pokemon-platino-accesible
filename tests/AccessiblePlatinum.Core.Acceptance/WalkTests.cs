@@ -17,6 +17,7 @@ public sealed partial class WalkTests
     private int _inside;
     private SaveData _save = null!;
     private SurfShore _shore = null!;
+    private FieldObstacles _obstacles = null!;
 
     [SetUp]
     public void SetUp()
@@ -28,8 +29,10 @@ public sealed partial class WalkTests
         _places = new PlacesGame(_tool.Memory, frames, fieldSystem, save);
         _map = new DrawnMap(_places, _tool.Rom);
         _save = save;
-        _shore = new SurfShore(_tool.Memory, _places, _map, _tool.Pad, new TextBoxGame(_tool.Memory, frames), fieldSystem, frames);
-        _walking = new WalkingGame(_places, _map, _tool.Pad, frames, _shore);
+        var textBox = new TextBoxGame(_tool.Memory, frames);
+        _shore = new SurfShore(_tool.Memory, _places, _map, _tool.Pad, textBox, fieldSystem, frames);
+        _obstacles = new FieldObstacles(_tool.Memory, _places, _map, _tool.Pad, textBox, fieldSystem, frames);
+        _walking = new WalkingGame(_places, _map, _tool.Pad, frames, _shore, _obstacles);
         _inside = GameDoors.Maps["JUBILIFE_CITY_POKECENTER_1F"].Number + Center;
         _tool.Start();
     }
