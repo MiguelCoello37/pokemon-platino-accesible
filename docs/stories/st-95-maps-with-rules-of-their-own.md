@@ -1,6 +1,7 @@
 ---
 id: ST-95
 state: ready
+holder: st-95-planning
 kind: technical
 ---
 # ST-95 — A map with rules of its own is added in one place
