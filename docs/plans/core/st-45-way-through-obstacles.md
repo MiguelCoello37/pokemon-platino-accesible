@@ -152,17 +152,17 @@ alternative, one move of cost two onto the freed tile, would break the layers an
 
 ## 6. Steps
 
-- [ ] The fakes' obstacles, badges and moves, with the steps that name them; the rock to push's scenario green.
-- [ ] `ObstacleMove` and `SavedGame.ReadTeamKnows`; `SurfRule` uses it.
-- [ ] `FoundWay`, `Spot.Cleared`, the kinds `Cut` and `Break`, and their words; the scenarios of `ways.feature` that go
+- [x] The fakes' obstacles, badges and moves, with the steps that name them; the rock to push's scenario green.
+- [x] `ObstacleMove` and `SavedGame.ReadTeamKnows`; `SurfRule` uses it.
+- [x] `FoundWay`, `Spot.Cleared`, the kinds `Cut` and `Break`, and their words; the scenarios of `ways.feature` that go
   through, round and turn.
-- [ ] What is missing: the second search and its words, said by G and Shift+G; its scenarios.
-- [ ] `UsingAMove` out of `StartingToSurf`, with nothing changed for the player; ST-84's tests green.
-- [ ] `ClearingTheWay` in `Walking`, `BikeBrake`, the fake obstacle that answers A; the scenarios of `walk.feature` and
+- [x] What is missing: the second search and its words, said by G and Shift+G; its scenarios.
+- [x] `UsingAMove` out of `StartingToSurf`, with nothing changed for the player; ST-84's tests green.
+- [x] `ClearingTheWay` in `Walking`, `BikeBrake`, the fake obstacle that answers A; the scenarios of `walk.feature` and
   `WalkTests`.
-- [ ] `docs/user-guide.md` and `docs/user-guide.es.md`: G and Shift+G through obstacles, what is missing, and out with "G's way
+- [x] `docs/user-guide.md` and `docs/user-guide.es.md`: G and Shift+G through obstacles, what is missing, and out with "G's way
   doesn't cut trees yet"; the glossary's [way](../../glossary/way.md).
-- [ ] On the player's game, hidden, with `-Tool` ([the trace kit](../../implementation/trace-kit.md)): from slot 1 of
+- [x] On the player's game, hidden, with `-Tool` ([the trace kit](../../implementation/trace-kit.md)): from slot 1 of
   2026-12-30, if it is still there, G to the four Poké Balls and Shift+G to one behind rocks, on foot and by bike; then,
   without the Coal Badge, what is missing. Then by ear, criterion 10.
 
@@ -184,6 +184,17 @@ alternative, one move of cost two onto the freed tile, would break the layers an
 ## 9. Implementation
 
 What changed against this plan while implementing, and why.
+
+- The search removes an obstacle through a predicate over `ObstacleMove`, not a set of `MoveKind`s; `FoundWay.Stretches`
+  is null with no way, as the old `way` was.
+- The fake's question is `FieldQuestion`, shared by `SurfShore` and the new `FieldObstacles`, which records what it
+  removed: the map's objects are gone once the walk goes into the building.
+- `DrawnMap` puts no obstacle on a `T`, `R` or `S` that a test draws with a terrain of its own.
+- The fake saved game had the Coal and Forest Badges as its "other badges"; it has only the Cobble Badge now.
+- Of the delta, "A way round shorter than cutting goes round", "A rock to push is a wall" and "With no way even
+  breaking rocks, G says only that" passed in red: they guard against cutting when it shouldn't, and a wall already
+  did.
+- The guide also says that answering No stops the walk.
 
 ## 10. Review
 

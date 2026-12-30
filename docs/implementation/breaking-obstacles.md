@@ -48,6 +48,16 @@ and leaving it four, only where the game asks. The tree is that same rock with i
   kept its own height, so a real one on a shore isn't traced; land is higher than the water beside it (surfing.md).
 - **B answers No**: the character is the player's two frames later and the object stands.
 
+## The tool on the player's game
+
+With the tool traced (`-Tool`, slot 1, 2026-12-30, delivering ST-45): G said the ways through rocks; Shift+G started
+surfing, went ashore, broke three rocks on the way to a Poké Ball and said "Has llegado"; on the bike it broke a rock and
+stayed on it. With the Coal Badge's bit cleared (bit 0 of the badges, player page + 0x1E) G and Shift+G said "No hay
+camino, hace falta la medalla Lignito".
+
+- The walk ended, silent, at each thing the game interrupts it with: the Repel wearing off and a wild Pokémon.
+- In that slot the Bicycle is registered: Y mounts it.
+
 ## Not traced
 
 - A real tree, and a real rock seen from the water.
