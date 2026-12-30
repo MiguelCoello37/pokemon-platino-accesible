@@ -1,6 +1,6 @@
 ---
 id: ST-95
-state: planned
+state: in progress
 kind: technical
 plan: docs/plans/core/st-95-maps-with-rules-of-their-own.md
 ---
