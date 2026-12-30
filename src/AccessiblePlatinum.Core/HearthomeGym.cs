@@ -9,7 +9,7 @@ namespace AccessiblePlatinum.Core;
 /// commit 79f40c4: src/overlay008/gym_features.c, include/overlay008/gym_features.h); a trace of the Spanish Platinum
 /// found the saved game as docs/implementation/hearthome-gym.md says.
 /// </summary>
-internal sealed class HearthomeGym : IMapWithPoints
+internal sealed class HearthomeGym : IMapWithPoints, IMapWithDoorNames
 {
     // The maps of the two trainer rooms, and the row of their red doors.
     private const uint FirstTrainerRoom = 89;
@@ -42,8 +42,8 @@ internal sealed class HearthomeGym : IMapWithPoints
 
     public IReadOnlyList<IPointOfInterest>? PointsOf(OverworldView view) => BlueTileOf(view);
 
-    /// <summary>The name of the red door at a tile of a trainer room, by its place and never by where it leads; null elsewhere.</summary>
-    public static DoorName? DoorAt(uint map, Tile tile)
+    /// <summary>A red door is named by its place and never by where it leads.</summary>
+    public DoorName? DoorAt(uint map, Tile tile)
     {
         var room = System.Array.Find(Rooms, each => each.Map == map);
         if (room is null || tile.Z != DoorRow)

@@ -11,7 +11,7 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal static class DoorPlaces
 {
-    public static IReadOnlyList<Place> Of(uint map, IReadOnlyList<Door> doors)
+    public static IReadOnlyList<Place> Of(uint map, IReadOnlyList<Door> doors, IMapWithDoorNames? named)
     {
         var open = Enumerable.Range(0, doors.Count).Where(i => !ClosedDoors.Contains(map, doors[i].Tile.X, doors[i].Tile.Z)).ToList();
         var group = open.ToDictionary(i => i, i => i);
@@ -28,7 +28,7 @@ internal static class DoorPlaces
         }
 
         var joined = open.GroupBy(Root).Select(g => g.OrderBy(i => i).ToList()).OrderBy(g => g[0]).ToList();
-        var names = joined.Select(g => HearthomeGym.DoorAt(map, doors[g[0]].Tile) ?? DoorNames.Of(map, doors[g[0]].Destination)).ToList();
+        var names = joined.Select(g => named?.DoorAt(map, doors[g[0]].Tile) ?? DoorNames.Of(map, doors[g[0]].Destination)).ToList();
         var places = new List<Place>();
         for (var i = 0; i < joined.Count; i++)
         {

@@ -10,14 +10,14 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal static class PlacesOfMap
 {
-    public static IReadOnlyList<Place>? Read(OverworldView view)
+    public static IReadOnlyList<Place>? Read(OverworldView view, MapsWithRules maps)
     {
         if (view.ReadDoors() is not { } doors || HiddenPaths.StillHiddenFrom(view) is not { } hidden)
         {
             return null;
         }
 
-        return DoorPlaces.Of(view.Map, doors)
+        return DoorPlaces.Of(view.Map, doors, maps.Of<IMapWithDoorNames>(view.Map))
             .Concat(MapConnections.Of(view.Map, hidden))
             .ToList();
     }

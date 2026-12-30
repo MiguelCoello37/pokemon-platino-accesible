@@ -26,7 +26,7 @@ internal sealed class PointsOfMap
 
     public IReadOnlyList<IPointOfInterest>? Read(OverworldView view)
     {
-        if (PlacesOfMap.Read(view) is not { } places
+        if (PlacesOfMap.Read(view, _maps) is not { } places
             || PeopleOfMap.Read(view, _people) is not { } persons
             || MapItemsOfMap.Read(view, _numbers) is not { } items
             || ObstaclesOfMap.Read(view, _numbers) is not { } obstacles
