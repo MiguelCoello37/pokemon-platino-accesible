@@ -59,3 +59,24 @@ The same in the three maps, from slot 1, Hearthome City's Pokémon Center and it
   When the arrow is released the name is emptied for one frame and written again, with the stage at 0.
 - Fly's question is entry 0 of bank 615 of the Spanish ROM, the bank's place in `generated/text_banks.txt` counted from 0.
 - The Pokémon League's header is only on its two fly squares, and Route 221's on (7,28), (8,28) and (9,28).
+
+## The list of places (planning of ST-76, 2026-12-30)
+
+Read from the player's Spanish ROM and from two earlier memory dumps; what comes from pret/pokeplatinum alone says so.
+
+- **Blocks**: `data/tmap_block.dat`, file 251 of the ROM: the count, 182, and that many 24-byte `TownMapBlock`. Each square
+  has one block at most. Two-byte fields: x `0x00`, z `0x02`, signpost type `0x04`, hidden place flags `0x14`.
+- **Hidden places**: Fullmoon Island 1, Newmoon Island 2, Spring Path 4, Flower Paradise and Seabreak Path 8. From the
+  decompilation, `TownMapAppData` keeps the revealed ones at `0x02` (2 bytes), and a block with a flag not in them has no
+  name (`TownMap_GetMapBlockAtPosition`, src/applications/town_map/map_blocks.c).
+- **Map header of a square**: from the decompilation, `TownMapAppData` `0x30` points to 30 by 30 two-byte headers, by rows
+  (`MainMapMatrixData`). In the ROM they are entry 0 of `fielddata/mapmatrix/map_matrix.narc` (file 322).
+- **Name of a header**: `sMapHeaders`, 24 bytes a header, is at `0x020E60B0` in fixed code (`0xEA0B0` in the ROM), the same
+  in both dumps. Its byte `0x12` is the entry of the name in bank 433.
+- Header 0 is 13 squares, which `LoadMapName` (src/applications/town_map/graphics.c) names from a table: (20,12) is the
+  gate to the Fight Area, "Frente Batalla", and the other twelve Mt. Coronet.
+- The squares have 63 names. Routes 204, 205, 210, 211 and 212 have two headers each with one name.
+- Signpost type 0 is the 20 towns, cities and areas, with the League; type 1 the routes, the Eterna Forest and Seabreak
+  Path; type 2 the rest.
+- `HandleInput` reads the arrows only when no movement is queued, and none while the magnifier opens or closes
+  (`zoomedInMapTransitionStage` over 1): from the decompilation.

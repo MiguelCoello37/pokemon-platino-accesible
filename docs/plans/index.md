@@ -79,3 +79,4 @@ Per-component indexes: [core](core/index.md), [tool](tool/index.md),
 | [st-65-walk-on-the-bike](tool/st-65-walk-on-the-bike.md) | tool | [ST-65](../stories/st-65-walk-on-the-bike.md) |
 | [st-91-canalave-gym-lifts](core/st-91-canalave-gym-lifts.md) | core | [ST-91](../stories/st-91-canalave-gym-lifts.md) |
 | [st-92-iron-island-lifts](core/st-92-iron-island-lifts.md) | core | [ST-92](../stories/st-92-iron-island-lifts.md) |
+| [st-76-region-map-places](core/st-76-region-map-places.md) | core | [ST-76](../stories/st-76-region-map-places.md) |

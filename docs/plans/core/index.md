@@ -77,3 +77,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-87-choose-a-pokemon](st-87-choose-a-pokemon.md) | [ST-87](../../stories/st-87-choose-a-pokemon.md) |
 | [st-91-canalave-gym-lifts](st-91-canalave-gym-lifts.md) | [ST-91](../../stories/st-91-canalave-gym-lifts.md) |
 | [st-92-iron-island-lifts](st-92-iron-island-lifts.md) | [ST-92](../../stories/st-92-iron-island-lifts.md) |
+| [st-76-region-map-places](st-76-region-map-places.md) | [ST-76](../../stories/st-76-region-map-places.md) |

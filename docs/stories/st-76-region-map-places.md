@@ -3,6 +3,7 @@ id: ST-76
 state: ready
 holder: st-76-planning
 scenarios: tests/features/region-map.feature
+plan: docs/plans/core/st-76-region-map-places.md
 ---
 # ST-76 — Find a place of the region map with J and L, and take the cursor to it
 
@@ -14,6 +15,8 @@ square by square.
 
 Depends on [ST-75](st-75-region-map-cursor.md), and on ST-26, ST-43 and ST-63, whose
 keys it brings to the [region map](../glossary/region-map.md).
+
+**Plans:** [core](../plans/core/st-76-region-map-places.md)
 
 ## Gherkin
 
