@@ -110,7 +110,7 @@ public sealed class WalkSteps
     [Then("the player has heard {string}")]
     public void ThenThePlayerHasHeard(string text) => Assert.That(_tool.Speech.Said.Select(said => said.Text), Does.Contain(text));
 
-    [Then(@"^the character has gone (.+)$")]
+    [Then(@"^the character has gone (\d.+)$")]
     public void ThenTheCharacterHasGone(string way)
     {
         var taken = new List<(Heading Heading, int Steps)>();
