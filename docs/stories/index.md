@@ -66,7 +66,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-89](st-89-contest-pokemon.md) — Hear the team screen when choosing a Pokémon for a contest | functional | pending |
 | [ST-90](st-90-frontier-pokemon.md) — Hear the team screen when choosing the Pokémon for the Battle Frontier | functional | pending |
 | [ST-44](st-44-way-down-ledges.md) — The way G says and the walk of Shift+G jump down ledges | functional | implemented |
-| [ST-45](st-45-way-through-obstacles.md) — G and Shift+G cut trees and break rocks on the way | functional | planned |
+| [ST-45](st-45-way-through-obstacles.md) — G and Shift+G cut trees and break rocks on the way | functional | in progress |
 | [ST-94](st-94-way-that-pushes-rocks.md) — The way G says and the walk of Shift+G push rocks | functional | pending |
 | [ST-48](st-48-shop-items.md) — Hear a shop's menu and the items on sale | functional | implemented |
 | [ST-49](st-49-shop-buy.md) — Buy in a shop, hearing how many and for how much | functional | planned |
