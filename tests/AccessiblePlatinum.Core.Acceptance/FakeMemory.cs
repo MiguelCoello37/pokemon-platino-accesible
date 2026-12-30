@@ -23,6 +23,7 @@ public sealed class FakeMemory : IMemory
 
     private readonly Dictionary<uint, byte> _bytes = new();
     private uint _nextBlock = RegionStart;
+    private List<MemoryRead>? _reads;
 
     public bool Readable { get; set; } = true;
 
@@ -86,11 +87,22 @@ public sealed class FakeMemory : IMemory
         Write(RomHeader.Address + RevisionOffset, revision);
     }
 
+    /// <summary>Every read the tool asks for while something happens, in order, also those that fail.</summary>
+    public IReadOnlyList<MemoryRead> ReadsDuring(Action happens)
+    {
+        var reads = new List<MemoryRead>();
+        _reads = reads;
+        happens();
+        _reads = null;
+        return reads;
+    }
+
     public bool TryReadBytes(uint address, byte[] bytes)
     {
+        _reads?.Add(new MemoryRead(address, bytes.Length));
         for (var i = 0; i < bytes.Length; i++)
         {
-            if (!TryReadByte(address + (uint)i, out bytes[i]))
+            if (!TryGet(address + (uint)i, out bytes[i]))
             {
                 return false;
             }
@@ -101,6 +113,12 @@ public sealed class FakeMemory : IMemory
 
     public bool TryReadByte(uint address, out byte value)
     {
+        _reads?.Add(new MemoryRead(address, 1));
+        return TryGet(address, out value);
+    }
+
+    private bool TryGet(uint address, out byte value)
+    {
         if (Readable && _bytes.TryGetValue(address, out value))
         {
             return true;
@@ -109,4 +127,10 @@ public sealed class FakeMemory : IMemory
         value = 0;
         return false;
     }
+}
+
+/// <summary>One read of the memory: where it starts and how many bytes it asks for.</summary>
+public readonly record struct MemoryRead(uint Address, int Length)
+{
+    public bool Covers(uint address) => address >= Address && address - Address < Length;
 }

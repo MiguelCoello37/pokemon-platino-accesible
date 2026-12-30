@@ -36,11 +36,14 @@ internal sealed class PointSpeech
         _people = new PersonSentence(species);
     }
 
-    /// <summary>Looks at the game after a frame: another map, in the overworld, leaves no place selected. Says nothing.</summary>
-    public void AfterFrame()
+    /// <summary>
+    /// Looks at the game after a frame: another map, in the overworld, leaves no place selected. `view` is null in a frame
+    /// with no overworld to read. Says nothing.
+    /// </summary>
+    public void AfterFrame(OverworldView? view)
     {
         // A frame that can't be read is let go: the next key pressed reads it again and says so.
-        if (Overworld.TryRead(_memory, _addresses, out var view) && view is not null)
+        if (view is not null)
         {
             Follow(view);
             ForgetAPersonNoLongerShown(view);

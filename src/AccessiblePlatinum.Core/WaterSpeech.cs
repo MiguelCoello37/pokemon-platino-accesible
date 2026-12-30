@@ -7,17 +7,13 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal sealed class WaterSpeech
 {
-    private readonly IMemory _memory;
-    private readonly AddressTable _addresses;
     private readonly ISpeech _speech;
     private readonly string _language;
     private WaterLevel? _level;
     private GymButton? _pressed;
 
-    public WaterSpeech(IMemory memory, AddressTable addresses, ISpeech speech, string language)
+    public WaterSpeech(ISpeech speech, string language)
     {
-        _memory = memory;
-        _addresses = addresses;
         _speech = speech;
         _language = language;
     }
@@ -25,10 +21,10 @@ internal sealed class WaterSpeech
     /// <summary>Whether a press was seen and its water hasn't stopped yet.</summary>
     public bool Moving => _pressed is not null;
 
-    /// <summary>False when something couldn't be spoken.</summary>
-    public bool AfterFrame()
+    /// <summary>`view` is null in a frame with no overworld to read. False when something couldn't be spoken.</summary>
+    public bool AfterFrame(OverworldView? view)
     {
-        if (!Overworld.TryRead(_memory, _addresses, out var view) || view is null
+        if (view is null
             || !PastoriaGym.TryReadWater(view, out var read) || read is not { } level)
         {
             _level = null;

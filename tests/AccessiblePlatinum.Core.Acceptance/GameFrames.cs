@@ -67,6 +67,9 @@ public sealed class GameFrames
         }
     }
 
+    /// <summary>The memory changes and the tool sees no frame: a save state loaded with the game paused, or a key between two frames.</summary>
+    public void ChangeWithNoFrame() => Writing?.Invoke();
+
     public void Frame()
     {
         _memory.WriteUInt32(HeldButtonsAddress, _held);

@@ -150,6 +150,10 @@ public sealed class PlacesGame
 
     public bool InOverworld => _inOverworld;
 
+    /// <summary>Where the location starts, and each object the map has room for.</summary>
+    public IReadOnlyList<uint> OverworldAddresses =>
+        Enumerable.Range(0, ObjectRoom).Select(slot => _objectsAddress + (ObjectLength * (uint)slot)).Prepend(_locationAddress).ToList();
+
     public int X { get; private set; }
 
     public int Z { get; private set; }

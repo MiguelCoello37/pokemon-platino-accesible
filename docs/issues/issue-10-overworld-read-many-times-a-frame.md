@@ -20,16 +20,19 @@ manager has room for 64 objects:
 | Has a person selected | 343 |
 | Walks with Shift+G | 417 |
 
-`PointSpeech` alone makes 203 of the 278. The analysis took [ST-45](../stories/st-45-way-through-obstacles.md), which
-changes the walk, as not merged yet, so count again before the fix.
+`PointSpeech` alone makes 203 of the 278. Counted again on 2026-12-31 with
+[ST-45](../stories/st-45-way-through-obstacles.md) merged, before the fix: the same figures, 480 during a hit in the
+Veilstone Gym, and 813 in the frame a walk starts, which looks for the way.
 
 Not measured in the real BizHawk, nor whether it is noticeable there.
 
 ## Root cause
 
-Written after diagnosis, before any fix.
+Nothing in a frame holds what was read of the overworld: each module that says something of it reads it for itself, and
+`OverworldView`, which stands for one frame, reads the map objects again each time it is asked for them.
 
-Seen from the code:
+Reproduced with a test that counts, in each frame, the reads of the player's location and of each map object. Standing
+still they are 4 and 3; with a person selected, 4 and 4; walking, 5 and 5. Seen from the code:
 
 - `PointSpeech.AfterFrame`, `BlueTileSpeech`, `WaterSpeech`, `BagHitSpeech` and, during a walk, `Walking` each call
   `Overworld.TryRead` on their own.

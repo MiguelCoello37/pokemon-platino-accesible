@@ -6,6 +6,8 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal sealed class GameSpeech
 {
+    private readonly IMemory _memory;
+    private readonly AddressTable _addresses;
     private readonly NewPresses _presses;
     private readonly TitleScreenSpeech _titleScreen;
     private readonly MainMenuSpeech _mainMenu;
@@ -44,6 +46,8 @@ internal sealed class GameSpeech
     public GameSpeech(IMemory memory, IRom rom, RomVersion version, ISpeech speech, ITouchScreen touchScreen, IPad pad, string touchKey, string language)
     {
         var addresses = version.Addresses;
+        _memory = memory;
+        _addresses = addresses;
         var words = new RomWords(rom, version.Rom.TextsFile);
         var moveWords = new MoveWords(rom, version.Rom, words);
         _movesMenu = new MovesMenuSpeech(memory, addresses, moveWords, speech, language);
@@ -67,11 +71,11 @@ internal sealed class GameSpeech
         var canalaveGym = new CanalaveGym(memory, addresses);
         var ways = new WayOfMap(rom, version.Rom.LandDataFile, canalaveGym);
         _walking = new Walking(memory, addresses, pad, ways, new LiftWatch(new MapLifts(canalaveGym)), speech, language);
-        _blueTile = new BlueTileSpeech(memory, addresses, speech, language, _walking);
-        _water = new WaterSpeech(memory, addresses, speech, language);
+        _blueTile = new BlueTileSpeech(speech, language, _walking);
+        _water = new WaterSpeech(speech, language);
         var numbers = new VisitNumbers();
         _places = new PointSpeech(memory, addresses, new SpeciesWords(words, version.Rom.SpeciesNamesBank), speech, language, ways, _walking, new ExaminedOfMap(rom, version.Rom.LandDataFile), numbers);
-        _bagHits = new BagHitSpeech(memory, addresses, speech, language, numbers);
+        _bagHits = new BagHitSpeech(speech, language, numbers);
         _hint = new HintSpeech(memory, addresses, speech, language,
             new IGymHint[] { new VeilstoneHint(ways, language, numbers), new PastoriaHint(ways, () => _water.Moving, language) });
         _opposing = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Opposing);
@@ -150,11 +154,13 @@ internal sealed class GameSpeech
         spoken &= _yesNo.AfterFrame(pressed);
         spoken &= _conversationList.AfterFrame(pressed);
         spoken &= _clerkMenu.AfterFrame(pressed);
-        _places.AfterFrame();
-        spoken &= _walking.AfterFrame();
-        spoken &= _blueTile.AfterFrame();
-        spoken &= _water.AfterFrame();
-        spoken &= _bagHits.AfterFrame();
+        // Read once for all of them, and never kept: a key pressed before the next frame reads it afresh (ISSUE-10).
+        var readable = Overworld.TryRead(_memory, _addresses, out var overworld);
+        _places.AfterFrame(overworld);
+        spoken &= _walking.AfterFrame(readable, overworld);
+        spoken &= _blueTile.AfterFrame(overworld);
+        spoken &= _water.AfterFrame(overworld);
+        spoken &= _bagHits.AfterFrame(readable, overworld);
         return _pokeBall.AfterFrame() && spoken;
     }
 

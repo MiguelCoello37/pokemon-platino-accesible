@@ -117,8 +117,11 @@ internal sealed class Walking
         return Say(MessageId.Stopped, interrupt: true);
     }
 
-    /// <summary>One frame of the walk (plan core/st-63, section 2). False when something couldn't be spoken.</summary>
-    public bool AfterFrame()
+    /// <summary>
+    /// One frame of the walk (plan core/st-63, section 2). `view` is null on another screen, and also when the memory
+    /// can't be read, which `readable` tells. False when something couldn't be spoken.
+    /// </summary>
+    public bool AfterFrame(bool readable, OverworldView? view)
     {
         if (_phase == Phase.None)
         {
@@ -131,7 +134,7 @@ internal sealed class Walking
             return true;
         }
 
-        if (!Overworld.TryRead(_memory, _addresses, out var view))
+        if (!readable)
         {
             return Unreadable();
         }

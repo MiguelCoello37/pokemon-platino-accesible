@@ -9,28 +9,27 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal sealed class BagHitSpeech
 {
-    private readonly IMemory _memory;
-    private readonly AddressTable _addresses;
     private readonly ISpeech _speech;
     private readonly string _language;
     private readonly VisitNumbers _numbers;
     private BagHit? _seen;
     private Travel? _travel;
 
-    public BagHitSpeech(IMemory memory, AddressTable addresses, ISpeech speech, string language, VisitNumbers numbers)
+    public BagHitSpeech(ISpeech speech, string language, VisitNumbers numbers)
     {
-        _memory = memory;
-        _addresses = addresses;
         _speech = speech;
         _language = language;
         _numbers = numbers;
     }
 
-    /// <summary>False when something couldn't be spoken.</summary>
-    public bool AfterFrame()
+    /// <summary>
+    /// `view` is null on another screen, and also when the memory can't be read, which `readable` tells.
+    /// False when something couldn't be spoken.
+    /// </summary>
+    public bool AfterFrame(bool readable, OverworldView? view)
     {
         // A frame that can't be read is let go.
-        if (!Overworld.TryRead(_memory, _addresses, out var view))
+        if (!readable)
         {
             return true;
         }

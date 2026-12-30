@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -69,7 +70,7 @@ internal sealed class OverworldView
     private readonly uint _bgEvents;
     private readonly int _bgEventCount;
     private readonly uint _mapMatrix;
-    private readonly uint _mapObjects;
+    private readonly Lazy<IReadOnlyList<MapObjectRecord>?> _mapObjects;
     private readonly uint _avatar;
     private readonly uint _task;
 
@@ -85,7 +86,7 @@ internal sealed class OverworldView
         _bgEvents = bgEvents;
         _bgEventCount = bgEventCount;
         _mapMatrix = mapMatrix;
-        _mapObjects = mapObjects;
+        _mapObjects = new Lazy<IReadOnlyList<MapObjectRecord>?>(() => MapObjects.Read(memory, mapObjects));
         SavedGame = savedGame;
     }
 
@@ -209,8 +210,11 @@ internal sealed class OverworldView
         return events;
     }
 
-    /// <summary>The map objects, in the order the game keeps them, the free ones too; null when they can't be read.</summary>
-    public IReadOnlyList<MapObjectRecord>? ReadMapObjects() => MapObjects.Read(_memory, _mapObjects);
+    /// <summary>
+    /// The map objects, in the order the game keeps them, the free ones too; null when they can't be read. Read once for
+    /// all who ask this view: there is one read for each object the map has room for (ISSUE-10).
+    /// </summary>
+    public IReadOnlyList<MapObjectRecord>? ReadMapObjects() => _mapObjects.Value;
 
     /// <summary>The map matrix's size in cells; null when it can't be read, also when it is outside main RAM.</summary>
     public (int Width, int Height)? ReadMatrixSize()

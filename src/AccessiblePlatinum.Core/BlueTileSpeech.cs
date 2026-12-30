@@ -6,27 +6,23 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal sealed class BlueTileSpeech
 {
-    private readonly IMemory _memory;
-    private readonly AddressTable _addresses;
     private readonly ISpeech _speech;
     private readonly string _language;
     private readonly Walking _walking;
     private (uint Map, Tile Player)? _before;
     private bool _stepped;
 
-    public BlueTileSpeech(IMemory memory, AddressTable addresses, ISpeech speech, string language, Walking walking)
+    public BlueTileSpeech(ISpeech speech, string language, Walking walking)
     {
-        _memory = memory;
-        _addresses = addresses;
         _speech = speech;
         _language = language;
         _walking = walking;
     }
 
-    /// <summary>False when something couldn't be spoken.</summary>
-    public bool AfterFrame()
+    /// <summary>`view` is null in a frame with no overworld to read. False when something couldn't be spoken.</summary>
+    public bool AfterFrame(OverworldView? view)
     {
-        if (!Overworld.TryRead(_memory, _addresses, out var view) || view is null)
+        if (view is null)
         {
             _before = null;
             _stepped = false;
