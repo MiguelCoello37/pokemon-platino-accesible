@@ -14,6 +14,8 @@ without having to see where each lift goes.
 
 Depends on ST-43, ST-63 and ST-91.
 
+**Plans:** [core](../plans/core/st-92-iron-island-lifts.md)
+
 Three rooms of the cave have one lift each: B1F's right room, B2F's left room and
 B3F. It is the only way between the room's high part and its low one. Stepping on
 the middle of it takes the player to the other part, and it stays there. A sighted
