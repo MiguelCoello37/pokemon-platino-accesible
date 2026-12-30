@@ -195,6 +195,12 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   trayecto dice «Parado»; el ascensor termina y el personaje se queda allí. El
   camino es el más corto y no esquiva a los entrenadores: si uno te para para
   combatir, pulsa después Mayúsculas+G otra vez para seguir.
+- La cueva de Isla Hierro: tres de sus salas tienen un ascensor, el único paso
+  entre su parte alta y la baja. G dice el trayecto en el camino, «ascensor
+  sube» o «ascensor baja», y Mayúsculas+G se monta, como en el gimnasio de
+  Ciudad Canal. Se usa pisándolo, así que para volver estando encima el
+  personaje baja de él y vuelve a subir. Una flecha durante el trayecto dice
+  «Parado»; el ascensor termina y te quedas en él.
 
 ## Lo que todavía no se oye
 

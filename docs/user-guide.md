@@ -204,6 +204,12 @@ now").
   ("Stopped"); the lift finishes its ride and the character stays there. The
   way is the shortest one and doesn't avoid the trainers: when one stops you
   to battle, press Shift+G again afterwards to go on.
+- Iron Island's cave: three of its rooms have a lift, the only way between
+  their high part and their low one. G says the ride on the way, "ascensor
+  sube" or "ascensor baja" ("lift goes up", "lift goes down"), and Shift+G
+  takes it, as in the Canalave Gym. You ride it by stepping on it, so to go
+  back from on top of it the character steps off and on again. An arrow during
+  the ride says "Parado" ("Stopped"); the lift finishes and you stay on it.
 
 ## What isn't heard yet
 
