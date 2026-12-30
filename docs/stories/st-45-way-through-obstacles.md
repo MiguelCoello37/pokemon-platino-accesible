@@ -1,7 +1,6 @@
 ---
 id: ST-45
-state: ready
-holder: tech-lead-st-45
+state: planned
 scenarios: tests/features/ways.feature, tests/features/walk.feature
 ---
 # ST-45 — G and Shift+G cut trees and break rocks on the way
