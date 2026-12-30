@@ -1,6 +1,6 @@
 ---
 id: ST-98
-state: pending
+state: ready
 scenarios: tests/features/snowpoint-gym.feature
 ---
 # ST-98 — Find the snowballs of the Snowpoint Gym and hear when they break
