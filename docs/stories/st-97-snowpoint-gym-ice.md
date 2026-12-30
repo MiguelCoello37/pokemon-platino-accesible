@@ -1,6 +1,6 @@
 ---
 id: ST-97
-state: pending
+state: ready
 scenarios: tests/features/snowpoint-gym.feature
 ---
 # ST-97 — In the Snowpoint Gym, Shift+G and G take the slides that lead to what is selected
