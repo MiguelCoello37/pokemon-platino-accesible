@@ -111,6 +111,23 @@ public enum MessageId
 
     /// <summary>A gym lift that slides down the map (ST-91); no arguments.</summary>
     PlatformDown,
+    CutTree,
+    CutTreeLeft,
+    CutTreeRight,
+    CutTreeAbove,
+    CutTreeBelow,
+    BreakRock,
+    BreakRockLeft,
+    BreakRockRight,
+    BreakRockAbove,
+    BreakRockBelow,
+    NoWayNeeds,
+    NoWayNeedsAll,
+    And,
+    HmCut,
+    HmRockSmash,
+    ForestBadge,
+    CoalBadge,
     Here,
     NoPlaces,
 

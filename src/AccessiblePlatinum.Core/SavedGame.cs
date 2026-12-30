@@ -110,6 +110,12 @@ internal sealed class SavedGame
     public bool? ReadPlayerIsGirl() =>
         Page(PlayerPage) is { } page && _memory.TryReadByte(page + GenderOffset, out var gender) ? gender == Girl : null;
 
+    /// <summary>
+    /// Whether a Pokémon of the team that isn't an egg has a move, as the game asks before using it outside battle; null
+    /// when it can't be read. The game looks at no HP: a fainted Pokémon uses it too (Party_HasMonWithMove).
+    /// </summary>
+    public bool? ReadTeamKnows(int move) => ReadTeam()?.Any(pokemon => !pokemon.IsEgg && pokemon.Knows(move));
+
     /// <summary>Whether the player has a badge, by its number; null when it can't be read.</summary>
     public bool? ReadHasBadge(int badge) => ReadBit(PlayerPage, BadgesOffset, badge);
 

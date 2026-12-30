@@ -6,9 +6,10 @@ namespace AccessiblePlatinum.Core;
 /// <summary>
 /// Where a walker is: its tile, where a bridge crosses it whether up on the bridge or underneath, on a ground that
 /// minds heights the height (0 where the height decides nothing), whether it is on the water, surfing, and where each gym
-/// lift is, a bit each (0 where there are none).
+/// lift is, a bit each (0 where there are none). `Cleared` is the tile in front of the walker whose obstacle a way has
+/// just removed, null everywhere else.
 /// </summary>
-internal readonly record struct Spot(Tile Tile, bool OnBridge, int Height = 0, bool OnWater = false, uint Lifts = 0);
+internal readonly record struct Spot(Tile Tile, bool OnBridge, int Height = 0, bool OnWater = false, uint Lifts = 0, Tile? Cleared = null);
 
 /// <summary>The tiles of each cell of the map matrix read so far, by cell, null where it has no land; and its heights.</summary>
 internal sealed class LandCells : Dictionary<int, ushort[]?>

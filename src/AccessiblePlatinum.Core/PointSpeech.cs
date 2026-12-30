@@ -142,12 +142,12 @@ internal sealed class PointSpeech
         }
 
         _selected = selected.Key;
-        if (way is null)
+        if (way.Stretches is not { } stretches)
         {
-            return Say(Messages.Text(MessageId.NoWay, _language));
+            return Say(WaySentence.Of(way, _language));
         }
 
-        if (Walking.IsAtEnd(selected, way, player.Facing))
+        if (Walking.IsAtEnd(selected, stretches, player.Facing))
         {
             return Say(Messages.Text(MessageId.WayHere, _language));
         }

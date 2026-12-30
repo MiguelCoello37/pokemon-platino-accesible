@@ -172,6 +172,13 @@ public sealed class PlacesGame
     /// <summary>The way the player's object looks: 0 up, 1 down, 2 left, 3 right.</summary>
     public int PlayerFacing { get; set; } = 1;
 
+    /// <summary>The player's object looks another way, and a frame passes.</summary>
+    public void TurnPlayer(int facing)
+    {
+        PlayerFacing = facing;
+        _frames.Frame();
+    }
+
     /// <summary>0 on foot, 1 on the bike.</summary>
     public int AvatarState
     {

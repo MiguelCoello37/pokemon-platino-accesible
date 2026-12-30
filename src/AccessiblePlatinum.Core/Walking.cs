@@ -376,14 +376,15 @@ internal sealed class Walking
                 return NoWay();
             }
 
-            if (!_ways.TryFind(view, _tile, _point, _cells, out var way))
+            if (!_ways.TryFind(view, _tile, _point, _cells, out var found))
             {
                 return Unreadable();
             }
 
-            if (way is null)
+            if (found.Stretches is not { } way)
             {
-                return NoWay();
+                End();
+                return _speech.Speak(WaySentence.Of(found, _language), interrupt: false);
             }
 
             _way = way;

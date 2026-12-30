@@ -17,6 +17,12 @@ internal enum MoveKind
 
     /// <summary>Starting to surf: the step that leaves the player on the water (ST-84).</summary>
     Surf,
+
+    /// <summary>Cutting the tree in front, without leaving the tile (ST-45).</summary>
+    Cut,
+
+    /// <summary>Breaking the rock in front, without leaving the tile (ST-45).</summary>
+    Break,
 }
 
 /// <summary>Moves in a row in the same direction: steps, or a single move of another kind. A ride is one of 0 steps, after those onto its lift.</summary>

@@ -6,20 +6,47 @@ namespace AccessiblePlatinum.Core;
 /// <summary>How a way is said (ST-43): its stretches in order, only directions and steps.</summary>
 internal static class WaySentence
 {
-    public static string Of(IReadOnlyList<Stretch>? way, string language)
+    public static string Of(FoundWay way, string language)
     {
-        if (way is null)
+        if (way.Stretches is not { } stretches)
+        {
+            return NoWay(way.Missing, language);
+        }
+
+        if (stretches.Count == 0)
+        {
+            return Messages.Text(MessageId.WayHere, language);
+        }
+
+        var facing = way.Facing;
+        var said = new List<string>();
+        foreach (var stretch in stretches)
+        {
+            said.Add(stretch.Ride is { } ride
+                ? Messages.Text(Riding(ride), language)
+                : Messages.Text(Wording(stretch.Kind, stretch.Heading, facing), language, stretch.Steps));
+            // Where a stretch leaves the player looking, for the obstacle after it.
+            facing = stretch.Heading.Facing();
+        }
+
+        return said.Aggregate((first, second) => Messages.Text(MessageId.Joined, language, first, second));
+    }
+
+    private static string NoWay(IReadOnlyList<MessageId> missing, string language)
+    {
+        if (missing.Count == 0)
         {
             return Messages.Text(MessageId.NoWay, language);
         }
 
-        return way.Count == 0
-            ? Messages.Text(MessageId.WayHere, language)
-            : way
-                .Select(stretch => stretch.Ride is { } ride
-                    ? Messages.Text(Riding(ride), language)
-                    : Messages.Text(Wording(stretch.Kind, stretch.Heading), language, stretch.Steps))
-                .Aggregate((first, second) => Messages.Text(MessageId.Joined, language, first, second));
+        var names = missing.Select(each => Messages.Text(each, language)).ToList();
+        if (names.Count == 1)
+        {
+            return Messages.Text(MessageId.NoWayNeeds, language, names[0]);
+        }
+
+        var allButLast = names.Take(names.Count - 1).Aggregate((first, second) => Messages.Text(MessageId.Joined, language, first, second));
+        return Messages.Text(MessageId.NoWayNeedsAll, language, Messages.Text(MessageId.And, language, allButLast, names[names.Count - 1]));
     }
 
     /// <summary>What a walk says as a lift starts to carry the character: the way's own words, as a sentence.</summary>
@@ -39,12 +66,31 @@ internal static class WaySentence
         _ => MessageId.PlatformDown,
     };
 
-    private static MessageId Wording(MoveKind kind, Heading heading) => kind switch
+    private static MessageId Wording(MoveKind kind, Heading heading, int facing) => kind switch
     {
+        MoveKind.Cut => Cutting(heading, facing),
+        MoveKind.Break => Breaking(heading, facing),
         MoveKind.Jump => Jumping(heading),
         MoveKind.Ashore => GoingAshore(heading),
         MoveKind.Surf => StartingToSurf(heading),
         _ => Stepping(heading),
+    };
+
+    // Where the obstacle is, is said only when the player has to turn to it (plan core/st-45, D2).
+    private static MessageId Cutting(Heading heading, int facing) => facing == heading.Facing() ? MessageId.CutTree : heading switch
+    {
+        Heading.Left => MessageId.CutTreeLeft,
+        Heading.Right => MessageId.CutTreeRight,
+        Heading.Up => MessageId.CutTreeAbove,
+        _ => MessageId.CutTreeBelow,
+    };
+
+    private static MessageId Breaking(Heading heading, int facing) => facing == heading.Facing() ? MessageId.BreakRock : heading switch
+    {
+        Heading.Left => MessageId.BreakRockLeft,
+        Heading.Right => MessageId.BreakRockRight,
+        Heading.Up => MessageId.BreakRockAbove,
+        _ => MessageId.BreakRockBelow,
     };
 
     private static MessageId Jumping(Heading heading) => heading switch

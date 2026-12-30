@@ -1,5 +1,3 @@
-using System.Linq;
-
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
@@ -36,7 +34,6 @@ internal static class SurfRule
             return false;
         }
 
-        // The game looks at no HP: a fainted Pokémon surfs too (Party_HasMonWithMove).
-        return save.ReadTeam()?.Any(pokemon => !pokemon.IsEgg && pokemon.Knows(SurfMove));
+        return save.ReadTeamKnows(SurfMove);
     }
 }

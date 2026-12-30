@@ -223,7 +223,8 @@ public sealed class DrawnMap
             _places.PutOnBridge();
         }
 
-        foreach (var each in drawn)
+        // A character a test gives its own terrain is that terrain, and nothing stands on it.
+        foreach (var each in drawn.Where(each => extra?.ContainsKey(each.Character) != true))
         {
             switch (each.Character)
             {

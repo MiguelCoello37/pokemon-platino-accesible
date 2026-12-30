@@ -127,7 +127,7 @@ public sealed class WaySteps
     }
 
     [Given("the player is facing up")]
-    public void GivenThePlayerIsFacingUp() => _places.PlayerFacing = 0;
+    public void GivenThePlayerIsFacingUp() => _places.TurnPlayer(0);
 
     [When("the player gets the badge")]
     public void WhenThePlayerGetsTheBadge() => _save.SetBadge(_missingBadge, true);
