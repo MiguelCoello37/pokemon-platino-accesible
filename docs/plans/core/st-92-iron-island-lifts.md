@@ -17,7 +17,7 @@
 - **The walk** knows of lifts only through `LiftWatch`, which reads the Canalave Gym's alone
   (`src/AccessiblePlatinum.Core/LiftWatch.cs:7`). Anywhere else a ride's busy frames end the walk in silence.
 - **A ride is asked for on the first busy frame** (`src/AccessiblePlatinum.Core/Walking.cs:240`) and can last 200
-  (`src/AccessiblePlatinum.Core/GymRide.cs:10`). In the cave the lift moves in the second, and the ride takes 262.
+  (line 10 of the gym's ride, renamed `LiftRide` by this story). In the cave the lift moves in the second, and the ride takes 262.
 - **The bike** isn't allowed in the gym, and is here: `BikeBrake` minds the water and not a ride
   (`src/AccessiblePlatinum.Core/BikeBrake.cs:23`).
 
