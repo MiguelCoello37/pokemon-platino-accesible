@@ -1,6 +1,7 @@
 ---
 id: ST-76
 state: ready
+holder: st-76-planning
 scenarios: tests/features/region-map.feature
 ---
 # ST-76 — Find a place of the region map with J and L, and take the cursor to it
