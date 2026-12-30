@@ -80,7 +80,7 @@ vision allows only when the player asks for it (principle 2).
 
 ## Out of scope
 
-- Jumping ledges, cutting trees and breaking rocks: [ST-64](st-64-walk-through-obstacles.md).
+- Jumping ledges, cutting trees and breaking rocks: [ST-64](st-45-way-through-obstacles.md).
 - Walking while on the bike: [ST-65](st-65-walk-on-the-bike.md).
 - Pushing rocks, surfing and walking to another map: [proposals](../proposals/index.md).
 

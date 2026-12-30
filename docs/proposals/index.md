@@ -9,7 +9,7 @@ a story through the product owner.
 |---|---|
 | The connections between the areas of the Great Marsh, which the game gives one same name. | [ST-25](../stories/st-25-connections.md) |
 | Water to surf, waterfalls and walls to climb, heard as obstacles of a whole area. | [ST-37](../stories/st-37-obstacles.md) |
-| Ways that push rocks, go up and down waterfalls, ride the bike or cross to another map. | [ST-43](../stories/st-43-way-to-selected.md) |
+| Ways that go up and down waterfalls, ride the bike or cross to another map. | [ST-43](../stories/st-43-way-to-selected.md) |
 | A way never goes up a bike slope, which the game pushes a walker back down. | [ST-43](../stories/st-43-way-to-selected.md) |
 | The details of the game that saving shows: place, name, badges, Pokédex and time. | [ST-18](../stories/st-18-overworld-yes-no.md) |
 | Moving an item of the Bag to another position with Select. | [ST-27](../stories/st-27-bag-items.md) |

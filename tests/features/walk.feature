@@ -260,7 +260,21 @@ Feature: Walk
     And the walk ends
     Then the character is inside the Pokémon Center
 
-  # ST-64: AC 1
+  # ST-45: AC 9
+  @pending
+  Scenario: Where a move is missing, Shift+G says it too
+    Given the map is:
+      """
+      #D#
+      #R#
+      #@#
+      """
+    And the player can use Rock Smash but for a Pokémon that knows it
+    And the player has selected the Pokémon Center
+    When the player presses Shift+G
+    Then the last thing the player hears is "No hay camino, hace falta la MO Golpe Roca"
+
+  # ST-45: AC 7
   @pending
   Scenario: The walk cuts a tree and goes on
     Given the map is:
@@ -277,7 +291,7 @@ Feature: Walk
     Then the tree has been cut
     And the character is inside the Pokémon Center
 
-  # ST-64: AC 1
+  # ST-45: AC 7
   @pending
   Scenario: The walk breaks a rock and goes on
     Given the map is:
@@ -294,24 +308,7 @@ Feature: Walk
     Then the rock has been broken
     And the character is inside the Pokémon Center
 
-  # ST-64: AC 2
-  @pending
-  Scenario: Without the move the walk ends at the obstacle
-    Given the map is:
-      """
-      #D#
-      #T#
-      #.#
-      #@#
-      """
-    And the player can't use Cut
-    And the player has selected the Pokémon Center
-    When the player presses Shift+G
-    And the walk ends
-    Then the character stands next to the tree, facing it
-    And the game's text about the tree has not been answered
-
-  # ST-64: AC 3
+  # ST-45: AC 8
   @pending
   Scenario: A direction stops the walk before the move is used
     Given the map is:

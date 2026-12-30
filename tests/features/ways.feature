@@ -302,7 +302,7 @@ Feature: Ways
     When the player presses G
     Then the last thing the player hears is "salta abajo, 1 a la derecha"
 
-  # ST-45: AC 1, 3
+  # ST-45: AC 1
   @pending
   Scenario: The way cuts a tree and says where
     Given the map is:
@@ -315,7 +315,7 @@ Feature: Ways
       #.#
       #@#
       """
-    And no Pokémon of the player knows Cut
+    And the player can use Cut
     And the player has selected the Pokémon Center
     When the player presses G
     Then the last thing the player hears is "2 arriba, corta el árbol, 4 arriba"
@@ -331,6 +331,7 @@ Feature: Ways
       .....
       ..@..
       """
+    And the player can use Rock Smash
     And the player has selected the Pokémon Center
     When the player presses G
     Then the last thing the player hears is "1 arriba, rompe la roca, 3 arriba"
@@ -345,11 +346,12 @@ Feature: Ways
       ...
       .@.
       """
+    And the player can use Cut
     And the player has selected the Pokémon Center
     When the player presses G
     Then the last thing the player hears is "3 arriba, 1 a la izquierda"
 
-  # ST-45: AC 4
+  # ST-45: AC 6
   @pending
   Scenario: A rock to push is a wall
     Given the map is:
@@ -358,6 +360,84 @@ Feature: Ways
       #S#
       #@#
       """
+    And the player has selected the Pokémon Center
+    When the player presses G
+    Then the last thing the player hears is "No hay camino"
+
+  # ST-45: AC 3, 4
+  @pending
+  Scenario Outline: Without what the move needs, the way goes round
+    Given the map is:
+      """
+      .D#
+      .<obstacle>#
+      .@#
+      """
+    And the player can use <move> but for <missing>
+    And the player has selected the Pokémon Center
+    When the player presses G
+    Then the last thing the player hears is "1 a la izquierda, 2 arriba, 1 a la derecha"
+    When <solved>
+    And the player presses G
+    Then the last thing the player hears is "<through>, 2 arriba"
+
+    Examples:
+      | obstacle | move       | missing                 | solved                                  | through        |
+      | T        | Cut        | the badge               | the player gets the badge               | corta el árbol |
+      | T        | Cut        | a Pokémon that knows it | a Pokémon of the team learns Cut        | corta el árbol |
+      | R        | Rock Smash | the badge               | the player gets the badge               | rompe la roca  |
+      | R        | Rock Smash | a Pokémon that knows it | a Pokémon of the team learns Rock Smash | rompe la roca  |
+
+  # ST-45: AC 5
+  @pending
+  Scenario Outline: With no way round, G says what is missing
+    Given the map is:
+      """
+      #D#
+      #<obstacle>#
+      #@#
+      """
+    And the player can use <move> but for <missing>
+    And the player has selected the Pokémon Center
+    When the player presses G
+    Then the last thing the player hears is "<heard>"
+
+    Examples:
+      | obstacle | move       | missing                               | heard                                                              |
+      | T        | Cut        | a Pokémon that knows it               | No hay camino, hace falta la MO Corte                              |
+      | T        | Cut        | the badge                             | No hay camino, hace falta la medalla Bosque                        |
+      | R        | Rock Smash | a Pokémon that knows it               | No hay camino, hace falta la MO Golpe Roca                         |
+      | R        | Rock Smash | the badge                             | No hay camino, hace falta la medalla Lignito                       |
+      | R        | Rock Smash | the badge and a Pokémon that knows it | No hay camino, hacen falta la MO Golpe Roca y la medalla Lignito   |
+
+  # ST-45: AC 5
+  @pending
+  Scenario: G says all that the way through would need
+    Given the map is:
+      """
+      #D#
+      #T#
+      #R#
+      #R#
+      #@#
+      """
+    And the player can use Cut but for a Pokémon that knows it
+    And the player can use Rock Smash but for a Pokémon that knows it
+    And the player has selected the Pokémon Center
+    When the player presses G
+    Then the last thing the player hears is "No hay camino, hacen falta la MO Golpe Roca y la MO Corte"
+
+  # ST-45: AC 5
+  @pending
+  Scenario: With no way even breaking rocks, G says only that
+    Given the map is:
+      """
+      #D#
+      ###
+      #R#
+      #@#
+      """
+    And the player can use Rock Smash but for a Pokémon that knows it
     And the player has selected the Pokémon Center
     When the player presses G
     Then the last thing the player hears is "No hay camino"
