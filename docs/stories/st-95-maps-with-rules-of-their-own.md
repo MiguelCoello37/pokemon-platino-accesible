@@ -1,7 +1,6 @@
 ---
 id: ST-95
-state: ready
-holder: st-95-planning
+state: planned
 kind: technical
 plan: docs/plans/core/st-95-maps-with-rules-of-their-own.md
 ---
