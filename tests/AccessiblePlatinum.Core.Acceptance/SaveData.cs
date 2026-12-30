@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace AccessiblePlatinum.Core.Acceptance;
@@ -37,8 +38,11 @@ public sealed class SaveData
     private const uint TeamPageLocation = 0x2000;
     private const uint FlagsPageLocation = 0x4000;
     private const uint BadgesOffset = 0x1E;
-    private const byte FenBadge = 1 << 3;
-    private const byte OtherBadges = 0x07;
+    // The badges the game asks for, by their bit, and one no rule asks for, which every saved game here has.
+    internal const int CoalBadge = 0;
+    internal const int ForestBadge = 1;
+    internal const int FenBadge = 3;
+    private const byte OtherBadges = 1 << 2;
     private const uint TeamCountOffset = 4;
     private const uint TeamOffset = 8;
     private const uint TeamMemberLength = 0xEC;
@@ -50,10 +54,14 @@ public sealed class SaveData
     private const uint PoffinLength = 8;
     private const int PoffinSlots = 100;
     private const byte NoPoffin = 30;
+    internal const int Cut = 15;
+    internal const int RockSmash = 249;
     private const int Surf = 57;
     private const int Tackle = 33;
 
     private readonly FakeMemory _memory;
+    private readonly HashSet<int> _fieldMoves = new();
+    private byte _badges = OtherBadges;
 
     public SaveData(FakeMemory memory)
     {
@@ -83,9 +91,14 @@ public sealed class SaveData
 
     public void ForgetThePoffins() => _memory.Forget(Address + BodyOffset + PoffinPageLocation);
 
-    /// <summary>The badge the game asks for to surf, among the ones before it.</summary>
-    public void SetFenBadge(bool has) =>
-        _memory.Write(Address + BodyOffset + PlayerPageLocation + BadgesOffset, (byte)(OtherBadges | (has ? FenBadge : 0)));
+    /// <summary>The badge the game asks for to surf.</summary>
+    public void SetFenBadge(bool has) => SetBadge(FenBadge, has);
+
+    public void SetBadge(int badge, bool has)
+    {
+        _badges = (byte)(has ? _badges | (1 << badge) : _badges & ~(1 << badge));
+        _memory.Write(Address + BodyOffset + PlayerPageLocation + BadgesOffset, _badges);
+    }
 
     public void SetTravellingWithSomeone(bool travelling) =>
         _memory.Write(Address + BodyOffset + FlagsPageLocation + PartnerFlagByte, travelling ? PartnerFlagBit : (byte)0);
@@ -116,9 +129,34 @@ public sealed class SaveData
         TeachSurf();
     }
 
-    public void TeachSurf() => SetTeam(Knowing(Tackle), Knowing(Tackle, Surf));
+    public void TeachSurf() => Teach(Surf);
 
-    public void ForgetSurf() => SetTeam(Knowing(Tackle));
+    public void ForgetSurf() => Forget(Surf);
+
+    /// <summary>A Pokémon of the team learns a move used outside battle.</summary>
+    public void Teach(int move)
+    {
+        _fieldMoves.Add(move);
+        SetTheTeamWithItsFieldMoves();
+    }
+
+    public void Forget(int move)
+    {
+        _fieldMoves.Remove(move);
+        SetTheTeamWithItsFieldMoves();
+    }
+
+    private void SetTheTeamWithItsFieldMoves()
+    {
+        if (_fieldMoves.Count == 0)
+        {
+            SetTeam(Knowing(Tackle));
+        }
+        else
+        {
+            SetTeam(Knowing(Tackle), Knowing(_fieldMoves.Prepend(Tackle).ToArray()));
+        }
+    }
 
     /// <summary>A Pokémon with no HP left: its 100 bytes after the blocks, where the game keeps them, at 0.</summary>
     public static byte[] Fainted(params int[] moves)

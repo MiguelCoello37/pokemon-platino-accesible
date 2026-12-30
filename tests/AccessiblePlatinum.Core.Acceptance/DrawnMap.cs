@@ -25,6 +25,14 @@ public sealed class DrawnMap
     // The looks of who the drawing places: graphicsID of generated/object_events_gfx.txt.
     private const int Girl = 6;
     private const int Nurse = 26;
+    private const int RockToPush = 84;
+    private const int RockToBreak = 85;
+    private const int TreeToCut = 86;
+
+    // What A runs on each (docs/implementation/breaking-obstacles.md).
+    private const int CutTreeScript = 10000;
+    private const int BreakRockScript = 10001;
+    private const int PushRockScript = 10002;
 
     // Bit 15 stops the walker; the low byte is the behaviour: tall grass 0x02, water 0x10, a ledge jumped down 0x3B,
     // a door 0x69, a counter 0x80.
@@ -37,6 +45,9 @@ public sealed class DrawnMap
         ['Q'] = 0,
         ['B'] = 0,
         ['N'] = 0,
+        ['T'] = 0,
+        ['R'] = 0,
+        ['S'] = 0,
         [','] = 0x02,
         ['~'] = 0x10,
         ['#'] = Wall,
@@ -81,6 +92,7 @@ public sealed class DrawnMap
 
     private readonly PlacesGame _places;
     private readonly FakeRom _rom;
+    private readonly Dictionary<(int X, int Z), int> _obstacles = new();
     private Action? _redraw;
     private bool _surfing;
     private bool _canSurf;
@@ -137,6 +149,12 @@ public sealed class DrawnMap
     /// <summary>The character the drawing has on a tile; null past the drawing.</summary>
     public char? At(int x, int z) => _drawn.TryGetValue((x, z), out var found) ? found : null;
 
+    /// <summary>The map object of the drawing's only obstacle that is this character.</summary>
+    public int ObstacleOf(char character) => _obstacles[TileOf(character)];
+
+    /// <summary>The map object of the obstacle drawn on a tile; null on any other.</summary>
+    public int? ObstacleAt(int x, int z) => _obstacles.TryGetValue((x, z), out var id) ? id : null;
+
     /// <summary>The map the door or exit mat on a tile leads to.</summary>
     public uint DoorAt(int x, int z) => (uint)GameDoors.Maps[Buildings[_drawn[(x, z)]]].Number;
 
@@ -158,6 +176,7 @@ public sealed class DrawnMap
                      select (Character: rows[row][column], X: tile.X - at.Column + column, Z: tile.Z - at.Row + row)).ToList();
 
         _drawn.Clear();
+        _obstacles.Clear();
         foreach (var each in drawn)
         {
             _drawn[(each.X, each.Z)] = each.Character;
@@ -213,9 +232,15 @@ public sealed class DrawnMap
                 case 'N': _places.AddObject(Nurse, each.X, each.Z, facing: 1); break;
                 case 'B': _places.AddObject(MapItemSteps.PokeBall, each.X, each.Z, facing: 1); break;
                 case 'C': Connection = (each.X, each.Z); break;
+                case 'T': AddObstacle(TreeToCut, CutTreeScript, each.X, each.Z); break;
+                case 'R': AddObstacle(RockToBreak, BreakRockScript, each.X, each.Z); break;
+                case 'S': AddObstacle(RockToPush, PushRockScript, each.X, each.Z); break;
             }
         }
     }
+
+    private void AddObstacle(int looks, int script, int x, int z) =>
+        _obstacles[(x, z)] = _places.AddObject(looks, x, z, facing: 1, script: script);
 
     private ushort TerrainOf(char character) => character switch
     {

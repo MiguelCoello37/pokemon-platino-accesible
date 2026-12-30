@@ -31,6 +31,9 @@ public sealed class WaySteps
     private readonly DrawnMap _map;
     private readonly SaveData _save;
 
+    // The badge the scenario took away, the one "the player gets the badge" gives back.
+    private int _missingBadge = SaveData.FenBadge;
+
     public WaySteps(PlacesGame places, PlacesSteps placesSteps, ToolSession tool, DrawnMap map, SaveData save)
     {
         _save = save;
@@ -100,8 +103,41 @@ public sealed class WaySteps
         }
     }
 
+    [Given(@"^the player can use (Cut|Rock Smash)$")]
+    public void GivenThePlayerCanUse(string move)
+    {
+        _save.SetBadge(BadgeFor(move), true);
+        _save.Teach(MoveNamed(move));
+    }
+
+    [Given(@"^the player can use (Cut|Rock Smash) but for (the badge|a Pokémon that knows it|the badge and a Pokémon that knows it)$")]
+    public void GivenThePlayerCanUseButFor(string move, string missing)
+    {
+        GivenThePlayerCanUse(move);
+        if (missing.StartsWith("the badge", StringComparison.Ordinal))
+        {
+            _missingBadge = BadgeFor(move);
+            _save.SetBadge(_missingBadge, false);
+        }
+
+        if (missing.EndsWith("knows it", StringComparison.Ordinal))
+        {
+            _save.Forget(MoveNamed(move));
+        }
+    }
+
+    [Given("the player is facing up")]
+    public void GivenThePlayerIsFacingUp() => _places.PlayerFacing = 0;
+
     [When("the player gets the badge")]
-    public void WhenThePlayerGetsTheBadge() => _save.SetFenBadge(true);
+    public void WhenThePlayerGetsTheBadge() => _save.SetBadge(_missingBadge, true);
+
+    [When(@"^a Pokémon of the team learns (Cut|Rock Smash)$")]
+    public void WhenAPokemonLearns(string move) => _save.Teach(MoveNamed(move));
+
+    private static int BadgeFor(string move) => move == "Cut" ? SaveData.ForestBadge : SaveData.CoalBadge;
+
+    private static int MoveNamed(string move) => move == "Cut" ? SaveData.Cut : SaveData.RockSmash;
 
     [When("a Pokémon of the team learns Surf")]
     public void WhenAPokemonLearnsSurf() => _save.TeachSurf();

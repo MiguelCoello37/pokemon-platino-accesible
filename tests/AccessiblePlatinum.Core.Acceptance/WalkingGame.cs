@@ -26,8 +26,9 @@ public sealed class WalkingGame
     private const int SettlingFrames = 10;
     private const int MostFramesToWait = 400;
 
-    // Behaviours of the drawing's characters that can be walked on; "X" is an exit mat, pushed down to leave.
-    private const string Floor = ".@,CXQ";
+    // Behaviours of the drawing's characters that can be walked on; "X" is an exit mat, pushed down to leave. A tree's
+    // and a rock's tile are walked on once their object is gone.
+    private const string Floor = ".@,CXQTR";
     private const string Doors = "DMd";
 
     private readonly PlacesGame _places;

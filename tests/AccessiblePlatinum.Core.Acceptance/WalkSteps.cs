@@ -170,6 +170,10 @@ public sealed class WalkSteps
         Assert.That(_tool.TouchScreen.Touches, Is.Empty);
     }
 
+    [Then(@"^the (tree|rock) (has|has not) been (?:cut|broken)$")]
+    public void ThenTheObstacleIsGone(string obstacle, string has) =>
+        Assert.That(_places.InUse(_map.ObstacleOf(obstacle == "tree" ? 'T' : 'R')), Is.EqualTo(has == "has not"), $"whether the {obstacle} stands");
+
     [Then("the character has started surfing once")]
     public void ThenTheCharacterHasStartedSurfingOnce() => Assert.That(_shore.Started, Is.EqualTo(1));
 
