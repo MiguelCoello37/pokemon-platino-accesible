@@ -1,6 +1,6 @@
 ---
 id: ST-99
-state: pending
+state: ready
 scenarios: tests/features/snowpoint-gym.feature
 ---
 # ST-99 — Ask for a hint in the Snowpoint Gym

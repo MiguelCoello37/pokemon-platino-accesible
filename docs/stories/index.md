@@ -96,7 +96,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-93](st-93-pokemon-league-lifts.md) — In the Pokémon League, Shift+G and G take the lift that leads to the next room | functional | pending |
 | [ST-97](st-97-snowpoint-gym-ice.md) — In the Snowpoint Gym, Shift+G and G take the slides that lead to what is selected | functional | ready |
 | [ST-98](st-98-snowpoint-gym-snowballs.md) — Find the snowballs of the Snowpoint Gym and hear when they break | functional | ready |
-| [ST-99](st-99-snowpoint-gym-hint.md) — Ask for a hint in the Snowpoint Gym | functional | pending |
+| [ST-99](st-99-snowpoint-gym-hint.md) — Ask for a hint in the Snowpoint Gym | functional | ready |
 | [ST-100](st-100-snowpoint-temple-ice.md) — In Snowpoint Temple, Shift+G and G take the slides that lead to what is selected | functional | pending |
 | [ST-76](st-76-region-map-places.md) — Find a place of the region map with J and L, and take the cursor to it | functional | planned |
 | [ST-77](st-77-region-map-descriptions.md) — Hear the descriptions of the region map | functional | ready |
