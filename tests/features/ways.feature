@@ -320,6 +320,20 @@ Feature: Ways
     When the player presses G
     Then the last thing the player hears is "2 arriba, corta el árbol, 4 arriba"
 
+  # ST-45: AC 1
+  @pending
+  Scenario: Where the player has to turn to the tree, the way says where it is
+    Given the map is:
+      """
+      D.T.
+      ###.
+      ###@
+      """
+    And the player can use Cut
+    And the player has selected the Pokémon Center
+    When the player presses G
+    Then the last thing the player hears is "2 arriba, corta el árbol a la izquierda, 3 a la izquierda"
+
   # ST-45: AC 1, 2
   @pending
   Scenario: The way breaks a rock when that is shortest
@@ -373,6 +387,7 @@ Feature: Ways
       .<obstacle>#
       .@#
       """
+    And the player is facing up
     And the player can use <move> but for <missing>
     And the player has selected the Pokémon Center
     When the player presses G

@@ -8,6 +8,8 @@ scenarios: tests/features/ways.feature, tests/features/walk.feature
 
 [Docs](../index.md) · [Stories](index.md)
 
+**Plans:** [core](../plans/core/st-45-way-through-obstacles.md)
+
 As a player, I want the way of G to go through a tree to cut or a rock to break
 when that is shortest, Shift+G to cut or break it and go on, and to hear which
 move or badge I need when I can't yet, so that I reach what is behind them and
@@ -28,9 +30,12 @@ What the game asks for, and what was seen in the player's game, is in
 1. When the player can use the move it needs, the way can go through a tree to
    cut or a rock to break. Where the player reaches it, facing it, the way says
    what to do, as one stretch of its own: "3 arriba, corta el árbol, 3 arriba"
-   ("3 up, cut the tree, 3 up") or "rompe la roca" ("break the rock"). The steps
-   after it start counting from where the player stands to cut, so the tile it
-   leaves free is one of them.
+   ("3 up, cut the tree, 3 up") or "rompe la roca" ("break the rock"). When the
+   player has to turn to it, it also says where it is: "2 arriba, corta el árbol
+   a la izquierda, 3 a la izquierda" ("2 up, cut the tree on the left, 3 left"),
+   or "a la derecha", "arriba", "abajo" ("on the right", "above", "below"). The
+   steps after it start counting from where the player stands to cut, so the
+   tile it leaves free is one of them.
 2. Cutting or breaking counts as one step when ways are compared, by ST-43's
    rules: the fewest steps, then the fewest stretches. So the way goes through
    whenever that is shortest, even with a longer way round.
@@ -74,6 +79,7 @@ or a badge is missing
 ## Scenario delta
 
 - + tests/features/ways.feature: The way cuts a tree and says where
+- + tests/features/ways.feature: Where the player has to turn to the tree, the way says where it is
 - + tests/features/ways.feature: The way breaks a rock when that is shortest
 - + tests/features/ways.feature: A way round shorter than cutting goes round
 - + tests/features/ways.feature: A rock to push is a wall
@@ -107,3 +113,5 @@ or a badge is missing
 - Merged (2026-12-30): the walk was ST-64, now removed. The product owner kept them
   apart; the user joined them, as with Surf in ST-84, whose walk already uses a
   move by itself.
+- Planned (2026-12-30): the tech lead asked how a tree to one side sounds, which
+  criterion 1 didn't say; the user wants the direction only when they have to turn.
