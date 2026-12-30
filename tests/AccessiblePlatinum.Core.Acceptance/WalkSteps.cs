@@ -16,9 +16,12 @@ public sealed class WalkSteps
     private readonly WalkingGame _walking;
     private readonly ToolSession _tool;
     private readonly SurfShore _shore;
+    private readonly FieldObstacles _obstacles;
 
-    public WalkSteps(PlacesGame places, PlacesSteps placesSteps, DrawnMap map, WalkingGame walking, ToolSession tool, SurfShore shore)
+    public WalkSteps(PlacesGame places, PlacesSteps placesSteps, DrawnMap map, WalkingGame walking, ToolSession tool, SurfShore shore,
+        FieldObstacles obstacles)
     {
+        _obstacles = obstacles;
         _shore = shore;
         _places = places;
         _placesSteps = placesSteps;
@@ -172,7 +175,7 @@ public sealed class WalkSteps
 
     [Then(@"^the (tree|rock) (has|has not) been (?:cut|broken)$")]
     public void ThenTheObstacleIsGone(string obstacle, string has) =>
-        Assert.That(_places.InUse(_map.ObstacleOf(obstacle == "tree" ? 'T' : 'R')), Is.EqualTo(has == "has not"), $"whether the {obstacle} stands");
+        Assert.That(_obstacles.Removed.Contains(obstacle == "tree" ? 'T' : 'R'), Is.EqualTo(has == "has"), $"whether the {obstacle} is gone");
 
     [Then("the character has started surfing once")]
     public void ThenTheCharacterHasStartedSurfingOnce() => Assert.That(_shore.Started, Is.EqualTo(1));

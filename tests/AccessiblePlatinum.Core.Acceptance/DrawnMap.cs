@@ -149,9 +149,6 @@ public sealed class DrawnMap
     /// <summary>The character the drawing has on a tile; null past the drawing.</summary>
     public char? At(int x, int z) => _drawn.TryGetValue((x, z), out var found) ? found : null;
 
-    /// <summary>The map object of the drawing's only obstacle that is this character.</summary>
-    public int ObstacleOf(char character) => _obstacles[TileOf(character)];
-
     /// <summary>The map object of the obstacle drawn on a tile; null on any other.</summary>
     public int? ObstacleAt(int x, int z) => _obstacles.TryGetValue((x, z), out var id) ? id : null;
 

@@ -56,10 +56,10 @@ internal sealed class Walking
     // Whether the push under way goes into a door or out of a warp, so the game taking the character is the way's end.
     private bool _entering;
 
-    // Kept from the push that goes ashore, and from the pushes and presses that start surfing, so the busy frames they
-    // cause don't end the walk.
+    // Kept from the push that goes ashore, and from the pushes and presses that use a move on the way, so the busy frames
+    // they cause don't end the walk.
     private Landing? _landing;
-    private StartingToSurf? _surfing;
+    private UsingAMove? _usingAMove;
 
     // The character has stepped on a lift that is about to carry them: until it does, memory looks as after a ride.
     private bool _boarding;
@@ -104,7 +104,7 @@ internal sealed class Walking
         _lastStep = false;
         _entering = false;
         _landing = null;
-        _surfing = null;
+        _usingAMove = null;
         _boarding = false;
         _ride = null;
         _lifts.Forget();
@@ -154,9 +154,9 @@ internal sealed class Walking
             }
         }
 
-        if (view is { Busy: true } && _surfing is not null)
+        if (view is { Busy: true } && _usingAMove is not null)
         {
-            return _pad.PlayerHoldsDirection ? StopForThePlayer() : Apply(_surfing.OnBusy());
+            return _pad.PlayerHoldsDirection ? StopForThePlayer() : Apply(_usingAMove.OnBusy());
         }
 
         if (view is { Busy: true })
@@ -189,21 +189,23 @@ internal sealed class Walking
             return true;
         }
 
-        // The question's script is over and the player doesn't surf: they answered No, and aren't asked again.
-        if (_surfing is { Started: true })
+        // The move's script is over and it wasn't used: the player answered No, and isn't asked again.
+        if (_usingAMove is { Started: true })
         {
-            if (view.ReadAvatarState() is not { } avatar)
+            if (_usingAMove.Worked(view) is not { } worked)
             {
                 return Unreadable();
             }
 
-            if (avatar != AvatarState.Surfing)
+            if (!worked)
             {
                 End();
                 return true;
             }
 
-            _surfing = null;
+            // What the move got the character past opens another way.
+            _usingAMove = null;
+            _point = null;
         }
 
         // Another map, or a save state loaded: the walk was of somewhere else. A connection's goal is on the next map.
@@ -275,13 +277,13 @@ internal sealed class Walking
         return true;
     }
 
-    private bool Apply(SurfFrame frame)
+    private bool Apply(MoveFrame frame)
     {
-        if (frame == SurfFrame.Over)
+        if (frame == MoveFrame.Over)
         {
             End();
         }
-        else if (frame == SurfFrame.PressA)
+        else if (frame == MoveFrame.PressA)
         {
             _pad.HoldA();
         }
@@ -397,8 +399,8 @@ internal sealed class Walking
     {
         Heading heading;
         _landing = null;
-        var surfing = _surfing;
-        _surfing = null;
+        var under = _usingAMove;
+        _usingAMove = null;
         if (_way.Count > 0)
         {
             if (IsAtEnd(point, _way, _facing))
@@ -413,9 +415,9 @@ internal sealed class Walking
             {
                 _landing = new Landing(_tile.Step(heading));
             }
-            else if (_way[0].Kind == MoveKind.Surf)
+            else
             {
-                _surfing = surfing ?? new StartingToSurf(_memory, _addresses);
+                _usingAMove = MoveFor(_way[0], under);
             }
 
             if (point.WalkEnd == WalkEnd.FacingFromRest && _lastStep && _sinceStep < TurnRestFrames)
@@ -447,13 +449,30 @@ internal sealed class Walking
             return NoWay();
         }
 
-        // Pushed towards the water the character only turns to it; facing it, A asks to surf.
-        if (_surfing is not null && _facing == heading.Facing())
+        // Pushed towards the water or an obstacle the character only turns to it; facing it, A asks for the move.
+        if (_usingAMove is not null && _facing == heading.Facing())
         {
-            return Apply(_surfing.AtShore());
+            return Apply(_usingAMove.BeforeIt());
         }
 
         return HoldTowards(heading, view, point);
+    }
+
+    // The one under way, while the stretch still asks for it; null for a stretch the D-pad walks.
+    private UsingAMove? MoveFor(Stretch stretch, UsingAMove? under)
+    {
+        var target = _tile.Step(stretch.Heading);
+        if (under?.Kind == stretch.Kind && under.Target == target)
+        {
+            return under;
+        }
+
+        return stretch.Kind switch
+        {
+            MoveKind.Surf => new StartingToSurf(_memory, _addresses, target),
+            MoveKind.Cut or MoveKind.Break => new ClearingTheWay(_memory, _addresses, ObstacleMove.Of(stretch.Kind), target),
+            _ => null,
+        };
     }
 
     private bool HoldTowards(Heading heading, OverworldView view, IPointOfInterest point)

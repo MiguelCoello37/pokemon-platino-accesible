@@ -36,6 +36,7 @@ public sealed class WalkingGame
     private readonly FakePad _pad;
     private readonly GameFrames _frames;
     private readonly SurfShore? _surfShore;
+    private readonly FieldObstacles? _obstacles;
     private readonly RiddenBike _bike;
     private (int X, int Z)? _landing;
     private (int X, int Z)? _shore;
@@ -46,8 +47,10 @@ public sealed class WalkingGame
     private int _entering;
     private uint _destination;
 
-    public WalkingGame(PlacesGame places, DrawnMap map, FakePad pad, GameFrames frames, SurfShore? surfShore = null)
+    public WalkingGame(PlacesGame places, DrawnMap map, FakePad pad, GameFrames frames, SurfShore? surfShore = null,
+        FieldObstacles? obstacles = null)
     {
+        _obstacles = obstacles;
         _surfShore = surfShore;
         _bike = new RiddenBike(places, pad);
         _places = places;
@@ -93,6 +96,7 @@ public sealed class WalkingGame
         Advance();
         Gym?.FramePassed();
         _surfShore?.Frame(_stepLength == 0);
+        _obstacles?.Frame(_stepLength == 0);
         _frames.Frame();
     }
 
