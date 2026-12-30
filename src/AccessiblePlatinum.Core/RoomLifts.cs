@@ -7,7 +7,7 @@ namespace AccessiblePlatinum.Core;
 /// The rooms whose lift is the game's feature for a room with one (pret/pokeplatinum, commit 79f40c4:
 /// src/platform_lift.c), and where each lift is, in the saved game (docs/implementation/iron-island-lifts.md).
 /// </summary>
-internal sealed class RoomLifts : IMapWithLifts
+internal sealed class RoomLifts : IMapWithGround, IMapWithLifts
 {
     // DYNAMIC_MAP_FEATURES_PLATFORM_LIFT_ROOM, whose buffer starts with where the lift is and which it is, 2 bytes each.
     private const uint FeaturesId = 7;
@@ -24,8 +24,18 @@ internal sealed class RoomLifts : IMapWithLifts
 
     public bool Has(uint map) => Of(map) is not null;
 
-    /// <summary>The lift of a map; null where there is none.</summary>
-    public RoomLift? Of(uint map) => _rooms.FirstOrDefault(each => each.Map == map);
+    // The rooms have no water, so a player who surfs isn't minded.
+    public bool TryReadGround(WayAsked asked, out IGround? ground)
+    {
+        ground = null;
+        if (Of(asked.View.Map) is not { } room || !TryReadBits(asked.View, out var bits))
+        {
+            return false;
+        }
+
+        ground = new RoomLiftGround(asked.Terrain, room, bits);
+        return true;
+    }
 
     /// <summary>
     /// Bit 0 is set with the lift up. False also when the saved game doesn't keep this room's lift as down or up.
@@ -56,4 +66,6 @@ internal sealed class RoomLifts : IMapWithLifts
         lifts = new LiftSet(new[] { room.Lift }, bits);
         return true;
     }
+
+    private RoomLift? Of(uint map) => _rooms.FirstOrDefault(each => each.Map == map);
 }

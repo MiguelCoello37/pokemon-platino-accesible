@@ -46,6 +46,10 @@ internal static class MapObjects
     public static MapObjectRecord? Player(IReadOnlyList<MapObjectRecord> objects) =>
         objects.Where(each => each.InUse && each.LocalId == PlayerLocalId).Cast<MapObjectRecord?>().FirstOrDefault();
 
+    /// <summary>The objects that shut the tile they are on, on a map with no rule of its own for it; the player isn't one.</summary>
+    public static IEnumerable<MapObjectRecord> Standing(IEnumerable<MapObjectRecord> objects) =>
+        objects.Where(each => each.InUse && each.Solid && !each.Hidden && each.LocalId != PlayerLocalId);
+
     /// <summary>The objects, in the order the game keeps them, the free ones too; null when they can't be read.</summary>
     public static IReadOnlyList<MapObjectRecord>? Read(IMemory memory, uint manager)
     {

@@ -8,7 +8,7 @@ namespace AccessiblePlatinum.Core;
 /// the map (pret/pokeplatinum, commit 79f40c4: res/field/maps/pastoria_city_gym/events.json), and the saved game keeps
 /// the water as docs/implementation/pastoria-gym.md says.
 /// </summary>
-internal static class PastoriaGym
+internal sealed class PastoriaGym : IMapWithGround
 {
     public const uint Map = 122;
 
@@ -25,6 +25,26 @@ internal static class PastoriaGym
         (WaterLevel.Low, 3, 34, 1), (WaterLevel.Low, 9, 14, 2), (WaterLevel.Low, 19, 22, 3), (WaterLevel.Low, 23, 31, 4),
         (WaterLevel.Middle, 10, 30, 1), (WaterLevel.Middle, 17, 9, 2), (WaterLevel.Middle, 19, 13, 3), (WaterLevel.Middle, 19, 24, 4),
         (WaterLevel.High, 3, 6, 1), (WaterLevel.High, 9, 24, 2));
+
+    public bool Has(uint map) => map == Map;
+
+    /// <summary>The water's level decides the way on foot, over none of the buttons that would move it; a player who surfs goes over any water.</summary>
+    public bool TryReadGround(WayAsked asked, out IGround? ground)
+    {
+        ground = null;
+        if (asked.Avatar == AvatarState.Surfing)
+        {
+            return true;
+        }
+
+        if (!TryReadWater(asked.View, out var water) || water is not { } level)
+        {
+            return false;
+        }
+
+        ground = new PastoriaGround(asked.Terrain, level, ButtonsThatMove(level));
+        return true;
+    }
 
     /// <summary>The buttons of the view's map: none outside the gym.</summary>
     public static IReadOnlyList<GymButton> ButtonsOf(OverworldView view) =>

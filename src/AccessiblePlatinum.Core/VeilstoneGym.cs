@@ -14,7 +14,7 @@ internal readonly record struct BagHit(Tile Bag, Heading Heading);
 /// The facts are the decompilation's (pret/pokeplatinum, commit 79f40c4: src/overlay008/gym_features.c); what the
 /// Spanish Platinum was traced to do is in docs/implementation/veilstone-gym.md.
 /// </summary>
-internal static class VeilstoneGym
+internal sealed class VeilstoneGym : IMapWithStanding
 {
     public const uint Map = 133;
 
@@ -79,6 +79,12 @@ internal static class VeilstoneGym
         "11111111111111111111111111111111",
         "11111111111111111111111111111111",
     };
+
+    public bool Has(uint map) => map == Map;
+
+    /// <summary>What is in the way on any map and, although the game marks them hidden, the bags and stacks of tyres.</summary>
+    public IEnumerable<MapObjectRecord> InTheWay(IReadOnlyList<MapObjectRecord> objects) =>
+        MapObjects.Standing(objects).Concat(objects.Where(each => Stands(each) && each.Solid && each.Hidden));
 
     /// <summary>Whether an object is one of the gym's bags or stacks of tyres, which the game draws although it marks them hidden.</summary>
     public static bool Stands(MapObjectRecord each) => each.InUse && each.Map == Map && each.LocalId == ObjectLocalId;

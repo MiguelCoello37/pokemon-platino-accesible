@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -9,7 +10,7 @@ namespace AccessiblePlatinum.Core;
 /// sCanalaveGymCollisionMaps and sCanalavePlatformPaths), and where each lift is, in the saved game
 /// (docs/implementation/canalave-gym.md).
 /// </summary>
-internal sealed class CanalaveGym : IMapWithLifts
+internal sealed class CanalaveGym : IMapWithGround, IMapWithStanding, IMapWithLifts
 {
     public const uint Map = 35;
 
@@ -29,6 +30,7 @@ internal sealed class CanalaveGym : IMapWithLifts
     private const int EndHeightOffset = 1;
     private const int EndZOffset = 2;
     private const int HeightPerTile = 16;
+    private const int FirstFloor = 0;
 
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
@@ -40,6 +42,22 @@ internal sealed class CanalaveGym : IMapWithLifts
     }
 
     public bool Has(uint map) => map == Map;
+
+    // Nobody surfs indoors.
+    public bool TryReadGround(WayAsked asked, out IGround? ground)
+    {
+        ground = null;
+        if (!TryReadFloors(asked.View, out var floors))
+        {
+            return false;
+        }
+
+        ground = new CanalaveGround(asked.Terrain, floors, MapObjects.Standing(asked.Objects).Select(FloorTile.Of), GoalHeight(asked));
+        return true;
+    }
+
+    /// <summary>None: who stands is in the way on their floor alone, which the gym's ground minds.</summary>
+    public IEnumerable<MapObjectRecord> InTheWay(IReadOnlyList<MapObjectRecord> objects) => Array.Empty<MapObjectRecord>();
 
     /// <summary>False also when the saved game doesn't keep this gym's lifts.</summary>
     public bool TryReadBits(OverworldView view, out uint bits)
@@ -67,7 +85,7 @@ internal sealed class CanalaveGym : IMapWithLifts
     }
 
     /// <summary>False when something can't be read, or what is there isn't the gym's, as before the game has loaded it.</summary>
-    public bool TryReadFloors(OverworldView view, out GymFloors floors)
+    private bool TryReadFloors(OverworldView view, out GymFloors floors)
     {
         floors = null!;
         var walls = new byte[WallsLength];
@@ -94,6 +112,12 @@ internal sealed class CanalaveGym : IMapWithLifts
         floors = new GymFloors(walls.Select(each => each == Wall).ToArray(), new LiftSet(lifts, bits));
         return true;
     }
+
+    // A person's own; the gym's exit and statues are on its first floor.
+    private static int GoalHeight(WayAsked asked) =>
+        asked.Goal is { Kind: PointKind.Person } person
+            ? asked.Objects.Where(each => each.InUse && each.LocalId == person.Id).Select(each => each.Height).DefaultIfEmpty(FirstFloor).First()
+            : FirstFloor;
 
     // Null off the floors: before the overlay is loaded, memory holds something else there.
     private static FloorTile? EndAt(byte[] table, int offset)

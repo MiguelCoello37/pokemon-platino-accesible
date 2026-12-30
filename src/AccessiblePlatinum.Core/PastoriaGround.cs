@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace AccessiblePlatinum.Core;
@@ -26,9 +27,12 @@ internal sealed class PastoriaGround : IGround
 
     private readonly Terrain _terrain;
     private readonly int _water;
+    private readonly HashSet<Tile> _shut;
 
-    public PastoriaGround(Terrain terrain, WaterLevel level)
+    /// <param name="shut">Tiles no step takes, though a way can end on one; none left out.</param>
+    public PastoriaGround(Terrain terrain, WaterLevel level, IEnumerable<Tile>? shut = null)
     {
+        _shut = new HashSet<Tile>(shut ?? Array.Empty<Tile>());
         _terrain = terrain;
         _water = (int)level * HeightPerLevel;
     }
@@ -38,7 +42,7 @@ internal sealed class PastoriaGround : IGround
     public Spot Start(Tile tile, bool onBridge, int height) => new(tile, onBridge, HeightOf(tile, height)?.Height ?? height);
 
     public Spot? Step(Spot from, Heading heading) =>
-        _terrain.Step(from, heading) is { } next && Reached(from, next.Tile) is { } height ? next with { Height = height } : null;
+        _terrain.Step(from, heading) is { } next && !_shut.Contains(next.Tile) && Reached(from, next.Tile) is { } height ? next with { Height = height } : null;
 
     public Spot? Jump(Spot from, Heading heading) => null;
 

@@ -10,17 +10,13 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal sealed class WayOfMap
 {
-    private const int FirstFloor = 0;
-
     private readonly IRom _rom;
     private readonly int _landDataFile;
-    private readonly CanalaveGym _canalaveGym;
-    private readonly RoomLifts _roomLifts;
+    private readonly MapsWithRules _maps;
 
-    public WayOfMap(IRom rom, int landDataFile, CanalaveGym canalaveGym, RoomLifts roomLifts)
+    public WayOfMap(IRom rom, int landDataFile, MapsWithRules maps)
     {
-        _roomLifts = roomLifts;
-        _canalaveGym = canalaveGym;
+        _maps = maps;
         _rom = rom;
         _landDataFile = landDataFile;
     }
@@ -43,7 +39,7 @@ internal sealed class WayOfMap
         way = null!;
         if (view.ReadAvatarState() is not { } avatar
             || !TryReadStanding(view, cells, avatar == AvatarState.OnBike, out var terrain, out var objects, out var blocked, out var obstacles)
-            || !TryReadGround(view, avatar, terrain, objects, blocked, GoalHeight(point, objects), out var ground)
+            || !TryReadGround(new WayAsked(view, terrain, avatar, objects, point.Key), out var ground)
             || ReadMissing(view.SavedGame, obstacles.Values) is not { } missing)
         {
             return false;
@@ -107,8 +103,8 @@ internal sealed class WayOfMap
         if (view.ReadAvatarState() is not { } avatar
             || Terrain.Of(view, _rom, _landDataFile, new LandCells(), avatar == AvatarState.OnBike) is not { } terrain
             || view.ReadMapObjects() is not { } objects
-            || TilesShutBy(view, Standing(objects).Where(each => !VeilstoneGym.Stands(each))) is not { } shut
-            || !TryReadGround(view, avatar, terrain, objects, shut, FirstFloor, out var ground))
+            || TilesShutBy(view, Standing(view, objects).Where(each => !VeilstoneGym.Stands(each))) is not { } shut
+            || !TryReadGround(new WayAsked(view, terrain, avatar, objects, Goal: null), out var ground))
         {
             return false;
         }
@@ -132,12 +128,10 @@ internal sealed class WayOfMap
 
         shut.UnionWith(obstacles.Keys);
 
-        pool = new PoolFloor(level => PoolGround(terrain, level), PastoriaGym.ButtonsOf(view), PastoriaGym.Leader,
+        pool = new PoolFloor(level => new PastoriaGround(terrain, level), PastoriaGym.ButtonsOf(view), PastoriaGym.Leader,
             shut, view.Player, PlayerOnBridge(objects), PlayerHeight(objects));
         return true;
     }
-
-    private static IGround PoolGround(Terrain terrain, WaterLevel level) => new PastoriaGround(terrain, level);
 
     // What a way walks on and among: the terrain, the map objects, the tiles they shut and, apart from those, the obstacles
     // a move removes, by their tile.
@@ -154,60 +148,35 @@ internal sealed class WayOfMap
         return read is not null && shut is not null;
     }
 
-    // The one place that picks a map's ground. The Canalave Gym's has its own walls, and nobody surfs indoors. A room of
-    // Iron Island's cave with a lift minds the heights. That of a player who surfs, or can, goes over the water. In the
-    // Pastoria Gym it minds the water's level, and shuts the buttons that would move it; false when what the ground needs
-    // can't be read.
-    private bool TryReadGround(OverworldView view, AvatarState avatar, Terrain terrain, IReadOnlyList<MapObjectRecord> objects,
-        HashSet<Tile> shut, int goalHeight, out IGround ground)
+    // The map's own ground, where it has one for this way. On any other, that of a player who surfs, or can, goes over the
+    // water. False when what the ground needs can't be read.
+    private bool TryReadGround(WayAsked asked, out IGround ground)
     {
-        ground = terrain;
-        if (view.Map == CanalaveGym.Map)
+        ground = asked.Terrain;
+        if (_maps.Of<IMapWithGround>(asked.View.Map) is { } map)
         {
-            if (!_canalaveGym.TryReadFloors(view, out var floors))
+            if (!map.TryReadGround(asked, out var own))
             {
                 return false;
             }
 
-            ground = new CanalaveGround(terrain, floors, Standing(objects).Select(FloorTile.Of), goalHeight);
-            return true;
+            if (own is not null)
+            {
+                ground = own;
+                return true;
+            }
         }
 
-        // The rooms have no water.
-        if (_roomLifts.Of(view.Map) is { } room)
-        {
-            if (!_roomLifts.TryReadBits(view, out var bits))
-            {
-                return false;
-            }
-
-            ground = new RoomLiftGround(terrain, room, bits);
-            return true;
-        }
-
-        var surfing = avatar == AvatarState.Surfing;
-        if (surfing || view.Map != PastoriaGym.Map)
-        {
-            if (SurfRule.Read(view.SavedGame) is not { } canSurf)
-            {
-                return false;
-            }
-
-            if (surfing || canSurf)
-            {
-                ground = new WaterGround(terrain, view.Map, canSurf);
-            }
-
-            return true;
-        }
-
-        if (!PastoriaGym.TryReadWater(view, out var water) || water is not { } level)
+        if (SurfRule.Read(asked.View.SavedGame) is not { } canSurf)
         {
             return false;
         }
 
-        ground = PoolGround(terrain, level);
-        shut.UnionWith(PastoriaGym.ButtonsThatMove(level));
+        if (asked.Avatar == AvatarState.Surfing || canSurf)
+        {
+            ground = new WaterGround(asked.Terrain, asked.View.Map, canSurf);
+        }
+
         return true;
     }
 
@@ -299,12 +268,11 @@ internal sealed class WayOfMap
         return ends;
     }
 
-    // What stands on the map, and every door and access: a way goes through none but the one it goes to (D2, D5). In the
-    // Canalave Gym who stands is in the way on their floor alone, which the gym's ground minds.
+    // What stands on the map, and every door and access: a way goes through none but the one it goes to (D2, D5).
     // An obstacle that shares its tile with anything else that shuts it stays shut.
-    private static HashSet<Tile>? Blocked(OverworldView view, IReadOnlyList<MapObjectRecord> objects, Dictionary<Tile, ObstacleMove> obstacles)
+    private HashSet<Tile>? Blocked(OverworldView view, IReadOnlyList<MapObjectRecord> objects, Dictionary<Tile, ObstacleMove> obstacles)
     {
-        var standing = view.Map == CanalaveGym.Map ? Array.Empty<MapObjectRecord>() : Standing(objects).ToArray();
+        var standing = Standing(view, objects).ToArray();
         if (TilesShutBy(view, standing.Where(each => ObstacleMove.Of(each.Script) is null)) is not { } shut)
         {
             return null;
@@ -321,19 +289,13 @@ internal sealed class WayOfMap
         return shut;
     }
 
-    // A person's own; the Canalave Gym's exit and statues are on its first floor.
-    private static int GoalHeight(IPointOfInterest point, IReadOnlyList<MapObjectRecord> objects) =>
-        point.Key.Kind == PointKind.Person
-            ? objects.Where(each => each.InUse && each.LocalId == point.Key.Id).Select(each => each.Height).DefaultIfEmpty(FirstFloor).First()
-            : FirstFloor;
-
     private static bool PlayerOnBridge(IReadOnlyList<MapObjectRecord> objects) =>
         objects.Any(each => each.InUse && each.LocalId == MapObjects.PlayerLocalId && each.OnBridge);
 
     private static int PlayerHeight(IReadOnlyList<MapObjectRecord> objects) => MapObjects.Player(objects)?.Height ?? 0;
 
-    private static IEnumerable<MapObjectRecord> Standing(IReadOnlyList<MapObjectRecord> objects) => objects
-        .Where(each => each.InUse && each.Solid && (!each.Hidden || VeilstoneGym.Stands(each)) && each.LocalId != MapObjects.PlayerLocalId);
+    private IEnumerable<MapObjectRecord> Standing(OverworldView view, IReadOnlyList<MapObjectRecord> objects) =>
+        _maps.Of<IMapWithStanding>(view.Map)?.InTheWay(objects) ?? MapObjects.Standing(objects);
 
     private static HashSet<Tile>? TilesShutBy(OverworldView view, IEnumerable<MapObjectRecord> standing)
     {

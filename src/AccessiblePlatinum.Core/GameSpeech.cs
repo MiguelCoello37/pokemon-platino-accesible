@@ -68,10 +68,11 @@ internal sealed class GameSpeech
         _bag = new BagSpeech(memory, addresses, itemWords, speech, language);
         _shop = new ShopSpeech(memory, addresses, new ShopSentence(new ItemPrices(rom, version.Rom.ItemDataFile), language), itemWords, speech, language);
         _clerkMenu = new ListSpeech(() => ShopScreen.Find(memory, addresses)?.ClerkMenu, speech, language);
-        var canalaveGym = new CanalaveGym(memory, addresses);
-        var roomLifts = new RoomLifts(IronIslandLifts.Rooms);
-        var maps = new MapsWithRules(new IMapWithRules[] { canalaveGym, roomLifts });
-        var ways = new WayOfMap(rom, version.Rom.LandDataFile, canalaveGym, roomLifts);
+        var maps = new MapsWithRules(new IMapWithRules[]
+        {
+            new VeilstoneGym(), new PastoriaGym(), new CanalaveGym(memory, addresses), new RoomLifts(IronIslandLifts.Rooms),
+        });
+        var ways = new WayOfMap(rom, version.Rom.LandDataFile, maps);
         _walking = new Walking(memory, addresses, pad, ways, new LiftWatch(maps), speech, language);
         _blueTile = new BlueTileSpeech(speech, language, _walking);
         _water = new WaterSpeech(speech, language);
