@@ -1,7 +1,6 @@
 ---
 id: ST-76
-state: ready
-holder: st-76-planning
+state: planned
 scenarios: tests/features/region-map.feature
 plan: docs/plans/core/st-76-region-map-places.md
 ---

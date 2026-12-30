@@ -94,7 +94,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-91](st-91-canalave-gym-lifts.md) — In the Canalave Gym, Shift+G and G take the lifts that lead to what is selected | functional | implemented |
 | [ST-92](st-92-iron-island-lifts.md) — In Iron Island's cave, Shift+G and G take the lifts that lead to what is selected | functional | in progress |
 | [ST-93](st-93-pokemon-league-lifts.md) — In the Pokémon League, Shift+G and G take the lift that leads to the next room | functional | pending |
-| [ST-76](st-76-region-map-places.md) — Find a place of the region map with J and L, and take the cursor to it | functional | ready |
+| [ST-76](st-76-region-map-places.md) — Find a place of the region map with J and L, and take the cursor to it | functional | planned |
 | [ST-77](st-77-region-map-descriptions.md) — Hear the descriptions of the region map | functional | ready |
 | [ST-28](st-28-honest-fake-speech.md) — The acceptance suite's speech behaves like the real one | technical | implemented |
 | [ST-29](st-29-shortcuts-as-intents.md) — A new shortcut is added at its key and at what it does | technical | implemented |
