@@ -80,3 +80,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-76-region-map-places](st-76-region-map-places.md) | [ST-76](../../stories/st-76-region-map-places.md) |
 | [st-45-way-through-obstacles](st-45-way-through-obstacles.md) | [ST-45](../../stories/st-45-way-through-obstacles.md) |
 | [st-95-maps-with-rules-of-their-own](st-95-maps-with-rules-of-their-own.md) | [ST-95](../../stories/st-95-maps-with-rules-of-their-own.md) |
+| [st-96-screens-by-registering](st-96-screens-by-registering.md) | [ST-96](../../stories/st-96-screens-by-registering.md) |

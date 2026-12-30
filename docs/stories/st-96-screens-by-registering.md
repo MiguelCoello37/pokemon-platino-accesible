@@ -3,10 +3,13 @@ id: ST-96
 state: ready
 holder: st-96-planning
 kind: technical
+plan: docs/plans/core/st-96-screens-by-registering.md
 ---
 # ST-96 — A new screen is heard by being added to one list
 
 [Docs](../index.md) · [Stories](index.md)
+
+**Plans:** [core](../plans/core/st-96-screens-by-registering.md)
 
 Implements [decision 0004](../architecture/decisions/0004-solid.md), points 1
 and 2: the open/closed principle of the

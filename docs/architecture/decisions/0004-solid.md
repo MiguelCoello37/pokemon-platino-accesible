@@ -79,6 +79,12 @@ the acceptance suite against the five principles (2026-12-09) found:
   screens depend on each other's order (the Poké Ball wait lets the next
   page go on; the Yes/No stops before the text boxes; the start menu wins a
   repeat), and that order is what `GameSpeech` is for.
+  *Adopted since, in [ST-96](../../stories/st-96-screens-by-registering.md)
+  (user, 2026-12-31):* the list and its order are written in `GameSpeech`,
+  which stays the composition point; the Poké Ball's wait and the stop of the
+  Yes/No stay outside the list, and the screens whose order differs for T
+  can't be open at once ([its plan](../../plans/core/st-96-screens-by-registering.md),
+  section 2). Points 1 and 2 of the decision don't change.
 - **Per-version constants out of the readers** (`SavedGame`, `StartMenu`,
   `RowanBall`, `MovesMenu`, `ActionsMenu`) into the address table. Only one
   version is supported; done when a second one differs.
