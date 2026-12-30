@@ -9,7 +9,7 @@ namespace AccessiblePlatinum.Core;
 /// sCanalaveGymCollisionMaps and sCanalavePlatformPaths), and where each lift is, in the saved game
 /// (docs/implementation/canalave-gym.md).
 /// </summary>
-internal sealed class CanalaveGym
+internal sealed class CanalaveGym : IMapWithLifts
 {
     public const uint Map = 35;
 
@@ -39,14 +39,40 @@ internal sealed class CanalaveGym
         _addresses = addresses;
     }
 
+    public bool Has(uint map) => map == Map;
+
+    /// <summary>False also when the saved game doesn't keep this gym's lifts.</summary>
+    public bool TryReadBits(OverworldView view, out uint bits)
+    {
+        bits = 0;
+        if (view.SavedGame.ReadMapFeatures() is not { Id: GymFeaturesId } features)
+        {
+            return false;
+        }
+
+        bits = LittleEndian.UInt32(features.Buffer, 0);
+        return true;
+    }
+
+    public bool TryRead(OverworldView view, out LiftSet lifts)
+    {
+        lifts = null!;
+        if (!TryReadFloors(view, out var floors))
+        {
+            return false;
+        }
+
+        lifts = floors.Lifts;
+        return true;
+    }
+
     /// <summary>False when something can't be read, or what is there isn't the gym's, as before the game has loaded it.</summary>
-    public bool TryRead(OverworldView view, out GymFloors floors)
+    public bool TryReadFloors(OverworldView view, out GymFloors floors)
     {
         floors = null!;
         var walls = new byte[WallsLength];
         var table = new byte[LiftCount * LiftLength];
-        if (!TryReadLifts(view, out var bits)
-            || bits is null
+        if (!TryReadBits(view, out var bits)
             || !_memory.TryReadBytes(_addresses.CanalaveWalls, walls)
             || !_memory.TryReadBytes(_addresses.CanalaveLifts, table)
             || walls.Any(each => each > Wall))
@@ -65,28 +91,7 @@ internal sealed class CanalaveGym
             lifts.Add(new Lift(number, a, b));
         }
 
-        floors = new GymFloors(walls.Select(each => each == Wall).ToArray(), new LiftSet(lifts, bits.Value));
-        return true;
-    }
-
-    /// <summary>
-    /// Where each lift is, a bit each. False when the saved game can't be read or doesn't keep this gym's lifts; `bits`
-    /// is null outside the gym.
-    /// </summary>
-    public static bool TryReadLifts(OverworldView view, out uint? bits)
-    {
-        bits = null;
-        if (view.Map != Map)
-        {
-            return true;
-        }
-
-        if (view.SavedGame.ReadMapFeatures() is not { Id: GymFeaturesId } features)
-        {
-            return false;
-        }
-
-        bits = LittleEndian.UInt32(features.Buffer, 0);
+        floors = new GymFloors(walls.Select(each => each == Wall).ToArray(), new LiftSet(lifts, bits));
         return true;
     }
 

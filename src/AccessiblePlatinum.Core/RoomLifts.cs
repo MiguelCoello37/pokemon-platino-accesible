@@ -1,10 +1,13 @@
+using System.Collections.Generic;
+using System.Linq;
+
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
-/// The three lifts of Iron Island's cave: constants of the game's code (pret/pokeplatinum, commit 79f40c4:
-/// src/platform_lift.c), not of its maps, and where each is, in the saved game (docs/implementation/iron-island-lifts.md).
+/// The rooms whose lift is the game's feature for a room with one (pret/pokeplatinum, commit 79f40c4:
+/// src/platform_lift.c), and where each lift is, in the saved game (docs/implementation/iron-island-lifts.md).
 /// </summary>
-internal static class RoomLifts
+internal sealed class RoomLifts : IMapWithLifts
 {
     // DYNAMIC_MAP_FEATURES_PLATFORM_LIFT_ROOM, whose buffer starts with where the lift is and which it is, 2 bytes each.
     private const uint FeaturesId = 7;
@@ -12,38 +15,26 @@ internal static class RoomLifts
     private const int WhichOffset = 2;
     private const int Up = 1;
 
-    private const int LowHeight = 16;
-    private const int HighHeight = 144;
+    private readonly IReadOnlyList<RoomLift> _rooms;
 
-    private static readonly RoomLift[] All =
+    public RoomLifts(IReadOnlyList<RoomLift> rooms)
     {
-        Room(291, 0, new Tile(10, 23), new Tile(11, 23)),
-        Room(293, 1, new Tile(18, 44), new Tile(19, 44)),
-        Room(294, 2, new Tile(8, 11), new Tile(9, 11)),
-    };
-
-    /// <summary>The lift of a map; null where there is none.</summary>
-    public static RoomLift? Of(uint map)
-    {
-        foreach (var each in All)
-        {
-            if (each.Map == map)
-            {
-                return each;
-            }
-        }
-
-        return null;
+        _rooms = rooms;
     }
 
+    public bool Has(uint map) => Of(map) is not null;
+
+    /// <summary>The lift of a map; null where there is none.</summary>
+    public RoomLift? Of(uint map) => _rooms.FirstOrDefault(each => each.Map == map);
+
     /// <summary>
-    /// Where the lift is, bit 0 set with it up. False when the saved game can't be read, or doesn't keep this room's lift
-    /// as down or up.
+    /// Bit 0 is set with the lift up. False also when the saved game doesn't keep this room's lift as down or up.
     /// </summary>
-    public static bool TryReadBits(OverworldView view, RoomLift room, out uint bits)
+    public bool TryReadBits(OverworldView view, out uint bits)
     {
         bits = 0;
-        if (view.SavedGame.ReadMapFeatures() is not { Id: FeaturesId } features
+        if (Of(view.Map) is not { } room
+            || view.SavedGame.ReadMapFeatures() is not { Id: FeaturesId } features
             || LittleEndian.UInt16(features.Buffer, WhichOffset) != room.SavedNumber
             || LittleEndian.UInt16(features.Buffer, WhereOffset) is var where && where > Up)
         {
@@ -54,6 +45,15 @@ internal static class RoomLifts
         return true;
     }
 
-    private static RoomLift Room(uint map, int savedNumber, Tile first, Tile ridden) =>
-        new(map, savedNumber, new Lift(0, new FloorTile(ridden, LowHeight), new FloorTile(ridden, HighHeight)), first);
+    public bool TryRead(OverworldView view, out LiftSet lifts)
+    {
+        lifts = null!;
+        if (Of(view.Map) is not { } room || !TryReadBits(view, out var bits))
+        {
+            return false;
+        }
+
+        lifts = new LiftSet(new[] { room.Lift }, bits);
+        return true;
+    }
 }

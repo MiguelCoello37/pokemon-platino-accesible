@@ -15,9 +15,11 @@ internal sealed class WayOfMap
     private readonly IRom _rom;
     private readonly int _landDataFile;
     private readonly CanalaveGym _canalaveGym;
+    private readonly RoomLifts _roomLifts;
 
-    public WayOfMap(IRom rom, int landDataFile, CanalaveGym canalaveGym)
+    public WayOfMap(IRom rom, int landDataFile, CanalaveGym canalaveGym, RoomLifts roomLifts)
     {
+        _roomLifts = roomLifts;
         _canalaveGym = canalaveGym;
         _rom = rom;
         _landDataFile = landDataFile;
@@ -162,7 +164,7 @@ internal sealed class WayOfMap
         ground = terrain;
         if (view.Map == CanalaveGym.Map)
         {
-            if (!_canalaveGym.TryRead(view, out var floors))
+            if (!_canalaveGym.TryReadFloors(view, out var floors))
             {
                 return false;
             }
@@ -172,9 +174,9 @@ internal sealed class WayOfMap
         }
 
         // The rooms have no water.
-        if (RoomLifts.Of(view.Map) is { } room)
+        if (_roomLifts.Of(view.Map) is { } room)
         {
-            if (!RoomLifts.TryReadBits(view, room, out var bits))
+            if (!_roomLifts.TryReadBits(view, out var bits))
             {
                 return false;
             }

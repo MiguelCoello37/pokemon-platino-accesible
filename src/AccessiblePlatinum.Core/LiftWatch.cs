@@ -9,13 +9,13 @@ internal sealed class LiftWatch
     // Busy frames a lift may take to move once its task has started: 1 traced in Iron Island's cave; the rest is margin.
     private const int MostFramesToMove = 4;
 
-    private readonly MapLifts _map;
+    private readonly MapsWithRules _maps;
     private uint? _bits;
     private int _busyFrames;
 
-    public LiftWatch(MapLifts map)
+    public LiftWatch(MapsWithRules maps)
     {
-        _map = map;
+        _maps = maps;
     }
 
     /// <summary>A walk begins: the lifts may have moved since the last one.</summary>
@@ -25,12 +25,24 @@ internal sealed class LiftWatch
     public bool See(OverworldView view)
     {
         _busyFrames = 0;
-        return _map.TryReadBits(view, out _bits);
+        _bits = null;
+        if (_maps.Of<IMapWithLifts>(view.Map) is not { } map)
+        {
+            return true;
+        }
+
+        if (!map.TryReadBits(view, out var bits))
+        {
+            return false;
+        }
+
+        _bits = bits;
+        return true;
     }
 
     /// <summary>Whether a lift rests on the player's tile.</summary>
     public bool RestsAt(OverworldView view, MapObjectRecord player) =>
-        _bits is { } bits && _map.TryRead(view, out var lifts) && lifts.LiftAt(FloorTile.Of(player), bits) is not null;
+        _bits is { } bits && TryRead(view, out var lifts) && lifts.LiftAt(FloorTile.Of(player), bits) is not null;
 
     /// <summary>
     /// Whether the task of a busy frame may still turn out to be a ride: the cave's lift moves one frame after its task
@@ -45,7 +57,13 @@ internal sealed class LiftWatch
     /// going from memory.
     /// </summary>
     public LiftRide? Started(OverworldView view, MapObjectRecord player) =>
-        _bits is { } before && _map.TryRead(view, out var lifts) && lifts.LiftMoved(FloorTile.Of(player), before) is { } lift
+        _bits is { } before && TryRead(view, out var lifts) && lifts.LiftMoved(FloorTile.Of(player), before) is { } lift
             ? new LiftRide(lift, lifts.Bits)
             : null;
+
+    private bool TryRead(OverworldView view, out LiftSet lifts)
+    {
+        lifts = null!;
+        return _maps.Of<IMapWithLifts>(view.Map)?.TryRead(view, out lifts) ?? false;
+    }
 }
