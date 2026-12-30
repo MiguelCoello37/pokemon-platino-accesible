@@ -1,6 +1,7 @@
 ---
 id: ST-96
 state: ready
+holder: st-96-planning
 kind: technical
 ---
 # ST-96 — A new screen is heard by being added to one list
