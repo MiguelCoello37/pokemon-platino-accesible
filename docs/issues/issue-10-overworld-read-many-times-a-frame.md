@@ -1,6 +1,6 @@
 ---
 id: ISSUE-10
-state: open
+state: in progress
 date: 2026-12-31
 ---
 # ISSUE-10 — The core reads the overworld many times in each frame
