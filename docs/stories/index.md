@@ -103,4 +103,4 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-32](st-32-one-way-to-start-a-scenario.md) — A scenario starts the game and checks speech in one way | technical | implemented |
 | [ST-33](st-33-one-battle-fake.md) — The acceptance suite's battle is written by one fake | technical | implemented |
 | [ST-34](st-34-menus-by-registering.md) — A new menu uses the suite's menu steps by being registered | technical | implemented |
-| [ST-95](st-95-maps-with-rules-of-their-own.md) — A map with rules of its own is added in one place | technical | pending |
+| [ST-95](st-95-maps-with-rules-of-their-own.md) — A map with rules of its own is added in one place | technical | ready |

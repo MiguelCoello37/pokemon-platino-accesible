@@ -1,6 +1,6 @@
 ---
 id: ST-95
-state: pending
+state: ready
 kind: technical
 ---
 # ST-95 — A map with rules of its own is added in one place
