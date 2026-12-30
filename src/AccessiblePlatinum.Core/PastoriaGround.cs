@@ -29,7 +29,7 @@ internal sealed class PastoriaGround : IGround
     private readonly int _water;
     private readonly HashSet<Tile> _shut;
 
-    /// <param name="shut">Tiles no step takes, though a way can end on one; none left out.</param>
+    /// <param name="shut">Tiles no step takes, though a way can end on one; none when it isn't given.</param>
     public PastoriaGround(Terrain terrain, WaterLevel level, IEnumerable<Tile>? shut = null)
     {
         _shut = new HashSet<Tile>(shut ?? Array.Empty<Tile>());

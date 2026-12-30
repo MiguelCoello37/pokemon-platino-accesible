@@ -93,17 +93,17 @@ internal sealed class WayOfMap
     }
 
     /// <summary>
-    /// The tiles that can be walked to from the player's, their own included, through the gym's bags and tyres but
-    /// not through anyone standing, a door or an access. False when the map's memory or the cartridge can't be read.
+    /// The tiles that can be walked to from the player's, their own included, through the map objects `walkedThrough`
+    /// takes but no other in the way, nor a door or an access. False when the map's memory or the cartridge can't be read.
     /// </summary>
-    public bool TryReadFloor(OverworldView view, out IReadOnlyCollection<Tile> floor)
+    public bool TryReadFloor(OverworldView view, Func<MapObjectRecord, bool> walkedThrough, out IReadOnlyCollection<Tile> floor)
     {
         var walked = new HashSet<Tile> { view.Player };
         floor = walked;
         if (view.ReadAvatarState() is not { } avatar
             || Terrain.Of(view, _rom, _landDataFile, new LandCells(), avatar == AvatarState.OnBike) is not { } terrain
             || view.ReadMapObjects() is not { } objects
-            || TilesShutBy(view, Standing(view, objects).Where(each => !VeilstoneGym.Stands(each))) is not { } shut
+            || TilesShutBy(view, Standing(view, objects).Where(each => !walkedThrough(each))) is not { } shut
             || !TryReadGround(new WayAsked(view, terrain, avatar, objects, Goal: null), out var ground))
         {
             return false;
@@ -115,21 +115,17 @@ internal sealed class WayOfMap
         return !ground.Unreadable;
     }
 
-    /// <summary>
-    /// The Pastoria Gym's floor, for the search of its buttons. False when the map's memory or the cartridge can't be read.
-    /// </summary>
-    public bool TryReadPool(OverworldView view, out PoolFloor? pool)
+    /// <summary>The map as everyone stands now, walked on foot. False when its memory or the cartridge can't be read.</summary>
+    public bool TryReadStanding(OverworldView view, out StandingMap standing)
     {
-        pool = null;
+        standing = null!;
         if (!TryReadStanding(view, new LandCells(), onBike: false, out var terrain, out var objects, out var shut, out var obstacles))
         {
             return false;
         }
 
         shut.UnionWith(obstacles.Keys);
-
-        pool = new PoolFloor(level => new PastoriaGround(terrain, level), PastoriaGym.ButtonsOf(view), PastoriaGym.Leader,
-            shut, view.Player, PlayerOnBridge(objects), PlayerHeight(objects));
+        standing = new StandingMap(terrain, shut, PlayerHeight(objects), PlayerOnBridge(objects));
         return true;
     }
 

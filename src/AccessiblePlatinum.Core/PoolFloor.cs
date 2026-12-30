@@ -23,7 +23,7 @@ internal sealed class PoolFloor
 
     /// <param name="shut">The tiles nobody steps on: people, doors and accesses.</param>
     public PoolFloor(Func<WaterLevel, IGround> groundAt, IReadOnlyList<GymButton> buttons, Tile leader,
-        ICollection<Tile> shut, Tile player, bool onBridge, int height)
+        IReadOnlyCollection<Tile> shut, Tile player, bool onBridge, int height)
     {
         _groundAt = groundAt;
         _buttons = buttons;

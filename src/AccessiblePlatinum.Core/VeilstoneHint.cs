@@ -35,7 +35,7 @@ internal sealed class VeilstoneHint : IGymHint
             return Text(MessageId.NotNow);
         }
 
-        if (!_ways.TryReadFloor(view, out var floor))
+        if (!_ways.TryReadFloor(view, VeilstoneGym.Stands, out var floor))
         {
             return Text(MessageId.MemoryUnreadable);
         }

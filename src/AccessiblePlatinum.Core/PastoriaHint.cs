@@ -34,12 +34,14 @@ internal sealed class PastoriaHint : IGymHint
             return Text(MessageId.NotNow);
         }
 
-        if (!_ways.TryReadPool(view, out var pool))
+        if (!_ways.TryReadStanding(view, out var standing))
         {
             return Text(MessageId.MemoryUnreadable);
         }
 
-        if (PastoriaWay.Next(pool!, level) is not { } found)
+        var pool = new PoolFloor(at => new PastoriaGround(standing.Terrain, at), PastoriaGym.ButtonsOf(view), PastoriaGym.Leader,
+            standing.Shut, view.Player, standing.PlayerOnBridge, standing.PlayerHeight);
+        if (PastoriaWay.Next(pool, level) is not { } found)
         {
             return Text(MessageId.MemoryUnreadable);
         }
