@@ -2,6 +2,7 @@
 id: ST-45
 state: planned
 scenarios: tests/features/ways.feature, tests/features/walk.feature
+plan: docs/plans/core/st-45-way-through-obstacles.md
 ---
 # ST-45 — G and Shift+G cut trees and break rocks on the way
 
