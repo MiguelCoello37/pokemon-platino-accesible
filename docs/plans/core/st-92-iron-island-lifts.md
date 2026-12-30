@@ -138,7 +138,7 @@ would be rows, and a property of the row that `Step` minds.
   and Shift+G to the exit and to the stairs, on foot and by bike in both gears, the ride back and a direction during a
   ride; in B2F, Shift+G from one stairs to the other, and the time of a press. What a slot holds is looked at first: the
   player changes them.
-- [ ] 7 — The glossary, the player's guide in both languages, `scripts/check` green, the build installed
+- [x] 7 — The glossary, the player's guide in both languages, `scripts/check` green, the build installed
   (`scripts/install-tool.ps1`) and criterion 6 by ear.
 
 They fit the 2 days.
@@ -207,3 +207,14 @@ the developer.
 - Gates: `scripts/sanchin check`.
 - Friction: the refinement's press of Y was too short to take the bike out, and was noted as if the bike couldn't be tried. B1F's
   right room had no save state: a trace walked there from B3F, and the end of a Repel stopped it halfway.
+
+### Delivery
+
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: nothing to the check by ear (2026-12-30). One rule of the design let a walker below ride down a lift left
+  above, and a unit asked for the tile's height too. The bike's unit passed without the change; the reviews caught it.
+- Gates: `scripts/check`, with `--no-pending` and, for this story's scenarios, with the pending ones run, and both
+  reviews. The end-to-end suite was not run: the tool and the launcher don't change.
+- Friction: commands quoted through `wsl.exe` were expanded twice, and one left a stray file in the worktree.
+  `scripts/install-tool.ps1` still records no commit from a worktree.

@@ -13,7 +13,6 @@ Feature: Iron Island's cave
   # part. In B2F's left room, from 19,44, and the stairs at 14,48 are in the low part.
 
   # ST-92: AC 1, 2
-  @pending
   Scenario: Shift+G rides the cave's lift up
     Given the player is in the low part of Iron Island's B3F, at 10,11
     And the player has selected the door at 2,5
@@ -24,7 +23,6 @@ Feature: Iron Island's cave
     And the last thing the player hears is "Has llegado"
 
   # ST-92: AC 1, 2
-  @pending
   Scenario: Shift+G rides the cave's lift down
     Given the player is in the high part of Iron Island's B3F, at 9,10
     And the player has selected the door at 14,15
@@ -35,7 +33,6 @@ Feature: Iron Island's cave
     And the last thing the player hears is "Has llegado"
 
   # ST-92: AC 3
-  @pending
   Scenario Outline: G says the way with the ride of the cave's lift
     Given the player is in the <part> part of Iron Island's <room>, at <player>
     And the player has selected the door at <door>
@@ -52,7 +49,6 @@ Feature: Iron Island's cave
   # The lift is ridden on being stepped on: the character steps off and on again.
 
   # ST-92: AC 4
-  @pending
   Scenario: Shift+G rides the cave's lift back
     Given the player has ridden the lift of Iron Island's B3F up, and is still on it, at 9,11
     And the player has selected the door at 14,15
@@ -62,7 +58,6 @@ Feature: Iron Island's cave
     And the player has heard "Ascensor baja" 1 time
 
   # ST-92: AC 5
-  @pending
   Scenario: A direction during the ride of the cave's lift stops the walk
     Given the player is in the low part of Iron Island's B3F, at 10,11
     And the player has selected the door at 2,5

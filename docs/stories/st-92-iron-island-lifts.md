@@ -1,6 +1,7 @@
 ---
 id: ST-92
-state: in progress
+state: implemented
+date: 2026-12-30
 scenarios: tests/features/iron-island.feature
 plan: docs/plans/core/st-92-iron-island-lifts.md
 ---
