@@ -124,6 +124,13 @@ public sealed class IronIslandGame : IWalkingGym
         _drawn.Show(_room.Drawing, _room.Map, (0, 0), (0, 0), Terrain, heights: Heights, standing: (x, z));
     }
 
+    /// <summary>The saved game has the lift down or up, wherever the player is.</summary>
+    public void LeaveTheLift(bool up)
+    {
+        _up = up;
+        WriteLift();
+    }
+
     /// <summary>The saved game keeps another map's features.</summary>
     public void KeepOtherFeatures() => _save.SetMapFeatures(FeaturesId + 1, Buffer(_up ? 1 : 0, _room.Lift));
 

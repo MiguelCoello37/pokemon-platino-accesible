@@ -39,9 +39,15 @@ internal sealed class RoomLiftGround : IGround
             return null;
         }
 
-        return step.Tile == _room.Lift.A.Tile
+        if (step.Tile != _room.Lift.A.Tile)
+        {
+            return At(step.Tile, height, from.Lifts);
+        }
+
+        // The game keeps the lift in the player's part: one left in the other has no ride to give.
+        return height == _room.Lift.EndOf(from.Lifts).Height
             ? At(step.Tile, _room.Lift.OtherEnd(from.Lifts).Height, _room.Lift.Moved(from.Lifts))
-            : At(step.Tile, height, from.Lifts);
+            : null;
     }
 
     public Spot? Jump(Spot from, Heading heading) => null;
