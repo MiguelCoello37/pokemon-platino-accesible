@@ -17,7 +17,7 @@ game, and the walk's A answered by what the game shows.
 - `SurfRule` reads the badge and the team (`src/AccessiblePlatinum.Core/SurfRule.cs`). `MapObjectRecord` has the script
   that A runs on the object (`src/AccessiblePlatinum.Core/MapObjects.cs:35`), which only the examined things use.
 - With no way, three places say `NoWay`: `src/AccessiblePlatinum.Core/WaySentence.cs:13`,
-  `src/AccessiblePlatinum.Core/PointSpeech.cs:147` and `src/AccessiblePlatinum.Core/Walking.cs:498`.
+  `src/AccessiblePlatinum.Core/PointSpeech.cs:147` and `src/AccessiblePlatinum.Core/Walking.cs`.
 - `StartingToSurf` presses A at the shore and answers the question, tied to script 10004 and to the surf's own task
   (`src/AccessiblePlatinum.Core/StartingToSurf.cs`). `Walking` asks it on busy frames
   (`src/AccessiblePlatinum.Core/Walking.cs:157`) and, on the first free one, takes a player who doesn't surf for a No

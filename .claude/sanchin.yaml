@@ -66,7 +66,9 @@ plans:
   rules_since: '2026-12-06'
   # ST-86's plan cited a line past the end of GameSpeech.cs, which ST-96 shortened: the line was dropped from the
   # closed plan. Its story is still checked (user, 2026-12-31).
-  legacy: [docs/plans/core/st-01-solution-skeleton.md, docs/plans/core/st-86-bag-from-other-screens.md]
+  # ST-45's plan cited a line past the end of Walking.cs, which ST-101 shortened: the line was dropped from the closed
+  # plan. Its story is still checked (user, 2026-12-31).
+  legacy: [docs/plans/core/st-01-solution-skeleton.md, docs/plans/core/st-86-bag-from-other-screens.md, docs/plans/core/st-45-way-through-obstacles.md]
   legacy_names: []
   required_sections:
     in_progress: [Current state, Design, Steps]

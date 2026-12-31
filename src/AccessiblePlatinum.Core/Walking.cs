@@ -30,7 +30,6 @@ internal sealed class Walking
 
     private readonly IPad _pad;
     private readonly WayOfMap _ways;
-    private readonly LiftWatch _lifts;
     private readonly Func<IReadOnlyList<Takeover>> _makeTakeovers;
     private readonly ISpeech _speech;
     private readonly string _language;
@@ -61,16 +60,11 @@ internal sealed class Walking
     // The one that had the character in the last frame.
     private Takeover? _holder;
 
-    // The character has stepped on a lift that is about to carry them: until it does, memory looks as after a ride.
-    private bool _boarding;
-    private LiftRide? _ride;
-
-    public Walking(IPad pad, WayOfMap ways, LiftWatch lifts, Func<IReadOnlyList<Takeover>> takeovers, ISpeech speech, string language)
+    public Walking(IPad pad, WayOfMap ways, Func<IReadOnlyList<Takeover>> takeovers, ISpeech speech, string language)
     {
         _makeTakeovers = takeovers;
         _pad = pad;
         _ways = ways;
-        _lifts = lifts;
         _speech = speech;
         _language = language;
     }
@@ -104,9 +98,6 @@ internal sealed class Walking
         _entering = false;
         _takeovers = _makeTakeovers();
         _holder = null;
-        _boarding = false;
-        _ride = null;
-        _lifts.Forget();
     }
 
     /// <summary>The player stops the walk where the character is, interrupting. False when it couldn't be spoken.</summary>
@@ -148,21 +139,6 @@ internal sealed class Walking
             return ObeyUnlessThePlayerStopsIt(taken, view);
         }
 
-        if (view is { Busy: true })
-        {
-            if (view.ReadMapObjects() is not { } objects || MapObjects.Player(objects) is not { } player)
-            {
-                if (_ride is not null)
-                {
-                    return Unreadable();
-                }
-            }
-            else if (Rides(view, player, out var spoken))
-            {
-                return spoken;
-            }
-        }
-
         if (view is null || view.Busy)
         {
             if (_entering)
@@ -199,20 +175,13 @@ internal sealed class Walking
         }
 
         _location = view.Player;
-        if (_ride is not null)
-        {
-            // Up or down the tile is the same, and the way isn't.
-            _ride = null;
-            _boarding = false;
-            _point = null;
-        }
-
-        if (!_lifts.See(view))
+        var asked = Ask(each => each.OnFree(view));
+        if (asked is { Action: WalkAction.Unreadable })
         {
             return Unreadable();
         }
 
-        return _pad.PlayerHoldsDirection ? StopForThePlayer() : Go(view);
+        return _pad.PlayerHoldsDirection ? StopForThePlayer() : Go(view, asked);
     }
 
     // The first that knows the frame for its own: the ones after it aren't asked, or they would count it as theirs.
@@ -290,50 +259,6 @@ internal sealed class Walking
 
     private bool Announce(WalkFrame frame) => frame.Says is not { } text || _speech.Speak(text, interrupt: false);
 
-    // Without this the busy frames of a lift would end the walk, as those of a battle do.
-    private bool Rides(OverworldView view, MapObjectRecord player, out bool spoken)
-    {
-        spoken = true;
-        if (_ride is null)
-        {
-            _ride = _lifts.Started(view, player);
-            if (_ride is null)
-            {
-                if (!_lifts.IsAboutToMove(view, player))
-                {
-                    return false;
-                }
-
-                spoken = HoldStill();
-                return true;
-            }
-
-            spoken = _speech.Speak(WaySentence.Announcing(_ride.Ride, _language), interrupt: false);
-        }
-
-        if (!_ride.CanStillBe(FloorTile.Of(player)))
-        {
-            return false;
-        }
-
-        // A platform that slides takes the location many tiles away.
-        _location = view.Player;
-        spoken &= HoldStill();
-        return true;
-    }
-
-    // While the game carries the character the D-pad is held empty, and a direction of the player's stops the walk.
-    private bool HoldStill()
-    {
-        if (_pad.PlayerHoldsDirection)
-        {
-            return StopForThePlayer();
-        }
-
-        _pad.Hold(null);
-        return true;
-    }
-
     private bool StopForThePlayer()
     {
         _phase = Phase.LettingGo;
@@ -375,7 +300,7 @@ internal sealed class Walking
         return true;
     }
 
-    private bool Go(OverworldView view)
+    private bool Go(OverworldView view, WalkFrame? asked)
     {
         if (view.ReadMapObjects() is not { } objects)
         {
@@ -390,16 +315,17 @@ internal sealed class Walking
         // The player's object takes the tile it goes to as the step starts; the location follows (plan core/st-63, section 1).
         var moved = player.Tile != _tile || player.Facing != _facing;
         _still = moved || _point is null ? 0 : _still + 1;
-        // Not where the walk starts nor where a ride has left them: that lift has already moved.
-        _boarding = player.Tile == _tile ? _boarding : _point is not null && _lifts.RestsAt(view, player);
         _sinceStep = player.Tile != _tile ? 0 : _sinceStep + 1;
         _tile = player.Tile;
         _facing = player.Facing;
 
-        if (_boarding)
+        if (asked is { } frame)
         {
-            _pad.Hold(null);
-            return _still < MostStillFrames || NoWay();
+            var spoken = Obey(frame, view);
+            if (frame.Action != WalkAction.LookAgain)
+            {
+                return _phase != Phase.Going || _still < MostStillFrames ? spoken : NoWay() && spoken;
+            }
         }
 
         var others = objects.Where(each => each.LocalId != MapObjects.PlayerLocalId).ToList();
