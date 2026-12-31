@@ -82,3 +82,4 @@ Per-component indexes: [core](core/index.md), [tool](tool/index.md),
 | [st-76-region-map-places](core/st-76-region-map-places.md) | core | [ST-76](../stories/st-76-region-map-places.md) |
 | [st-45-way-through-obstacles](core/st-45-way-through-obstacles.md) | core | [ST-45](../stories/st-45-way-through-obstacles.md) |
 | [st-95-maps-with-rules-of-their-own](core/st-95-maps-with-rules-of-their-own.md) | core | [ST-95](../stories/st-95-maps-with-rules-of-their-own.md) |
+| [st-101-walk-by-what-takes-it-over](core/st-101-walk-by-what-takes-it-over.md) | core | [ST-101](../stories/st-101-walk-by-what-takes-it-over.md) |

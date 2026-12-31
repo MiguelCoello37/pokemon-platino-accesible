@@ -3,10 +3,13 @@ id: ST-101
 state: pending
 holder: st-101-walk-by-what-takes-it-over
 kind: technical
+plan: docs/plans/core/st-101-walk-by-what-takes-it-over.md
 ---
 # ST-101 — What takes the character over during a walk is added in one place
 
 [Docs](../index.md) · [Stories](index.md)
+
+**Plans:** [core](../plans/core/st-101-walk-by-what-takes-it-over.md)
 
 Implements [decision 0004](../architecture/decisions/0004-solid.md), point 1: the
 open/closed principle of the [solid](../architecture/standards/solid.md) standard,
