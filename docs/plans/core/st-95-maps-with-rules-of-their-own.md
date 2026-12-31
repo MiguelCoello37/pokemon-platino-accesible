@@ -165,15 +165,15 @@ reads the saved game's features once a frame.
 
 Each step ends with `scripts/check` green, and is a commit.
 
-- [ ] 1 — The units of section 5, on today's code.
-- [ ] 2 — `IMapWithRules`, `MapsWithRules` and its list in `GameSpeech`, with `IMapWithLifts`: `CanalaveGym` and `RoomLifts`, an
+- [x] 1 — The units of section 5, on today's code.
+- [x] 2 — `IMapWithRules`, `MapsWithRules` and its list in `GameSpeech`, with `IMapWithLifts`: `CanalaveGym` and `RoomLifts`, an
   instance over `IronIslandLifts`, implement it. `LiftWatch` asks it; `MapLifts` goes.
-- [ ] 3 — `IMapWithGround`, `WayAsked` and `IMapWithStanding`: `TryReadGround` and `Blocked` name no map; `GoalHeight` goes to
+- [x] 3 — `IMapWithGround`, `WayAsked` and `IMapWithStanding`: `TryReadGround` and `Blocked` name no map; `GoalHeight` goes to
   `CanalaveGym` and the buttons to `PastoriaGround`.
-- [ ] 4 — The hints' floors: `TryReadFloor` with who is walked through, and `TryReadStanding` instead of `TryReadPool`.
-- [ ] 5 — `IMapWithPoints`, and `PointsOfMap` as an instance that `PointSpeech` takes.
-- [ ] 6 — `IMapWithDoorNames`, through `PlacesOfMap` to `DoorPlaces`.
-- [ ] 7 — The glossary's "map with rules of its own"; the search of criterion 2; `scripts/check --no-pending`; and,
+- [x] 4 — The hints' floors: `TryReadFloor` with who is walked through, and `TryReadStanding` instead of `TryReadPool`.
+- [x] 5 — `IMapWithPoints`, and `PointsOfMap` as an instance that `PointSpeech` takes.
+- [x] 6 — `IMapWithDoorNames`, through `PlacesOfMap` to `DoorPlaces`.
+- [x] 7 — The glossary's "map with rules of its own"; the search of criterion 2; `scripts/check --no-pending`; and,
   as the player chose (D10), [the trace kit](../../implementation/trace-kit.md) with `-Tool`, hidden and silent, on
   copies of the save states there are for these maps: the same keys with the build of `main` and with this one, and what is
   said compared line by line.
@@ -221,6 +221,39 @@ line: a closed plan tells what the code was. No code is kept or padded for a cit
   the player's save states. There is no check by ear: the player's choice (2026-12-31).
 
 ## 9. Implementation
+
+Built on 2026-12-31 in the seven steps, after ISSUE-10, whose view read once a frame is the one every map's rule takes. The
+design held as written. What the plan didn't say:
+
+- **D6's extra read** is of the saved game's features, not of the overworld: `OverworldReadsTests` passes as it was. In
+  Hearthome's trainer rooms the features are now read twice a frame, once for the mark of the blue tile, as before, and once to
+  number.
+- **`CanalaveGym`** answers `TryRead` for its lifts, so what gave its floors is `TryReadFloors`, now private.
+- **`MapObjects.Standing`** is new: today's rule was private to `WayOfMap`.
+- **`PastoriaGround`**'s tiles that no step takes are passed by the gym's module, and the comments of `LiftWatch`, `RoomLift` and
+  `RoomLiftGround` no longer name the cave where they explain a rule of any room.
+- **Between steps 2 and 3** `WayOfMap` took both `CanalaveGym` and `RoomLifts` for one commit.
+- **No citation broke**: `WayOfMap` ends with 308 lines and `PointSpeech` with 247.
+- **The claim** was made after the worktree was created: the main checkout had another session's uncommitted story (ST-96).
+
+**Criterion 2.** None of the five names, nor `IronIslandLifts`, is in the seven shared modules. `LiftWatch` keeps the note of
+where its number was traced.
+
+**The real game (step 7).** The build of `main` (0637203's code) and this one, hidden and silent, with the same keys on copies of
+save states, those left by earlier traces among them. What was said, and the frame it was said in, is the same line by line; only
+the "Listo" of the tool's second start, before any state is loaded, moved some frames.
+
+| Map | Heard with both |
+|---|---|
+| Veilstone Gym, two states | The list and its ways, the hint, a hit without effect, a walk |
+| Pastoria Gym, two states | The list and its ways at two levels of the water, the hint, a button stepped on, a walk |
+| Canalave Gym | The list and its ways over all its floors, two walks with a ride each |
+| Iron Island: B3F, B2F's left room, B1F's right room | The list and its ways over the lift, a walk with a ride in each |
+| Hearthome Gym: entrance and both trainer rooms | The list with its marked doors and the blue tile, walks through the three doors of the first room, the tile stepped on |
+| With no rules: Hearthome City, Canalave City on the bike, Route 205 | The list and its ways, a walk |
+
+There was no save state inside the Hearthome Gym: the character walked there from one in the city. Not compared, as no state has
+it: surfing in the Pastoria Gym, which a unit covers.
 
 ## 10. Review
 

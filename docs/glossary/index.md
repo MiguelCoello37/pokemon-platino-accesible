@@ -48,6 +48,7 @@ create its file and add its row here.
 | [pocket](pocket.md) | One of the eight parts of the Bag, each with its own items and a last entry that closes the Bag. | category, section, tab |
 | [category](category.md) | The part of the map's list that J, K and L go through: everything, only the connections, only the places or only the people. | filter, group, type |
 | [blue tile](blue-tile.md) | The tile of a Hearthome Gym trainer room that shows a mark; a place of the room, heard as "Baldosa azul", with its mark only on stepping on it. | switch, pressure plate, clue |
+| [map with rules of its own](map-with-rules.md) | A map where what can be walked on, ridden or found, or what a door is called, follows rules no other map has: four gyms and three rooms of Iron Island's cave. | special map, puzzle map |
 | [map item](map-item.md) | A Poké Ball the game shows on the ground of the map, with an item inside; heard as "Poké Ball". | object, item ball, hidden item |
 | [obstacle](obstacle.md) | A tree to cut, a rock to break or push, or a punching bag or stack of tyres of the Veilstone Gym, that the game shows on the map. | barrier, block, HM obstacle |
 | [punching bag](punching-bag.md) | Each bag hanging from rails in the Veilstone Gym, which slides when hit and knocks down the stacks of tyres it runs into. | sandbag, sack |

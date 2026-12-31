@@ -4,7 +4,7 @@ using System.Linq;
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
-/// The ground of a room of Iron Island's cave with a lift (ST-92): the terrain's, but no step changes the height by as
+/// The ground of a room with a lift (ST-92): the terrain's, but no step changes the height by as
 /// much as a collision (pret/pokeplatinum, commit 79f40c4: src/terrain_collision_manager.c), and stepping on the lift
 /// takes the walker to the other part (docs/implementation/iron-island-lifts.md).
 /// </summary>

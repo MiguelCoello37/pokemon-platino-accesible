@@ -1,7 +1,7 @@
 namespace AccessiblePlatinum.Core;
 
 /// <summary>
-/// The lifts of a map as a walk minds them (plans core/st-91 and core/st-92, section 2): which one the character has
+/// The lifts of a map as a walk minds them (plans core/st-91 and core/st-92, section 2; core/st-95): which one the character has
 /// stepped on, and which one has started to carry them. On a map with none it finds none.
 /// </summary>
 internal sealed class LiftWatch
@@ -45,7 +45,7 @@ internal sealed class LiftWatch
         _bits is { } bits && TryRead(view, out var lifts) && lifts.LiftAt(FloorTile.Of(player), bits) is not null;
 
     /// <summary>
-    /// Whether the task of a busy frame may still turn out to be a ride: the cave's lift moves one frame after its task
+    /// Whether the task of a busy frame may still turn out to be a ride: some lifts move one frame after their task
     /// starts. Asked once a busy frame.
     /// </summary>
     public bool IsAboutToMove(OverworldView view, MapObjectRecord player) =>
@@ -53,7 +53,7 @@ internal sealed class LiftWatch
 
     /// <summary>
     /// The ride a busy frame starts: that of the lift that has moved since the last free frame with the player on it. Null
-    /// when the task is something else, or the lifts can't be read: the task may be the gym's exit, with the gym already
+    /// when the task is something else, or the lifts can't be read: the task may be the map's exit, with the map already
     /// going from memory.
     /// </summary>
     public LiftRide? Started(OverworldView view, MapObjectRecord player) =>

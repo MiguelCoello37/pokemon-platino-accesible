@@ -1,6 +1,6 @@
 namespace AccessiblePlatinum.Core;
 
-/// <summary>A lift that joins the high part of a room of Iron Island's cave to its low one (glossary: room lift).</summary>
+/// <summary>A lift that joins the high part of a room to its low one (glossary: room lift).</summary>
 /// <param name="Map">The room it is in.</param>
 /// <param name="SavedNumber">Which lift the saved game says it is.</param>
 /// <param name="Lift">Both its ends on the one tile that rides it, at the low part's height and the high one's.</param>
