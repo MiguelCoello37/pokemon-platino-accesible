@@ -1,6 +1,7 @@
 ---
 id: ST-101
 state: pending
+holder: st-101-walk-by-what-takes-it-over
 kind: technical
 ---
 # ST-101 — What takes the character over during a walk is added in one place
