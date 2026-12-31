@@ -13,11 +13,15 @@ param(
     [string] $Rom,
     # With the project's tool, as build-tool.ps1 left it: what it says goes into the log.
     [switch] $Tool,
+    # Which build of the tool: the folder build-tool.ps1 got as -Target.
+    [string] $ToolBuild = "$env:TEMP\ap-trace-tool",
+    # Save states by place, for the ones the actions load.
+    [string] $States = "$env:USERPROFILE\AccessiblePlatinum-states",
     [int] $TimeoutSeconds = 240
 )
 $ErrorActionPreference = 'Stop'
 $player = "$env:USERPROFILE\AccessiblePlatinum\BizHawk"
-$bizhawk = if ($Tool) { "$env:TEMP\ap-trace-tool\BizHawk" } else { $player }
+$bizhawk = if ($Tool) { "$ToolBuild\BizHawk" } else { $player }
 $dll = "$bizhawk\ExternalTools\AccessiblePlatinum.Tool.dll"
 if ($Tool -and -not (Test-Path $dll)) { throw 'No tool to trace with: run build-tool.ps1 first.' }
 $exe = "$bizhawk\EmuHawk.exe"
@@ -26,7 +30,16 @@ $here = $PSScriptRoot
 New-Item -ItemType Directory -Force "$Work\out", "$Work\saveram" | Out-Null
 Remove-Item "$Work\out\*" -Force -ErrorAction SilentlyContinue
 
-if (-not $Rom) { $Rom = (Get-ChildItem (Join-Path $here '..\..') -Filter *.nds | Select-Object -First 1).FullName }
+if (-not $Rom) {
+    $folders = @((Resolve-Path (Join-Path $here '..\..')).ProviderPath)
+    $gitFile = Join-Path $folders[0] '.git'
+    if (Test-Path $gitFile -PathType Leaf) {
+        # A worktree has no ROM. Its .git is a file: "gitdir: <primary>/.git/worktrees/<name>", a WSL path.
+        $primary = (Get-Content $gitFile -Raw).Trim() -replace '^gitdir: ', '' -replace '/\.git/worktrees/.*$', ''
+        $folders += ($folders[0] -replace '^(\\\\[^\\]+\\[^\\]+).*$', '$1') + ($primary -replace '/', '\')
+    }
+    $Rom = (Get-ChildItem $folders -Filter *.nds -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+}
 if (-not $Rom) { throw 'No ROM: pass -Rom, or keep the .nds in the repository root.' }
 $romCopy = "$Work\rom.nds"
 if (-not (Test-Path $romCopy) -or (Get-Item $romCopy).Length -ne (Get-Item $Rom).Length) { Copy-Item $Rom $romCopy -Force }
@@ -56,8 +69,19 @@ if ($Tool) {
 [IO.File]::WriteAllText("$Work\config.ini", $config, $utf8)
 Copy-Item "$here\actions.lua" "$Work\actions.lua" -Force
 Copy-Item $Actions "$Work\actions.txt" -Force
-# States saved by an earlier run and kept next to the actions.
+$saved = @()
+$loaded = @()
+foreach ($line in Get-Content $Actions) {
+    if ($line -match '^save\s+(\S+)') { $saved += $Matches[1] }
+    if ($line -match '^load\s+(\S+)' -and $saved -notcontains $Matches[1]) { $loaded += $Matches[1] }
+}
+foreach ($name in $loaded | Select-Object -Unique) {
+    if (Test-Path "$States\$name") { Copy-Item "$States\$name" $Work -Force }
+}
+# States saved by an earlier run and kept next to the actions: they win over the collection's.
 Get-ChildItem (Split-Path (Resolve-Path $Actions).ProviderPath -Parent) -Filter *.State | Copy-Item -Destination $Work -Force
+$missing = @($loaded | Where-Object { -not (Test-Path "$Work\$_") } | Select-Object -Unique)
+if ($missing) { throw "No state $($missing -join ', '): not next to the actions, in $States or in $Work." }
 $env:AP_TRACE = $Work -replace '\\', '/'
 
 Add-Type -TypeDefinition @"

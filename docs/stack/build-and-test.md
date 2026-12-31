@@ -16,7 +16,8 @@ short report:
 
 | Script | Where | What it runs |
 |---|---|---|
-| `scripts/check` | WSL | `dotnet test` with the `@pending` scenarios (`--no-pending`: as the pre-push gate), the format gate and `scripts/sanchin check` |
+| `scripts/check` | WSL | one build, and over it, at the same time, the tests with the `@pending` scenarios (`--no-pending`: as the pre-push gate), the format gate, `scripts/sanchin check` and the dated rules; it also says whether the primary checkout has uncommitted changes |
+| `scripts/run-tests` | WSL, after a build | the tests alone, as `scripts/check` runs them ([below](#expected-and-new-failures)) |
 | `scripts\windows-checks.ps1 [-Checkout <worktree>]` | Windows | the launcher's build, the format gate of the tool, the launcher and the end-to-end suite, and the end-to-end suite; copies `e2e.local.json` into a worktree that lacks it |
 | `scripts/merge-story` | WSL, in a story's worktree | the merge of a closed story: rebase onto the remote `main` (a conflict in `docs/stories/index.md` keeps `main`'s rows), the gates, fast-forward and push of `main`, and the worktree removed |
 | `scripts\wait-ci.ps1 [-Sha <commit>]` | Windows | waits for GitHub's CI run of the remote `main`, or of that commit, and says whether it passed |
@@ -25,6 +26,24 @@ short report:
 The tool, the launcher and the end-to-end suite build and run on Windows
 from the same repository; the tool's and the launcher's instructions
 follow, then the end-to-end suite's.
+
+## Expected and new failures
+
+`scripts/run-tests` tells the failures apart, so nobody has to compare the red
+ones with those of `main`:
+
+- **Expected:** the scenarios tagged `@pending`, written ahead of their code.
+  They are counted by story and never make the check red. In a story's branch
+  (`st-97-...`) its own are also named, with why each fails: they are what is
+  left to build. One that is already green is counted too: its tag can come off.
+- **New:** any other failure, shown as `NEW FAILURE` with its message. Only
+  these make the check red, besides a run that didn't finish.
+
+The tests run in up to six groups, each its own process, shared out by how long
+each class took the last time (`~/.cache/accessible-platinum/`). The last group
+takes whatever class the others don't name, so none is left out. On
+2026-12-31 the tests went from 34 to 18 seconds. CI and the pre-push gate still
+run plain `dotnet test`.
 
 ## Tags
 

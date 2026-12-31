@@ -77,5 +77,6 @@ plans:
       docs/architecture/standards/fallos-esperados-sin-excepciones.md]
 
 gates:
+  - {name: primary, glob: '*', run: 'bash scripts/primary-guard commit', level: pre-commit}   # CLAUDE.md: no session writes there
   - {name: format, glob: '*.cs', run: 'dotnet format --verify-no-changes', level: pre-commit}
   - {name: test, glob: '*', run: 'dotnet test', level: pre-push, timeout: 600}

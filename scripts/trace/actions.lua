@@ -50,6 +50,18 @@ local function locationTile()
   return s32(location + 0x08), s32(location + 0x0C)
 end
 
+-- Where the player is, to tell one save state from another. In a battle or another screen the same
+-- addresses hold something else, which reads as a map number no map has.
+local MAPS = 593
+local function probe()
+  local read, place = pcall(function()
+    local location = u32(u32(FIELD_SYSTEM) + 0x1C)
+    local x, z = playerTile()
+    return u32(location) < MAPS and x and string.format("map %d tile %d,%d", u32(location), x, z)
+  end)
+  return read and place or "not on a map"
+end
+
 -- Holds a button (or none) for n frames, logging each frame's player tile and location.
 local function track(n, button)
   for _ = 1, n do
@@ -124,6 +136,7 @@ for line in io.lines(dir .. "/actions.txt") do
   elseif verb == "touch" then touch(tonumber(a), tonumber(b), tonumber(c) or 4); frames(2)
   elseif verb == "put" then put(tonumber(a), tonumber(b)); frames(2)
   elseif verb == "track" then track(tonumber(a), b ~= "" and b or nil)
+  elseif verb == "probe" then log:write("PROBE " .. a .. " " .. probe() .. "\n")
   elseif verb == "shot" then client.screenshot(dir .. "/out/" .. a .. ".png")
   elseif verb == "dump" then dump(a)
   elseif verb == "save" then savestate.save(dir .. "/" .. a)

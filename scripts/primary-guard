@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Keeps sessions from writing in the primary checkout, the one that has main:
+# several work at once, and what one leaves there half done, all the others
+# read. The rule is in CLAUDE.md; this stops the usual ways of breaking it.
+#
+#   scripts/primary-guard edit      Claude Code's hook before a file is written (its JSON on stdin)
+#   scripts/primary-guard commit    the pre-commit gate: only Sanchin's state moves are committed there
+#   scripts/primary-guard status    says whether the primary checkout has uncommitted changes
+#
+# Only bash and the usual text tools: on Windows it runs in Git Bash, which has
+# neither Python nor jq. A payload it can't read is let through: a mistake here
+# must not leave every session unable to write.
+set -uo pipefail
+
+# One spelling for a file of WSL, whether Windows or Linux names it.
+normalized() {
+  sed -E -e 's#\\#/#g' -e 's#^//(wsl\.localhost|wsl\$)/[^/]+##I' -e 's#/+#/#g' \
+    -e ':dot' -e 's#/\./#/#' -e 'tdot' -e ':up' -e 's#/[^/]+/\.\.(/|$)#\1#' -e 'tup' <<<"$1"
+}
+
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." 2>/dev/null && pwd) || exit 0
+
+# The primary checkout has .git as a folder; in a linked worktree it is a file that points into it.
+primary=$here
+if [[ -f "$here/.git" ]]; then
+  git_dir=$(sed -n 's/^gitdir: //p' "$here/.git")
+  [[ "$git_dir" == /* ]] || git_dir="$here/$git_dir"
+  primary=${git_dir%/.git/worktrees/*}
+fi
+primary=$(normalized "$primary")
+
+refuse() {
+  cat >&2 <<EOF
+primary-guard: $1
+$primary is the primary checkout, and no session writes in it (CLAUDE.md). Work in a worktree:
+  git -C $primary worktree add -b <branch> $primary-worktrees/<branch> main
+Stories, scenarios, plans and docs reach main with scripts/sanchin sync --publish; a closed story, with scripts/merge-story.
+EOF
+  exit 2
+}
+
+edit() {
+  # A session in the cloud has a clone of its own: nobody else reads it.
+  [[ "${CLAUDE_CODE_REMOTE:-}" != true ]] || exit 0
+  local field target
+  field=$(grep -oE '"(file_path|notebook_path)"[[:space:]]*:[[:space:]]*"([^"\\]|\\.)*"' | head -1)
+  target=$(sed -E -e 's/^"[a-z_]+"[[:space:]]*:[[:space:]]*"//' -e 's/"$//' -e 's#\\([\\/])#\1#g' <<<"$field")
+  target=$(normalized "$target")
+  case "$target" in
+    "$primary"/.claude/worktrees/*) ;;
+    "$primary"/*) refuse "not written: $target" ;;
+  esac
+  exit 0
+}
+
+commit() {
+  [[ -d "$here/.git" && "${CI:-}" != true ]] || exit 0
+  cd "$here" || exit 0
+  local status path allowed other
+  while IFS=$'\t' read -r status path; do
+    case "$path" in
+      docs/stories/index.md) allowed='\| \[ST-[0-9]+\]' ;;
+      docs/stories/st-*.md) allowed='(state|holder|verified): ' ;;
+      *) refuse "not committed: $path" ;;
+    esac
+    [[ "$status" == M ]] || refuse "not committed: $path"
+    other=$(git diff --cached --no-color --no-ext-diff -U0 -- "$path" | sed '1,/^+++ /d' | grep -E '^[+-]' | grep -vE "^[+-]$allowed")
+    [[ -z "$other" ]] || refuse "not committed: $path changes more than the story's state"
+  done < <(git -c core.quotepath=off diff --cached --name-status --no-renames)
+  exit 0
+}
+
+status() {
+  local changes
+  changes=$(env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE git -C "$primary" status --porcelain 2>/dev/null)
+  if [[ -n "$changes" ]]; then
+    echo "primary checkout: uncommitted changes in $primary, where no session writes:"
+    head -5 <<<"$changes"
+  fi
+  exit 0
+}
+
+case "${1:-}" in
+  edit | commit | status) "$1" ;;
+  *) sed -n '2,12s/^# \{0,1\}//p' "${BASH_SOURCE[0]}" >&2; exit 64 ;;
+esac

@@ -8,13 +8,14 @@ powershell -ExecutionPolicy Bypass -File scripts\trace\build-tool.ps1
 #>
 param(
     # The code to build: this script's checkout, or a story's worktree.
-    [string] $Checkout = (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent)
+    [string] $Checkout = (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent),
+    # Another folder keeps a second build next to the first, as compare.ps1 needs.
+    [string] $Target = "$env:TEMP\ap-trace-tool"
 )
 $ErrorActionPreference = 'Stop'
 $player = "$env:USERPROFILE\AccessiblePlatinum\BizHawk"
-$target = "$env:TEMP\ap-trace-tool"
-$bizhawk = "$target\BizHawk"
-$source = "$target\source"
+$bizhawk = "$Target\BizHawk"
+$source = "$Target\source"
 
 function Copy-Folder([string] $From, [string] $To, [string[]] $Without) {
     robocopy $From $To /MIR /NJH /NJS /NFL /NDL /NP /XD $Without | Out-Null
@@ -47,6 +48,7 @@ Copy-Item "$PSScriptRoot\TraceSpeech.cs" "$source\src\AccessiblePlatinum.Tool" -
 # The build installs the tool into BIZHAWK_HOME: the copy, never the player's.
 $env:BIZHAWK_HOME = "$bizhawk\"
 Push-Location $source
-try { dotnet build src\AccessiblePlatinum.Tool -v q -nologo } finally { Pop-Location }
+# All of it each time: another version's files can be older than the last build, which would then be kept.
+try { dotnet build src\AccessiblePlatinum.Tool -v q -nologo --no-incremental } finally { Pop-Location }
 if ($LASTEXITCODE -ne 0) { throw 'The tool did not build.' }
 "Built from $Checkout into $bizhawk."

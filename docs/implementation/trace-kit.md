@@ -20,9 +20,10 @@ powershell -ExecutionPolicy Bypass -File \\wsl.localhost\ubuntu\home\miguel\proj
 
 - `-Work` is the folder it works in, `%TEMP%\ap-trace` by default: outside the
   repository and without spaces, which break BizHawk's command line.
-- `-Rom` is the game; by default the `.nds` in the repository's root. It is
+- `-Rom` is the game; by default the `.nds` in the repository's root, or in the primary checkout's from a worktree. It is
   copied to `rom.nds` in the work folder.
 - States left by `save` are loaded from the folder of the actions' file too: they are copied into the work folder.
+- Any state of the [collection](#the-collection-of-states) is loaded by its name, too; one next to the actions wins. A state found nowhere stops the run.
 - `-TimeoutSeconds` stops BizHawk if the actions never end (240 by default).
 
 It copies the player's slots (`slot1.State` to `slot9.State`) and saved game
@@ -32,6 +33,25 @@ the saved game in the work folder
 ([hidden and silent](bizhawk-window.md#running-it-hidden-and-silent)). What it
 leaves is in `out\`: `log.txt` (each action with the frame it ended on), the
 pictures and the dumps.
+
+## The collection of states
+
+`%USERPROFILE%\AccessiblePlatinum-states` holds the save states to trace with, outside the repository because the game
+never enters it. Each is named by its place, then the spot or the situation: `hearthome-gym-entrance.State`,
+`battle-...` in a battle. `states.tsv` says of each its map and tile, what it is good for and where it came from. The
+player's slots change; these don't.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\trace\states.ps1 list gym
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\trace\states.ps1 add -From 3 -Name eterna-gym-entrance -About "Before the first trainer."
+```
+
+- `-From` is a slot's number, 1 to 9, or a `.State` file, such as one left by `save`.
+- `add` plays the state hidden before storing it, writes down its map and tile, and prints where its picture is. It never
+  replaces one that is there, and refuses one that BizHawk doesn't load.
 
 ## The actions
 
@@ -45,6 +65,7 @@ One per line in a text file; blank lines and lines starting with `#` are skipped
 | `rep 3 Right 40` | Presses a button 3 times, 4 frames each, with 40 frames after each press. |
 | `key RepeatPage` | Presses one of the project's keys, by its name in `Shortcut.cs`; only with [`-Tool`](#hearing-the-tool-itself). |
 | `touch 128 96 [4]` | Touches the touch screen at x, y for 4 frames, then two frames with nothing. |
+| `probe name` | Logs `PROBE name` and the map and tile the player is at, or `not on a map` in a battle or another screen. |
 | `shot name` | `out\name.png`: both screens, the top one on the left. |
 | `dump name` | `out\name.bin`: the 4 MiB of main RAM, from `0x02000000`. |
 | `save name.State` | Saves the state in the work folder, to load it in a later run. |
@@ -84,6 +105,26 @@ powershell -ExecutionPolicy Bypass -File scripts\trace\run.ps1 -Tool -Actions C:
 - To this tool the speech is never busy: what depends on a text still being said must be checked by ear.
 - `run-all.ps1 -Folder C:\path [-Tool]` plays all the `.txt` files of a folder at once and prints their logs. Three or
   four at a time: each is a BizHawk going as fast as it can.
+
+## Comparing two versions
+
+What a change must not alter, or how what is said changes, is heard by playing the same lists with two versions of the tool:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\trace\compare.ps1
+```
+
+- It compares this checkout as it is now with `main`. `-Before` and `-After` take a commit, a branch or a checkout's folder.
+- `-Lists` is a list of actions or a folder of them; by default `scripts/trace/tours/`, which goes through the gyms, Iron
+  Island's cave and some places outdoors. A story adds its own tour there when none goes through what it changes.
+- It prints one line per list and, for each action after which something else is said, both texts. It exits with 0 if all
+  is the same, 1 if something differs, and 2 if a list could not be compared: a build that fails, a run that times out or a
+  tool that says nothing is never taken as "the same".
+- Frame numbers are left out: the tool's second start comes some frames sooner or later in each run, and nobody hears it.
+- The six tours take some three minutes. One comparison runs at a time; a second one waits for it.
+- It compares what is said, not where the character ends up.
+
+## Long walks over water
 
 Wild Pokémon end a long walk over water (ST-84). A throwaway action can give the character a repel: page 25 of the saved game
 (`FieldSystem + 0x0C`, found as in [starting to surf](starting-to-surf.md)), byte `0x14F`, is how many steps are left of

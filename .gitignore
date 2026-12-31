@@ -21,6 +21,9 @@ obj/
 TestResults/
 *.feature.cs
 
+# Python's compiled copies of the scripts
+__pycache__/
+
 # End-to-end suite: the player's save states and the local setup pointing at them (ST-04)
 *.State
 *.State.bak

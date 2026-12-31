@@ -1,46 +1,59 @@
 #!/usr/bin/env bash
 # The local gates of this checkout in one short report: the tests, the format
-# gate and Sanchin's check. Prints the totals and, for each failed test, its
-# name and why; a long dotnet log read whole costs more than the run.
+# gate and Sanchin's check, all at the same time over one build. A long dotnet
+# log read whole costs more than the run.
 #
-#   scripts/check                 the tests with the @pending scenarios, as a story is built
+#   scripts/check                 the tests with the @pending scenarios, as a story is built:
+#                                 their failures are expected, and only new ones make it red
 #   scripts/check --no-pending    the tests as the pre-push gate runs them
 set -uo pipefail
 
-pending=1
-if [[ "${1:-}" == --no-pending ]]; then
-  pending=0
+if [[ $# -gt 1 || ( $# -eq 1 && "$1" != --no-pending ) ]]; then
+  echo "usage: scripts/check [--no-pending]" >&2
+  exit 2
 fi
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$root"
-log=$(mktemp)
-trap 'rm -f "$log"' EXIT
-status=0
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
 
-if (( pending )); then
-  export ACCESSIBLE_PLATINUM_RUN_PENDING=1
-fi
-if dotnet test >"$log" 2>&1; then
-  grep -E "Passed!" "$log"
-else
-  status=1
-  grep -E "Passed!|Failed!" "$log"
-  grep -E ": error " "$log" | sort -u | head -20
-  grep -E "^\s+Failed " -A8 "$log" | grep -E "^\s+Failed |Expected|But was|error:" | head -40
-fi
-
-if dotnet format --verify-no-changes >"$log" 2>&1; then
-  echo "format: ok"
-else
-  status=1
-  echo "format: FAILED"
-  grep -E "error|warning" "$log" | head -20
-fi
-
-sanchin=$("$root/scripts/sanchin" check 2>&1) || status=1
-tail -8 <<<"$sanchin"
+format_gate() {
+  if dotnet format --no-restore --verify-no-changes >"$out/format.log" 2>&1; then
+    echo "format: ok"
+  else
+    echo "format: FAILED"
+    grep -E "error|warning" "$out/format.log" | head -20
+    return 1
+  fi
+}
+sanchin_gate() {
+  local status=0
+  "$root/scripts/sanchin" check >"$out/sanchin.log" 2>&1 || status=1
+  tail -8 "$out/sanchin.log"
+  return "$status"
+}
 # Rules with a start date, which Sanchin can't check (decision 0004, point 4).
-"$root/scripts/dated-rules" || status=1
+dated_rules_gate() { "$root/scripts/dated-rules"; }
+tests_gate() { "$root/scripts/run-tests" "$@"; }
+
+status=0
+if ! dotnet build >"$out/build.log" 2>&1; then
+  echo "build: FAILED"
+  grep -E ": error " "$out/build.log" | sort -u | head -20
+  exit 1
+fi
+
+gates=(tests format sanchin dated_rules)
+declare -A pids
+for gate in "${gates[@]}"; do
+  "${gate}_gate" "$@" >"$out/$gate" 2>&1 &
+  pids[$gate]=$!
+done
+for gate in "${gates[@]}"; do
+  wait "${pids[$gate]}" || status=1
+  cat "$out/$gate"
+done
+"$root/scripts/primary-guard" status
 
 exit "$status"

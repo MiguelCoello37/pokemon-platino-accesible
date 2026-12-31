@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Runs the tests already built in groups at the same time, and tells the
+failures expected from the new ones.
+
+A scenario tagged @pending is written ahead of its code: its failure is
+expected, and is only counted, by story. In a story's branch (st-97-...) its
+own pending scenarios are named too: they are what is left to build. Any other
+failure is new, and the only kind that makes this fail.
+
+    scripts/run-tests                 with the @pending scenarios
+    scripts/run-tests --no-pending    skipping them, as the pre-push gate does
+    scripts/run-tests --groups 3      in 3 groups instead of what the machine takes
+"""
+
+import argparse
+import collections
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import unicodedata
+import xml.etree.ElementTree as ElementTree
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TESTS = ROOT / "tests" / "AccessiblePlatinum.Core.Acceptance"
+FEATURES = ROOT / "tests" / "features"
+TRX = {"t": "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"}
+RUN_PENDING = "ACCESSIBLE_PLATINUM_RUN_PENDING"
+PENDING = "pending"
+# Each group is a process of some 200 MB, and other sessions build on the same machine.
+MOST_GROUPS = 6
+SHOWN_FAILURES = 20
+# The tests allocate a lot: with .NET's small default they spend a quarter of the time collecting it.
+MEMORY = {"DOTNET_GCgen0size": "0x4000000"}
+# How long each class took the last time, in any worktree of this machine: some tests take a hundred times others.
+SECONDS = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "accessible-platinum" / "test-seconds.json"
+SECONDS_OF_A_NEW_TEST = 0.01
+
+Result = collections.namedtuple("Result", "group test_class name outcome message seconds")
+
+
+def class_weights():
+    """How long each class may take: only to share them out evenly."""
+    weights = collections.Counter()
+    for path in [*TESTS.glob("*Tests*.cs"), *FEATURES.glob("*.feature.cs")]:
+        text = path.read_text(encoding="utf-8")
+        namespace = re.search(r"\bnamespace ([\w.]+)", text)
+        name = re.search(r"\bclass (\w+(?:Tests|Feature))\b", text)
+        if namespace and name:
+            weights[f"{namespace.group(1)}.{name.group(1)}"] += len(re.findall(r"\[(?:[\w:]+\.)*(?:Test|TestCase)(?:Attribute)?\b", text))
+    known = known_seconds()
+    return collections.Counter({name: known.get(name, count * SECONDS_OF_A_NEW_TEST) for name, count in weights.items()})
+
+
+def known_seconds():
+    try:
+        return json.loads(SECONDS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def remember_seconds(results):
+    seconds = known_seconds()
+    ran = collections.Counter()
+    for result in results:
+        ran[result.test_class] += result.seconds
+    seconds.update(ran)
+    try:
+        SECONDS.parent.mkdir(parents=True, exist_ok=True)
+        # Two sessions may write at once: each replaces the file whole.
+        own = SECONDS.with_suffix(f".{os.getpid()}")
+        own.write_text(json.dumps(seconds, indent=0), encoding="utf-8")
+        own.replace(SECONDS)
+    except OSError:
+        pass
+
+
+def group_filters(count):
+    groups = [[0, []] for _ in range(count)]
+    for name, weight in class_weights().most_common():
+        lightest = min(groups, key=lambda group: group[0])
+        lightest[0] += weight
+        lightest[1].append(name)
+    filters = [" or ".join(f"class == '{name}'" for name in names) for _, names in groups[:-1] if names]
+    # What no other group has, so a class this script doesn't see still runs.
+    named = [name for _, names in groups[:-1] for name in names]
+    filters.append(" and ".join(f"class != '{name}'" for name in named) or "cat != no-such-category")
+    return filters
+
+
+def start(name, test_filter, folder, environment):
+    log = open(folder / f"{name}.log", "w", encoding="utf-8")
+    # NUnit's own filter: with dotnet test's --filter, a group of many classes takes as long as every test.
+    return subprocess.Popen(
+        ["dotnet", "test", str(TESTS), "--no-build", "--logger", f"trx;LogFileName={name}.trx",
+         "--results-directory", str(folder), "--", f"NUnit.Where={test_filter}"],
+        cwd=ROOT, env=environment, stdout=log, stderr=subprocess.STDOUT)
+
+
+def seconds_of(duration):
+    hours, minutes, seconds = (duration or "0:0:0").split(":")
+    return int(hours) * 3600 + int(minutes) * 60 + float(seconds)
+
+
+def results_of(name, folder):
+    path = folder / f"{name}.trx"
+    if not path.is_file():
+        return []
+    root = ElementTree.parse(path).getroot()
+    classes = {test.get("id"): test.find("t:TestMethod", TRX).get("className")
+               for test in root.iterfind(".//t:UnitTest", TRX)}
+    return [Result(name, classes[result.get("testId")], result.get("testName"), result.get("outcome"),
+                   (result.findtext(".//t:ErrorInfo/t:Message", "", TRX)).strip(), seconds_of(result.get("duration")))
+            for result in root.iterfind(".//t:UnitTestResult", TRX)]
+
+
+def broken(name, code, results, folder):
+    """Why a group's run can't be trusted, or None: a crash must not read as fewer tests."""
+    log = (folder / f"{name}.log").read_text(encoding="utf-8", errors="replace")
+    if not results and code == 0 and "No test matches" in log:
+        return None
+    if not results or "Test Run Aborted" in log or (code != 0 and not any(result.outcome == "Failed" for result in results)):
+        return "\n".join([f"group {name} did not finish (exit {code}):", *log.splitlines()[-15:]])
+    return None
+
+
+def letters(text):
+    plain = unicodedata.normalize("NFKD", text)
+    return "".join(character for character in plain if character.isalnum() and character.isascii()).lower()
+
+
+def pending_stories():
+    """The story of each pending scenario, by its title's letters: Reqnroll makes the test's name from them."""
+    stories = {}
+    for path in FEATURES.glob("**/*.feature"):
+        story = "no story"
+        for line in path.read_text(encoding="utf-8").splitlines():
+            comment = re.match(r"\s*#\s*(ST-\d+)", line)
+            title = re.match(r"\s*Scenario(?: Outline)?:\s*(.+)", line)
+            if comment:
+                story = comment.group(1)
+            elif title:
+                stories[letters(title.group(1))] = story
+    return stories
+
+
+def branch_story():
+    branch = subprocess.run(["git", "-C", str(ROOT), "branch", "--show-current"], capture_output=True, text=True).stdout
+    found = re.match(r"st-(\d+)", branch)
+    return f"ST-{found.group(1)}" if found else None
+
+
+def report_pending(results):
+    stories = pending_stories()
+    by_story = collections.defaultdict(list)
+    for result in results:
+        by_story[stories.get(letters(result.name.split("(")[0]), "no story")].append(result)
+    red = sum(result.outcome != "Passed" for result in results)
+    print(f"expected: {red} of {len(results)} pending scenarios not green yet")
+    for story, own in sorted(by_story.items()):
+        green = [result for result in own if result.outcome == "Passed"]
+        print(f"  {story}: {len(own) - len(green)} not green, {len(green)} green")
+        if story == branch_story():
+            for result in own:
+                if result.outcome != "Passed":
+                    print(f"    {result.name}: {(result.message.splitlines() or ['a step is not written'])[0][:160]}")
+
+
+def report_new(results):
+    counts = collections.Counter(result.outcome for result in results)
+    failed = [result for result in results if result.outcome == "Failed"]
+    print(f"tests: {counts['Passed']} passed, {len(failed)} new failure{'' if len(failed) == 1 else 's'}, {len(results) - counts['Passed'] - len(failed)} skipped")
+    for result in failed[:SHOWN_FAILURES]:
+        print(f"  NEW FAILURE {result.test_class.split('.')[-1]}.{result.name}")
+        print("\n".join(f"    {line[:200]}" for line in result.message.splitlines()[:6]))
+    if len(failed) > SHOWN_FAILURES:
+        print(f"  and {len(failed) - SHOWN_FAILURES} more")
+    return bool(failed)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--no-pending", action="store_true")
+    parser.add_argument("--groups", type=int, default=max(1, min(MOST_GROUPS, (os.cpu_count() or 2) // 2)))
+    options = parser.parse_args()
+
+    environment = {key: value for key, value in os.environ.items() if key != RUN_PENDING} | MEMORY
+    filters = {str(number): text for number, text in enumerate(group_filters(max(1, options.groups)), 1)}
+    if not options.no_pending:
+        environment[RUN_PENDING] = "1"
+        filters = {name: f"({text}) and cat != {PENDING}" for name, text in filters.items()}
+        filters[PENDING] = f"cat == {PENDING}"
+
+    with tempfile.TemporaryDirectory(prefix="ap-tests-") as temporary:
+        folder = Path(temporary)
+        running = {name: start(name, text, folder, environment) for name, text in filters.items()}
+        codes = {name: process.wait() for name, process in running.items()}
+        results = {name: results_of(name, folder) for name in filters}
+        problems = [problem for name in filters if (problem := broken(name, codes[name], results[name], folder))]
+
+    everything = [result for own in results.values() for result in own]
+    if not everything:
+        problems.append("no test ran")
+    groups_of_class = collections.defaultdict(set)
+    for result in everything:
+        if result.group != PENDING:
+            groups_of_class[result.test_class].add(result.group)
+    problems += [f"{name} ran in several groups" for name, groups in groups_of_class.items() if len(groups) > 1]
+
+    if not problems:
+        remember_seconds([result for result in everything if result.group != PENDING])
+    new = report_new([result for result in everything if result.group != PENDING])
+    if not options.no_pending:
+        report_pending(results[PENDING])
+    for problem in problems:
+        print(problem)
+    return 1 if new or problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

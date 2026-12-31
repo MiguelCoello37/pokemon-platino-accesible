@@ -17,6 +17,20 @@
       }
     }
   },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -f \"${CLAUDE_PROJECT_DIR}/scripts/primary-guard\" ] || exit 0; bash \"${CLAUDE_PROJECT_DIR}/scripts/primary-guard\" edit",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  },
   "permissions": {
     "deny": [
       "mcp__claude-artifacts__*",
