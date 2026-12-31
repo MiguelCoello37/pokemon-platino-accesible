@@ -10,13 +10,15 @@ internal sealed class StartingToSurf : UsingAMove
     // The question of Surf and no other script (plan core/st-84, D2).
     private const int Question = 10004;
 
-    public StartingToSurf(IMemory memory, AddressTable addresses, Tile water)
-        : base(memory, addresses, Question, MoveKind.Surf, water)
+    public StartingToSurf(IMemory memory, AddressTable addresses)
+        : base(memory, addresses)
     {
     }
 
     protected override bool OwnTaskFollows => true;
 
-    public override bool? Worked(OverworldView view) =>
+    protected override int? ScriptFor(MoveKind kind) => kind == MoveKind.Surf ? Question : null;
+
+    protected override bool? Worked(OverworldView view, Tile target, int script) =>
         view.ReadAvatarState() is { } avatar ? avatar == AvatarState.Surfing : null;
 }

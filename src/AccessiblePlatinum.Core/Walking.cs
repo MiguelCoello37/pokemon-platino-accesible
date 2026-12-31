@@ -28,8 +28,6 @@ internal sealed class Walking
         LettingGo,
     }
 
-    private readonly IMemory _memory;
-    private readonly AddressTable _addresses;
     private readonly IPad _pad;
     private readonly WayOfMap _ways;
     private readonly LiftWatch _lifts;
@@ -60,18 +58,16 @@ internal sealed class Walking
     // In the order they are asked about a frame both could explain.
     private IReadOnlyList<Takeover> _takeovers = Array.Empty<Takeover>();
 
-    // Kept from the pushes and presses that use a move on the way, so the busy frames they cause don't end the walk.
-    private UsingAMove? _usingAMove;
+    // The one that had the character in the last frame.
+    private Takeover? _holder;
 
     // The character has stepped on a lift that is about to carry them: until it does, memory looks as after a ride.
     private bool _boarding;
     private LiftRide? _ride;
 
-    public Walking(IMemory memory, AddressTable addresses, IPad pad, WayOfMap ways, LiftWatch lifts, Func<IReadOnlyList<Takeover>> takeovers, ISpeech speech, string language)
+    public Walking(IPad pad, WayOfMap ways, LiftWatch lifts, Func<IReadOnlyList<Takeover>> takeovers, ISpeech speech, string language)
     {
         _makeTakeovers = takeovers;
-        _memory = memory;
-        _addresses = addresses;
         _pad = pad;
         _ways = ways;
         _lifts = lifts;
@@ -107,7 +103,7 @@ internal sealed class Walking
         _lastStep = false;
         _entering = false;
         _takeovers = _makeTakeovers();
-        _usingAMove = null;
+        _holder = null;
         _boarding = false;
         _ride = null;
         _lifts.Forget();
@@ -152,11 +148,6 @@ internal sealed class Walking
             return ObeyUnlessThePlayerStopsIt(taken, view);
         }
 
-        if (view is { Busy: true } && _usingAMove is not null)
-        {
-            return _pad.PlayerHoldsDirection ? StopForThePlayer() : Apply(_usingAMove.OnBusy());
-        }
-
         if (view is { Busy: true })
         {
             if (view.ReadMapObjects() is not { } objects || MapObjects.Player(objects) is not { } player)
@@ -187,23 +178,16 @@ internal sealed class Walking
             return true;
         }
 
-        // The move's script is over and it wasn't used: the player answered No, and isn't asked again.
-        if (_usingAMove is { Started: true })
+        // Before the player's direction: a No answered with one already held ends the walk in silence.
+        var returned = _holder?.OnGivenBack(view);
+        _holder = null;
+        if (returned is { } frame)
         {
-            if (_usingAMove.Worked(view) is not { } worked)
+            var spoken = Obey(frame, view);
+            if (_phase != Phase.Going)
             {
-                return Unreadable();
+                return spoken;
             }
-
-            if (!worked)
-            {
-                End();
-                return true;
-            }
-
-            // What the move got the character past opens another way.
-            _usingAMove = null;
-            _point = null;
         }
 
         // Another map, or a save state loaded: the walk was of somewhere else. A connection's goal is on the next map.
@@ -238,6 +222,7 @@ internal sealed class Walking
         {
             if (takeover.OnTaken(view) is { } frame)
             {
+                _holder = takeover;
                 return frame;
             }
         }
@@ -349,24 +334,6 @@ internal sealed class Walking
         return true;
     }
 
-    private bool Apply(MoveFrame frame)
-    {
-        if (frame == MoveFrame.Over)
-        {
-            End();
-        }
-        else if (frame == MoveFrame.PressA)
-        {
-            _pad.HoldA();
-        }
-        else
-        {
-            _pad.Hold(null);
-        }
-
-        return true;
-    }
-
     private bool StopForThePlayer()
     {
         _phase = Phase.LettingGo;
@@ -471,8 +438,6 @@ internal sealed class Walking
     {
         Heading heading;
         var kind = MoveKind.Step;
-        var under = _usingAMove;
-        _usingAMove = null;
         if (_way.Count > 0)
         {
             if (IsAtEnd(point, _way, _facing))
@@ -484,7 +449,6 @@ internal sealed class Walking
             _entering = _lastStep && point.WalkEnd == WalkEnd.Through;
             heading = _way[0].Heading;
             kind = _way[0].Kind;
-            _usingAMove = MoveFor(_way[0], under);
         }
         else
         {
@@ -521,30 +485,7 @@ internal sealed class Walking
             return Obey(frame, view);
         }
 
-        // Pushed towards the water or an obstacle the character only turns to it; facing it, A asks for the move.
-        if (_usingAMove is not null && _facing == heading.Facing())
-        {
-            return Apply(_usingAMove.BeforeIt());
-        }
-
         return HoldTowards(heading, view, point);
-    }
-
-    // The one under way is kept while the stretch still asks for it: a new one would forget the game has run its script.
-    private UsingAMove? MoveFor(Stretch stretch, UsingAMove? under)
-    {
-        var target = _tile.Step(stretch.Heading);
-        if (under?.Kind == stretch.Kind && under.Target == target)
-        {
-            return under;
-        }
-
-        if (stretch.Kind == MoveKind.Surf)
-        {
-            return new StartingToSurf(_memory, _addresses, target);
-        }
-
-        return ObstacleMove.Of(stretch.Kind) is { } obstacle ? new ClearingTheWay(_memory, _addresses, obstacle, target) : null;
     }
 
     private bool HoldTowards(Heading heading, OverworldView view, IPointOfInterest point)

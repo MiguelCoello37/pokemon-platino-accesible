@@ -8,13 +8,15 @@ namespace AccessiblePlatinum.Core;
 /// </summary>
 internal sealed class ClearingTheWay : UsingAMove
 {
-    public ClearingTheWay(IMemory memory, AddressTable addresses, ObstacleMove obstacle, Tile tile)
-        : base(memory, addresses, obstacle.Script, obstacle.Kind, tile)
+    public ClearingTheWay(IMemory memory, AddressTable addresses)
+        : base(memory, addresses)
     {
     }
 
-    public override bool? Worked(OverworldView view) =>
+    protected override int? ScriptFor(MoveKind kind) => ObstacleMove.Of(kind)?.Script;
+
+    protected override bool? Worked(OverworldView view, Tile target, int script) =>
         view.ReadMapObjects() is { } objects
-            ? !objects.Any(each => each.InUse && each.Tile == Target && each.Script == Script)
+            ? !objects.Any(each => each.InUse && each.Tile == target && each.Script == script)
             : null;
 }
