@@ -4,7 +4,7 @@ namespace AccessiblePlatinum.Core;
 /// Says the screen of a Pokémon's data: the whole page when the data appear and when the page or the Pokémon
 /// changes, again with T, and its data one by one with J, K and L; stops it when the data close (ST-54).
 /// </summary>
-internal sealed class PokemonDataSpeech : IScreenSpeech
+internal sealed class PokemonDataSpeech : ISaysAgain, IGoesThrough
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
@@ -56,10 +56,10 @@ internal sealed class PokemonDataSpeech : IScreenSpeech
     }
 
     /// <summary>Says the whole page again, interrupting. False when it couldn't be spoken; before it was first said, says nothing.</summary>
-    public bool Repeat() => _said is null || _speech.Speak(_sentence.Page(_said), interrupt: true);
+    public bool? Repeat() => _said is null || _speech.Speak(_sentence.Page(_said), interrupt: true);
 
     /// <summary>J, K or L: says a datum of the page, interrupting; nothing on a page without data. False when it couldn't be spoken.</summary>
-    public bool Press(Direction direction)
+    public bool? Press(Direction direction)
     {
         if (_said is null)
         {

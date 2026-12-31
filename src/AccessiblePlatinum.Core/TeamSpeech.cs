@@ -5,24 +5,26 @@ namespace AccessiblePlatinum.Core;
 /// entry; the entry alone when the cursor moves or choosing comes back; the menu of a Pokémon with its question, and its options as they are selected; the
 /// question of the change of order. It stops when the screen goes, and T says it again (ST-52, ST-53, ST-87).
 /// </summary>
-internal sealed class TeamSpeech : IScreenSpeech
+internal sealed class TeamSpeech : ISaysAgain
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
     private readonly NewPresses _presses;
     private readonly TeamSentence _sentence;
     private readonly TextBoxSpeech _textBoxes;
+    private readonly ListSpeech _yesNo;
     private readonly ISpeech _speech;
     private readonly StopWhenGone _stop;
     private TeamScreenView? _view;
 
-    public TeamSpeech(IMemory memory, AddressTable addresses, NewPresses presses, TeamSentence sentence, TextBoxSpeech textBoxes, ISpeech speech)
+    public TeamSpeech(IMemory memory, AddressTable addresses, NewPresses presses, TeamSentence sentence, TextBoxSpeech textBoxes, ListSpeech yesNo, ISpeech speech)
     {
         _memory = memory;
         _addresses = addresses;
         _presses = presses;
         _sentence = sentence;
         _textBoxes = textBoxes;
+        _yesNo = yesNo;
         _speech = speech;
         _stop = new StopWhenGone(speech);
     }
@@ -46,9 +48,16 @@ internal sealed class TeamSpeech : IScreenSpeech
 
     /// <summary>
     /// Says again what is selected: the option of the menu, or the entry; over anything else, such as a
-    /// message of the screen, the page on screen. False when it couldn't be spoken; with nothing, says nothing.
+    /// message of the screen, the page on screen, and after it the answer of its Yes/No, if there is one.
+    /// False when something couldn't be spoken; with nothing, says nothing.
     /// </summary>
-    public bool Repeat() => _view switch
+    public bool? Repeat()
+    {
+        var repeated = RepeatSelected();
+        return _yesNo.Repeat() && repeated;
+    }
+
+    private bool RepeatSelected() => _view switch
     {
         null => true,
         { Mode: TeamMode.Choosing or TeamMode.Moving } view => _speech.Speak(_sentence.Entry(view), interrupt: true),

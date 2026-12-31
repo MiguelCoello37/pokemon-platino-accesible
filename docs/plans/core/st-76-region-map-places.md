@@ -11,7 +11,7 @@
 - `RegionMapSpeech.AfterFrame` (`src/AccessiblePlatinum.Core/RegionMapSpeech.cs:31`) says each square the cursor
   settles on, and stops the speech on one with no name: on the way of Shift+G it would cut "Caminando hasta…".
 - With the region map open, J, K, L, G, Shift+G and the category keys go to `PointSpeech`
-  (`src/AccessiblePlatinum.Core/GameSpeech.cs:256` to `:281`), which finds no overworld and says "Ahora no"
+  (`src/AccessiblePlatinum.Core/GameSpeech.cs`), which finds no overworld and says "Ahora no"
   (`src/AccessiblePlatinum.Core/PointSpeech.cs:208`). Its category and selection stay as they were.
 - `Category` (`src/AccessiblePlatinum.Core/Category.cs:9`) sorts points of the overworld by their kind, and
   `Walking` (`src/AccessiblePlatinum.Core/Walking.cs:11`) walks over tiles, doors, water and lifts: neither fits a grid

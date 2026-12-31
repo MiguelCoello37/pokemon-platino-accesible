@@ -6,7 +6,7 @@ namespace AccessiblePlatinum.Core;
 /// list goes. T says the description of the selected item and N the money. Keeps the shop it saw in the last frame
 /// (plan core/st-48, section 2).
 /// </summary>
-internal sealed class ShopSpeech : IScreenSpeech
+internal sealed class ShopSpeech : ISaysAgain, ISaysAmount
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
@@ -59,10 +59,10 @@ internal sealed class ShopSpeech : IScreenSpeech
     /// Says the description of the selected item, interrupting; nothing on the entry that leaves, or with no list.
     /// False when it couldn't be spoken.
     /// </summary>
-    public bool Repeat() => _shop?.OnSale?.Item is not { } item
+    public bool? Repeat() => _shop?.OnSale?.Item is not { } item
         || _speech.Speak(_words.Description(item) ?? Messages.Text(MessageId.MemoryUnreadable, _language), interrupt: true);
 
-    /// <summary>Says the money with the list on screen, interrupting. False when it couldn't be spoken; without it, says nothing.</summary>
-    public bool Money() => _shop is not { OnSale: not null } shop
+    /// <summary>N: says the money with the list on screen, interrupting. False when it couldn't be spoken; without it, says nothing.</summary>
+    public bool? Amount() => _shop is not { OnSale: not null } shop
         || _speech.Speak(_sentence.Money(shop.Money), interrupt: true);
 }

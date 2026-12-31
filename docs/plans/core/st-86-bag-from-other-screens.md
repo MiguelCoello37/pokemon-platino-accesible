@@ -15,7 +15,7 @@ Memory facts: the table of the story's "Notes for planning", and
   In the PC and when cooking, the child is their own application and the Bag's manager hangs from its data.
 - `BagSpeech` and `BagSentence` already say everything of criteria 1, 3 and 5 once there is a view: the entry alone
   after a message (`src/AccessiblePlatinum.Core/BagSpeech.cs:61`), the pocket after changing it.
-- N only asks the shop (`src/AccessiblePlatinum.Core/GameSpeech.cs:241`). `SavedGame`
+- N only asks the shop (`src/AccessiblePlatinum.Core/GameSpeech.cs`). `SavedGame`
   (`src/AccessiblePlatinum.Core/SavedGame.cs:131`) finds the saved game's pages, but doesn't read the Poffins'.
 - `TeamScreen.Find` (`src/AccessiblePlatinum.Core/TeamScreen.cs:72`) only takes mode 0. After giving, the mode is 10 until
   the message closes, so what the screen writes is heard from the text boxes, but T and the closing don't belong to the

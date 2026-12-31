@@ -5,7 +5,7 @@ namespace AccessiblePlatinum.Core;
 /// and each time the selection moves; stops it when the menu goes; says it again
 /// when asked. Keeps the menu it saw in the last frame.
 /// </summary>
-internal sealed class StartMenuSpeech : IScreenSpeech
+internal sealed class StartMenuSpeech : ISaysAgain
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
@@ -43,7 +43,7 @@ internal sealed class StartMenuSpeech : IScreenSpeech
     }
 
     /// <summary>Says the selected option again, interrupting. False when it couldn't be spoken; with no menu, says nothing.</summary>
-    public bool Repeat() => _menu is null || Say(_menu);
+    public bool? Repeat() => _menu is null || Say(_menu);
 
     private bool Say(StartMenuView menu)
     {

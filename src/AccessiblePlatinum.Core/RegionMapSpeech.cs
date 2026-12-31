@@ -5,7 +5,7 @@ namespace AccessiblePlatinum.Core;
 /// different, again with T; stops on a square with no name and when the map closes (ST-75). The buttons aren't read:
 /// a press that moves no cursor says nothing.
 /// </summary>
-internal sealed class RegionMapSpeech : IScreenSpeech
+internal sealed class RegionMapSpeech : ISaysAgain
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
@@ -67,7 +67,7 @@ internal sealed class RegionMapSpeech : IScreenSpeech
     }
 
     /// <summary>Says the square again, without the question. False when it couldn't be spoken; with no name, says nothing.</summary>
-    public bool Repeat() => _words is null || Say(_words);
+    public bool? Repeat() => _words is null || Say(_words);
 
     private bool Say(string words) => _speech.Speak(words, interrupt: true);
 }

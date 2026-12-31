@@ -1,7 +1,7 @@
 namespace AccessiblePlatinum.Core;
 
 /// <summary>Says "Pulsa Start" when the title screen starts asking for it, stops it when it stops, and says it again when asked.</summary>
-internal sealed class TitleScreenSpeech : IScreenSpeech
+internal sealed class TitleScreenSpeech : ISaysAgain
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
@@ -31,7 +31,7 @@ internal sealed class TitleScreenSpeech : IScreenSpeech
         return was || !OnScreen || Say(interrupt: false);
     }
 
-    public bool Repeat() => !OnScreen || Say(interrupt: true);
+    public bool? Repeat() => !OnScreen || Say(interrupt: true);
 
     private bool Say(bool interrupt) => _speech.Speak(Messages.Text(MessageId.PressStart, _language), interrupt);
 }

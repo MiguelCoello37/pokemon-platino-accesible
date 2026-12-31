@@ -39,16 +39,15 @@ public sealed class GameSession
     /// isn't supported, nothing happens either. It can be called at any moment
     /// between two frames, also with the game paused.
     /// <list type="bullet">
-    /// <item><see cref="Shortcut.RepeatPage"/> says the page on screen again, interrupting, and then
-    /// the selected option and the prompt, without interrupting; with the start menu on screen, only
-    /// its option, interrupting; with the Bag's list, only the description of its selected entry, interrupting;
-    /// with none, says nothing. With a shop's list of items on sale, only the selected item's description;</item>
+    /// <item><see cref="Shortcut.RepeatPage"/> says again what the screen shown has selected, interrupting; with no
+    /// screen of its own, the page, interrupting, and then the selected option and the prompt, without interrupting;
+    /// with none, says nothing;</item>
     /// <item><see cref="Shortcut.TouchScreen"/> touches the screen where the game waits for a touch,
     /// saying nothing; otherwise says why nothing was touched, interrupting.</item>
     /// <item><see cref="Shortcut.PreviousPlace"/>, <see cref="Shortcut.SelectedPlace"/> and
-    /// <see cref="Shortcut.NextPlace"/> select a place of the map and say it with its steps, interrupting; on a
-    /// sheet of the forget-move screen they say its data instead, one by one (ST-62);
-    /// elsewhere outside the overworld they say it isn't the moment.</item>
+    /// <see cref="Shortcut.NextPlace"/> say the data of the screen shown one by one; with none that has them, they
+    /// select a place of the map and say it with its steps, interrupting, and outside the overworld say it isn't
+    /// the moment.</item>
     /// <item><see cref="Shortcut.Way"/> says the walking way to the selected place, selecting the nearest
     /// when none is, interrupting; outside the overworld it says it isn't the moment.</item>
     /// <item><see cref="Shortcut.Walk"/> walks to the selected place by that way, saying where to, and with a walk under
@@ -56,7 +55,7 @@ public sealed class GameSession
     /// <item><see cref="Shortcut.PreviousCategory"/> and <see cref="Shortcut.NextCategory"/> change the category the
     /// places go through, and <see cref="Shortcut.CurrentCategory"/> keeps it; the three say it with its count,
     /// interrupting; outside the overworld they change nothing and say it isn't the moment.</item>
-    /// <item><see cref="Shortcut.Money"/> says the money the player has, where the screen shows it, or the Poffins in the Bag opened to cook them, interrupting;</item>
+    /// <item><see cref="Shortcut.Money"/> says how much the player has of what the screen shows, such as the money, interrupting;</item>
     /// <item><see cref="Shortcut.OpposingPokemon"/> says the opposing Pokémon in battle, from left to right,
     /// interrupting; with none, says it isn't the moment.</item>
     /// <item><see cref="Shortcut.PlayerPokemon"/> says the player's Pokémon in battle, the player's own first,

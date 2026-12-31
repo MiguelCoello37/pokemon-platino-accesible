@@ -5,7 +5,7 @@ namespace AccessiblePlatinum.Core;
 /// buttons, the warning of an HM move, and its data one by one with J, K and L; stops it when the screen closes.
 /// Keeps what it last saw shown.
 /// </summary>
-internal sealed class ForgetMoveSpeech : IScreenSpeech
+internal sealed class ForgetMoveSpeech : IGoesThrough
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
@@ -37,9 +37,6 @@ internal sealed class ForgetMoveSpeech : IScreenSpeech
     /// <summary>Whether the list or a sheet has been shown since the screen opened.</summary>
     public bool OnScreen => _shown is not null;
 
-    /// <summary>A sheet is shown, so J, K and L go through its data.</summary>
-    public bool OnSheet => _shown?.Shown == ForgetMoveShown.Sheet;
-
     /// <summary>Looks at the game after a frame. False when something couldn't be spoken.</summary>
     public bool AfterFrame()
     {
@@ -67,9 +64,10 @@ internal sealed class ForgetMoveSpeech : IScreenSpeech
         return view.Shown == ForgetMoveShown.List ? SayList(view, previous) : SaySheet(view, previous);
     }
 
-    /// <summary>The player pressed J, K or L on a sheet: says a datum of it, interrupting. False when it couldn't be spoken.</summary>
-    public bool Press(Direction direction) =>
-        Say(_sentence.SheetData(_shown!.Moves[_shown.Slot]) is { } data ? _data.Move(direction, data) : null, interrupt: true);
+    /// <summary>J, K or L: on a sheet says a datum of it, interrupting, false when it couldn't be spoken; on the list they aren't this screen's.</summary>
+    public bool? Press(Direction direction) => _shown is { Shown: ForgetMoveShown.Sheet } sheet
+        ? Say(_sentence.SheetData(sheet.Moves[sheet.Slot]) is { } data ? _data.Move(direction, data) : null, interrupt: true)
+        : null;
 
     private bool SayList(ForgetMoveView view, ForgetMoveView? previous)
     {

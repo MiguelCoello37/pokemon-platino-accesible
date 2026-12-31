@@ -7,7 +7,7 @@ namespace AccessiblePlatinum.Core;
 /// description of the selected entry, and N the Poffins in the Bag that shows them. Keeps the Bag it saw
 /// in the last frame (plan core/st-27, section 2; plan core/st-86).
 /// </summary>
-internal sealed class BagSpeech : IScreenSpeech
+internal sealed class BagSpeech : ISaysAgain, ISaysAmount
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
@@ -33,10 +33,7 @@ internal sealed class BagSpeech : IScreenSpeech
     }
 
     /// <summary>Whether the Bag was on screen in the last frame, with its list or not.</summary>
-    public bool IsOpen => _view is not null;
-
-    /// <summary>Whether the Bag's list was on screen in the last frame.</summary>
-    public bool OnScreen => _view?.List is not null;
+    public bool OnScreen => _view is not null;
 
     /// <summary>Looks at the game after a frame. False when it couldn't be spoken.</summary>
     public bool AfterFrame()
@@ -73,24 +70,24 @@ internal sealed class BagSpeech : IScreenSpeech
         return !pastTheEnd || _speech.Speak(_sentence.Entry(list), interrupt: true);
     }
 
-    /// <summary>Says the description of the selected entry, interrupting. False when it couldn't be spoken; with no list, says nothing.</summary>
-    public bool Repeat()
+    /// <summary>Says the description of the selected entry, interrupting. False when it couldn't be spoken; with no list, T is for the page over it.</summary>
+    public bool? Repeat()
     {
         if (_view?.List is not { } list)
         {
-            return true;
+            return null;
         }
 
         var text = (list.ClosesTheBag ? _words.CloseBagDescription() : _words.Description(list.Item)) ?? Messages.Text(MessageId.MemoryUnreadable, _language);
         return _speech.Speak(text, interrupt: true);
     }
 
-    /// <summary>Says how many Poffins the player has, interrupting. False when it couldn't be spoken; in a Bag that doesn't show them, says nothing.</summary>
-    public bool Poffins()
+    /// <summary>N: says how many Poffins the player has, interrupting. False when it couldn't be spoken; a Bag that doesn't show them has no amount.</summary>
+    public bool? Amount()
     {
         if (_view is not { ShowsPoffins: true } view)
         {
-            return true;
+            return null;
         }
 
         var text = view.SavedGame.ReadPoffinCount() is { } count

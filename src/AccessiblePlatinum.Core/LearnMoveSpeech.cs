@@ -4,7 +4,7 @@ namespace AccessiblePlatinum.Core;
 /// Says the page to choose a move to forget: its selected entry when it appears and as the selection moves, the
 /// title too when the page changes, and the warning of an HM move while it is on; stops it when the page closes (ST-85).
 /// </summary>
-internal sealed class LearnMoveSpeech : IScreenSpeech
+internal sealed class LearnMoveSpeech : ISaysAgain, IGoesThrough
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
@@ -67,10 +67,10 @@ internal sealed class LearnMoveSpeech : IScreenSpeech
     }
 
     /// <summary>Says the warning while it is on, otherwise the selected entry, interrupting. False when it couldn't be spoken.</summary>
-    public bool Repeat() => _previous is null || Say(_warning ?? _sentence.Entry(_previous)?.Whole);
+    public bool? Repeat() => _previous is null || Say(_warning ?? _sentence.Entry(_previous)?.Whole);
 
     /// <summary>J, K or L: says a datum of the selected entry, interrupting. False when it couldn't be spoken.</summary>
-    public bool Press(Direction direction) =>
+    public bool? Press(Direction direction) =>
         _previous is null || Say(_sentence.Entry(_previous) is { } entry ? _data.Move(direction, entry.Data) : null);
 
     private string? WarningIn(ushort[]? text) =>

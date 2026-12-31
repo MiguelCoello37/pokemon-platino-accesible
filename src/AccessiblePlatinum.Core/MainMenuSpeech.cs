@@ -5,7 +5,7 @@ namespace AccessiblePlatinum.Core;
 /// moves and when a press goes past an end; stops it when the menu goes; says it again when asked. Keeps the last
 /// thing it saw that wasn't between the two.
 /// </summary>
-internal sealed class MainMenuSpeech : IScreenSpeech
+internal sealed class MainMenuSpeech : ISaysAgain
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
@@ -49,7 +49,7 @@ internal sealed class MainMenuSpeech : IScreenSpeech
         return !changed || Say(view);
     }
 
-    public bool Repeat() => _view is null || Say(_view);
+    public bool? Repeat() => _view is null || Say(_view);
 
     private bool Say(MainMenuView view) =>
         _speech.Speak(view.Phase == MainMenuPhase.Warning ? _sentence.Warning() : _sentence.Option(view), interrupt: true);

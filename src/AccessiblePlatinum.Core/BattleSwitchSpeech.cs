@@ -5,7 +5,7 @@ namespace AccessiblePlatinum.Core;
 /// moves to, the buttons of the chosen Pokémon's menu, and the Pokémon again when the list comes back; stops when
 /// the screen closes. The messages are the text boxes'. Keeps what it last saw shown.
 /// </summary>
-internal sealed class BattleSwitchSpeech : IScreenSpeech
+internal sealed class BattleSwitchSpeech : ISaysAgain
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
@@ -74,7 +74,7 @@ internal sealed class BattleSwitchSpeech : IScreenSpeech
     }
 
     /// <summary>The player asked to hear it again: the entry, the button or, over a message, its page. False when it couldn't be spoken.</summary>
-    public bool Repeat() => _latest?.Shown switch
+    public bool? Repeat() => _latest?.Shown switch
     {
         BattleSwitchShown.List when _latest.Cursor is { } position => Say(_sentence.Entry(_latest, position), interrupt: true),
         BattleSwitchShown.Menu when _latest.Cursor is { } position => Say(_sentence.Button(position), interrupt: true),
