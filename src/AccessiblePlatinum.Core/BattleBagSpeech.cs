@@ -12,9 +12,7 @@ internal sealed class BattleBagSpeech
     private readonly BattleBagSentence _sentence;
     private readonly TextBoxSpeech _textBoxes;
     private readonly ISpeech _speech;
-
-    // Whether something of this screen has been said: only then is there something to stop.
-    private bool _heard;
+    private readonly StopWhenGone _stop;
 
     // The last frame that showed one of the three screens or the message; the frames between them show neither.
     private BattleBagView? _shown;
@@ -32,6 +30,7 @@ internal sealed class BattleBagSpeech
         _sentence = sentence;
         _textBoxes = textBoxes;
         _speech = speech;
+        _stop = new StopWhenGone(speech);
     }
 
     /// <summary>One of the screens or its message is shown, so T says it; between them it is the others' turn.</summary>
@@ -128,20 +127,16 @@ internal sealed class BattleBagSpeech
 
     private void Forget()
     {
-        if (_heard)
-        {
-            _speech.Silence();
-        }
+        _stop.See(false);
 
         _shown = null;
         _latest = null;
-        _heard = false;
         _sheetFromLastUsed = false;
     }
 
     private bool Say(string words)
     {
-        _heard = true;
+        _stop.See(true);
         return _speech.Speak(words, interrupt: true);
     }
 }

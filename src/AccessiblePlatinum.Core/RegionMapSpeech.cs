@@ -11,6 +11,7 @@ internal sealed class RegionMapSpeech
     private readonly AddressTable _addresses;
     private readonly RegionMapSentence _sentence;
     private readonly ISpeech _speech;
+    private readonly StopWhenGone _stop;
 
     // The last square the game had finished writing, and what it sounds like: null for one with no name.
     private RegionMapSquare? _square;
@@ -22,6 +23,7 @@ internal sealed class RegionMapSpeech
         _addresses = addresses;
         _sentence = sentence;
         _speech = speech;
+        _stop = new StopWhenGone(speech);
     }
 
     /// <summary>Whether the map was on screen in the last frame.</summary>
@@ -31,20 +33,15 @@ internal sealed class RegionMapSpeech
     public bool AfterFrame()
     {
         var view = RegionMapScreen.Find(_memory, _addresses);
+        OnScreen = view is not null;
+        _stop.See(OnScreen);
         if (view is null)
         {
-            if (OnScreen)
-            {
-                _speech.Silence();
-            }
-
-            OnScreen = false;
             _square = null;
             _words = null;
             return true;
         }
 
-        OnScreen = true;
         // A square whose name couldn't be read is looked at again, so T doesn't keep the error once it can.
         if (view.Square is not { } square || (_square is { NameIsUnreadable: false } && _square.IsAt(square)))
         {

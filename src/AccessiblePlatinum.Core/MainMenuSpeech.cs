@@ -11,6 +11,7 @@ internal sealed class MainMenuSpeech
     private readonly AddressTable _addresses;
     private readonly MainMenuSentence _sentence;
     private readonly ISpeech _speech;
+    private readonly StopWhenGone _stop;
     private MainMenuView? _view;
 
     public MainMenuSpeech(IMemory memory, AddressTable addresses, MainMenuSentence sentence, ISpeech speech)
@@ -19,6 +20,7 @@ internal sealed class MainMenuSpeech
         _addresses = addresses;
         _sentence = sentence;
         _speech = speech;
+        _stop = new StopWhenGone(speech);
     }
 
     public bool OnScreen => _view is not null;
@@ -33,26 +35,19 @@ internal sealed class MainMenuSpeech
 
         var previous = _view;
         _view = view;
+        _stop.See(view is not null);
         if (view is null)
         {
-            if (previous is not null)
-            {
-                _speech.Silence();
-            }
-
             return true;
         }
 
         // Options are told by which one they are: one that appears above isn't a move.
         var changed = previous is null || previous.Phase != view.Phase
-            || (view.Phase == MainMenuPhase.Option && (previous.Option != view.Option || PressedPastAnEnd(view.Position, view.Count, pressed)));
+            || (view.Phase == MainMenuPhase.Option && (previous.Option != view.Option || PressPastAnEnd.In(pressed, up: view.Position == 1, down: view.Position == view.Count)));
         return !changed || Say(view);
     }
 
     public bool Repeat() => _view is null || Say(_view);
-
-    private static bool PressedPastAnEnd(int position, int count, Buttons pressed) =>
-        ((pressed & Buttons.Up) != 0 && position == 1) || ((pressed & Buttons.Down) != 0 && position == count);
 
     private bool Say(MainMenuView view) =>
         _speech.Speak(view.Phase == MainMenuPhase.Warning ? _sentence.Warning() : _sentence.Option(view), interrupt: true);

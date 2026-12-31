@@ -10,6 +10,7 @@ internal sealed class StartMenuSpeech
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
     private readonly ISpeech _speech;
+    private readonly StopWhenGone _stop;
     private readonly string _language;
     private StartMenuView? _menu;
 
@@ -18,6 +19,7 @@ internal sealed class StartMenuSpeech
         _memory = memory;
         _addresses = addresses;
         _speech = speech;
+        _stop = new StopWhenGone(speech);
         _language = language;
     }
 
@@ -29,14 +31,10 @@ internal sealed class StartMenuSpeech
     {
         var previous = _menu;
         _menu = StartMenu.Find(_memory, _addresses);
+        // Closing or choosing: the option stops, and the closing itself is never said.
+        _stop.See(_menu is not null);
         if (_menu is null)
         {
-            // Closing or choosing: the option stops, and the closing itself is never said.
-            if (previous is not null)
-            {
-                _speech.Silence();
-            }
-
             return true;
         }
 

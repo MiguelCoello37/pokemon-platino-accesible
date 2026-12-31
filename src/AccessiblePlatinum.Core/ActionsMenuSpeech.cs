@@ -12,6 +12,7 @@ internal sealed class ActionsMenuSpeech
     private readonly AddressTable _addresses;
     private readonly ActionWords _words;
     private readonly ISpeech _speech;
+    private readonly StopWhenGone _stop;
     private readonly string _language;
     private ActionsMenuView? _menu;
     private bool _waiting;
@@ -22,6 +23,7 @@ internal sealed class ActionsMenuSpeech
         _addresses = addresses;
         _words = words;
         _speech = speech;
+        _stop = new StopWhenGone(speech);
         _language = language;
     }
 
@@ -30,14 +32,11 @@ internal sealed class ActionsMenuSpeech
     {
         var previous = _menu;
         _menu = ActionsMenu.Find(_memory, _addresses);
+        // Also the battle's text, when the option was still waiting for it to end (plan core/st-21, D3).
+        _stop.See(_menu?.Selected is not null);
         if (_menu?.Selected is not { } place)
         {
             _waiting = false;
-            if (previous?.Selected is not null)
-            {
-                // Also the battle's text, when the option was still waiting for it to end (plan core/st-21, D3).
-                _speech.Silence();
-            }
             return true;
         }
 

@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 
 namespace AccessiblePlatinum.Core;
 
@@ -12,6 +11,7 @@ internal sealed class ListSpeech
 {
     private readonly Func<ListView?> _find;
     private readonly ISpeech _speech;
+    private readonly StopWhenGone _stop;
     private readonly string _language;
     private ListView? _list;
 
@@ -20,6 +20,7 @@ internal sealed class ListSpeech
     {
         _find = find;
         _speech = speech;
+        _stop = new StopWhenGone(speech);
         _language = language;
     }
 
@@ -29,9 +30,10 @@ internal sealed class ListSpeech
     /// </summary>
     public void StopIfClosed()
     {
-        if (_list is not null && _find() is null)
+        // With no list in the last frame there is nothing to stop, and the memory isn't read for it.
+        if (_list is not null)
         {
-            _speech.Silence();
+            _stop.See(_find() is not null);
         }
     }
 
@@ -48,6 +50,8 @@ internal sealed class ListSpeech
             return true;
         }
 
+        _stop.See(true);
+
         // A list that has just appeared doesn't cut the question above it.
         if (previous is null)
         {
@@ -61,14 +65,11 @@ internal sealed class ListSpeech
         }
 
         // A press where the game doesn't move: the same option again.
-        return !PressedPastAnEdge(_list, pressed) || Say(_list, interrupt: true);
+        return !PressPastAnEnd.In(pressed, _list) || Say(_list, interrupt: true);
     }
 
     /// <summary>Says the selected option again, after whatever was repeated before it. False when it couldn't be spoken; with no list, says nothing.</summary>
     public bool Repeat() => _list is null || Say(_list, interrupt: false);
-
-    public static bool PressedPastAnEdge(ListView list, Buttons pressed) =>
-        new[] { Buttons.Up, Buttons.Down, Buttons.Left, Buttons.Right }.Any(direction => (pressed & direction) != 0 && list.IsAtEdge(direction));
 
     private bool Say(ListView list, bool interrupt)
     {

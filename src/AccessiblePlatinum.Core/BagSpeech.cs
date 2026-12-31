@@ -14,6 +14,7 @@ internal sealed class BagSpeech
     private readonly BagSentence _sentence;
     private readonly ItemWords _words;
     private readonly ISpeech _speech;
+    private readonly StopWhenGone _stop;
     private readonly string _language;
     private BagView? _view;
     private bool _sayPocket = true;
@@ -25,6 +26,7 @@ internal sealed class BagSpeech
         _sentence = new BagSentence(language);
         _words = words;
         _speech = speech;
+        _stop = new StopWhenGone(speech);
         _language = language;
     }
 
@@ -47,12 +49,9 @@ internal sealed class BagSpeech
         var previous = _view?.List;
         _view = view;
         var list = view?.List;
+        _stop.See(list is not null);
         if (list is null)
         {
-            if (previous is not null)
-            {
-                _speech.Silence();
-            }
             return true;
         }
 
@@ -68,8 +67,7 @@ internal sealed class BagSpeech
             return _speech.Speak(_sentence.Entry(list), interrupt: true);
         }
 
-        var pastTheEnd = ((pressed & Buttons.Up) != 0 && list.SelectedIsFirst)
-            || ((pressed & Buttons.Down) != 0 && list.ClosesTheBag);
+        var pastTheEnd = PressPastAnEnd.In(pressed, up: list.SelectedIsFirst, down: list.ClosesTheBag);
         return !pastTheEnd || _speech.Speak(_sentence.Entry(list), interrupt: true);
     }
 

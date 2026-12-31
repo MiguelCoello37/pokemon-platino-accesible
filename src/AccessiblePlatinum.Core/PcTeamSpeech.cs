@@ -13,6 +13,7 @@ internal sealed class PcTeamSpeech
     private readonly PcTeamSentence _sentence;
     private readonly PcMenuSpeech _menu;
     private readonly ISpeech _speech;
+    private readonly StopWhenGone _stop;
     private PcTeamWindowView? _view;
     private (int Position, string Sentence)? _seen;
     private int? _spokenPosition;
@@ -24,6 +25,7 @@ internal sealed class PcTeamSpeech
         _sentence = sentence;
         _menu = menu;
         _speech = speech;
+        _stop = new StopWhenGone(speech);
     }
 
     /// <summary>Whether the team window was on screen in the last frame.</summary>
@@ -32,16 +34,11 @@ internal sealed class PcTeamSpeech
     /// <summary>Looks at the game after a frame. False when it couldn't be spoken.</summary>
     public bool AfterFrame()
     {
-        var previous = _view;
         _view = PcScreen.Find(_memory, _addresses);
         var menuSpoken = _menu.AfterFrame(_view);
+        _stop.See(_view is not null);
         if (_view is null)
         {
-            if (previous is not null)
-            {
-                _speech.Silence();
-            }
-
             _seen = null;
             _spokenPosition = null;
             return menuSpoken;

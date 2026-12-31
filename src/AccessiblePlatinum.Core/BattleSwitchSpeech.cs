@@ -12,9 +12,7 @@ internal sealed class BattleSwitchSpeech
     private readonly BattleSwitchSentence _sentence;
     private readonly TextBoxSpeech _textBoxes;
     private readonly ISpeech _speech;
-
-    // Whether something of this screen has been said: only then is there something to stop.
-    private bool _heard;
+    private readonly StopWhenGone _stop;
 
     // The last frame that showed the list, the menu or a message; the frames between them show neither.
     private BattleSwitchView? _shown;
@@ -29,6 +27,7 @@ internal sealed class BattleSwitchSpeech
         _sentence = sentence;
         _textBoxes = textBoxes;
         _speech = speech;
+        _stop = new StopWhenGone(speech);
     }
 
     // The question was said with the cursor hidden: the first entry waits behind it instead of cutting it.
@@ -116,20 +115,16 @@ internal sealed class BattleSwitchSpeech
 
     private void Forget()
     {
-        if (_heard)
-        {
-            _speech.Silence();
-        }
+        _stop.See(false);
 
         _shown = null;
         _latest = null;
-        _heard = false;
         _entryFollowsQuestion = false;
     }
 
     private bool Say(string words, bool interrupt)
     {
-        _heard = true;
+        _stop.See(true);
         return _speech.Speak(words, interrupt);
     }
 }

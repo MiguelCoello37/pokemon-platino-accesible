@@ -10,6 +10,7 @@ internal sealed class PokemonDataSpeech
     private readonly AddressTable _addresses;
     private readonly PokemonDataSentence _sentence;
     private readonly ISpeech _speech;
+    private readonly StopWhenGone _stop;
     private readonly string _language;
     private readonly DataCursor _data = new();
     private PokemonDataView? _previous;
@@ -21,6 +22,7 @@ internal sealed class PokemonDataSpeech
         _addresses = addresses;
         _sentence = sentence;
         _speech = speech;
+        _stop = new StopWhenGone(speech);
         _language = language;
     }
 
@@ -33,11 +35,7 @@ internal sealed class PokemonDataSpeech
         var view = PokemonDataScreen.Find(_memory, _addresses);
         if (view is null || view.Closing)
         {
-            if (_said is not null)
-            {
-                _speech.Silence();
-            }
-
+            _stop.See(false);
             _previous = null;
             _said = null;
             return true;
@@ -52,6 +50,7 @@ internal sealed class PokemonDataSpeech
         }
 
         _said = view;
+        _stop.See(true);
         _data.Reset();
         return _speech.Speak(_sentence.Page(view), interrupt: true);
     }

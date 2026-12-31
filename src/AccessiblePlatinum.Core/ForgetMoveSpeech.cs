@@ -13,11 +13,9 @@ internal sealed class ForgetMoveSpeech
     private readonly ForgetMoveWords _screenWords;
     private readonly MoveWords _moveWords;
     private readonly ISpeech _speech;
+    private readonly StopWhenGone _stop;
     private readonly string _language;
     private readonly DataCursor _data = new();
-
-    // Whether something of this screen has been said: before that, nothing of it cuts the question above.
-    private bool _heard;
 
     // The last frame that showed the list or a sheet; a change between them shows neither.
     private ForgetMoveView? _shown;
@@ -32,6 +30,7 @@ internal sealed class ForgetMoveSpeech
         _screenWords = screenWords;
         _moveWords = moveWords;
         _speech = speech;
+        _stop = new StopWhenGone(speech);
         _language = language;
     }
 
@@ -84,7 +83,7 @@ internal sealed class ForgetMoveSpeech
 
         var words = option == ForgetMoveView.GoBackPosition ? _moveWords.GoBack() : _sentence.Option(view.Moves[option]);
         // The first option of the screen doesn't cut the question, whether it appears with the screen or with the cursor.
-        return Say(words, interrupt: _heard);
+        return Say(words, interrupt: _stop.WasThere);
     }
 
     private bool SaySheet(ForgetMoveView view, ForgetMoveView? previous)
@@ -110,18 +109,14 @@ internal sealed class ForgetMoveSpeech
 
     private void Forget()
     {
-        if (_heard)
-        {
-            _speech.Silence();
-        }
+        _stop.See(false);
         _shown = null;
         _refusing = false;
-        _heard = false;
     }
 
     private bool Say(string? words, bool interrupt)
     {
-        _heard = true;
+        _stop.See(true);
         return _speech.Speak(words ?? Messages.Text(MessageId.MemoryUnreadable, _language), interrupt);
     }
 }

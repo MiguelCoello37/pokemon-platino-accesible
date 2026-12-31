@@ -12,6 +12,7 @@ internal sealed class PcMenuSpeech
 {
     private readonly PcMenuSentence _sentence;
     private readonly ISpeech _speech;
+    private readonly StopWhenGone _stop;
     private readonly string _language;
     private PcMenuView? _menu;
     private PcMessageView? _message;
@@ -20,6 +21,7 @@ internal sealed class PcMenuSpeech
     {
         _sentence = sentence;
         _speech = speech;
+        _stop = new StopWhenGone(speech);
         _language = language;
     }
 
@@ -33,13 +35,9 @@ internal sealed class PcMenuSpeech
         var message = view?.Message is { } written && PcMenuSentence.IsHeard(written.Id) ? written : null;
         var (previousMenu, previousMessage) = (_menu, _message);
         (_menu, _message) = (menu, message);
+        _stop.See(OnScreen);
         if (menu is null && message is null)
         {
-            if (previousMenu is not null || previousMessage is not null)
-            {
-                _speech.Silence();
-            }
-
             return true;
         }
 

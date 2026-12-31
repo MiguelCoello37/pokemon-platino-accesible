@@ -6,6 +6,7 @@ internal sealed class TitleScreenSpeech
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
     private readonly ISpeech _speech;
+    private readonly StopWhenGone _stop;
     private readonly string _language;
 
     public TitleScreenSpeech(IMemory memory, AddressTable addresses, ISpeech speech, string language)
@@ -13,6 +14,7 @@ internal sealed class TitleScreenSpeech
         _memory = memory;
         _addresses = addresses;
         _speech = speech;
+        _stop = new StopWhenGone(speech);
         _language = language;
     }
 
@@ -23,10 +25,7 @@ internal sealed class TitleScreenSpeech
     {
         var was = OnScreen;
         OnScreen = TitleScreen.IsAsking(_memory, _addresses);
-        if (was && !OnScreen)
-        {
-            _speech.Silence();
-        }
+        _stop.See(OnScreen);
 
         // Nothing but the tool's own message can be before it, so it doesn't cut it (plan core/st-13, D2).
         return was || !OnScreen || Say(interrupt: false);

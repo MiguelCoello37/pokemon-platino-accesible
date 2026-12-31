@@ -10,6 +10,7 @@ internal sealed class LearnMoveSpeech
     private readonly AddressTable _addresses;
     private readonly LearnMoveSentence _sentence;
     private readonly ISpeech _speech;
+    private readonly StopWhenGone _stop;
     private readonly string _language;
     private readonly DataCursor _data = new();
     private LearnMoveView? _previous;
@@ -21,6 +22,7 @@ internal sealed class LearnMoveSpeech
         _addresses = addresses;
         _sentence = sentence;
         _speech = speech;
+        _stop = new StopWhenGone(speech);
         _language = language;
     }
 
@@ -33,13 +35,9 @@ internal sealed class LearnMoveSpeech
         var view = LearnMoveScreen.Find(_memory, _addresses);
         var previous = _previous;
         _previous = view;
+        _stop.See(view is not null);
         if (view is null)
         {
-            if (previous is not null)
-            {
-                _speech.Silence();
-            }
-
             _warning = null;
             return true;
         }

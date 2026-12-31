@@ -12,6 +12,7 @@ internal sealed class TeamSpeech
     private readonly TeamSentence _sentence;
     private readonly TextBoxSpeech _textBoxes;
     private readonly ISpeech _speech;
+    private readonly StopWhenGone _stop;
     private TeamScreenView? _view;
 
     public TeamSpeech(IMemory memory, AddressTable addresses, TeamSentence sentence, TextBoxSpeech textBoxes, ISpeech speech)
@@ -21,6 +22,7 @@ internal sealed class TeamSpeech
         _sentence = sentence;
         _textBoxes = textBoxes;
         _speech = speech;
+        _stop = new StopWhenGone(speech);
     }
 
     /// <summary>Whether the team screen was on screen in the last frame.</summary>
@@ -31,13 +33,9 @@ internal sealed class TeamSpeech
     {
         var previous = _view;
         _view = TeamScreen.Find(_memory, _addresses);
+        _stop.See(_view is not null);
         if (_view is null)
         {
-            if (previous is not null)
-            {
-                _speech.Silence();
-            }
-
             return true;
         }
 
@@ -94,7 +92,7 @@ internal sealed class TeamSpeech
             return _sentence.Asked(question, menu);
         }
 
-        var pressedPastAnEnd = !view.MenuWraps && ListSpeech.PressedPastAnEdge(menu, pressed);
+        var pressedPastAnEnd = !view.MenuWraps && PressPastAnEnd.In(pressed, menu);
         return previous.Selected != menu.Selected || pressedPastAnEnd ? _sentence.Option(menu) : null;
     }
 }

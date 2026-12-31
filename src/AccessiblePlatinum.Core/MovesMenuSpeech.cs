@@ -11,6 +11,7 @@ internal sealed class MovesMenuSpeech
     private readonly AddressTable _addresses;
     private readonly MoveWords _words;
     private readonly ISpeech _speech;
+    private readonly StopWhenGone _stop;
     private readonly string _language;
     private MovesMenuView? _menu;
 
@@ -20,6 +21,7 @@ internal sealed class MovesMenuSpeech
         _addresses = addresses;
         _words = words;
         _speech = speech;
+        _stop = new StopWhenGone(speech);
         _language = language;
     }
 
@@ -28,13 +30,10 @@ internal sealed class MovesMenuSpeech
     {
         var previous = _menu;
         _menu = MovesMenu.Find(_memory, _addresses);
+        // Choosing or going back: the option stops, also a page asked for with T (plan core/st-20, D4).
+        _stop.See(_menu is not null);
         if (_menu is null)
         {
-            // Choosing or going back: the option stops, also a page asked for with T (plan core/st-20, D4).
-            if (previous is not null)
-            {
-                _speech.Silence();
-            }
             return true;
         }
         // The menu doesn't go round: a press at an edge leaves the option as it was, and says nothing.

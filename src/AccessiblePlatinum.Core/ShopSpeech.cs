@@ -13,6 +13,7 @@ internal sealed class ShopSpeech
     private readonly ShopSentence _sentence;
     private readonly ItemWords _words;
     private readonly ISpeech _speech;
+    private readonly StopWhenGone _stop;
     private readonly string _language;
     private ShopView? _shop;
 
@@ -23,6 +24,7 @@ internal sealed class ShopSpeech
         _sentence = sentence;
         _words = words;
         _speech = speech;
+        _stop = new StopWhenGone(speech);
         _language = language;
     }
 
@@ -34,12 +36,9 @@ internal sealed class ShopSpeech
     {
         var previous = _shop;
         _shop = ShopScreen.Find(_memory, _addresses);
+        _stop.See(OnScreen);
         if (_shop?.OnSale is not { } onSale)
         {
-            if (previous?.OnSale is not null)
-            {
-                _speech.Silence();
-            }
             return true;
         }
 
@@ -50,8 +49,7 @@ internal sealed class ShopSpeech
         }
 
         var moved = onSale.List.Selected != before.List.Selected;
-        var pastTheEnd = ((pressed & Buttons.Up) != 0 && onSale.List.IsAtEdge(Buttons.Up))
-            || ((pressed & Buttons.Down) != 0 && onSale.List.IsAtEdge(Buttons.Down));
+        var pastTheEnd = PressPastAnEnd.In(pressed, up: onSale.List.IsAtEdge(Buttons.Up), down: onSale.List.IsAtEdge(Buttons.Down));
         return !(moved || pastTheEnd) || _speech.Speak(_sentence.Entry(onSale), interrupt: true);
     }
 
