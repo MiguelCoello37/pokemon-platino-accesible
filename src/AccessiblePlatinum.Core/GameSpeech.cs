@@ -22,13 +22,11 @@ internal sealed class GameSpeech
     private readonly BattleBagSpeech _battleBag;
     private readonly BagSpeech _bag;
     private readonly ShopSpeech _shop;
-    private readonly ListSpeech _clerkMenu;
     private readonly TextBoxSpeech _textBoxes;
     private readonly ScreensInOrder _screens;
     private readonly BattlePresses _battlePresses;
-    private readonly ListSpeech _lists;
     private readonly ListSpeech _yesNo;
-    private readonly ListSpeech _conversationList;
+    private readonly ListSpeech[] _optionLists;
     private readonly PokeBallWait _pokeBall;
     private readonly PointSpeech _places;
     private readonly Walking _walking;
@@ -65,7 +63,7 @@ internal sealed class GameSpeech
         _mainMenu = new MainMenuSpeech(memory, addresses, _presses, new MainMenuSentence(memory, rom, version.Rom.TextsFile, version.Rom.MainMenuTexts, sinnohNumbers, language), speech);
         _bag = new BagSpeech(memory, addresses, _presses, itemWords, speech, language);
         _shop = new ShopSpeech(memory, addresses, _presses, new ShopSentence(new ItemPrices(rom, version.Rom.ItemDataFile), language), itemWords, speech, language);
-        _clerkMenu = new ListSpeech(() => ShopScreen.Find(memory, addresses)?.ClerkMenu, _presses, speech, language);
+        var clerkMenu = new ListSpeech(() => ShopScreen.Find(memory, addresses)?.ClerkMenu, _presses, speech, language);
         var numbers = new VisitNumbers();
         var maps = new MapsWithRules(new IMapWithRules[]
         {
@@ -97,11 +95,14 @@ internal sealed class GameSpeech
         var question = new BattleQuestion(memory, addresses, _textBoxes);
         var partyGauges = new PartyGaugeSpeech(memory, addresses, speech, _textBoxes, language);
         _battlePresses = new BattlePresses(memory, addresses);
-        _lists = new ListSpeech(() => RowanLists.Find(memory, addresses), _presses, speech, language);
+        // The next page interrupts Rowan's lists, so they don't stop by themselves (plan core/st-18, D2).
+        var rowanLists = new ListSpeech(() => RowanLists.Find(memory, addresses), _presses, speech, language, stopsWhenClosed: false);
         _yesNo = new ListSpeech(
             () => OverworldYesNo.Find(memory, addresses) ?? EvolutionYesNo.Find(memory, addresses) ?? TeamYesNo.Find(memory, addresses),
             _presses, speech, language);
-        _conversationList = new ListSpeech(() => ConversationOptionList.Find(memory, addresses), _presses, speech, language);
+        var conversationList = new ListSpeech(() => ConversationOptionList.Find(memory, addresses), _presses, speech, language);
+        // Heard after the page they belong to, after a frame and with T.
+        _optionLists = new[] { rowanLists, _yesNo, conversationList, clerkMenu };
         _pokeBall = new PokeBallWait(memory, addresses, speech, touchScreen, touchKey, language);
         _screens = new ScreensInOrder(
             // First: under these two the other readers would look at something else, and stopping them cuts nothing that follows (plan core/st-13, section 2).
@@ -135,15 +136,17 @@ internal sealed class GameSpeech
         _presses.AfterFrame();
         var meaning = _battlePresses.AfterFrame(_presses.Latest);
         var spoken = _screens.AfterFrame();
-        // Only the Yes/No, the conversation's option list and the clerk's menu stop when they close: the next page interrupts Rowan's lists (plan core/st-18, D2).
-        _yesNo.StopIfClosed();
-        _conversationList.StopIfClosed();
-        _clerkMenu.StopIfClosed();
+        foreach (var list in _optionLists)
+        {
+            list.StopIfClosed();
+        }
+
         spoken &= _textBoxes.AfterFrame(_presses.Latest, meaning);
-        spoken &= _lists.AfterFrame();
-        spoken &= _yesNo.AfterFrame();
-        spoken &= _conversationList.AfterFrame();
-        spoken &= _clerkMenu.AfterFrame();
+        foreach (var list in _optionLists)
+        {
+            spoken &= list.AfterFrame();
+        }
+
         // Read once for all of them, and never kept: a key pressed before the next frame reads it afresh (ISSUE-10).
         var readable = Overworld.TryRead(_memory, _addresses, out var overworld);
         _places.AfterFrame(overworld);
@@ -229,10 +232,11 @@ internal sealed class GameSpeech
         }
 
         var spoken = _textBoxes.RepeatPage();
-        spoken &= _lists.Repeat();
-        spoken &= _yesNo.Repeat();
-        spoken &= _conversationList.Repeat();
-        spoken &= _clerkMenu.Repeat();
+        foreach (var list in _optionLists)
+        {
+            spoken &= list.Repeat();
+        }
+
         return _pokeBall.Repeat() && spoken;
     }
 

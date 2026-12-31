@@ -13,17 +13,23 @@ internal sealed class ListSpeech
     private readonly NewPresses _presses;
     private readonly ISpeech _speech;
     private readonly StopWhenGone _stop;
+    private readonly bool _stopsWhenClosed;
     private readonly string _language;
     private ListView? _list;
 
     /// <param name="find">Where the list is: the one on screen, or null.</param>
-    public ListSpeech(Func<ListView?> find, NewPresses presses, ISpeech speech, string language)
+    /// <param name="presses">What the player pressed in the last frame.</param>
+    /// <param name="speech">Where the option is said.</param>
+    /// <param name="language">The language it is said in.</param>
+    /// <param name="stopsWhenClosed">False for a list whose next page already interrupts it.</param>
+    public ListSpeech(Func<ListView?> find, NewPresses presses, ISpeech speech, string language, bool stopsWhenClosed = true)
     {
         _find = find;
         _presses = presses;
         _speech = speech;
         _stop = new StopWhenGone(speech);
         _language = language;
+        _stopsWhenClosed = stopsWhenClosed;
     }
 
     /// <summary>
@@ -33,7 +39,7 @@ internal sealed class ListSpeech
     public void StopIfClosed()
     {
         // With no list in the last frame there is nothing to stop, and the memory isn't read for it.
-        if (_list is not null)
+        if (_stopsWhenClosed && _list is not null)
         {
             _stop.See(_find() is not null);
         }
