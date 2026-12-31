@@ -57,7 +57,11 @@ internal sealed class GameSpeech
             new CanalaveGym(memory, addresses), new RoomLifts(IronIslandLifts.Rooms),
         });
         var ways = new WayOfMap(rom, version.Rom.LandDataFile, maps);
-        _walking = new Walking(memory, addresses, pad, ways, new LiftWatch(maps), speech, language);
+        _walking = new Walking(memory, addresses, pad, ways, new LiftWatch(maps), takeovers: () => new Takeover[]
+        {
+            // First: until its fourth frame nothing tells it from another task, and a door straight from the water is expected with it.
+            new Landing(),
+        }, speech, language);
         _blueTile = new BlueTileSpeech(speech, language, _walking);
         _water = new WaterSpeech(speech, language);
         var people = new PersonSentence(new SpeciesWords(words, version.Rom.SpeciesNamesBank));

@@ -33,6 +33,7 @@ internal sealed class Walking
     private readonly IPad _pad;
     private readonly WayOfMap _ways;
     private readonly LiftWatch _lifts;
+    private readonly Func<IReadOnlyList<Takeover>> _makeTakeovers;
     private readonly ISpeech _speech;
     private readonly string _language;
 
@@ -56,17 +57,19 @@ internal sealed class Walking
     // Whether the push under way goes into a door or out of a warp, so the game taking the character is the way's end.
     private bool _entering;
 
-    // Kept from the push that goes ashore, and from the pushes and presses that use a move on the way, so the busy frames
-    // they cause don't end the walk.
-    private Landing? _landing;
+    // In the order they are asked about a frame both could explain.
+    private IReadOnlyList<Takeover> _takeovers = Array.Empty<Takeover>();
+
+    // Kept from the pushes and presses that use a move on the way, so the busy frames they cause don't end the walk.
     private UsingAMove? _usingAMove;
 
     // The character has stepped on a lift that is about to carry them: until it does, memory looks as after a ride.
     private bool _boarding;
     private LiftRide? _ride;
 
-    public Walking(IMemory memory, AddressTable addresses, IPad pad, WayOfMap ways, LiftWatch lifts, ISpeech speech, string language)
+    public Walking(IMemory memory, AddressTable addresses, IPad pad, WayOfMap ways, LiftWatch lifts, Func<IReadOnlyList<Takeover>> takeovers, ISpeech speech, string language)
     {
+        _makeTakeovers = takeovers;
         _memory = memory;
         _addresses = addresses;
         _pad = pad;
@@ -103,7 +106,7 @@ internal sealed class Walking
         _seen = Array.Empty<MapObjectRecord>();
         _lastStep = false;
         _entering = false;
-        _landing = null;
+        _takeovers = _makeTakeovers();
         _usingAMove = null;
         _boarding = false;
         _ride = null;
@@ -144,17 +147,9 @@ internal sealed class Walking
             return Pass(view);
         }
 
-        if (view is { Busy: true } && _landing is not null)
+        if (view is not { Busy: false } && WhoHasTheCharacter(view) is { } taken)
         {
-            if (view.ReadMapObjects() is not { } objects || MapObjects.Player(objects) is not { } player)
-            {
-                return Unreadable();
-            }
-
-            if (_landing.CanStillBe(player.Tile))
-            {
-                return !_pad.PlayerHoldsDirection || StopForThePlayer();
-            }
+            return ObeyUnlessThePlayerStopsIt(taken, view);
         }
 
         if (view is { Busy: true } && _usingAMove is not null)
@@ -235,6 +230,80 @@ internal sealed class Walking
 
         return _pad.PlayerHoldsDirection ? StopForThePlayer() : Go(view);
     }
+
+    // The first that knows the frame for its own: the ones after it aren't asked, or they would count it as theirs.
+    private WalkFrame? WhoHasTheCharacter(OverworldView? view)
+    {
+        foreach (var takeover in _takeovers)
+        {
+            if (takeover.OnTaken(view) is { } frame)
+            {
+                return frame;
+            }
+        }
+
+        return null;
+    }
+
+    // Every one of them, as each keeps what it expects by being asked; the first with an answer is the one that counts.
+    private WalkFrame? Ask(Func<Takeover, WalkFrame?> question)
+    {
+        WalkFrame? first = null;
+        foreach (var takeover in _takeovers)
+        {
+            var answer = question(takeover);
+            first ??= answer;
+        }
+
+        return first;
+    }
+
+    // What the walk can't go on after, and what is said, go before the player's own direction; it goes before the rest.
+    private bool ObeyUnlessThePlayerStopsIt(WalkFrame frame, OverworldView? view)
+    {
+        if (frame.Action is WalkAction.Unreadable or WalkAction.GoThrough || !_pad.PlayerHoldsDirection)
+        {
+            return Obey(frame, view);
+        }
+
+        var spoken = Announce(frame);
+        return StopForThePlayer() && spoken;
+    }
+
+    private bool Obey(WalkFrame frame, OverworldView? view)
+    {
+        var spoken = Announce(frame);
+        switch (frame.Action)
+        {
+            case WalkAction.HoldNothing:
+                _pad.Hold(null);
+                break;
+            case WalkAction.PressA:
+                _pad.HoldA();
+                break;
+            case WalkAction.Carried:
+                _location = view?.Player ?? _location;
+                _pad.Hold(null);
+                break;
+            case WalkAction.LookAgain:
+                _point = null;
+                break;
+            case WalkAction.GoThrough:
+                _phase = Phase.Passing;
+                _pad.Release();
+                break;
+            case WalkAction.End:
+                End();
+                break;
+            case WalkAction.Unreadable:
+                spoken &= Unreadable();
+                break;
+        }
+
+        return spoken;
+    }
+
+    private bool Announce(WalkFrame frame) => frame.Says is not { } text || _speech.Speak(text, interrupt: false);
 
     // Without this the busy frames of a lift would end the walk, as those of a battle do.
     private bool Rides(OverworldView view, MapObjectRecord player, out bool spoken)
@@ -401,7 +470,7 @@ internal sealed class Walking
     private bool Push(OverworldView view, IPointOfInterest point)
     {
         Heading heading;
-        _landing = null;
+        var kind = MoveKind.Step;
         var under = _usingAMove;
         _usingAMove = null;
         if (_way.Count > 0)
@@ -414,20 +483,8 @@ internal sealed class Walking
             _lastStep = OneStepLeft(_way);
             _entering = _lastStep && point.WalkEnd == WalkEnd.Through;
             heading = _way[0].Heading;
-            if (_way[0].Kind == MoveKind.Ashore)
-            {
-                _landing = new Landing(_tile.Step(heading));
-            }
-            else
-            {
-                _usingAMove = MoveFor(_way[0], under);
-            }
-
-            if (point.WalkEnd == WalkEnd.FacingFromRest && _lastStep && _sinceStep < TurnRestFrames)
-            {
-                _pad.Hold(null);
-                return true;
-            }
+            kind = _way[0].Kind;
+            _usingAMove = MoveFor(_way[0], under);
         }
         else
         {
@@ -447,9 +504,21 @@ internal sealed class Walking
             heading = leaving;
         }
 
+        var instead = Ask(each => each.OnPush(new WalkPush(_tile, _facing, heading, kind, _entering)));
+        if (point.WalkEnd == WalkEnd.FacingFromRest && _lastStep && _sinceStep < TurnRestFrames)
+        {
+            _pad.Hold(null);
+            return true;
+        }
+
         if (_still >= MostStillFrames)
         {
             return NoWay();
+        }
+
+        if (instead is { } frame)
+        {
+            return Obey(frame, view);
         }
 
         // Pushed towards the water or an obstacle the character only turns to it; facing it, A asks for the move.
