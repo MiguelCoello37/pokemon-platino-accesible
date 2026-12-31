@@ -5,7 +5,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 
 /// <summary>
 /// T asks the screens in the order they are heard after a frame, which decides nothing between two that can't be on
-/// screen at once (plan core/st-96, D1): the structures the one before left in memory, whole, don't answer T for the
+/// screen at once (plan core/st-96, D1): what the one before left in memory, still reachable or not, doesn't answer T for the
 /// one that is running.
 /// </summary>
 public sealed class ScreensThatCantMeetTests

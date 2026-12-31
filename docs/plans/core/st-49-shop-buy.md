@@ -61,7 +61,8 @@ read makes the opening `MemoryUnreadable`.
   - A new press that can't change it (up or down with the most at 1, left at 1, right at the most): the same,
     interrupting (D3). `PressPastAnEnd` tells it from the ends the amount is at.
 - `ShopSpeech.OnScreen` — with the list on screen or while buying: the keys ask the screen shown
-  ([ST-96](st-96-screens-by-registering.md)), so N, `Amount()`, says the money in both.
+  ([ST-96](st-96-screens-by-registering.md)), so N, `Amount()`, says the money in both. What
+  is given to `StopWhenGone` stays the list alone, or choosing an item would no longer stop its description.
 - `ShopSpeech.Repeat()` — `ShopSpeech` takes the text boxes. With the quantity on screen it says the page, which gives
   the question, and then the opening, without interrupting. In the Yes or No, and with a message of the clerk's, it
   answers null, and the page and the option lists are said. The list's stays as it is.

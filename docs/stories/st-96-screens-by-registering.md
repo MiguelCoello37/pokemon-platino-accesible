@@ -1,6 +1,7 @@
 ---
 id: ST-96
-state: in progress
+state: implemented
+date: 2026-12-31
 kind: technical
 plan: docs/plans/core/st-96-screens-by-registering.md
 ---
@@ -56,6 +57,6 @@ map to the chains of J, K, L, G and their Shift.
 
 - Corrections: none.
 - Repeated questions: none.
-- Escaped:
-- Gates:
-- Friction:
+- Escaped: none.
+- Gates: none.
+- Friction: none.

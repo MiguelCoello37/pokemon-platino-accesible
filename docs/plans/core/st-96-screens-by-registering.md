@@ -263,7 +263,9 @@ As designed, with these differences:
 | Bag and start menu | The running screen's data. |
 | Shop and start menu | The same task's data, but each draws its list in its own window, and the readers check it. |
 
-`ScreensThatCantMeetTests` shows them with one left in memory under the other, except the PC under a battle, which rests on the code.
+`ScreensThatCantMeetTests` opens one after the other in the same memory and shows that the reader of the first no longer finds it. Under a
+battle, the team and the start menu can still be reached through the overworld; in the others the second replaces the pointers the first
+hung from, as the game does. They prove that the pairs exclude each other, not the order of the list. The PC under a battle rests on the code.
 
 **Criterion 3**: in `GameSpeech`, `Repeat`, `Place`, `Money`, `Way`, `Walk` and `Category` name no screen; they ask by interface.
 
@@ -278,6 +280,22 @@ hear what depends on a text still being said, as its speech is never busy. The s
 
 ## 10. Review
 
+Over the merge-base `8c04429`, in two passes each of two sub-agents, 2026-12-31. No finding changes what is heard, so the developer
+decided them all.
+
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| 1 | generic-standards | judgement | `.claude/sanchin.yaml` | Listing ST-86's plan in `plans.legacy` goes against decision 0004's reasoning. | Kept: the user chose it (section 9) |
+| 2 | generic-standards | judgement | `GameSpeech.cs` | Two comments said what the code does. | Fixed the one of the last screens, which gives its reason; the option lists' says why they are apart |
+| 3 | generic-standards | judgement | `ForgetMoveSpeech.cs` | `OnScreen` stays true through frames that show neither the list nor a sheet, unlike the battle's. | Fixed: its comment says so |
+| 4 | generic-standards | judgement | the keys' interfaces | `bool?` carries three outcomes. | Kept: section 2, and `ISaysAgain` says them |
+| 5 | generic-standards | judgement | `StopWhenGone.cs`, `ScreensInOrder.cs` | `See` and `WasThere` read poorly where they mean "something said"; the list also holds two that aren't screens. | Names kept; `ScreensInOrder`'s comment fixed, and see 6 |
+| 6 | generic-spec | judgement | `BattleSwitchSpeech`, `BattleBagSpeech`, `ForgetMoveSpeech`, `PokemonDataSpeech` | They stop only what they said, and no longer stated it (criterion 5). | Fixed: each says its rule |
+| 7 | standards-core | judgement | `TeamSpeech.cs` | It takes a whole `ListSpeech` and only repeats it (solid, I). | Kept: section 2, as it takes the text boxes |
+| 8 | standards-core | judgement | the five that take the presses | They take `NewPresses` and only read `Latest` (solid, I). | Kept: D3; an interface with one property and one implementer adds nothing yet |
+| 9 | spec | judgement | `ScreensThatCantMeetTests.cs`, section 9 | In some pairs the first screen can't be reached any more, so "left in memory, whole" said too much. | Fixed: both say what is shown |
+| 10 | spec | judgement | ST-49's plan | Widening `OnScreen` to buying would also stop silencing the list's description. | Fixed: the plan keeps the stop on the list |
+
 ## 11. Retro
 
 ### Planning
@@ -290,8 +308,10 @@ hear what depends on a text still being said, as its speech is never busy. The s
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: none in this story. The tours found, in `main` too, a battle Bag that says nothing (`battle-ninja-boy-torterra`): left as a follow-up.
+- Gates: `sanchin check` failed once, on ST-86's plan: a plan that says a closed document only loses a line number has to look first
+  at whether the validator lets it be edited.
+- Friction: no save state had a shop; walking to one with the tool's own Shift+G gave it. A shell command whose `cd` failed left an
+  empty file in the primary checkout, which `scripts/check` caught.
