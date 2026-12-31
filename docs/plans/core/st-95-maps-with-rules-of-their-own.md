@@ -257,6 +257,20 @@ it: surfing in the Pastoria Gym, which a unit covers.
 
 ## 10. Review
 
+Over the merge-base `a7b4065`, in two passes each of two sub-agents, 2026-12-31. No finding changes what is heard, so the
+developer decided them all. The Pastoria, Canalave and Hearthome comparisons of step 7 were run again after the fixes, with the
+same result.
+
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| 1 | generic-standards | judgement | `IMapWithPoints.cs` | `Remember` relies on `PointsOf` to number the map's things, and the interface didn't say it is asked every frame. | Fixed: its comment says so |
+| 2 | generic-standards | judgement | `WayOfMap.cs` | Two `TryReadStanding` overloads gave different things. | Fixed: the private one is `TryReadWalkable` |
+| 3 | standards-core | hard | `WayAsked.cs` | It carried the whole `AvatarState`, of which only surfing is asked (solid, I). | Fixed: `bool Surfing`, against section 2's "the avatar's state" |
+| 4 | spec | judgement | `CanalaveGymTests.cs`, `IronIslandTests.cs` | The two new units of a walk would pass with `LiftWatch.See` ignoring a failed read: the ground said the same first. | Fixed: they spoil the lifts between steps, and fail with that mutation |
+| 5 | spec | judgement | `map-with-rules.md` | It read as one module for each room of the cave. | Fixed |
+
+The generic pass over the spec found nothing.
+
 ## 11. Retro
 
 ### Planning
@@ -270,8 +284,11 @@ it: surfing in the Pastoria Gym, which a unit covers.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: none.
+- Gates: none failed. A review found two new units that didn't guard what they named: a unit written green needs the mutation it is
+  for.
+- Friction: another session's uncommitted story in the main checkout blocked the claim. The 45 pending failures had to be compared
+  by hand with a baseline. The save states of these maps were spread over temporary folders and had to be opened to know where each
+  was. The user asked for a session of its own to improve these.

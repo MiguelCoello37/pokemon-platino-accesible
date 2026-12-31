@@ -1,6 +1,7 @@
 ---
 id: ST-95
-state: in progress
+state: implemented
+date: 2026-12-31
 kind: technical
 plan: docs/plans/core/st-95-maps-with-rules-of-their-own.md
 ---
@@ -54,6 +55,6 @@ gyms of Eterna, Snowpoint and Sunyshore are among the
 
 - Corrections: none.
 - Repeated questions: none.
-- Escaped:
-- Gates:
-- Friction:
+- Escaped: none.
+- Gates: none.
+- Friction: none.
