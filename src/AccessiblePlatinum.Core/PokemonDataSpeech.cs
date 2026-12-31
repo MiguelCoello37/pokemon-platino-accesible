@@ -10,6 +10,7 @@ internal sealed class PokemonDataSpeech : ISaysAgain, IGoesThrough
     private readonly AddressTable _addresses;
     private readonly PokemonDataSentence _sentence;
     private readonly ISpeech _speech;
+    // Given only what this screen said: one that closes before saying anything has nothing of its own to stop.
     private readonly StopWhenGone _stop;
     private readonly string _language;
     private readonly DataCursor _data = new();

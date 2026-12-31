@@ -13,6 +13,7 @@ internal sealed class ForgetMoveSpeech : IGoesThrough
     private readonly ForgetMoveWords _screenWords;
     private readonly MoveWords _moveWords;
     private readonly ISpeech _speech;
+    // Given only what this screen said: before that there is nothing of its own to stop, and it doesn't cut the question above.
     private readonly StopWhenGone _stop;
     private readonly string _language;
     private readonly DataCursor _data = new();
@@ -34,7 +35,7 @@ internal sealed class ForgetMoveSpeech : IGoesThrough
         _language = language;
     }
 
-    /// <summary>Whether the list or a sheet has been shown since the screen opened.</summary>
+    /// <summary>Whether the list or a sheet has been shown since the screen opened: it stays through the frames between them, which show neither.</summary>
     public bool OnScreen => _shown is not null;
 
     /// <summary>Looks at the game after a frame. False when something couldn't be spoken.</summary>

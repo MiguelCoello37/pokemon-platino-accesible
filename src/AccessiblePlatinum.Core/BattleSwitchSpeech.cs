@@ -12,6 +12,7 @@ internal sealed class BattleSwitchSpeech : ISaysAgain
     private readonly BattleSwitchSentence _sentence;
     private readonly TextBoxSpeech _textBoxes;
     private readonly ISpeech _speech;
+    // Given only what this screen said: one that closes before saying anything has nothing of its own to stop.
     private readonly StopWhenGone _stop;
 
     // The last frame that showed the list, the menu or a message; the frames between them show neither.

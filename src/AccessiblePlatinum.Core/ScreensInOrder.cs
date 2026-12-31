@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace AccessiblePlatinum.Core;
 
-/// <summary>The screens in the order they are heard, which whoever builds it decides; it knows none by name.</summary>
+/// <summary>The screens, and what is said among them, in the order they are heard, which whoever builds it decides; it knows none by name.</summary>
 internal sealed class ScreensInOrder
 {
     private readonly IHeardAfterFrame[] _inOrder;

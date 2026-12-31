@@ -12,6 +12,7 @@ internal sealed class BattleBagSpeech : ISaysAgain
     private readonly BattleBagSentence _sentence;
     private readonly TextBoxSpeech _textBoxes;
     private readonly ISpeech _speech;
+    // Given only what this screen said: one that closes before saying anything has nothing of its own to stop.
     private readonly StopWhenGone _stop;
 
     // The last frame that showed one of the three screens or the message; the frames between them show neither.

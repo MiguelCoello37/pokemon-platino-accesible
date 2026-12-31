@@ -97,7 +97,17 @@
 ### Where it plugs in
 
 - `RegionMapSpeech.AfterFrame` reads the view once and gives it to `CursorWay` and to `RegionMapPlacesSpeech`.
-- `GameSpeech`, the composition point: `Place`, `Way`, `Walk` and `Category` ask the region map first when it is on screen.
+- `RegionMapSpeech` also implements the interfaces of the keys, which `GameSpeech` asks of the screen on view
+  ([ST-96](st-96-screens-by-registering.md)); `Place`, `Way`, `Walk` and `Category` of `GameSpeech` don't change:
+
+  | Interface | Member | Keys |
+  |---|---|---|
+  | `IGoesThrough` | `Press(Direction)` | J, K, L |
+  | `ILeadsTheWay` | `Way()`, `Walk()` | G, Shift+G |
+  | `IHasCategories` | `Category(Direction)` | the categories |
+
+  It hands them to `RegionMapPlacesSpeech`. A null answer lets the key go on to the overworld's places, so the map never gives one.
+- `GameSpeech`, the composition point: only what the region map's entry is built with, the pad and the words.
 - `AddressTable` gains `MapHeaders`, `0x020E60B0`. The bank of the names is the one `MetTexts` already has.
 
 ### For ST-77
@@ -153,7 +163,7 @@ knows Fly. Look at it again first.
 - [ ] 2 — The fake and the steps; the scenarios run, filtered to the rule, and are red because the keys say "Ahora no".
 - [ ] 3 — `RegionMapView`, `FlyDestinations`, `RegionMapNames`, `RegionMapBlocks`, with their tests; ST-75's scenarios stay green.
 - [ ] 4 — `RegionMapPlace`, `RegionMapCategory`, `RegionMapPlacesSpeech` and the messages: J, K, L, the categories and G green.
-- [ ] 5 — `CursorWay`, the quiet of `RegionMapSpeech` and `GameSpeech`: every scenario of the rule green.
+- [ ] 5 — `CursorWay`, the quiet of `RegionMapSpeech` and its entry in `GameSpeech`: every scenario of the rule green.
 - [ ] 6 — The glossary's `category`, both copies of the user guide, and the tool heard in the trace kit (`-Tool`) in the three maps.
 - [ ] 7 — The check by ear with the user, with the new DLLs in their install.
 

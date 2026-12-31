@@ -13,9 +13,9 @@ plans:** none; T and N are already bound by the tool
 - `ShopSpeech` already stops the list when it goes and, coming back from buying, says the entry without the money
   (`src/AccessiblePlatinum.Core/ShopSpeech.cs:33`). N needs the list on screen (`:66`), and so does T (`:62`).
 - The clerk's messages of a purchase are written by text printers (`src/overlay007/shop_menu.c`): the text boxes say
-  them, and T repeats the page (`src/AccessiblePlatinum.Core/GameSpeech.cs:118`). The quantity, the total and what is
+  them, and T repeats the page (`src/AccessiblePlatinum.Core/GameSpeech.cs`). The quantity, the total and what is
   in the Bag are drawn with no printer slot.
-- The clerk's menu is a `ListSpeech` over the shop (`src/AccessiblePlatinum.Core/GameSpeech.cs:37`).
+- The clerk's menu is a `ListSpeech` over the shop (`src/AccessiblePlatinum.Core/GameSpeech.cs`).
 
 The shop's memory: [the shop in memory and in the ROM](../../implementation/shop-menu.md). From the decompilation:
 
@@ -59,10 +59,12 @@ read makes the opening `MemoryUnreadable`.
   - A quantity where there was none: the opening, without interrupting, after the question.
   - Another amount: the quantity and total, interrupting.
   - A new press that can't change it (up or down with the most at 1, left at 1, right at the most): the same,
-    interrupting (D3).
-- `ShopSpeech.RepeatQuantity()` — with the quantity on screen, the opening, without interrupting. `GameSpeech.Repeat`
-  calls it right after the page, which gives the question first. The list's `Repeat` stays as it is.
-- `ShopSpeech.Money()` — with the list on screen or while buying.
+    interrupting (D3). `PressPastAnEnd` tells it from the ends the amount is at.
+- `ShopSpeech.OnScreen` — with the list on screen or while buying: the keys ask the screen shown
+  ([ST-96](st-96-screens-by-registering.md)), so N, `Amount()`, says the money in both.
+- `ShopSpeech.Repeat()` — `ShopSpeech` takes the text boxes. With the quantity on screen it says the page, which gives
+  the question, and then the opening, without interrupting. In the Yes or No, and with a message of the clerk's, it
+  answers null, and the page and the option lists are said. The list's stays as it is.
 - The Yes or No is the clerk menu's `ListSpeech`, over `Menu`: no interrupting on appearing, pressing past an end says
   the answer again, and it stops when it closes (D4).
 
@@ -75,7 +77,8 @@ read makes the opening `MemoryUnreadable`.
 - fallos-esperados-sin-excepciones: ok — a quantity out of range is no quantity; a Bag that can't be read is said as
   `MemoryUnreadable`
 - god-module: ok — reading, sentences and timing stay in their modules
-- solid: ok — `ShopQuantity` is new; the shop's modules and `GameSpeech`, the composition point, are edited
+- solid: ok — `ShopQuantity` is new; the shop's modules are edited, and in `GameSpeech`, the composition point, only what
+  the shop is built with
 - magic-address: ok — offsets named and cited
 - literal-speech-text: ok — message ids
 

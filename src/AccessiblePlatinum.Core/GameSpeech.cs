@@ -103,7 +103,7 @@ internal sealed class GameSpeech
             battleSwitch, battleBag,
             // Before the actions menu: the question goes before its option (plan core/st-22, section 2), and a gauge before the text it appears with (plan core/st-41, D3).
             question, partyGauges,
-            // Last of those that speak before the text boxes.
+            // These only need to be before the text boxes, and the actions menu after its question.
             actionsMenu, bag, shop);
     }
 

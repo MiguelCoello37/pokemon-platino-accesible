@@ -198,18 +198,18 @@ quantity to `ShopSpeech.Repeat` as above.
 
 Each step ends with `scripts/check` green, and is a commit.
 
-- [ ] 1 — The units of section 5, on today's code.
-- [ ] 2 — `PressPastAnEnd` and `StopWhenGone`, module by module.
-- [ ] 3 — `NewPresses.Latest`; `IHeardAfterFrame`, `IScreenSpeech` and `ScreensInOrder`: the frame goes through the list, in today's order.
-- [ ] 4 — `_optionLists`, and Rowan's own rule.
-- [ ] 5 — `ISaysAgain`, with the PC under the Bag and the team's Yes/No; then the interfaces of the other keys. The chains go, and the comments
+- [x] 1 — The units of section 5, on today's code.
+- [x] 2 — `PressPastAnEnd` and `StopWhenGone`, module by module.
+- [x] 3 — `NewPresses.Latest`; `IHeardAfterFrame`, `IScreenSpeech` and `ScreensInOrder`: the frame goes through the list, in today's order.
+- [x] 4 — `_optionLists`, and Rowan's own rule.
+- [x] 5 — `ISaysAgain`, with the PC under the Bag and the team's Yes/No; then the interfaces of the other keys. The chains go, and the comments
   that listed screens.
-- [ ] 6 — `scripts/check --no-pending`; the search of criterion 3; and [the trace kit](../../implementation/trace-kit.md) with `-Tool`, hidden and
+- [x] 6 — `scripts/check --no-pending`; the search of criterion 3; and [the trace kit](../../implementation/trace-kit.md) with `-Tool`, hidden and
   silent, on copies of the player's save states (D7): the same keys with the build before this story and with this one, and what is said
   compared line by line. Look first at what each slot holds. To go through, as far as the slots allow: the title screen and the main menu; the start menu,
   the team, its menu and a Pokémon's data; the Bag; the PC with the Bag over it; the region map; a shop; and in a battle the actions, the
   moves, the switch screen and the Bag. T, J, G and N on each. What no slot reaches is written down.
-- [ ] 7 — The plans of ST-76 and ST-49, as section 2 says.
+- [x] 7 — The plans of ST-76 and ST-49, as section 2 says.
 
 They fit the 2 days, with no need to split: many files, but each with a few lines moved, and no fact of the game to find.
 
@@ -245,6 +245,36 @@ commit that shortens the file; it isn't pointed at another line, no code is kept
 - **D7** — The real game is checked by comparing both builds, hidden and silent, with no check by ear: the user's choice (2026-12-31).
 
 ## 9. Implementation
+
+As designed, with these differences:
+
+- `PressPastAnEnd` has a second overload for a `ListView`, which the option lists and the team's menu use.
+- `StopWhenGone` also tells whether the thing was there (`WasThere`): the forget-move screen decides with it whether to interrupt.
+- ST-86's plan went to `plans.legacy` (user, 2026-12-31). Section 6 said that no plan would: Sanchin fails on a cited line past the
+  end of the file and also on an edited plan of an implemented story, so dropping the line wasn't enough. ST-95's precedent was an open plan.
+
+**The pairs of section 2, looked at in the code.** None can be open at once, but two reasons there weren't exact:
+
+| Pair | What tells them apart |
+|---|---|
+| Region map and Pokémon's data | The running screen's data, which holds the pointer to its arguments at another offset in each (`0x2C`, `0x24C`). |
+| Region map and page to choose a move | The page is told by the function that draws the screen, not by its data; the map sets a function of its own. |
+| Switch screen and battle's Bag, and the team, the PC and the start menu | The running screen's data is the battle, and the battle is the overworld's only child, so neither the team nor the PC can be it. |
+| Bag and start menu | The running screen's data. |
+| Shop and start menu | The same task's data, but each draws its list in its own window, and the readers check it. |
+
+`ScreensThatCantMeetTests` shows them with one left in memory under the other, except the PC under a battle, which rests on the code.
+
+**Criterion 3**: in `GameSpeech`, `Repeat`, `Place`, `Money`, `Way`, `Walk` and `Category` name no screen; they ask by interface.
+
+**The real game (D7)**, 2026-12-31, hidden and silent, on copies of save states: `compare.ps1` with `main` (8c04429) and this branch says the
+same in the six tours there were and in six new ones, `scripts/trace/tours/screens-*.txt`, that ask for T, J, L, G, N and Shift+L after each
+step. They go through the title screen and the main menu; the start menu, the team, its menu and a Pokémon's data; choosing a Pokémon, teaching a move
+and giving one up, with their Yes or No; the Bag, also over the PC and its team; the region map; a conversation's lists; a shop, buying too;
+and in battle the actions, the moves, the switch screen and the Bag.
+
+Not compared, as no save state reaches them: Rowan's lists and the Poké Ball, and the forget-move screen of a battle. Nor can this trace
+hear what depends on a text still being said, as its speech is never busy. The suite covers both.
 
 ## 10. Review
 
