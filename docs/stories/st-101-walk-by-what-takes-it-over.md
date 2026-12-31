@@ -1,7 +1,6 @@
 ---
 id: ST-101
-state: pending
-holder: st-101-walk-by-what-takes-it-over
+state: ready
 kind: technical
 plan: docs/plans/core/st-101-walk-by-what-takes-it-over.md
 ---
