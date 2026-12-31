@@ -7,6 +7,6 @@ namespace AccessiblePlatinum.Core;
 internal sealed record WayAsked(
     OverworldView View,
     Terrain Terrain,
-    AvatarState Avatar,
+    bool Surfing,
     IReadOnlyList<MapObjectRecord> Objects,
     PointKey? Goal);

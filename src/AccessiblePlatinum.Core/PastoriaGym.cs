@@ -32,7 +32,7 @@ internal sealed class PastoriaGym : IMapWithGround, IMapWithPoints
     public bool TryReadGround(WayAsked asked, out IGround? ground)
     {
         ground = null;
-        if (asked.Avatar == AvatarState.Surfing)
+        if (asked.Surfing)
         {
             return true;
         }

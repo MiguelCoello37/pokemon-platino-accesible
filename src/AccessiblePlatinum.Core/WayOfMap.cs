@@ -38,8 +38,8 @@ internal sealed class WayOfMap
     {
         way = null!;
         if (view.ReadAvatarState() is not { } avatar
-            || !TryReadStanding(view, cells, avatar == AvatarState.OnBike, out var terrain, out var objects, out var blocked, out var obstacles)
-            || !TryReadGround(new WayAsked(view, terrain, avatar, objects, point.Key), out var ground)
+            || !TryReadWalkable(view, cells, avatar == AvatarState.OnBike, out var terrain, out var objects, out var blocked, out var obstacles)
+            || !TryReadGround(new WayAsked(view, terrain, avatar == AvatarState.Surfing, objects, point.Key), out var ground)
             || ReadMissing(view.SavedGame, obstacles.Values) is not { } missing)
         {
             return false;
@@ -104,7 +104,7 @@ internal sealed class WayOfMap
             || Terrain.Of(view, _rom, _landDataFile, new LandCells(), avatar == AvatarState.OnBike) is not { } terrain
             || view.ReadMapObjects() is not { } objects
             || TilesShutBy(view, Standing(view, objects).Where(each => !walkedThrough(each))) is not { } shut
-            || !TryReadGround(new WayAsked(view, terrain, avatar, objects, Goal: null), out var ground))
+            || !TryReadGround(new WayAsked(view, terrain, avatar == AvatarState.Surfing, objects, Goal: null), out var ground))
         {
             return false;
         }
@@ -119,7 +119,7 @@ internal sealed class WayOfMap
     public bool TryReadStanding(OverworldView view, out StandingMap standing)
     {
         standing = null!;
-        if (!TryReadStanding(view, new LandCells(), onBike: false, out var terrain, out var objects, out var shut, out var obstacles))
+        if (!TryReadWalkable(view, new LandCells(), onBike: false, out var terrain, out var objects, out var shut, out var obstacles))
         {
             return false;
         }
@@ -131,7 +131,7 @@ internal sealed class WayOfMap
 
     // What a way walks on and among: the terrain, the map objects, the tiles they shut and, apart from those, the obstacles
     // a move removes, by their tile.
-    private bool TryReadStanding(OverworldView view, LandCells cells, bool onBike, out Terrain terrain,
+    private bool TryReadWalkable(OverworldView view, LandCells cells, bool onBike, out Terrain terrain,
         out IReadOnlyList<MapObjectRecord> objects, out HashSet<Tile> blocked, out Dictionary<Tile, ObstacleMove> obstacles)
     {
         var read = Terrain.Of(view, _rom, _landDataFile, cells, onBike);
@@ -168,7 +168,7 @@ internal sealed class WayOfMap
             return false;
         }
 
-        if (asked.Avatar == AvatarState.Surfing || canSurf)
+        if (asked.Surfing || canSurf)
         {
             ground = new WaterGround(asked.Terrain, asked.View.Map, canSurf);
         }

@@ -106,9 +106,11 @@ public sealed class IronIslandTests
         AddAndSelectTheGirl(2, 5);
         PressShiftG();
         _walking.WalkSteps(1);
+        // Past the frame that looks for the way again, which would say the same of the ground, and before the next step.
+        _walking.Frames(3);
 
         _game.KeepOtherFeatures();
-        _walking.Frames(2);
+        _walking.Frame();
 
         Assert.That(_tool.Pad.Holding, Is.False);
         Assert.That(Heard.Last(), Is.EqualTo("No puedo leer la memoria del juego"));
