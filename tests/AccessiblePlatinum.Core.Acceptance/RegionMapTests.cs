@@ -44,6 +44,18 @@ public sealed class RegionMapTests
         Assert.That(_speech.Said, Has.Count.EqualTo(heard));
     }
 
+    [TestCase(Shortcut.Way)]
+    [TestCase(Shortcut.Walk)]
+    [TestCase(Shortcut.NextCategory)]
+    public void ItHasNoWaysNorCategories(Shortcut shortcut)
+    {
+        _map.Appear(RegionMapGame.BagMap);
+
+        _tool.Press(shortcut, held: false);
+
+        Assert.That(_speech.Said.Last(), Is.EqualTo(("Ahora no", true)));
+    }
+
     [Test]
     public void WhileTheNameIsEmptyNothingIsSaidOrStopped()
     {

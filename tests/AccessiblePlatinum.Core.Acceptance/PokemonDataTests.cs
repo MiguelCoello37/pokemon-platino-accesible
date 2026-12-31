@@ -10,6 +10,7 @@ public sealed class PokemonDataTests
     private const byte NotesPage = 1;
     private const byte ContestMovesPage = 5;
     private const byte LeavingPage = 7;
+    private const uint LevelOffset = 0x262;
 
     private ToolSession _tool = null!;
     private FakeSpeech _speech = null!;
@@ -40,6 +41,21 @@ public sealed class PokemonDataTests
 
         Assert.That(_speech.Said.Skip(heard).Select(said => said.Text), Has.Exactly(1).StartsWith("Info. Starly, nivel 3, hembra"));
         Assert.That(_speech.Said.Skip(heard).Count(), Is.EqualTo(1));
+    }
+
+    [Test]
+    public void DataThatCloseBeforeTheirPageIsSaidStopNothing()
+    {
+        // Never the same level twice in a row, as while the game is still writing the page.
+        byte level = 1;
+        _data.Tamper = (memory, _, application) => memory.Write(application + LevelOffset, level++);
+        _data.Open(0);
+        var silences = _speech.Silences.Count;
+
+        _data.Close();
+
+        Assert.That(_speech.Said.Select(said => said.Text), Has.None.StartsWith("Info."));
+        Assert.That(_speech.Silences, Has.Count.EqualTo(silences));
     }
 
     // The data type, the mode and the back pointer.

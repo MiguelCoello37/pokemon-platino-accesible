@@ -56,6 +56,16 @@ public sealed class ForgetMoveTests
         Assert.That(_tool.Speech.Said.Last(), Is.EqualTo(("Sopla muy fuerte.", true)));
     }
 
+    [Test]
+    public void JOnTheListIsLeftToThePlaces()
+    {
+        _screen.Appear(position: 0);
+
+        _tool.Press(Shortcut.PreviousPlace, held: false);
+
+        Assert.That(_tool.Speech.Said.Last(), Is.EqualTo(("Ahora no", true)));
+    }
+
     [TestCase(Shortcut.PreviousPlace)]
     [TestCase(Shortcut.SelectedPlace)]
     [TestCase(Shortcut.NextPlace)]

@@ -105,6 +105,23 @@ public sealed class ShopTests
         Assert.That(_speech.Said, Has.Count.EqualTo(said));
     }
 
+    [TestCase(Pad.Left)]
+    [TestCase(Pad.Right)]
+    public void LeftAndRightOnTheFirstAndTheLastEntrySayNothing(ushort button)
+    {
+        _shop.ShowList("Tila");
+        var onTheFirst = _speech.Said.Count;
+        _shop.PressInListAndStay(button);
+        var afterTheFirst = _speech.Said.Count;
+        _shop.PressToTheLeaveEntry(Pad.Down, "Salir");
+        var onTheLast = _speech.Said.Count;
+
+        _shop.PressInListAndStay(button);
+
+        Assert.That(afterTheFirst, Is.EqualTo(onTheFirst));
+        Assert.That(_speech.Said, Has.Count.EqualTo(onTheLast));
+    }
+
     [Test]
     public void NInterruptsWhatIsBeingSpoken()
     {

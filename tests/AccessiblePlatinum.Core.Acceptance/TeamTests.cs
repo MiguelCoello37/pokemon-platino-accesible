@@ -225,6 +225,33 @@ public sealed class TeamTests
     }
 
     [Test]
+    public void TSaysThePageAndThenItsAnswer()
+    {
+        _team.AskToSwap(0, Question, new[] { "Vale", "Paso" }, "Vale");
+        var said = _speech.Said.Count;
+
+        _tool.Press(Shortcut.RepeatPage, held: false);
+
+        Assert.That(_speech.Said.Skip(said), Is.EqualTo(new[] { (Question, true), ("Vale, 1 de 2", false) }));
+    }
+
+    // What is still heard then is of before the screen, and it stops all the same.
+    [Test]
+    public void AScreenThatClosesBeforeSayingAnythingOfItsOwnStopsWhatIsHeard()
+    {
+        const string message = "¿Lo dejamos?";
+        _team.ComeBackToTeach(message);
+        var said = _speech.Said.Count;
+        var silences = _speech.Silences.Count;
+
+        _team.Close(Pad.B);
+
+        Assert.That(_speech.Said.Skip(_tool.MessagesAtStart).Select(each => each.Text), Is.EqualTo(new[] { message }));
+        Assert.That(_speech.Said, Has.Count.EqualTo(said));
+        Assert.That(_speech.Silences, Has.Count.EqualTo(silences + 1));
+    }
+
+    [Test]
     public void NoYesNoOfTheTeamScreenOnceItsWindowIsEmptied()
     {
         // The application's layers, and the window's pointer to them left at zero from the first frame.

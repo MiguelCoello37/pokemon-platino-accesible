@@ -186,6 +186,18 @@ public sealed class BagTests
         Assert.That(Heard(refusal), Is.EqualTo(2));
     }
 
+    [TestCase(Pad.Left)]
+    [TestCase(Pad.Right)]
+    public void LeftAndRightOnTheFirstEntrySayNothing(ushort button)
+    {
+        _bag.Appear(1, selected: null);
+        var said = _speech.Said.Count;
+
+        _bag.PressAndStay(button);
+
+        Assert.That(_speech.Said, Has.Count.EqualTo(said));
+    }
+
     private void OpenToCook()
     {
         _bag.AddBerry(1, "Baya Roja", 3);

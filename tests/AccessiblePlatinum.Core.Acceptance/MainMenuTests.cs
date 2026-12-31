@@ -76,6 +76,20 @@ public sealed class MainMenuTests
         Assert.That(Heard(NewGame), Is.EqualTo(1));
     }
 
+    [TestCase(Pad.Left, "CONTINUAR")]
+    [TestCase(Pad.Right, "CONTINUAR")]
+    [TestCase(Pad.Left, "CONFIGURACIÓN DE MENSAJES DE Wii")]
+    [TestCase(Pad.Right, "CONFIGURACIÓN DE MENSAJES DE Wii")]
+    public void LeftAndRightOnAnEndSayNothing(ushort button, string option)
+    {
+        _menu.Appear(option, keepPage: false);
+        var heard = _speech.Said.Count;
+
+        _menu.Press(button, option);
+
+        Assert.That(_speech.Said, Has.Count.EqualTo(heard));
+    }
+
     [Test]
     public void TheHoursGoOver99AndTheMinutesHaveTwoDigits()
     {
