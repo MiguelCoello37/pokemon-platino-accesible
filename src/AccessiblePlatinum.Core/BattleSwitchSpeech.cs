@@ -5,7 +5,7 @@ namespace AccessiblePlatinum.Core;
 /// moves to, the buttons of the chosen Pokémon's menu, and the Pokémon again when the list comes back; stops when
 /// the screen closes. The messages are the text boxes'. Keeps what it last saw shown.
 /// </summary>
-internal sealed class BattleSwitchSpeech
+internal sealed class BattleSwitchSpeech : IScreenSpeech
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;

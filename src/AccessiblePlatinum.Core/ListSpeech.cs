@@ -10,15 +10,17 @@ namespace AccessiblePlatinum.Core;
 internal sealed class ListSpeech
 {
     private readonly Func<ListView?> _find;
+    private readonly NewPresses _presses;
     private readonly ISpeech _speech;
     private readonly StopWhenGone _stop;
     private readonly string _language;
     private ListView? _list;
 
     /// <param name="find">Where the list is: the one on screen, or null.</param>
-    public ListSpeech(Func<ListView?> find, ISpeech speech, string language)
+    public ListSpeech(Func<ListView?> find, NewPresses presses, ISpeech speech, string language)
     {
         _find = find;
+        _presses = presses;
         _speech = speech;
         _stop = new StopWhenGone(speech);
         _language = language;
@@ -37,11 +39,8 @@ internal sealed class ListSpeech
         }
     }
 
-    /// <summary>
-    /// Looks at the game after a frame, given the buttons that went down in it.
-    /// False when the option couldn't be spoken.
-    /// </summary>
-    public bool AfterFrame(Buttons pressed)
+    /// <summary>Looks at the game after a frame. False when the option couldn't be spoken.</summary>
+    public bool AfterFrame()
     {
         var previous = _list;
         _list = _find();
@@ -65,7 +64,7 @@ internal sealed class ListSpeech
         }
 
         // A press where the game doesn't move: the same option again.
-        return !PressPastAnEnd.In(pressed, _list) || Say(_list, interrupt: true);
+        return !PressPastAnEnd.In(_presses.Latest, _list) || Say(_list, interrupt: true);
     }
 
     /// <summary>Says the selected option again, after whatever was repeated before it. False when it couldn't be spoken; with no list, says nothing.</summary>

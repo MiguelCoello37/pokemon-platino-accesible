@@ -7,10 +7,11 @@ namespace AccessiblePlatinum.Core;
 /// description of the selected entry, and N the Poffins in the Bag that shows them. Keeps the Bag it saw
 /// in the last frame (plan core/st-27, section 2; plan core/st-86).
 /// </summary>
-internal sealed class BagSpeech
+internal sealed class BagSpeech : IScreenSpeech
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
+    private readonly NewPresses _presses;
     private readonly BagSentence _sentence;
     private readonly ItemWords _words;
     private readonly ISpeech _speech;
@@ -19,10 +20,11 @@ internal sealed class BagSpeech
     private BagView? _view;
     private bool _sayPocket = true;
 
-    public BagSpeech(IMemory memory, AddressTable addresses, ItemWords words, ISpeech speech, string language)
+    public BagSpeech(IMemory memory, AddressTable addresses, NewPresses presses, ItemWords words, ISpeech speech, string language)
     {
         _memory = memory;
         _addresses = addresses;
+        _presses = presses;
         _sentence = new BagSentence(language);
         _words = words;
         _speech = speech;
@@ -36,8 +38,8 @@ internal sealed class BagSpeech
     /// <summary>Whether the Bag's list was on screen in the last frame.</summary>
     public bool OnScreen => _view?.List is not null;
 
-    /// <summary>Looks at the game after a frame, given the buttons that went down in it. False when it couldn't be spoken.</summary>
-    public bool AfterFrame(Buttons pressed)
+    /// <summary>Looks at the game after a frame. False when it couldn't be spoken.</summary>
+    public bool AfterFrame()
     {
         var view = BagScreen.Find(_memory, _addresses);
         // Without the Bag, or while it changes pocket, the pocket is what the next list starts with.
@@ -67,7 +69,7 @@ internal sealed class BagSpeech
             return _speech.Speak(_sentence.Entry(list), interrupt: true);
         }
 
-        var pastTheEnd = PressPastAnEnd.In(pressed, up: list.SelectedIsFirst, down: list.ClosesTheBag);
+        var pastTheEnd = PressPastAnEnd.In(_presses.Latest, up: list.SelectedIsFirst, down: list.ClosesTheBag);
         return !pastTheEnd || _speech.Speak(_sentence.Entry(list), interrupt: true);
     }
 

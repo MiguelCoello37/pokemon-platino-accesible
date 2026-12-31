@@ -4,7 +4,7 @@ namespace AccessiblePlatinum.Core;
 /// Says the screen of a Pokémon's data: the whole page when the data appear and when the page or the Pokémon
 /// changes, again with T, and its data one by one with J, K and L; stops it when the data close (ST-54).
 /// </summary>
-internal sealed class PokemonDataSpeech
+internal sealed class PokemonDataSpeech : IScreenSpeech
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;

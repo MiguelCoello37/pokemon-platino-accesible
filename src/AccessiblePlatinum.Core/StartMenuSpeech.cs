@@ -5,7 +5,7 @@ namespace AccessiblePlatinum.Core;
 /// and each time the selection moves; stops it when the menu goes; says it again
 /// when asked. Keeps the menu it saw in the last frame.
 /// </summary>
-internal sealed class StartMenuSpeech
+internal sealed class StartMenuSpeech : IScreenSpeech
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;

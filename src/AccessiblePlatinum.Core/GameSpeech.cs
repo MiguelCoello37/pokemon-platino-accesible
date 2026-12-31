@@ -17,17 +17,14 @@ internal sealed class GameSpeech
     private readonly TeamSpeech _team;
     private readonly PcTeamSpeech _pcTeam;
     private readonly StartMenuSpeech _startMenu;
-    private readonly MovesMenuSpeech _movesMenu;
     private readonly ForgetMoveSpeech _forgetMove;
     private readonly BattleSwitchSpeech _battleSwitch;
     private readonly BattleBagSpeech _battleBag;
-    private readonly ActionsMenuSpeech _actionsMenu;
     private readonly BagSpeech _bag;
     private readonly ShopSpeech _shop;
     private readonly ListSpeech _clerkMenu;
     private readonly TextBoxSpeech _textBoxes;
-    private readonly BattleQuestion _question;
-    private readonly PartyGaugeSpeech _partyGauges;
+    private readonly ScreensInOrder _screens;
     private readonly BattlePresses _battlePresses;
     private readonly ListSpeech _lists;
     private readonly ListSpeech _yesNo;
@@ -48,14 +45,15 @@ internal sealed class GameSpeech
         var addresses = version.Addresses;
         _memory = memory;
         _addresses = addresses;
+        _presses = new NewPresses(memory, addresses);
         var words = new RomWords(rom, version.Rom.TextsFile);
         var moveWords = new MoveWords(rom, version.Rom, words);
-        _movesMenu = new MovesMenuSpeech(memory, addresses, moveWords, speech, language);
+        var movesMenu = new MovesMenuSpeech(memory, addresses, moveWords, speech, language);
         var moveSentence = new MoveSentence(moveWords, language);
         var forgetMoveWords = new ForgetMoveWords(version.Rom.ForgetMoveTexts, words);
         _forgetMove = new ForgetMoveSpeech(memory, addresses, new ForgetMoveSentence(moveSentence, language),
             forgetMoveWords, moveWords, speech, language);
-        _actionsMenu = new ActionsMenuSpeech(memory, addresses, new ActionWords(words, version.Rom.BattleTexts), speech, language);
+        var actionsMenu = new ActionsMenuSpeech(memory, addresses, new ActionWords(words, version.Rom.BattleTexts), speech, language);
         var itemWords = new ItemWords(words, version.Rom.ItemTexts);
         var pokemonDataWords = new PokemonDataWords(rom, words, version.Rom.PokemonDataTexts, itemWords, version.Rom.TypeNamesBank);
         var metWords = new MetWords(rom, version.Rom.TextsFile, version.Rom.PokemonDataTexts.Bank, words, version.Rom.PokemonDataTexts.Met);
@@ -64,10 +62,10 @@ internal sealed class GameSpeech
         _regionMap = new RegionMapSpeech(memory, addresses, new RegionMapSentence(version.Rom.RegionMapTexts, words, language), speech);
         _titleScreen = new TitleScreenSpeech(memory, addresses, speech, language);
         var sinnohNumbers = new SinnohNumbers(rom, version.Rom.PokemonDataTexts.SinnohNumbersFile);
-        _mainMenu = new MainMenuSpeech(memory, addresses, new MainMenuSentence(memory, rom, version.Rom.TextsFile, version.Rom.MainMenuTexts, sinnohNumbers, language), speech);
-        _bag = new BagSpeech(memory, addresses, itemWords, speech, language);
-        _shop = new ShopSpeech(memory, addresses, new ShopSentence(new ItemPrices(rom, version.Rom.ItemDataFile), language), itemWords, speech, language);
-        _clerkMenu = new ListSpeech(() => ShopScreen.Find(memory, addresses)?.ClerkMenu, speech, language);
+        _mainMenu = new MainMenuSpeech(memory, addresses, _presses, new MainMenuSentence(memory, rom, version.Rom.TextsFile, version.Rom.MainMenuTexts, sinnohNumbers, language), speech);
+        _bag = new BagSpeech(memory, addresses, _presses, itemWords, speech, language);
+        _shop = new ShopSpeech(memory, addresses, _presses, new ShopSentence(new ItemPrices(rom, version.Rom.ItemDataFile), language), itemWords, speech, language);
+        _clerkMenu = new ListSpeech(() => ShopScreen.Find(memory, addresses)?.ClerkMenu, _presses, speech, language);
         var numbers = new VisitNumbers();
         var maps = new MapsWithRules(new IMapWithRules[]
         {
@@ -87,33 +85,44 @@ internal sealed class GameSpeech
         _opposing = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Opposing);
         _player = new BattlePokemonSpeech(memory, addresses, speech, language, BattleSide.Player);
         _experience = new ExperienceSpeech(memory, addresses, speech, language);
-        _presses = new NewPresses(memory, addresses);
         _textBoxes = new TextBoxSpeech(memory, addresses, speech);
         var teamSentence = new TeamSentence(words, version.Rom.TeamTexts, new PanelWords(memory, new SpeciesData(rom, version.Rom.SpeciesDataFile, version.Rom.EvolutionsFile), words, version.Rom.TeamTexts), language);
-        _team = new TeamSpeech(memory, addresses, teamSentence, _textBoxes, speech);
+        _team = new TeamSpeech(memory, addresses, _presses, teamSentence, _textBoxes, speech);
         var switchWords = new BattleSwitchWords(version.Rom.BattleSwitchTexts, words, moveWords);
         _battleSwitch = new BattleSwitchSpeech(memory, addresses, new BattleSwitchSentence(teamSentence, switchWords, language), _textBoxes, speech);
         var battleBagWords = new BattleBagWords(version.Rom.BattleBagTexts, words, itemWords, moveWords);
         _battleBag = new BattleBagSpeech(memory, addresses, new BattleBagSentence(battleBagWords, language), _textBoxes, speech);
         _pcTeam = new PcTeamSpeech(memory, addresses, new PcTeamSentence(itemWords, language), new PcMenuSpeech(new PcMenuSentence(words, language), speech, language), speech);
         _startMenu = new StartMenuSpeech(memory, addresses, speech, language);
-        _question = new BattleQuestion(memory, addresses, _textBoxes);
-        _partyGauges = new PartyGaugeSpeech(memory, addresses, speech, _textBoxes, language);
+        var question = new BattleQuestion(memory, addresses, _textBoxes);
+        var partyGauges = new PartyGaugeSpeech(memory, addresses, speech, _textBoxes, language);
         _battlePresses = new BattlePresses(memory, addresses);
-        _lists = new ListSpeech(() => RowanLists.Find(memory, addresses), speech, language);
+        _lists = new ListSpeech(() => RowanLists.Find(memory, addresses), _presses, speech, language);
         _yesNo = new ListSpeech(
             () => OverworldYesNo.Find(memory, addresses) ?? EvolutionYesNo.Find(memory, addresses) ?? TeamYesNo.Find(memory, addresses),
-            speech, language);
-        _conversationList = new ListSpeech(() => ConversationOptionList.Find(memory, addresses), speech, language);
+            _presses, speech, language);
+        _conversationList = new ListSpeech(() => ConversationOptionList.Find(memory, addresses), _presses, speech, language);
         _pokeBall = new PokeBallWait(memory, addresses, speech, touchScreen, touchKey, language);
+        _screens = new ScreensInOrder(
+            // First: under these two the other readers would look at something else, and stopping them cuts nothing that follows (plan core/st-13, section 2).
+            _titleScreen, _mainMenu,
+            // Before the team screen, which comes back when they go: stopping them never cuts its entry (plans core/st-54 and core/st-85, section 2).
+            _pokemonData, _learnMove, _regionMap,
+            // Before the start menu, whose option follows when they close (plan core/st-52, D3).
+            _team, _pcTeam,
+            // Before the text boxes: stopping an option never cuts the page that follows.
+            _startMenu, movesMenu, _forgetMove,
+            // Before the text boxes, which say their messages, and before the actions menu, whose option they replace (plans core/st-69, section 2, and core/st-72, D3).
+            _battleSwitch, _battleBag,
+            // Before the actions menu: the question goes before its option (plan core/st-22, section 2), and a gauge before the text it appears with (plan core/st-41, D3).
+            question, partyGauges,
+            actionsMenu, _bag, _shop);
     }
 
     /// <summary>
-    /// Looks at the game after a frame and says what started: the team screen, the start menu and
-    /// the battle's menus before the text boxes, so stopping an option never cuts the
-    /// page that follows it, and the battle's question before its option; the text boxes before
-    /// the lists, so a question goes before its option;
-    /// and the prompt last. False when something couldn't be spoken.
+    /// Looks at the game after a frame and says what started: the screens before the text boxes, so stopping
+    /// an option never cuts the page that follows it; the text boxes before the lists, so a question goes
+    /// before its option; and the prompt last. False when something couldn't be spoken.
     /// </summary>
     public bool AfterFrame()
     {
@@ -123,43 +132,18 @@ internal sealed class GameSpeech
             _textBoxes.GoOn();
         }
 
-        var pressed = _presses.AfterFrame();
-        var meaning = _battlePresses.AfterFrame(pressed);
-        // Before everything else, so stopping them never cuts what follows (plan core/st-13, section 2).
-        var spoken = _titleScreen.AfterFrame();
-        spoken &= _mainMenu.AfterFrame(pressed);
-        // Before the team screen: it comes back once the data are gone, so stopping them never cuts its entry (plan core/st-54, section 2).
-        spoken &= _pokemonData.AfterFrame();
-        // Before the team screen, which comes back after a TM, and before the Yes/No and the text boxes (plan core/st-85, section 2).
-        spoken &= _learnMove.AfterFrame();
-        // Likewise, for the team screen Fly's map goes back to.
-        spoken &= _regionMap.AfterFrame();
-        // Before the start menu: closing the team screen never cuts the option that follows (plan core/st-52, D3).
-        spoken &= _team.AfterFrame(pressed);
-        spoken &= _pcTeam.AfterFrame();
-        spoken &= _startMenu.AfterFrame();
-        spoken &= _movesMenu.AfterFrame();
-        spoken &= _forgetMove.AfterFrame();
-        // Before the text boxes: its messages are theirs, and its entry goes after the question it said itself (plan core/st-69, section 2).
-        spoken &= _battleSwitch.AfterFrame();
-        // Likewise: the Bag's message is the text boxes', and it replaces the actions menu's option (plan core/st-72, D3).
-        spoken &= _battleBag.AfterFrame();
-        // Before the actions menu: the question goes before its option (plan core/st-22, section 2).
-        spoken &= _question.AfterFrame();
-        // Before the actions menu and the text boxes: a gauge that appears with a text is heard first (plan core/st-41, D3).
-        spoken &= _partyGauges.AfterFrame();
-        spoken &= _actionsMenu.AfterFrame();
-        spoken &= _bag.AfterFrame(pressed);
-        spoken &= _shop.AfterFrame(pressed);
+        _presses.AfterFrame();
+        var meaning = _battlePresses.AfterFrame(_presses.Latest);
+        var spoken = _screens.AfterFrame();
         // Only the Yes/No, the conversation's option list and the clerk's menu stop when they close: the next page interrupts Rowan's lists (plan core/st-18, D2).
         _yesNo.StopIfClosed();
         _conversationList.StopIfClosed();
         _clerkMenu.StopIfClosed();
-        spoken &= _textBoxes.AfterFrame(pressed, meaning);
-        spoken &= _lists.AfterFrame(pressed);
-        spoken &= _yesNo.AfterFrame(pressed);
-        spoken &= _conversationList.AfterFrame(pressed);
-        spoken &= _clerkMenu.AfterFrame(pressed);
+        spoken &= _textBoxes.AfterFrame(_presses.Latest, meaning);
+        spoken &= _lists.AfterFrame();
+        spoken &= _yesNo.AfterFrame();
+        spoken &= _conversationList.AfterFrame();
+        spoken &= _clerkMenu.AfterFrame();
         // Read once for all of them, and never kept: a key pressed before the next frame reads it afresh (ISSUE-10).
         var readable = Overworld.TryRead(_memory, _addresses, out var overworld);
         _places.AfterFrame(overworld);

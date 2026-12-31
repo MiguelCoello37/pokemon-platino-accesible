@@ -7,7 +7,7 @@ namespace AccessiblePlatinum.Core;
 /// opens the actions menu. The game writes it at once into the battle's string, with no text printer
 /// (plan core/st-22, section 2). Keeps the menu it saw in the last frame and the questions said.
 /// </summary>
-internal sealed class BattleQuestion
+internal sealed class BattleQuestion : IHeardAfterFrame
 {
     // The menus 1 to 10 are the actions menu; 2 and 4 are the second Pokémon's in a double battle.
     private const byte FirstMenuNumber = 1;

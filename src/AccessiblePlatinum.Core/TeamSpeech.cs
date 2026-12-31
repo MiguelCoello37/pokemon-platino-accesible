@@ -5,20 +5,22 @@ namespace AccessiblePlatinum.Core;
 /// entry; the entry alone when the cursor moves or choosing comes back; the menu of a Pokémon with its question, and its options as they are selected; the
 /// question of the change of order. It stops when the screen goes, and T says it again (ST-52, ST-53, ST-87).
 /// </summary>
-internal sealed class TeamSpeech
+internal sealed class TeamSpeech : IScreenSpeech
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
+    private readonly NewPresses _presses;
     private readonly TeamSentence _sentence;
     private readonly TextBoxSpeech _textBoxes;
     private readonly ISpeech _speech;
     private readonly StopWhenGone _stop;
     private TeamScreenView? _view;
 
-    public TeamSpeech(IMemory memory, AddressTable addresses, TeamSentence sentence, TextBoxSpeech textBoxes, ISpeech speech)
+    public TeamSpeech(IMemory memory, AddressTable addresses, NewPresses presses, TeamSentence sentence, TextBoxSpeech textBoxes, ISpeech speech)
     {
         _memory = memory;
         _addresses = addresses;
+        _presses = presses;
         _sentence = sentence;
         _textBoxes = textBoxes;
         _speech = speech;
@@ -28,8 +30,8 @@ internal sealed class TeamSpeech
     /// <summary>Whether the team screen was on screen in the last frame.</summary>
     public bool OnScreen => _view is not null;
 
-    /// <summary>Looks at the game after a frame, given the buttons that went down in it. False when it couldn't be spoken.</summary>
-    public bool AfterFrame(Buttons pressed)
+    /// <summary>Looks at the game after a frame. False when it couldn't be spoken.</summary>
+    public bool AfterFrame()
     {
         var previous = _view;
         _view = TeamScreen.Find(_memory, _addresses);
@@ -39,7 +41,7 @@ internal sealed class TeamSpeech
             return true;
         }
 
-        return Started(previous, _view, pressed) is not { } said || _speech.Speak(said, interrupt: true);
+        return Started(previous, _view) is not { } said || _speech.Speak(said, interrupt: true);
     }
 
     /// <summary>
@@ -56,7 +58,7 @@ internal sealed class TeamSpeech
     };
 
     // Two Pokémon change places under a still cursor and a menu closes without moving it: the mode tells (plan core/st-53, D2).
-    private string? Started(TeamScreenView? previous, TeamScreenView view, Buttons pressed)
+    private string? Started(TeamScreenView? previous, TeamScreenView view)
     {
         // One that appears writing something, as after giving an item, says the entry once choosing comes back.
         if (previous is null)
@@ -71,7 +73,7 @@ internal sealed class TeamSpeech
 
         return view.Mode switch
         {
-            TeamMode.Menu => InMenu(previous.Menu, view, pressed),
+            TeamMode.Menu => InMenu(previous.Menu, view),
             TeamMode.Moving when previous.Mode != TeamMode.Moving =>
                 view.Question is { } question ? _sentence.Question(question) : null,
             TeamMode.Moving => previous.Cursor == view.Cursor ? null : _sentence.Entry(view),
@@ -80,7 +82,7 @@ internal sealed class TeamSpeech
         };
     }
 
-    private string? InMenu(ListView? previous, TeamScreenView view, Buttons pressed)
+    private string? InMenu(ListView? previous, TeamScreenView view)
     {
         if (view is not { Menu: { } menu, Question: { } question })
         {
@@ -92,7 +94,7 @@ internal sealed class TeamSpeech
             return _sentence.Asked(question, menu);
         }
 
-        var pressedPastAnEnd = !view.MenuWraps && PressPastAnEnd.In(pressed, menu);
+        var pressedPastAnEnd = !view.MenuWraps && PressPastAnEnd.In(_presses.Latest, menu);
         return previous.Selected != menu.Selected || pressedPastAnEnd ? _sentence.Option(menu) : null;
     }
 }

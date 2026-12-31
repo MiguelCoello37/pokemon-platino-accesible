@@ -5,7 +5,7 @@ namespace AccessiblePlatinum.Core;
 /// shows it and each time the selection moves; stops it when the menu goes. Keeps
 /// the option it saw in the last frame.
 /// </summary>
-internal sealed class MovesMenuSpeech
+internal sealed class MovesMenuSpeech : IScreenSpeech
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
@@ -24,6 +24,9 @@ internal sealed class MovesMenuSpeech
         _stop = new StopWhenGone(speech);
         _language = language;
     }
+
+    /// <summary>Whether the menu was on screen in the last frame.</summary>
+    public bool OnScreen => _menu is not null;
 
     /// <summary>Looks at the game after a frame. False when the option couldn't be spoken.</summary>
     public bool AfterFrame()

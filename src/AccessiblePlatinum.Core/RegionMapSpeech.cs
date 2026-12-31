@@ -5,7 +5,7 @@ namespace AccessiblePlatinum.Core;
 /// different, again with T; stops on a square with no name and when the map closes (ST-75). The buttons aren't read:
 /// a press that moves no cursor says nothing.
 /// </summary>
-internal sealed class RegionMapSpeech
+internal sealed class RegionMapSpeech : IScreenSpeech
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;

@@ -5,7 +5,7 @@ namespace AccessiblePlatinum.Core;
 /// buttons, the warning of an HM move, and its data one by one with J, K and L; stops it when the screen closes.
 /// Keeps what it last saw shown.
 /// </summary>
-internal sealed class ForgetMoveSpeech
+internal sealed class ForgetMoveSpeech : IScreenSpeech
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
@@ -33,6 +33,9 @@ internal sealed class ForgetMoveSpeech
         _stop = new StopWhenGone(speech);
         _language = language;
     }
+
+    /// <summary>Whether the list or a sheet has been shown since the screen opened.</summary>
+    public bool OnScreen => _shown is not null;
 
     /// <summary>A sheet is shown, so J, K and L go through its data.</summary>
     public bool OnSheet => _shown?.Shown == ForgetMoveShown.Sheet;

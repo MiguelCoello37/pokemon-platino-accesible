@@ -4,7 +4,7 @@ namespace AccessiblePlatinum.Core;
 /// Says the page to choose a move to forget: its selected entry when it appears and as the selection moves, the
 /// title too when the page changes, and the warning of an HM move while it is on; stops it when the page closes (ST-85).
 /// </summary>
-internal sealed class LearnMoveSpeech
+internal sealed class LearnMoveSpeech : IScreenSpeech
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;

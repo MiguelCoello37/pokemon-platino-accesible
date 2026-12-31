@@ -16,15 +16,17 @@ internal sealed class NewPresses
     }
 
     /// <summary>
-    /// The buttons that went down in this frame, every one the game has: each caller
-    /// looks at those it uses. Memory that can't be read leaves them as they were: no new press.
+    /// The buttons that went down in the last frame, every one the game has: each caller
+    /// looks at those it uses.
     /// </summary>
-    public Buttons AfterFrame()
+    public Buttons Latest { get; private set; }
+
+    /// <summary>Looks at the game after a frame. Memory that can't be read leaves the buttons as they were: no new press.</summary>
+    public void AfterFrame()
     {
         var bytes = new byte[ButtonsSize];
         var now = _memory.TryReadBytes(_address, bytes) ? (Buttons)LittleEndian.UInt16(bytes, 0) : _previous;
-        var pressed = now & ~_previous;
+        Latest = now & ~_previous;
         _previous = now;
-        return pressed;
     }
 }

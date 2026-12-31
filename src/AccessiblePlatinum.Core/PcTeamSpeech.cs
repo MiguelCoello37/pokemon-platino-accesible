@@ -6,7 +6,7 @@ namespace AccessiblePlatinum.Core;
 /// Pokémon in two steps after the cursor moves (traced on 2026-12-19: the item and species first, the level, gender
 /// and name a frame later), so an entry is said once its sentence is the same in two frames in a row.
 /// </summary>
-internal sealed class PcTeamSpeech
+internal sealed class PcTeamSpeech : IScreenSpeech
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;

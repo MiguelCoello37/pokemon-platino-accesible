@@ -1,7 +1,7 @@
 namespace AccessiblePlatinum.Core;
 
 /// <summary>Says "Pulsa Start" when the title screen starts asking for it, stops it when it stops, and says it again when asked.</summary>
-internal sealed class TitleScreenSpeech
+internal sealed class TitleScreenSpeech : IScreenSpeech
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;

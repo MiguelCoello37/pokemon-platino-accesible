@@ -6,10 +6,11 @@ namespace AccessiblePlatinum.Core;
 /// list goes. T says the description of the selected item and N the money. Keeps the shop it saw in the last frame
 /// (plan core/st-48, section 2).
 /// </summary>
-internal sealed class ShopSpeech
+internal sealed class ShopSpeech : IScreenSpeech
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
+    private readonly NewPresses _presses;
     private readonly ShopSentence _sentence;
     private readonly ItemWords _words;
     private readonly ISpeech _speech;
@@ -17,10 +18,11 @@ internal sealed class ShopSpeech
     private readonly string _language;
     private ShopView? _shop;
 
-    public ShopSpeech(IMemory memory, AddressTable addresses, ShopSentence sentence, ItemWords words, ISpeech speech, string language)
+    public ShopSpeech(IMemory memory, AddressTable addresses, NewPresses presses, ShopSentence sentence, ItemWords words, ISpeech speech, string language)
     {
         _memory = memory;
         _addresses = addresses;
+        _presses = presses;
         _sentence = sentence;
         _words = words;
         _speech = speech;
@@ -31,8 +33,8 @@ internal sealed class ShopSpeech
     /// <summary>Whether the list of items on sale was on screen in the last frame.</summary>
     public bool OnScreen => _shop?.OnSale is not null;
 
-    /// <summary>Looks at the game after a frame, given the buttons that went down in it. False when it couldn't be spoken.</summary>
-    public bool AfterFrame(Buttons pressed)
+    /// <summary>Looks at the game after a frame. False when it couldn't be spoken.</summary>
+    public bool AfterFrame()
     {
         var previous = _shop;
         _shop = ShopScreen.Find(_memory, _addresses);
@@ -49,7 +51,7 @@ internal sealed class ShopSpeech
         }
 
         var moved = onSale.List.Selected != before.List.Selected;
-        var pastTheEnd = PressPastAnEnd.In(pressed, up: onSale.List.IsAtEdge(Buttons.Up), down: onSale.List.IsAtEdge(Buttons.Down));
+        var pastTheEnd = PressPastAnEnd.In(_presses.Latest, up: onSale.List.IsAtEdge(Buttons.Up), down: onSale.List.IsAtEdge(Buttons.Down));
         return !(moved || pastTheEnd) || _speech.Speak(_sentence.Entry(onSale), interrupt: true);
     }
 

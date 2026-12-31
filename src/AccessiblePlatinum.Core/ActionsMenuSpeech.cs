@@ -6,7 +6,7 @@ namespace AccessiblePlatinum.Core;
 /// interrupting. Stops it when the player chooses. The option waits here, not in the
 /// speech engine's queue, where T would lose it (plan core/st-21, D1).
 /// </summary>
-internal sealed class ActionsMenuSpeech
+internal sealed class ActionsMenuSpeech : IScreenSpeech
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
@@ -26,6 +26,9 @@ internal sealed class ActionsMenuSpeech
         _stop = new StopWhenGone(speech);
         _language = language;
     }
+
+    /// <summary>Whether the menu was on screen in the last frame, with an option selected or not.</summary>
+    public bool OnScreen => _menu is not null;
 
     /// <summary>Looks at the game after a frame. False when the option couldn't be spoken.</summary>
     public bool AfterFrame()

@@ -5,7 +5,7 @@ namespace AccessiblePlatinum.Core;
 /// page when it changes, an item's sheet and the button it moves to; stops when the Bag closes. The game's message over the
 /// sheet is the text boxes'. Keeps what it last saw shown.
 /// </summary>
-internal sealed class BattleBagSpeech
+internal sealed class BattleBagSpeech : IScreenSpeech
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;

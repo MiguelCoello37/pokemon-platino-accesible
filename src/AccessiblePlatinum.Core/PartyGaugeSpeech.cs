@@ -4,7 +4,7 @@ namespace AccessiblePlatinum.Core;
 /// Says each party gauge once, when the game shows it, the trainer's before the player's (ST-41). It never
 /// interrupts: it waits for what is being spoken, as a battle text does.
 /// </summary>
-internal sealed class PartyGaugeSpeech
+internal sealed class PartyGaugeSpeech : IHeardAfterFrame
 {
     private readonly IMemory _memory;
     private readonly AddressTable _addresses;
