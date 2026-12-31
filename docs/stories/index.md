@@ -108,4 +108,4 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-33](st-33-one-battle-fake.md) — The acceptance suite's battle is written by one fake | technical | implemented |
 | [ST-34](st-34-menus-by-registering.md) — A new menu uses the suite's menu steps by being registered | technical | implemented |
 | [ST-95](st-95-maps-with-rules-of-their-own.md) — A map with rules of its own is added in one place | technical | implemented |
-| [ST-96](st-96-screens-by-registering.md) — A new screen is heard by being added to one list | technical | planned |
+| [ST-96](st-96-screens-by-registering.md) — A new screen is heard by being added to one list | technical | in progress |
