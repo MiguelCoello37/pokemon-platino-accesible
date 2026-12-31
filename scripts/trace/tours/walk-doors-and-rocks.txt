@@ -1,0 +1,24 @@
+# A walk into a building of a city, and one through a rock to break.
+wait 600
+load hearthome-city-pokecenter-door.State
+wait 60
+key SelectedPlace
+key Walk
+wait 400
+probe inside
+key SelectedPlace
+load mt-coronet-b1f-rocks.State
+wait 60
+key SelectedPlace
+key NextPlace
+key NextPlace
+key NextPlace
+key NextPlace
+key NextPlace
+key NextPlace
+key NextPlace
+key Way
+key Walk
+wait 1200
+probe past-the-rock
+key SelectedPlace

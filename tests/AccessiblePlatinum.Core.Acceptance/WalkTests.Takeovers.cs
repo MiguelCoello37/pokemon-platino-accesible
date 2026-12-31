@@ -1,0 +1,109 @@
+using System.Linq;
+using NUnit.Framework;
+
+namespace AccessiblePlatinum.Core.Acceptance;
+
+/// <summary>What the walk does while the game has the character that no scenario shows (plan core/st-101, section 5).</summary>
+public sealed partial class WalkTests
+{
+    [Test]
+    public void TheDPadStaysHeldTowardsTheShoreWhileGoingAshore()
+    {
+        Surf("D\n.\n~\n@");
+
+        PressShiftG();
+        _walking.WalkUntilBusy();
+        while (_places.Busy)
+        {
+            Assert.That((_tool.Pad.Wanted, _tool.Pad.BHeld), Is.EqualTo(((Heading?)Heading.Up, true)));
+            _walking.Frame();
+        }
+    }
+
+    [Test]
+    public void ObjectsThatCantBeReadWhileGoingAshoreEndTheWalkSayingSo()
+    {
+        Surf("D\n.\n~\n@");
+
+        PressShiftG();
+        _walking.WalkUntilBusy();
+        _places.SetObjectsReadable(false);
+
+        Assert.That(_tool.Pad.Holding, Is.False);
+        Assert.That(Heard.Last(), Is.EqualTo(Unreadable));
+    }
+
+    [Test]
+    public void NotKnowingWhetherTheCharacterSurfsEndsTheWalkSayingSo()
+    {
+        CanSurf(Water);
+
+        PressShiftG();
+        WalkUntil("the surf itself");
+        _beforeTheToolLooks = _places.ForgetTheAvatarState;
+        _walking.WaitUntil(() => !_places.Busy, "the game keeps the character");
+
+        Assert.That(_tool.Pad.Holding, Is.False);
+        Assert.That(Heard.Last(), Is.EqualTo(Unreadable));
+    }
+
+    [Test]
+    public void ADirectionAsAnotherScriptAnswersStopsTheWalk()
+    {
+        CanSurf(Water);
+        _shore.Script = 10005;
+        _beforeTheToolLooks = () => _tool.Pad.PlayerDirection = _places.Busy ? Heading.Left : null;
+
+        PressShiftG();
+        _walking.WalkUntilBusy();
+
+        Assert.That(Heard, Does.Contain("Parado"));
+    }
+
+    [Test]
+    public void ADirectionOnceANoHasFreedTheCharacterSaysNothing()
+    {
+        CanSurf(Water);
+
+        PressShiftG();
+        WalkUntil("the question");
+        _shore.PlayerAnswersNo();
+        _beforeTheToolLooks = () => _tool.Pad.PlayerDirection = _places.Busy ? null : Heading.Left;
+        _walking.WaitUntil(() => !_places.Busy, "the game keeps the character");
+
+        AssertEndedInSilence();
+    }
+
+    [Test]
+    public void ADoorThatTakesTheOverworldAwayAtOnceIsWalkedInto()
+    {
+        Show("D\n.\n@");
+        _beforeTheToolLooks = () =>
+        {
+            if (_places.Busy)
+            {
+                RunningScreen.None(_tool.Memory);
+            }
+        };
+
+        PressShiftG();
+        _walking.WalkToTheEnd();
+
+        Assert.That(_places.Map, Is.EqualTo(_inside));
+        Assert.That(Heard.Last(), Is.EqualTo("Has llegado"));
+    }
+
+    [Test]
+    public void MemoryThatCantBeReadWhileADoorOpensIsSaid()
+    {
+        Show("D\n.\n@");
+
+        PressShiftG();
+        _walking.WalkUntilBusy();
+        _walking.Frames(3);
+        _tool.Memory.Readable = false;
+        _walking.Frame();
+
+        Assert.That(Heard.Last(), Is.EqualTo(Unreadable));
+    }
+}

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -18,11 +19,16 @@ public sealed class CanalaveGymTests
     private WalkingGame _walking = null!;
     private CanalaveGymGame _gym = null!;
 
+    // On a frame the game has already moved, which no step of a test can come between.
+    private Action _beforeTheToolLooks = () => { };
+
     [SetUp]
     public void SetUp()
     {
         _tool = ToolSession.WithNewFakes();
         var frames = new GameFrames(_tool.Memory, _tool);
+        _beforeTheToolLooks = () => { };
+        frames.Writing += () => _beforeTheToolLooks();
         var save = new SaveData(_tool.Memory);
         _places = new PlacesGame(_tool.Memory, frames, new FieldSystem(_tool.Memory), save);
         var map = new DrawnMap(_places, _tool.Rom);
@@ -155,6 +161,58 @@ public sealed class CanalaveGymTests
 
         Assert.That(_places.PlayerObject, Is.EqualTo((11, 13)));
         Assert.That(Heard.Last(), Is.EqualTo("No hay camino"));
+    }
+
+    [Test]
+    public void AShortTaskOnALiftsTileDoesntEndTheWalk()
+    {
+        _gym.LiftsStandStill = true;
+        _gym.Show(10, 13, 1);
+        _gym.AddPerson(Girl, 14, 3, 2);
+        PressShiftG();
+        _walking.WalkSteps(1);
+        _walking.Frames(17);
+
+        // Twice: the frames a lift may take to move are counted anew for each task.
+        for (var task = 0; task < 2; task++)
+        {
+            _places.Busy = true;
+            _walking.Frames(3);
+            _places.Busy = false;
+            _walking.Frame();
+        }
+
+        Assert.That((_tool.Pad.Holding, _tool.Pad.Wanted), Is.EqualTo((true, (Heading?)null)), "the walk waits for the lift");
+        _walking.WalkToTheEnd();
+        Assert.That(Heard.Last(), Is.EqualTo("No hay camino"));
+    }
+
+    [Test]
+    public void ADirectionAsARideBeginsIsHeardAfterTheRide()
+    {
+        _gym.Show(10, 13, 1);
+        _gym.AddPerson(Girl, 14, 3, 2);
+        _beforeTheToolLooks = () => _tool.Pad.PlayerDirection = _gym.Moving ? Heading.Left : null;
+
+        PressShiftG();
+        _walking.WaitUntil(() => _gym.Moving, "no lift moves");
+
+        Assert.That(_tool.Speech.Said.TakeLast(2), Is.EqualTo(new[] { ("Ascensor sube", false), ("Parado", true) }));
+    }
+
+    // As the map goes from memory its objects may go first.
+    [Test]
+    public void TheWayOutIsWalkedOutOfThoughTheObjectsCantBeRead()
+    {
+        _gym.Show(16, 25, 1);
+        _beforeTheToolLooks = () => _places.ObjectsReadable = !_places.Busy;
+
+        PressShiftG();
+        _walking.WalkToTheEnd();
+
+        Assert.That(_places.Map, Is.Not.EqualTo(CanalaveGymGame.Map));
+        Assert.That(Heard.Last(), Is.EqualTo("Has llegado"));
+        Assert.That(Heard, Does.Not.Contain("No puedo leer la memoria del juego"));
     }
 
     [Test]

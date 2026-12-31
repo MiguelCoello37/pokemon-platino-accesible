@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -9,6 +10,7 @@ namespace AccessiblePlatinum.Core.Acceptance;
 public sealed partial class WalkTests
 {
     private const int Center = 0;
+    private const string Unreadable = "No puedo leer la memoria del juego";
 
     private ToolSession _tool = null!;
     private PlacesGame _places = null!;
@@ -19,6 +21,9 @@ public sealed partial class WalkTests
     private SurfShore _shore = null!;
     private FieldObstacles _obstacles = null!;
 
+    // On a frame the game has already moved, which no step of a test can come between.
+    private Action _beforeTheToolLooks = () => { };
+
     [SetUp]
     public void SetUp()
     {
@@ -27,6 +32,9 @@ public sealed partial class WalkTests
         var save = new SaveData(_tool.Memory);
         var fieldSystem = new FieldSystem(_tool.Memory);
         _places = new PlacesGame(_tool.Memory, frames, fieldSystem, save);
+        _beforeTheToolLooks = () => { };
+        // After the places have written their frame, or they would undo it.
+        frames.Writing += () => _beforeTheToolLooks();
         _map = new DrawnMap(_places, _tool.Rom);
         _save = save;
         var textBox = new TextBoxGame(_tool.Memory, frames);
