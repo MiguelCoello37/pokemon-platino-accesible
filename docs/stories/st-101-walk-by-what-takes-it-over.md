@@ -1,6 +1,6 @@
 ---
 id: ST-101
-state: ready
+state: planned
 kind: technical
 plan: docs/plans/core/st-101-walk-by-what-takes-it-over.md
 ---
