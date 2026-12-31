@@ -65,6 +65,8 @@ internal sealed class GameSpeech
             new StartingToSurf(memory, addresses), new ClearingTheWay(memory, addresses),
             // Knows its ride by the lift that moved, whatever the push was.
             new LiftWatch(maps, language),
+            // Last: it takes any task for its own.
+            new GoingThrough(),
         }, speech, language);
         _blueTile = new BlueTileSpeech(speech, language, _walking);
         _water = new WaterSpeech(speech, language);

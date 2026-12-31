@@ -106,4 +106,25 @@ public sealed partial class WalkTests
 
         Assert.That(Heard.Last(), Is.EqualTo(Unreadable));
     }
+
+    [Test]
+    public void ASecondWalkFromTheSameTileRestsAsLongBeforeTurning()
+    {
+        Show("b\n@");
+
+        var first = FramesBeforeTurning();
+        _walking.WalkToTheEnd();
+        _places.TurnPlayer(1);
+        _walking.Frames(1);
+
+        Assert.That(FramesBeforeTurning(), Is.EqualTo(first));
+    }
+
+    private int FramesBeforeTurning()
+    {
+        PressShiftG();
+        var frames = 0;
+        _walking.WaitUntil(() => ++frames > 0 && _tool.Pad.Wanted == Heading.Up, "the character never turns to the bookshelf");
+        return frames;
+    }
 }

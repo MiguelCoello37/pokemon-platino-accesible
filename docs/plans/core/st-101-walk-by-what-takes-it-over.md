@@ -13,7 +13,7 @@ A **takeover** is the game having the character for a while during a walk, or be
 (`src/AccessiblePlatinum.Core/Walking.cs:57`). It asks about them in `AfterFrame` (`src/AccessiblePlatinum.Core/Walking.cs:124`),
 `Rides` (`src/AccessiblePlatinum.Core/Walking.cs:240`), `Go` (`src/AccessiblePlatinum.Core/Walking.cs:342`) and `Push`
 (`src/AccessiblePlatinum.Core/Walking.cs:401`), and lets them go in `Start` (`src/AccessiblePlatinum.Core/Walking.cs:90`).
-`MoveFor` chooses the move's class by the kind of stretch (`src/AccessiblePlatinum.Core/Walking.cs:465`).
+`MoveFor` chooses the move's class by the kind of stretch (`src/AccessiblePlatinum.Core/Walking.cs`).
 
 ### Today's behaviour, which must not change
 

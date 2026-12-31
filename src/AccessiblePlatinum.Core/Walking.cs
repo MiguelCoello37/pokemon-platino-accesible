@@ -21,7 +21,7 @@ internal sealed class Walking
         None,
         Going,
 
-        // Pushed into a door or out of a warp: the pad is the player's again, and the map is about to change.
+        // Gone through the goal: the pad is the player's again, and the map is about to change.
         Passing,
 
         // The player stopped it: the directions stay held empty until they let the D-pad go (D3).
@@ -40,19 +40,17 @@ internal sealed class Walking
     private LandCells _cells = new();
     private uint _map;
     private Tile _location;
-    private Tile _tile;
-    private int _facing;
     private int _still;
     private int _sinceStep;
+
+    // Where the character was in the last free frame and the way they looked; null before the first.
+    private (Tile Tile, int Facing)? _stood;
     private IReadOnlyList<MapObjectRecord> _seen = Array.Empty<MapObjectRecord>();
     private IPointOfInterest? _point;
     private IReadOnlyList<Stretch> _way = Array.Empty<Stretch>();
 
     // Whether one step is left: a map that changes during it is the goal's (a connection's tile is on the next map).
     private bool _lastStep;
-
-    // Whether the push under way goes into a door or out of a warp, so the game taking the character is the way's end.
-    private bool _entering;
 
     // In the order they are asked about a frame both could explain.
     private IReadOnlyList<Takeover> _takeovers = Array.Empty<Takeover>();
@@ -69,7 +67,7 @@ internal sealed class Walking
         _language = language;
     }
 
-    /// <summary>Whether a walk holds the D-pad: once the character goes through a door, there is nothing left to stop.</summary>
+    /// <summary>Whether a walk holds the D-pad: once it has gone through its goal, there is nothing left to stop.</summary>
     public bool UnderWay => _phase == Phase.Going;
 
     /// <summary>The point the walk under way goes to; null when none is.</summary>
@@ -92,10 +90,11 @@ internal sealed class Walking
         _location = player;
         _still = 0;
         _sinceStep = 0;
+        _stood = null;
         _point = null;
+        _way = Array.Empty<Stretch>();
         _seen = Array.Empty<MapObjectRecord>();
         _lastStep = false;
-        _entering = false;
         _takeovers = _makeTakeovers();
         _holder = null;
     }
@@ -134,26 +133,28 @@ internal sealed class Walking
             return Pass(view);
         }
 
-        if (view is not { Busy: false } && WhoHasTheCharacter(view) is { } taken)
+        return view is { Busy: false } ? Free(view) : Taken(view);
+    }
+
+    private bool Taken(OverworldView? view)
+    {
+        foreach (var takeover in _takeovers)
         {
-            return ObeyUnlessThePlayerStopsIt(taken, view);
+            // The ones after it aren't asked, or they would count the frame as theirs.
+            if (takeover.OnTaken(view) is { } frame)
+            {
+                _holder = takeover;
+                return ObeyUnlessThePlayerStopsIt(frame, view);
+            }
         }
 
-        if (view is null || view.Busy)
-        {
-            if (_entering)
-            {
-                _phase = Phase.Passing;
-                _pad.Release();
-            }
-            else
-            {
-                End();
-            }
+        // A battle, an event, another screen: nothing the walk set off.
+        End();
+        return true;
+    }
 
-            return true;
-        }
-
+    private bool Free(OverworldView view)
+    {
         // Before the player's direction: a No answered with one already held ends the walk in silence.
         var returned = _holder?.OnGivenBack(view);
         _holder = null;
@@ -184,21 +185,6 @@ internal sealed class Walking
         return _pad.PlayerHoldsDirection ? StopForThePlayer() : Go(view, asked);
     }
 
-    // The first that knows the frame for its own: the ones after it aren't asked, or they would count it as theirs.
-    private WalkFrame? WhoHasTheCharacter(OverworldView? view)
-    {
-        foreach (var takeover in _takeovers)
-        {
-            if (takeover.OnTaken(view) is { } frame)
-            {
-                _holder = takeover;
-                return frame;
-            }
-        }
-
-        return null;
-    }
-
     // Every one of them, as each keeps what it expects by being asked; the first with an answer is the one that counts.
     private WalkFrame? Ask(Func<Takeover, WalkFrame?> question)
     {
@@ -212,7 +198,8 @@ internal sealed class Walking
         return first;
     }
 
-    // What the walk can't go on after, and what is said, go before the player's own direction; it goes before the rest.
+    // What is said, memory that can't be read and having gone through the goal come before a direction of the player's, which
+    // comes before the rest.
     private bool ObeyUnlessThePlayerStopsIt(WalkFrame frame, OverworldView? view)
     {
         if (frame.Action is WalkAction.Unreadable or WalkAction.GoThrough || !_pad.PlayerHoldsDirection)
@@ -278,7 +265,7 @@ internal sealed class Walking
         }
     }
 
-    // The map changes some frames after the push; a locked door's task ends on the same map.
+    // The map changes some frames after the push, or the character is given back on the same one: the goal was shut.
     private bool Pass(OverworldView? view)
     {
         if (view is null)
@@ -313,11 +300,10 @@ internal sealed class Walking
         }
 
         // The player's object takes the tile it goes to as the step starts; the location follows (plan core/st-63, section 1).
-        var moved = player.Tile != _tile || player.Facing != _facing;
+        var moved = _stood != (player.Tile, player.Facing);
         _still = moved || _point is null ? 0 : _still + 1;
-        _sinceStep = player.Tile != _tile ? 0 : _sinceStep + 1;
-        _tile = player.Tile;
-        _facing = player.Facing;
+        _sinceStep = _stood?.Tile == player.Tile ? _sinceStep + 1 : 0;
+        _stood = (player.Tile, player.Facing);
 
         if (asked is { } frame)
         {
@@ -343,7 +329,7 @@ internal sealed class Walking
                 return NoWay();
             }
 
-            if (!_ways.TryFind(view, _tile, _point, _cells, out var found))
+            if (!_ways.TryFind(view, player.Tile, _point, _cells, out var found))
             {
                 return Unreadable();
             }
@@ -357,29 +343,30 @@ internal sealed class Walking
             _way = way;
         }
 
-        return Push(view, _point);
+        return Push(view, player, _point);
     }
 
-    private bool Push(OverworldView view, IPointOfInterest point)
+    private bool Push(OverworldView view, MapObjectRecord player, IPointOfInterest point)
     {
         Heading heading;
         var kind = MoveKind.Step;
+        bool through;
         if (_way.Count > 0)
         {
-            if (IsAtEnd(point, _way, _facing))
+            if (IsAtEnd(point, _way, player.Facing))
             {
                 return Arrive();
             }
 
             _lastStep = OneStepLeft(_way);
-            _entering = _lastStep && point.WalkEnd == WalkEnd.Through;
+            through = _lastStep && point.WalkEnd == WalkEnd.Through;
             heading = _way[0].Heading;
             kind = _way[0].Kind;
         }
         else
         {
             Heading? push = null;
-            if (!EndsFacing(point) && !_ways.TryReadWarpPush(view, _tile, _cells, out push))
+            if (!EndsFacing(point) && !_ways.TryReadWarpPush(view, player.Tile, _cells, out push))
             {
                 return Unreadable();
             }
@@ -390,11 +377,11 @@ internal sealed class Walking
             }
 
             _lastStep = true;
-            _entering = true;
+            through = true;
             heading = leaving;
         }
 
-        var instead = Ask(each => each.OnPush(new WalkPush(_tile, _facing, heading, kind, _entering)));
+        var instead = Ask(each => each.OnPush(new WalkPush(player.Tile, player.Facing, heading, kind, through)));
         if (point.WalkEnd == WalkEnd.FacingFromRest && _lastStep && _sinceStep < TurnRestFrames)
         {
             _pad.Hold(null);
