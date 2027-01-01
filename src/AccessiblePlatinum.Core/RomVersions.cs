@@ -36,7 +36,7 @@ public static class RomVersions
                 moveNamesBank: 647,
                 typeNamesBank: 624,
                 // The species names are bank 412 (TEXT_BANK_SPECIES_NAME, generated/text_banks.txt of pret/pokeplatinum, commit 79f40c4),
-                // not read from the Spanish ROM yet: checked by ear at the end of ST-35.
+                // read in the Spanish ROM on 2027-01-01: 496 entries, with species 1, 25, 54, 399 and 493 in their places.
                 speciesNamesBank: 412,
                 new BattleTexts(bank: 368, fight: 924, bag: 925, pokemon: 926, run: 927, actionsGoBack: 928, movesGoBack: 929, ball: 931, bait: 932, mud: 933),
                 // The Bag's texts were traced the same way on 2026-12-08: bank 391 holds the descriptions, by item;

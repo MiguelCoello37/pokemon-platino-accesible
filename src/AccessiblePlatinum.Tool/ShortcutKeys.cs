@@ -7,12 +7,8 @@ using Shortcut = AccessiblePlatinum.Core.Shortcut;
 namespace AccessiblePlatinum.Tool;
 
 /// <summary>
-/// The project's keys in the game's window: T asks for the page to be said again (plan
-/// tool/st-08), C for the screen to be touched (plan tool/st-10), J, K and L for the
-/// places of the map (plan tool/st-19), G for the way to the selected one (plan tool/st-43), Shift+G to walk it or stop walking (plan tool/st-63), Shift+J, Shift+K and Shift+L for their category
-/// (plan tool/st-26), H for the opposing Pokémon in battle (plan
-/// tool/st-24), Shift+H for the player's (plan tool/st-23), N for the money (plan tool/st-48) and V for a hint in the
-/// Veilstone Gym and the Pastoria Gym (plan tool/st-74). The key goes no further:
+/// The project's keys in the game's window: <see cref="Bindings"/> says which key asks for what, and
+/// <see cref="Shortcut"/> what each one does. The key goes no further:
 /// neither the game nor the screen reader's echo of typed characters gets it (plan
 /// tool/st-08, D1). Windows' key repeats are passed on as held, and the core ignores them
 /// (plan core/st-10, D4). A key is bound with its modifiers: with any other, in another

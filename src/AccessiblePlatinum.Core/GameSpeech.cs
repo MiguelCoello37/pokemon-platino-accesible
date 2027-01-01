@@ -2,7 +2,9 @@ namespace AccessiblePlatinum.Core;
 
 /// <summary>
 /// Everything said in a supported game, in order, after each frame and when the
-/// player asks to hear it again; and the touch the player asks for.
+/// player asks to hear it again; and the touch the player asks for. What answers a
+/// shortcut does what <see cref="Shortcut"/> says of it: first the screen shown, if it
+/// has an answer; it returns false when something couldn't be spoken.
 /// </summary>
 internal sealed class GameSpeech
 {
@@ -154,10 +156,6 @@ internal sealed class GameSpeech
         return _pokeBall.AfterFrame() && spoken;
     }
 
-    /// <summary>
-    /// T: says again what is on screen, as the screen shown does; with none, the page, interrupting, then the
-    /// selected option and the prompt. False when something couldn't be spoken; with nothing, says nothing.
-    /// </summary>
     public bool Repeat() => _screens.Ask<ISaysAgain>(screen => screen.Repeat()) ?? RepeatText();
 
     private bool RepeatText()
@@ -173,31 +171,27 @@ internal sealed class GameSpeech
 
     public bool Touch() => _pokeBall.Touch();
 
-    /// <summary>N: how much the player has of what the screen shows; with none, says nothing.</summary>
     public bool Money() => _screens.Ask<ISaysAmount>(screen => screen.Amount()) ?? true;
 
-    /// <summary>J, K or L: a datum of the screen shown; with none, selects a place of the map and says it. T never says either (ST-19, criterion 6).</summary>
+    /// <summary><see cref="Repeat"/> never says the datum or the place again (ST-19, criterion 6).</summary>
     public bool Place(Direction direction) => _screens.Ask<IGoesThrough>(screen => screen.Press(direction)) ?? _places.Press(direction);
 
-    /// <summary>G: the way of the screen shown, or to the selected place (ST-43).</summary>
     public bool Way() => _screens.Ask<ILeadsTheWay>(screen => screen.Way()) ?? _places.PressWay();
 
-    /// <summary>Shift+G: follows the way of the screen shown; with none, stops the walk under way, or walks to the selected place (ST-63).</summary>
     public bool Walk() => _screens.Ask<ILeadsTheWay>(screen => screen.Walk())
         ?? (_walking.UnderWay ? _walking.Stop() : _places.PressWalk());
 
-    /// <summary>Says the next move of the gym's puzzle with V (ST-74, ST-79).</summary>
     public bool Hint() => _hint.Press();
 
-    /// <summary>Shift+J, K or L: changes or says the category, of the screen shown or of the places (ST-26); T never says one.</summary>
+    /// <summary><see cref="Repeat"/> never says a category.</summary>
     public bool Category(Direction direction) => _screens.Ask<IHasCategories>(screen => screen.Category(direction)) ?? _places.PressCategory(direction);
 
-    /// <summary>Says the opposing Pokémon with H; nothing after a frame (ST-24).</summary>
+    /// <summary>Said only when asked, never after a frame (ST-24).</summary>
     public bool OpposingPokemon() => _opposing.Press();
 
-    /// <summary>Says the player's Pokémon with Shift+H; nothing after a frame (ST-23).</summary>
+    /// <summary>Said only when asked, never after a frame (ST-23).</summary>
     public bool PlayerPokemon() => _player.Press();
 
-    /// <summary>Says the experience bar of the player's Pokémon with Shift+E; nothing after a frame (ST-51).</summary>
+    /// <summary>Said only when asked, never after a frame (ST-51).</summary>
     public bool PlayerExperience() => _experience.Press();
 }

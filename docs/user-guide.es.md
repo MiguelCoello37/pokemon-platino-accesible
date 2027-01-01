@@ -181,7 +181,7 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   naranja 1», naranjas, verdes y azules, numerados de izquierda a derecha.
   Pisa uno y, cuando el agua se para, lo oyes: «Botón naranja, agua baja»; el
   naranja baja el agua, el verde la deja a media altura y el azul la sube, y
-  un botón del color ya pulsado no hace nada. G y Shift+G solo dan un camino
+  un botón del color ya pulsado no hace nada. G y Mayúsculas+G solo dan un camino
   que puedes andar con el agua como está, y que no pisa ningún botón que la
   mueva; «No hay camino» significa que antes hay que cambiar el agua.
   ¿Te atascas? V dice el siguiente botón de un camino más corto hasta el

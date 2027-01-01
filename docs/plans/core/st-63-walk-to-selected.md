@@ -7,7 +7,7 @@
 ## 1. Current state
 
 - The core presses nothing but the touch screen (`src/AccessiblePlatinum.Core/ITouchScreen.cs:4`). It looks at the
-  game after each frame (`src/AccessiblePlatinum.Core/GameSession.cs:96`) and reads the buttons the game saw
+  game after each frame (`src/AccessiblePlatinum.Core/GameSession.cs`) and reads the buttons the game saw
   (`src/AccessiblePlatinum.Core/NewPresses.cs:21`).
 - `PointSpeech` holds the selection; G picks the selected point, or the nearest, and says its way
   (`src/AccessiblePlatinum.Core/PointSpeech.cs:86`).
