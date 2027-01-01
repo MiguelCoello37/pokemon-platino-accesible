@@ -43,7 +43,7 @@ internal sealed class Walking
     private int _still;
     private int _sinceStep;
 
-    // Where the character was in the last free frame and the way they looked; null before the first.
+    // In the last free frame. Null before the first, so that a walk counts nothing from where the last one ended.
     private (Tile Tile, int Facing)? _stood;
     private IReadOnlyList<MapObjectRecord> _seen = Array.Empty<MapObjectRecord>();
     private IPointOfInterest? _point;
@@ -55,8 +55,7 @@ internal sealed class Walking
     // In the order they are asked about a frame both could explain.
     private IReadOnlyList<Takeover> _takeovers = Array.Empty<Takeover>();
 
-    // The one that had the character in the last frame.
-    private Takeover? _holder;
+    private Takeover? _hadTheCharacter;
 
     public Walking(IPad pad, WayOfMap ways, Func<IReadOnlyList<Takeover>> takeovers, ISpeech speech, string language)
     {
@@ -96,7 +95,7 @@ internal sealed class Walking
         _seen = Array.Empty<MapObjectRecord>();
         _lastStep = false;
         _takeovers = _makeTakeovers();
-        _holder = null;
+        _hadTheCharacter = null;
     }
 
     /// <summary>The player stops the walk where the character is, interrupting. False when it couldn't be spoken.</summary>
@@ -143,7 +142,7 @@ internal sealed class Walking
             // The ones after it aren't asked, or they would count the frame as theirs.
             if (takeover.OnTaken(view) is { } frame)
             {
-                _holder = takeover;
+                _hadTheCharacter = takeover;
                 return ObeyUnlessThePlayerStopsIt(frame, view);
             }
         }
@@ -156,8 +155,8 @@ internal sealed class Walking
     private bool Free(OverworldView view)
     {
         // Before the player's direction: what gave the character back may end the walk in silence with one already held.
-        var returned = _holder?.OnGivenBack(view);
-        _holder = null;
+        var returned = _hadTheCharacter?.OnGivenBack(view);
+        _hadTheCharacter = null;
         if (returned is not { } frame)
         {
             return GoOn(view);
@@ -178,7 +177,7 @@ internal sealed class Walking
         }
 
         _location = view.Player;
-        var asked = Ask(each => each.OnFree(view));
+        var asked = AskAll(each => each.OnFree(view));
         if (asked is { Action: WalkAction.Unreadable })
         {
             return Unreadable();
@@ -187,8 +186,8 @@ internal sealed class Walking
         return _pad.PlayerHoldsDirection ? StopForThePlayer() : Go(view, asked);
     }
 
-    // Every one of them, as each keeps what it expects by being asked; the first with an answer is the one that counts.
-    private WalkFrame? Ask(Func<Takeover, WalkFrame?> question)
+    // All, though the first answer is the one that counts: each keeps what it expects, or lets it go, by being asked.
+    private WalkFrame? AskAll(Func<Takeover, WalkFrame?> question)
     {
         WalkFrame? first = null;
         foreach (var takeover in _takeovers)
@@ -383,7 +382,7 @@ internal sealed class Walking
             heading = leaving;
         }
 
-        var instead = Ask(each => each.OnPush(new WalkPush(player.Tile, player.Facing, heading, kind, through)));
+        var instead = AskAll(each => each.OnPush(new WalkPush(player.Tile, player.Facing, heading, kind, through)));
         if (point.WalkEnd == WalkEnd.FacingFromRest && _lastStep && _sinceStep < TurnRestFrames)
         {
             _pad.Hold(null);

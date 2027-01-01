@@ -40,7 +40,7 @@ public sealed partial class WalkTests
 
         PressShiftG();
         WalkUntil("the surf itself");
-        _beforeTheToolLooks = _places.ForgetTheAvatarState;
+        _frames.BeforeTheToolLooks = _places.ForgetTheAvatarState;
         _walking.WaitUntil(() => !_places.Busy, "the game keeps the character");
 
         Assert.That(_tool.Pad.Holding, Is.False);
@@ -52,7 +52,7 @@ public sealed partial class WalkTests
     {
         CanSurf(Water);
         _shore.Script = 10005;
-        _beforeTheToolLooks = () => _tool.Pad.PlayerDirection = _places.Busy ? Heading.Left : null;
+        _frames.BeforeTheToolLooks = () => _tool.Pad.PlayerDirection = _places.Busy ? Heading.Left : null;
 
         PressShiftG();
         _walking.WalkUntilBusy();
@@ -68,7 +68,7 @@ public sealed partial class WalkTests
         PressShiftG();
         WalkUntil("the question");
         _shore.PlayerAnswersNo();
-        _beforeTheToolLooks = () => _tool.Pad.PlayerDirection = _places.Busy ? null : Heading.Left;
+        _frames.BeforeTheToolLooks = () => _tool.Pad.PlayerDirection = _places.Busy ? null : Heading.Left;
         _walking.WaitUntil(() => !_places.Busy, "the game keeps the character");
 
         AssertEndedInSilence();
@@ -78,7 +78,7 @@ public sealed partial class WalkTests
     public void ADoorThatTakesTheOverworldAwayAtOnceIsWalkedInto()
     {
         Show("D\n.\n@");
-        _beforeTheToolLooks = () =>
+        _frames.BeforeTheToolLooks = () =>
         {
             if (_places.Busy)
             {
@@ -105,6 +105,22 @@ public sealed partial class WalkTests
         _walking.Frame();
 
         Assert.That(Heard.Last(), Is.EqualTo(Unreadable));
+    }
+
+    [Test]
+    public void ASecondWalkPressesATheFirstTime()
+    {
+        CanSurf(Water);
+        _shore.Deaf = true;
+        PressShiftG();
+        _walking.WaitUntil(() => _tool.Pad.AHeld, "the walk never presses A");
+        _walking.WaitUntil(() => !_tool.Pad.AHeld, "the walk never lets A go");
+
+        PressShiftG();
+        PressShiftG();
+        _walking.Frame();
+
+        Assert.That(_tool.Pad.AHeld, Is.True, "the turns of A start anew with the walk");
     }
 
     [Test]

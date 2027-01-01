@@ -123,6 +123,7 @@ public sealed class PlacesGame
     private (int X, int Z)? _person;
     private uint _mapMatrix;
     private bool _doorsReadable = true;
+    private bool _objectsReadable = true;
     private int _map;
     private bool _inOverworld;
     private IReadOnlyList<GameBgEvent>? _bgEvents;
@@ -205,8 +206,8 @@ public sealed class PlacesGame
     /// <summary>Whether the bike's gear can be read.</summary>
     public bool GearReadable { get; set; } = true;
 
-    /// <summary>Whether the last object's last byte can be read.</summary>
-    public bool ObjectsReadable { get; set; } = true;
+    /// <summary>The map objects can't be read any more, until the screen is written again.</summary>
+    public void ForgetTheObjects() => _memory.Forget(LastObjectByte);
 
     /// <summary>How the player moves can't be read any more, until the screen is written again.</summary>
     public void ForgetTheAvatarState() => _memory.Forget(_avatarAddress + AvatarStateOffset);
@@ -513,7 +514,7 @@ public sealed class PlacesGame
     /// <summary>The last object's last byte can't be read, or can again, and a frame passes.</summary>
     public void SetObjectsReadable(bool readable)
     {
-        ObjectsReadable = readable;
+        _objectsReadable = readable;
         _frames.Frame();
     }
 
@@ -523,6 +524,8 @@ public sealed class PlacesGame
         _objects[id - 1].InUse = false;
         _frames.Frame();
     }
+
+    private uint LastObjectByte => _objectsAddress + (ObjectLength * (ObjectRoom - 1)) + 0x6F;
 
     // The manager: the room for objects and the array; the player first, then the objects, then free slots (status 0).
     private void WriteObjects()
@@ -551,14 +554,13 @@ public sealed class PlacesGame
             }
         }
 
-        var last = _objectsAddress + (ObjectLength * (ObjectRoom - 1)) + 0x6F;
-        if (ObjectsReadable)
+        if (_objectsReadable)
         {
-            _memory.Write(last, FakeMemory.Filler);
+            _memory.Write(LastObjectByte, FakeMemory.Filler);
         }
         else
         {
-            _memory.Forget(last);
+            _memory.Forget(LastObjectByte);
         }
     }
 

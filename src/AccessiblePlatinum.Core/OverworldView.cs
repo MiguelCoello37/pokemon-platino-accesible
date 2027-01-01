@@ -216,6 +216,9 @@ internal sealed class OverworldView
     /// </summary>
     public IReadOnlyList<MapObjectRecord>? ReadMapObjects() => _mapObjects.Value;
 
+    /// <summary>The player's own map object; null when the objects can't be read, or none is theirs.</summary>
+    public MapObjectRecord? ReadPlayerObject() => ReadMapObjects() is { } objects ? MapObjects.Player(objects) : null;
+
     /// <summary>The map matrix's size in cells; null when it can't be read, also when it is outside main RAM.</summary>
     public (int Width, int Height)? ReadMatrixSize()
     {

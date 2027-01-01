@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -18,17 +17,14 @@ public sealed class CanalaveGymTests
     private PlacesGame _places = null!;
     private WalkingGame _walking = null!;
     private CanalaveGymGame _gym = null!;
-
-    // On a frame the game has already moved, which no step of a test can come between.
-    private Action _beforeTheToolLooks = () => { };
+    private GameFrames _frames = null!;
 
     [SetUp]
     public void SetUp()
     {
         _tool = ToolSession.WithNewFakes();
         var frames = new GameFrames(_tool.Memory, _tool);
-        _beforeTheToolLooks = () => { };
-        frames.Writing += () => _beforeTheToolLooks();
+        _frames = frames;
         var save = new SaveData(_tool.Memory);
         _places = new PlacesGame(_tool.Memory, frames, new FieldSystem(_tool.Memory), save);
         var map = new DrawnMap(_places, _tool.Rom);
@@ -192,7 +188,7 @@ public sealed class CanalaveGymTests
     {
         _gym.Show(10, 13, 1);
         _gym.AddPerson(Girl, 14, 3, 2);
-        _beforeTheToolLooks = () => _tool.Pad.PlayerDirection = _gym.Moving ? Heading.Left : null;
+        _frames.BeforeTheToolLooks = () => _tool.Pad.PlayerDirection = _gym.Moving ? Heading.Left : null;
 
         PressShiftG();
         _walking.WaitUntil(() => _gym.Moving, "no lift moves");
@@ -205,7 +201,13 @@ public sealed class CanalaveGymTests
     public void TheWayOutIsWalkedOutOfThoughTheObjectsCantBeRead()
     {
         _gym.Show(16, 25, 1);
-        _beforeTheToolLooks = () => _places.ObjectsReadable = !_places.Busy;
+        _frames.BeforeTheToolLooks = () =>
+        {
+            if (_places.Busy)
+            {
+                _places.ForgetTheObjects();
+            }
+        };
 
         PressShiftG();
         _walking.WalkToTheEnd();

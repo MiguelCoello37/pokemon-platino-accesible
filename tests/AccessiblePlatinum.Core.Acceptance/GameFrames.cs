@@ -36,6 +36,12 @@ public sealed class GameFrames
     /// <summary>Raised in each frame before the tool looks at it, for a fake to write what it shows.</summary>
     public event Action? Writing;
 
+    /// <summary>
+    /// What a test does in each frame once the game has written it and before the tool looks at it: what happens in the very
+    /// frame something else does.
+    /// </summary>
+    public Action? BeforeTheToolLooks { get; set; }
+
     /// <summary>Raised in the frame a button goes down, before the tool looks at it: the game reacts in that same frame.</summary>
     public event Action? ButtonGoesDown;
 
@@ -76,6 +82,7 @@ public sealed class GameFrames
         _memory.WriteUInt32(PressedButtonsAddress, _pressed);
         _memory.WriteUInt32(RepeatedButtonsAddress, _repeated);
         Writing?.Invoke();
+        BeforeTheToolLooks?.Invoke();
         _tool.Game?.AfterFrame();
     }
 }

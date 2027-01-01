@@ -28,7 +28,7 @@ internal sealed class Landing : Takeover
             return null;
         }
 
-        if (view.ReadMapObjects() is not { } objects || MapObjects.Player(objects) is not { } player)
+        if (view.ReadPlayerObject() is not { } player)
         {
             return WalkAction.Unreadable;
         }

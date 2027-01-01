@@ -14,7 +14,7 @@ internal sealed class LiftWatch : Takeover
     private uint? _bits;
     private int _busyFrames;
 
-    // Where the character was in the last free frame; null at the start of a walk and after a ride.
+    // Null where a walk starts and where a ride has left them: the lift there has already moved.
     private Tile? _tile;
 
     // The character has stepped on a lift that is about to carry them: until it does, memory looks as after a ride.
@@ -42,12 +42,11 @@ internal sealed class LiftWatch : Takeover
         }
 
         _bits = bits;
-        if (PlayerIn(view) is not { } player)
+        if (view.ReadPlayerObject() is not { } player)
         {
             return null;
         }
 
-        // Not where the walk starts nor where a ride has left them: that lift has already moved.
         _boarding = player.Tile == _tile ? _boarding : _tile is not null && RestsAt(view, player);
         _tile = player.Tile;
         return _boarding ? WalkAction.HoldNothing : null;
@@ -60,7 +59,7 @@ internal sealed class LiftWatch : Takeover
             return null;
         }
 
-        if (PlayerIn(view) is not { } player)
+        if (view.ReadPlayerObject() is not { } player)
         {
             // With no ride the task may be the map's exit, with the map already going from memory.
             return _ride is null ? null : WalkAction.Unreadable;
@@ -94,9 +93,6 @@ internal sealed class LiftWatch : Takeover
         _tile = null;
         return WalkAction.LookAgain;
     }
-
-    private static MapObjectRecord? PlayerIn(OverworldView view) =>
-        view.ReadMapObjects() is { } objects ? MapObjects.Player(objects) : null;
 
     private bool RestsAt(OverworldView view, MapObjectRecord player) =>
         _bits is { } bits && TryRead(view, out var lifts) && lifts.LiftAt(FloorTile.Of(player), bits) is not null;
