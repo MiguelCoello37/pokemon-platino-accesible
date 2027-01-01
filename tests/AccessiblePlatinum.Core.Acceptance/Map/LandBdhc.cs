@@ -17,7 +17,7 @@ internal sealed class LandBdhc
     private const int Middle = Side * Tile / 2;
     private const int HeaderLength = 0x10;
 
-    private readonly List<(int X, int Z, int West, int East, int? Strip)> _plates = new();
+    private readonly List<(int X, int Z, int West, int East, int? Strip, bool Southwards)> _plates = new();
     private readonly Dictionary<int, int> _scanlines = new();
 
     /// <summary>A level plate over a tile, listed in the strip of its row unless another is given; -1 lists it in none.</summary>
@@ -26,7 +26,14 @@ internal sealed class LandBdhc
     /// <summary>A plate that goes from a height at the tile's west edge to another at its east one.</summary>
     public LandBdhc Slope(int x, int z, int west, int east, int? strip = null)
     {
-        _plates.Add((x, z, west, east, strip));
+        _plates.Add((x, z, west, east, strip, false));
+        return this;
+    }
+
+    /// <summary>A plate that goes from a height at the tile's north edge to another at its south one.</summary>
+    public LandBdhc SlopeSouthwards(int x, int z, int north, int south)
+    {
+        _plates.Add((x, z, north, south, null, true));
         return this;
     }
 
@@ -50,18 +57,19 @@ internal sealed class LandBdhc
     private byte[] Bytes()
     {
         var points = new List<int>();
-        var normals = new List<(int X, int Y)>();
+        var normals = new List<(int X, int Y, int Z)>();
         var constants = new List<int>();
         var plates = new List<ushort>();
-        foreach (var (x, z, west, east, _) in _plates)
+        foreach (var (x, z, start, end, _, southwards) in _plates)
         {
             var (left, right) = ((x * Tile) - Middle, ((x + 1) * Tile) - Middle);
             var first = (ushort)(points.Count / 2);
             points.AddRange(new[] { left * One, ((z * Tile) - Middle) * One, right * One, (((z + 1) * Tile) - Middle) * One });
 
-            // The plane nx*x + ny*y + d = 0 through both edges, ny being 16 units wide: y = -(nx*x + d) / ny.
-            var normal = (X: (west - east) * One / Tile, Y: One);
-            var constant = -((west * One) + (normal.X * left));
+            // The plane nx*x + ny*y + nz*z + d = 0 through both edges, 16 units apart: y = -(nx*x + nz*z + d) / ny.
+            var fall = (start - end) * One / Tile;
+            var normal = southwards ? (X: 0, Y: One, Z: fall) : (X: fall, Y: One, Z: 0);
+            var constant = -((start * One) + (fall * (southwards ? (z * Tile) - Middle : left)));
             plates.AddRange(new[] { first, (ushort)(first + 1), IndexOf(normals, normal), IndexOf(constants, constant) });
         }
 
@@ -84,11 +92,11 @@ internal sealed class LandBdhc
         }
 
         points.ForEach(writer.Write);
-        foreach (var (x, y) in normals)
+        foreach (var (x, y, z) in normals)
         {
             writer.Write(x);
             writer.Write(y);
-            writer.Write(0);
+            writer.Write(z);
         }
 
         constants.ForEach(writer.Write);

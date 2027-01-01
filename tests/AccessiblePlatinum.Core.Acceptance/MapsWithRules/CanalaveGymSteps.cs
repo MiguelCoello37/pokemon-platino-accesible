@@ -124,7 +124,8 @@ public sealed class CanalaveGymSteps
     }
 
     [Then("the character has left the gym")]
-    public void ThenTheCharacterHasLeftTheGym() => Assert.That(_places.Map, Is.Not.EqualTo(CanalaveGymGame.Map));
+    public void ThenTheCharacterHasLeftTheGym() =>
+        Assert.That(_places.Map, Is.EqualTo(GameDoors.Maps["JUBILIFE_CITY_POKECENTER_1F"].Number), "the map the drawn exit leads to");
 
     [Then("the player has heard these rides, in this order:")]
     public void ThenThePlayerHasHeardTheseRides(DataTable rides) =>

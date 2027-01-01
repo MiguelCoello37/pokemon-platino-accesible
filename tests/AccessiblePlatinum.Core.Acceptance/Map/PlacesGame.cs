@@ -94,6 +94,9 @@ public sealed class PlacesGame
     // whose first 2 bytes are the bike's gear (docs/implementation/riding-the-bike.md).
     private const uint MovementFlagsOffset = 0x00;
     private const uint CyclingRoadFlag = 0x8;
+    private const uint ForcedMovementFlag = 0x1;
+    private const uint MoveStateOffset = 0x14;
+    private const uint PlayerMoveStateOffset = 0x18;
     private const uint SpeedOffset = 0x24;
     private const uint PlayerDataOffset = 0x38;
     private const uint PlayerDataLength = 0x100;
@@ -196,6 +199,15 @@ public sealed class PlacesGame
 
     /// <summary>The bike's speed, 0 to 3.</summary>
     public int BikeSpeed { get; set; }
+
+    /// <summary>Whether the game moves the character by itself, as over ice (docs/implementation/snowpoint-gym.md).</summary>
+    public bool ForcedMovement { get; set; }
+
+    /// <summary>What the avatar does: 0 nothing, 1 moving, 2 turning.</summary>
+    public int MoveState { get; set; }
+
+    /// <summary>How far the avatar's move is: 0 at rest, 1 starting, 2 under way, 3 ending.</summary>
+    public int PlayerMoveState { get; set; }
 
     /// <summary>Whether the bike is in the fast gear.</summary>
     public bool FastGear { get; set; }
@@ -445,7 +457,9 @@ public sealed class PlacesGame
         _memory.WriteUInt32(_field.Address + 0x38, _managerAddress);
         _memory.WriteUInt32(_field.Address + AvatarOffset, _avatarAddress);
         _memory.WriteUInt32(_avatarAddress + AvatarStateOffset, (uint)AvatarState);
-        _memory.WriteUInt32(_avatarAddress + MovementFlagsOffset, OnCyclingRoad ? CyclingRoadFlag : 0);
+        _memory.WriteUInt32(_avatarAddress + MovementFlagsOffset, (OnCyclingRoad ? CyclingRoadFlag : 0) | (ForcedMovement ? ForcedMovementFlag : 0));
+        _memory.WriteUInt32(_avatarAddress + MoveStateOffset, (uint)MoveState);
+        _memory.WriteUInt32(_avatarAddress + PlayerMoveStateOffset, (uint)PlayerMoveState);
         _memory.WriteUInt32(_avatarAddress + SpeedOffset, (uint)BikeSpeed);
         _memory.WriteUInt32(_avatarAddress + PlayerDataOffset, GearReadable ? _playerDataAddress : 0);
         _memory.WriteUInt16(_playerDataAddress, (ushort)(FastGear ? 1 : 0));

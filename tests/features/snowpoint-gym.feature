@@ -41,10 +41,10 @@ Feature: Snowpoint Gym
   @pending
   Scenario: Shift+G slides to a trainer
     Given the player is in the Snowpoint Gym as it is on coming in, at 11,25
-    And the player has selected the trainer at 18,15
+    And the player has selected the trainer at 3,6
     When the player presses Shift+G
     And the walk ends
-    Then the character is at 18,16, facing 18,15
+    Then the character is at 4,6, facing 3,6
     And the last thing the player hears is "Has llegado"
 
   # ST-97: AC 4, 5
@@ -61,7 +61,7 @@ Feature: Snowpoint Gym
   # ST-97: AC 5
   @pending
   Scenario: Shift+G leaves the gym over the ice
-    Given the player is in the Snowpoint Gym as it is on coming in, at 18,16
+    Given the player is in the Snowpoint Gym as it is on coming in, at 11,4
     And the player has selected the exit
     When the player presses Shift+G
     And the walk ends
@@ -82,7 +82,7 @@ Feature: Snowpoint Gym
   # ST-97: AC 7
   @pending
   Scenario: A direction during a slide stops the walk
-    Given the player is in the Snowpoint Gym as it is on coming in, at 17,25
+    Given the player is in the Snowpoint Gym as it is on coming in, at 11,25
     And the player has selected the trainer at 17,3
     And the player has pressed Shift+G
     When the player presses a direction while the character slides up
