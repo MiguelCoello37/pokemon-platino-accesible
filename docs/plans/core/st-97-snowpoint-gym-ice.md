@@ -261,7 +261,7 @@ As designed, in the steps' order. What differs:
 - Without `calm`, the trainer at 3,6 stops that walk at 4,6, in silence.
 - G in the middle of a slide of Shift+G says "Ahora no" and the walk goes on; during a slide of the player's own, both keys do.
 - A direction at 17,15 says "Parado" and the slide ends at 17,6; Shift+G from there ends at 17,4.
-- The search to the Leader takes 30 ms in the tool, and 80 the first time after BizHawk opens; the ones to a trainer, under 1.
+- The search to the Leader takes 30 ms in the tool, and 80 the first time after BizHawk opens; a way to a trainer takes about 4.
 
 **Not checked there**: a battle won in the middle of the ice. The check by ear goes through it.
 
