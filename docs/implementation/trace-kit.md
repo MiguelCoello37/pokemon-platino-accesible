@@ -69,6 +69,31 @@ powershell -ExecutionPolicy Bypass -File scripts\trace\states.ps1 add -From 3 -N
 - `add` plays the state hidden before storing it, writes down its map and tile, and prints where its picture is. It never
   replaces one that is there, and refuses one that BizHawk doesn't load.
 
+### Moments that had no state
+
+Checks of earlier stories left these out for want of a state. Each was reached by playing live on a copy of the player's game,
+without altering it, and then loaded in another BizHawk to see the moment happen (2027-01-01).
+
+| Moment | Left out by | State |
+|---|---|---|
+| Rowan's lists | [ST-96](../plans/core/st-96-screens-by-registering.md) | `rowan-before-first-list`, `rowan-before-boy-or-girl`, `rowan-before-rival-names` |
+| Rowan's Poké Ball | ST-96 | `rowan-before-poke-ball` |
+| The forget-move screen of a battle | ST-96 | `battle-before-learning-fifth-move`, `battle-level-up-stats` |
+| A real tree to cut | [ST-101](../plans/core/st-101-walk-by-what-takes-it-over.md) | `eterna-city-cut-tree` |
+| A locked door | ST-101 | `canalave-city-locked-inn` |
+| A connection entered by surfing | ST-101 | `route-219-surfing-to-220` |
+| The second room of the Hearthome Gym | [ST-71](../plans/core/st-71-hearthome-gym-doors.md) | `hearthome-gym-room-2` |
+
+Without one still:
+
+- **A door straight from the water** isn't in the game. Of the 1,213 warps of `res/field/maps/*/events.json`, looked up in the
+  terrain of the player's cartridge, only one has surfable water beside it: that of a house of Sunyshore City that isn't used, at
+  832,750, on a shut tile that is no door. All the others have two tiles of land or more in between.
+- **A room of the Hearthome Gym with trainers to beat**: in the states there are, the one of them that was approached neither
+  challenges nor answers. It takes a saved game from before that gym.
+- **The Pokémon League's lifts and the Snowpoint Temple** ([ST-93](../stories/st-93-pokemon-league-lifts.md),
+  [ST-100](../stories/st-100-snowpoint-temple-ice.md)): the player's story, with six badges, hasn't got there.
+
 ## The actions
 
 One per line in a text file; blank lines and lines starting with `#` are skipped.

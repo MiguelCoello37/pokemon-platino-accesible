@@ -58,7 +58,11 @@ camino, hace falta la medalla Lignito".
 - The walk ended, silent, at each thing the game interrupts it with: the Repel wearing off and a wild Pokémon.
 - In that slot the Bicycle is registered: Y mounts it.
 
+A real tree, in Eterna City (`eterna-city-cut-tree`, 2027-01-01): A asks "Parece que puedes cortar este árbol. ¿Deseas
+cortarlo?", the Yes/No is on Yes, and after "BIBAREL va a usar Corte." the character walks over its tile. G said "1 arriba, corta
+el árbol, 2 arriba…" to what is behind it, and Shift+G cut it, went on and said "Has llegado".
+
 ## Not traced
 
-- A real tree, and a real rock seen from the water.
+- A real rock seen from the water.
 - A with the badge and without the move: the script goes to the same text.
