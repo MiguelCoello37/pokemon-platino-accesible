@@ -2,6 +2,7 @@
 id: ST-97
 state: planned
 scenarios: tests/features/snowpoint-gym.feature
+plan: docs/plans/core/st-97-snowpoint-gym-ice.md
 ---
 # ST-97 — In the Snowpoint Gym, Shift+G and G take the slides that lead to what is selected
 
