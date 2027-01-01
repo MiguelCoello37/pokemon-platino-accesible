@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The local gates of this checkout in one short report: the tests, the format
-# gate and Sanchin's check, all at the same time over one build. A long dotnet
-# log read whole costs more than the run.
+# gate, Sanchin's check, the dated rules and the docs' citations of code, all at
+# the same time over one build. A long dotnet log read whole costs more than the
+# run.
 #
 #   scripts/check                 the tests with the @pending scenarios, as a story is built:
 #                                 their failures are expected, and only new ones make it red
@@ -35,6 +36,15 @@ sanchin_gate() {
 }
 # Rules with a start date, which Sanchin can't check (decision 0004, point 4).
 dated_rules_gate() { "$root/scripts/dated-rules"; }
+# The validator's own check can't leave closed plans out (scripts/citations says why).
+citations_gate() {
+  if ! python3 "$root/scripts/tests/test_citations.py" >"$out/citations.log" 2>&1; then
+    echo "the tests of scripts/citations: FAILED"
+    tail -20 "$out/citations.log"
+    return 1
+  fi
+  "$root/scripts/citations"
+}
 tests_gate() { "$root/scripts/run-tests" "$@"; }
 
 status=0
@@ -44,7 +54,7 @@ if ! dotnet build >"$out/build.log" 2>&1; then
   exit 1
 fi
 
-gates=(tests format sanchin dated_rules)
+gates=(tests format sanchin dated_rules citations)
 declare -A pids
 for gate in "${gates[@]}"; do
   "${gate}_gate" "$@" >"$out/$gate" 2>&1 &

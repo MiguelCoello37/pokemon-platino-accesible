@@ -16,7 +16,7 @@ short report:
 
 | Script | Where | What it runs |
 |---|---|---|
-| `scripts/check` | WSL | one build, and over it, at the same time, the tests with the `@pending` scenarios (`--no-pending`: as the pre-push gate), the format gate, `scripts/sanchin check` and the dated rules; it also says whether the primary checkout has uncommitted changes |
+| `scripts/check` | WSL | one build, and over it, at the same time, the tests with the `@pending` scenarios (`--no-pending`: as the pre-push gate), the format gate, `scripts/sanchin check`, the dated rules, and the citations of code in the docs ([below](#citations-of-code)); it also says whether the primary checkout has uncommitted changes |
 | `scripts/run-tests` | WSL, after a build | the tests alone, as `scripts/check` runs them ([below](#expected-and-new-failures)) |
 | `scripts\windows-checks.ps1 [-Checkout <worktree>]` | Windows | the launcher's build, the format gate of the tool, the launcher and the end-to-end suite, and the end-to-end suite; copies `e2e.local.json` into a worktree that lacks it |
 | `scripts/merge-story` | WSL, in a story's worktree | the merge of a closed story: rebase onto the remote `main` (a conflict in `docs/stories/index.md` keeps `main`'s rows), the gates, fast-forward and push of `main`, and the worktree removed |
@@ -44,6 +44,16 @@ each class took the last time (`~/.cache/accessible-platinum/`). The last group
 takes whatever class the others don't name, so none is left out. On
 2026-12-31 the tests went from 34 to 18 seconds. CI and the pre-push gate still
 run plain `dotnet test`.
+
+## Citations of code
+
+`scripts/citations` reads every citation of a line of code in the docs, such as
+`File.cs` followed by `:12`, and fails when the file or the line isn't there,
+naming the document and the citation. It leaves out the plans of implemented
+stories: they tell how the code was, and today's may move on
+([ST-103](../stories/st-103-core-in-folders.md)). `scripts/check` runs it after
+its own tests, `scripts/tests/test_citations.py`, and the pre-push hook runs it
+too.
 
 ## Tags
 

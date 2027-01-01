@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Checks the citations of lines of code in the docs, `File.cs:12` or
+`File.cs:12-20`: the file must exist, in src/ or tests/, and have that line.
+
+The plan of an implemented story is left out: it tells how the code was when it
+was built, and must not hold today's code in place (ST-103). Sanchin's
+validator has the same rule but can't leave those plans out, so the adapter
+turns it off there (docs.code_reference_globs).
+
+    scripts/citations
+    scripts/citations <root>    another repository: for this script's tests
+"""
+
+import functools
+import re
+import sys
+from pathlib import Path
+
+CITATION = re.compile(r"`([A-Za-z0-9_./-]+\.cs):(\d+)(?:-(\d+))?`")
+CODE = ("src", "tests")
+BUILD_OUTPUT = {"bin", "obj"}
+
+
+def code_files(root):
+    paths = (path.relative_to(root) for folder in CODE for path in (root / folder).rglob("*.cs"))
+    return [path for path in paths if not BUILD_OUTPUT & set(path.parts)]
+
+
+def is_closed_plan(root, document):
+    if document.parent.parent != root / "docs" / "plans":
+        return False
+    story = root / "docs" / "stories" / document.name
+    if not story.is_file():
+        return False
+    frontmatter = story.read_text(encoding="utf-8").split("\n---", 1)[0]
+    return re.search(r"^state:\s*implemented\s*$", frontmatter, re.MULTILINE) is not None
+
+
+def problem_of(cited, last_line, files, line_count):
+    # Whole path segments: Walking.cs doesn't name BikeWalking.cs.
+    named = [path for path in files if f"/{path.as_posix()}".endswith(f"/{cited}")]
+    if not named:
+        return f"path not found: {cited}"
+    if all(last_line > line_count(path) for path in named):
+        return f"line {last_line} out of range for {cited}"
+    return None
+
+
+def main():
+    root = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent.parent).resolve()
+    files = code_files(root)
+
+    @functools.cache
+    def line_count(path):
+        return len((root / path).read_text(encoding="utf-8").splitlines())
+
+    checked, problems = 0, []
+    for document in sorted((root / "docs").rglob("*.md")):
+        if is_closed_plan(root, document):
+            continue
+        text = document.read_text(encoding="utf-8")
+        for citation in CITATION.finditer(text):
+            checked += 1
+            cited, first, last = citation.groups()
+            problem = problem_of(cited.removeprefix("./"), int(last or first), files, line_count)
+            if problem:
+                line = text.count("\n", 0, citation.start()) + 1
+                problems.append(f"{document.relative_to(root).as_posix()}:{line}: {problem}")
+    print("\n".join(problems) or f"citations: {checked} in open documents OK")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

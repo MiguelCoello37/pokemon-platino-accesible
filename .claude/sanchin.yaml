@@ -25,7 +25,9 @@ docs:
   index: docs/index.md
   navigation_line: '^\[Docs\]\('
   unindexed_catalogs: []
-  code_reference_globs: ['src/**/*.cs', 'tests/**/*.cs']
+  # Empty turns off the validator's check of citations of code, which can't leave closed plans out and so held
+  # the code where they cite it. scripts/citations checks every other document (ST-103; user, 2027-01-01).
+  code_reference_globs: []
 
 stories:
   directory: docs/stories
@@ -85,4 +87,5 @@ plans:
 gates:
   - {name: primary, glob: '*', run: 'bash scripts/primary-guard commit', level: pre-commit}   # CLAUDE.md: no session writes there
   - {name: format, glob: '*.cs', run: 'dotnet format --verify-no-changes', level: pre-commit}
+  - {name: citations, glob: '*', run: 'scripts/citations', level: pre-push}   # the docs' citations of code, but for closed plans
   - {name: test, glob: '*', run: 'dotnet test', level: pre-push, timeout: 600}
