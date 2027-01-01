@@ -70,6 +70,7 @@ create its file and add its row here.
 | [way](way.md) | The walking path to what J and L have selected, round what blocks it, said by G as its stretches in order. | route (a road of the game), directions |
 | [gear](gear.md) | Which of its two speeds the bike goes at, the slow or the fast one; B changes it. | speed (how fast it goes at a moment), mode |
 | [walk](walk.md) | The project moving the character along the way to what is selected, when the player presses Shift+G. | auto-walk, autopilot, teleport |
+| [takeover](takeover.md) | The game having the character for a while during a walk, because of where the way goes: ashore, a move of the team's, a lift, a door. | interruption, event, task |
 | [ledge](ledge.md) | A tile jumped over one way, carrying the player two tiles on; a wall from the other sides. | cliff, drop, slope |
 | [bridge](bridge.md) | A walkway with a level of its own, got on only by its ends; what is under it is walked separately. | overpass, walkway, elevated path |
 | [mailbox](mailbox.md) | The sign by a house's door that names who lives there; those houses are named as it does. | sign (any), nameplate, letterbox |

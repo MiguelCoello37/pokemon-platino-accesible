@@ -155,18 +155,20 @@ internal sealed class Walking
 
     private bool Free(OverworldView view)
     {
-        // Before the player's direction: a No answered with one already held ends the walk in silence.
+        // Before the player's direction: what gave the character back may end the walk in silence with one already held.
         var returned = _holder?.OnGivenBack(view);
         _holder = null;
-        if (returned is { } frame)
+        if (returned is not { } frame)
         {
-            var spoken = Obey(frame, view);
-            if (_phase != Phase.Going)
-            {
-                return spoken;
-            }
+            return GoOn(view);
         }
 
+        var spoken = Obey(frame, view);
+        return _phase == Phase.Going ? GoOn(view) && spoken : spoken;
+    }
+
+    private bool GoOn(OverworldView view)
+    {
         // Another map, or a save state loaded: the walk was of somewhere else. A connection's goal is on the next map.
         if (view.Map != _map || view.Player.StepsFrom(_location) > 1)
         {

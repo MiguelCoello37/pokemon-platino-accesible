@@ -116,12 +116,12 @@ powershell -ExecutionPolicy Bypass -File scripts\trace\compare.ps1
 
 - It compares this checkout as it is now with `main`. `-Before` and `-After` take a commit, a branch or a checkout's folder.
 - `-Lists` is a list of actions or a folder of them; by default `scripts/trace/tours/`, which goes through the gyms, Iron
-  Island's cave, some places outdoors and, in `screens-*.txt`, the menus and screens, with T and the keys on each. A story adds its own tour there when none goes through what it changes.
+  Island's cave, some places outdoors, walks into buildings, through a rock and over water and, in `screens-*.txt`, the menus and screens, with T and the keys on each. A story adds its own tour there when none goes through what it changes.
 - It prints one line per list and, for each action after which something else is said, both texts. It exits with 0 if all
   is the same, 1 if something differs, and 2 if a list could not be compared: a build that fails, a run that times out or a
   tool that says nothing is never taken as "the same".
 - Frame numbers are left out: the tool's second start comes some frames sooner or later in each run, and nobody hears it.
-- The twelve tours take some five minutes. One comparison runs at a time; a second one waits for it.
+- The fourteen tours take some five minutes. One comparison runs at a time; a second one waits for it.
 - It compares what is said, not where the character ends up.
 
 ## Long walks over water
