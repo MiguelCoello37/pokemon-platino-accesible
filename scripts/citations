@@ -32,7 +32,8 @@ def is_closed_plan(root, document):
     story = root / "docs" / "stories" / document.name
     if not story.is_file():
         return False
-    frontmatter = story.read_text(encoding="utf-8").split("\n---", 1)[0]
+    text = story.read_text(encoding="utf-8")
+    frontmatter = text.split("\n---", 1)[0] if text.startswith("---\n") else ""
     return re.search(r"^state:\s*implemented\s*$", frontmatter, re.MULTILINE) is not None
 
 

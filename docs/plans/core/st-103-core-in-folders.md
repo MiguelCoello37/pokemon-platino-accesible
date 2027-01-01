@@ -197,16 +197,16 @@ Nothing is checked by ear: the assembly is the same.
 
 ## 6. Steps
 
-- [ ] Step 1 — `scripts/citations` and its tests, red first; the gate in `scripts/check` and the `pre-push` one in the adapter;
+- [x] Step 1 — `scripts/citations` and its tests, red first; the gate in `scripts/check` and the `pre-push` one in the adapter;
   `code_reference_globs: []` with its comment; `docs/stack/build-and-test.md` says what `scripts/check` runs now. One commit, with no file moved.
   Shown by hand: a broken citation in ST-49's plan turns `scripts/check` red, and one in a closed plan doesn't (neither is committed).
-- [ ] Step 2 — `scripts/run-tests` looks for the test classes in the folders too, leaving out `bin/` and `obj/`. It finds the same classes as
+- [x] Step 2 — `scripts/run-tests` looks for the test classes in the folders too, leaving out `bin/` and `obj/`. It finds the same classes as
   before, and after step 4 the same again.
-- [ ] Step 3 — The core's files moved with `git mv`, in a commit of its own. Then, in another: the paths in the plans of ST-49 and ST-76,
+- [x] Step 3 — The core's files moved with `git mv`, in a commit of its own. Then, in another: the paths in the plans of ST-49 and ST-76,
   ISSUE-02's three, and any citation of this plan.
-- [ ] Step 4 — The suite's files moved, in a commit of its own.
-- [ ] Step 5 — `docs/stack/core-folders.md` and its links.
-- [ ] Step 6 — The proof of section 5, both reviews and the close.
+- [x] Step 4 — The suite's files moved, in a commit of its own.
+- [x] Step 5 — `docs/stack/core-folders.md` and its links.
+- [x] Step 6 — The proof of section 5, both reviews and the close.
 
 It fits the 2-day limit: the trial moved everything and passed the gates in minutes, and the only new code is a script of some 60 lines.
 
@@ -227,8 +227,41 @@ None.
 
 ## 9. Implementation
 
+Built in the order of section 6, with the 325 and 189 files the tables name: none was missing or new. Against the plan:
+
+- **`scripts/citations` asks for the frontmatter** before it reads a story's state, so a text that only says `state: implemented` closes no plan.
+  Three cases were added to section 5's: that one, two files of the same name of which one has the line, and a state said out of the frontmatter.
+- **`CONTRIBUTING.md`** says that `scripts/check` also runs the repository's own checks.
+- **The Windows checks ran on a copy of BizHawk**, the one `scripts/trace/build-tool.ps1` makes, with `LauncherDir` in a temporary folder too:
+  `windows-checks.ps1` alone would have installed the tool in the player's own.
+
+**What was checked:**
+
+- The commits that move: 312 files of the core and 170 of the suite, all `R100`, 0 insertions and 0 deletions.
+- `git log --follow` of one file of each folder, 28 in all, reaches every commit it had before, and the move.
+- `scripts/check --no-pending`: 3532 passed and 184 skipped, before and after. With the pending ones, 3532 passed, no new failure and the
+  same 171 expected.
+- The types and members of both built assemblies, with the size of each method's code: 7214 and 24577 lines, no difference.
+- `scripts/run-tests` finds the same 106 classes with the files in one folder and in folders.
+- By hand: a broken citation at the end of ST-49's plan turned `scripts/check` red, naming the plan, its line and the citation; one in ST-01's
+  plan, closed, didn't.
+- Windows: the tool, the launcher and the trace kit's own build of the tool, and the end-to-end suite, 21 of 21. No file of the player's
+  BizHawk or install changed.
+
 ## 10. Review
 
+Fixed point: `ac0425a`. Neither review found a hard fault.
+
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| 1 | generic-standards | judgement | `scripts/citations`, `is_closed_plan` | With no frontmatter the whole story is searched, and its plan may be left out. | Fixed, with its test, red first |
+| 2 | generic-standards | judgement | `scripts/citations`, `is_closed_plan` | A state in quotes or with a comment reads as open. | Kept: no story writes it so, and the plan would only be checked |
+| 3 | generic-standards | judgement | `scripts/tests/test_citations.py` | No test has two files of one name, nor a path that starts with `./`. | Fixed: one test with both |
+| 4 | generic-standards | judgement | `scripts/citations`, `main` | A file that isn't UTF-8 stops it without naming the file. | Kept: it fails, as the validator does |
+| 5 | generic-standards | judgement | `scripts/citations`, `scripts/run-tests` | Both leave out `bin/` and `obj/`. | Kept: one line, in two scripts that share nothing else |
+| 6 | spec | judgement | `CONTRIBUTING.md` | It names what `scripts/check` runs, without this check. | Fixed |
+| 7 | spec | judgement | `Map/BikeMotion.cs` | The docs put the bike in `Walk/`. | Kept: the plan's table, which the user approved, has it in `Map/`; `OverworldView` reads it with the character's state |
+| 8 | standards-core | judgement | `.claude/sanchin.yaml` | The gate's comment says what it does, not why. | Fixed: taken off |
 ## 11. Retro
 
 ### Planning
@@ -242,8 +275,9 @@ None.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: the plan didn't say that `windows-checks.ps1` installs the tool and the launcher into the player's folders, `BIZHAWK_HOME` and
+  `LauncherDir`.
+- Gates: none failed but the one broken by hand.
+- Friction: a command with quotes sent through `wsl.exe` failed once more; files worked.

@@ -1,6 +1,7 @@
 ---
 id: ST-103
-state: in progress
+state: implemented
+date: 2027-01-01
 kind: technical
 plan: docs/plans/core/st-103-core-in-folders.md
 ---

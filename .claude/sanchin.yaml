@@ -87,5 +87,5 @@ plans:
 gates:
   - {name: primary, glob: '*', run: 'bash scripts/primary-guard commit', level: pre-commit}   # CLAUDE.md: no session writes there
   - {name: format, glob: '*.cs', run: 'dotnet format --verify-no-changes', level: pre-commit}
-  - {name: citations, glob: '*', run: 'scripts/citations', level: pre-push}   # the docs' citations of code, but for closed plans
+  - {name: citations, glob: '*', run: 'scripts/citations', level: pre-push}
   - {name: test, glob: '*', run: 'dotnet test', level: pre-push, timeout: 600}

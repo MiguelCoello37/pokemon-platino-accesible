@@ -70,7 +70,7 @@ Windows, because they need BizHawk.
    Spanish Pokémon Platinum ROM. [docs/stack/tool.md](docs/stack/tool.md)
    says how.
 4. Check that everything works: `scripts/check` in WSL runs the tests, the
-   format gate and sanchin's validator.
+   format gate, sanchin's validator and the checks of this repository's own.
 
 [docs/stack/](docs/stack/index.md) has the rest: building and testing, the
 end-to-end suite and its save states, and how each part is checked by ear.

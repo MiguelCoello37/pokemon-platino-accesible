@@ -73,6 +73,16 @@ class CitationsTests(unittest.TestCase):
         self.write("docs/plans/core/st-01-walk.md", MISSING)
         self.assert_fails(f"docs/plans/core/st-01-walk.md:1: {BROKEN[MISSING]}")
 
+    def test_a_story_without_frontmatter_closes_no_plan(self):
+        self.write("docs/stories/st-01-walk.md", "# ST-01\nstate: implemented\n")
+        self.write("docs/plans/core/st-01-walk.md", MISSING)
+        self.assert_fails(f"docs/plans/core/st-01-walk.md:1: {BROKEN[MISSING]}")
+
+    def test_one_of_the_files_of_that_name_having_the_line_is_enough(self):
+        self.write("tests/Walking.cs", "one\n")
+        self.write("docs/index.md", "`Walking.cs:3` and `./src/Walking.cs:3`")
+        self.assert_passes(2)
+
     def test_a_file_is_found_by_its_name_alone_in_a_folder(self):
         self.write("tests/Suite/Walk/WayTests.cs", "one\n")
         self.write("docs/index.md", "`WayTests.cs:1` and `src/Walking.cs:1-3`")
