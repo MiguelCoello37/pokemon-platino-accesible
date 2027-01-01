@@ -19,12 +19,12 @@
 
 | Path | What it is | Target |
 |---|---|---|
-| `src/AccessiblePlatinum.Core/` | Pure logic: memory bytes in, speech events out. Knows neither BizHawk nor Tolk. Component `core`. | `netstandard2.0` |
+| `src/AccessiblePlatinum.Core/` | Pure logic: memory bytes in, speech events out. Knows neither BizHawk nor Tolk. Component `core`. In folders by subject ([core-folders.md](core-folders.md)). | `netstandard2.0` |
 | `src/AccessiblePlatinum.Tool/` | The BizHawk external tool (ST-02). Component `tool`. Built on Windows only; not in `AccessiblePlatinum.sln`. | `net48`: EmuHawk 2.11.1 runs on .NET Framework 4.8 |
 | `third_party/tolk/` | Tolk's `Tolk.dll` (built from source) and NVDA's controller client, with their licenses. | x64 native |
 | `src/AccessiblePlatinum.Launcher/` | The launcher (ST-06). Component `launcher`. Built on Windows only; not in `AccessiblePlatinum.sln`. | `net48`: comes with Windows 10 and 11 |
 | `tests/AccessiblePlatinum.EndToEnd/` | The end-to-end suite (ST-04): starts BizHawk with the tool, the ROM and a save state, and reads what the tool said. Built on Windows only; not in `AccessiblePlatinum.sln`. | `net8.0-windows` |
-| `tests/AccessiblePlatinum.Core.Acceptance/` | Acceptance scenarios on the core, step bindings, unit tests. | `net8.0` |
+| `tests/AccessiblePlatinum.Core.Acceptance/` | Acceptance scenarios on the core, step bindings, unit tests. In the core's folders ([core-folders.md](core-folders.md)). | `net8.0` |
 | `tests/features/` | Gherkin feature files, organized by capability; `end-to-end/` belongs to the end-to-end suite, the rest to the acceptance project. | — |
 
 Every project builds with nullable on, the latest C# version and warnings
