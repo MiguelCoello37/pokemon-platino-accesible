@@ -61,8 +61,7 @@ rules.
 - To settle: whether the namespace stays one for the whole core. One each would edit
   nearly every file, against criterion 7.
 - It collides with any work in flight that touches the core, so it is built with
-  nothing else open. It is planned once [ST-97](st-97-snowpoint-gym-ice.md) is done
-  (user, 2027-01-01).
+  nothing else open, before [ST-97](st-97-snowpoint-gym-ice.md) (user, 2027-01-01).
 
 ## Retro
 
