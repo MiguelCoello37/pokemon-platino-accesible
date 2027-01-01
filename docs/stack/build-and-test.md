@@ -18,7 +18,7 @@ short report:
 |---|---|---|
 | `scripts/check` | WSL | one build, and over it, at the same time, the tests with the `@pending` scenarios (`--no-pending`: as the pre-push gate), the format gate, `scripts/sanchin check`, the dated rules, and the citations of code in the docs ([below](#citations-of-code)); it also says whether the primary checkout has uncommitted changes |
 | `scripts/run-tests` | WSL, after a build | the tests alone, as `scripts/check` runs them ([below](#expected-and-new-failures)) |
-| `scripts\windows-checks.ps1 [-Checkout <worktree>]` | Windows | the launcher's build, the format gate of the tool, the launcher and the end-to-end suite, and the end-to-end suite; copies `e2e.local.json` into a worktree that lacks it |
+| `scripts\windows-checks.ps1 [-Checkout <worktree>] [-Install]` | Windows | the launcher's build, the format gate of the tool, the launcher and the end-to-end suite, and the end-to-end suite; copies `e2e.local.json` into a worktree that lacks it. It builds into a copy of BizHawk in `%TEMP%\ap-windows-checks` and installs nothing, unless `-Install` |
 | `scripts/merge-story` | WSL, in a story's worktree | the merge of a closed story: rebase onto the remote `main` (a conflict in `docs/stories/index.md` keeps `main`'s rows), the gates, fast-forward and push of `main`, and the worktree removed |
 | `scripts\wait-ci.ps1 [-Sha <commit>]` | Windows | waits for GitHub's CI run of the remote `main`, or of that commit, and says whether it passed |
 | `scripts\release.ps1 -Version <x.y.z>` | Windows | the zip players download, in `build\` ([release.md](release.md)) |

@@ -34,7 +34,8 @@ dotnet format \\wsl.localhost\ubuntu\home\<user>\projects\pokemon-platino-accesi
 ```
 
 The test builds the tool, which installs it into `BIZHAWK_HOME`, and runs the
-`@e2e` scenarios. Each run uses a temporary folder for its `config.ini`
+`@e2e` scenarios. `scripts\windows-checks.ps1` runs it on a copy of BizHawk
+instead, and leaves that folder as it was unless `-Install`. Each run uses a temporary folder for its `config.ini`
 (the tool is trusted there), the game's save and the speech record, so your
 BizHawk's own settings and saves are never touched. That `config.ini` starts
 BizHawk as the launcher does: the game at half volume, the top screen and the
