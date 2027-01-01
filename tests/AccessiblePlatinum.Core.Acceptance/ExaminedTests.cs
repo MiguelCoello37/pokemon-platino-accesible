@@ -42,6 +42,19 @@ public sealed class ExaminedTests
         Assert.That(Choose(), Is.EqualTo("Para interactuar, 0"));
     }
 
+    // The looks of a thing that the scenarios don't put on a map: there the cave painting is bg events, and the painting
+    // remains are the other of its two looks.
+    [TestCase(203, "Pintura rupestre")]
+    [TestCase(251, "Restos de pintura")]
+    public void AnObjectIsNamedByItsLooks(int looks, string name)
+    {
+        Show();
+        _places.AddObject(looks, X + 1, Z, 1);
+        Choose();
+
+        Assert.That(Press(Shortcut.NextPlace), Does.StartWith(name + ", "));
+    }
+
     [Test]
     public void TwoTouchingLeavesAreOneDoorAndTwoTouchingVentsAreTwo()
     {

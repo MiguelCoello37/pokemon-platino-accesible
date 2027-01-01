@@ -20,7 +20,7 @@ internal static class ObstaclesOfMap
         var shown = new List<(MapObjectRecord Record, MessageId Name)>();
         foreach (var each in objects)
         {
-            if (each.InUse && !each.Hidden && each.Map == view.Map && Looks.ObstacleName(each.Looks) is { } name)
+            if (each.InUse && !each.Hidden && each.Map == view.Map && ObjectLooks.ObstacleName(each.Looks) is { } name)
             {
                 shown.Add((each, name));
             }

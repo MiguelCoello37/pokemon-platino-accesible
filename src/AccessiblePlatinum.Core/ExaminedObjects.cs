@@ -25,7 +25,7 @@ internal static class ExaminedObjects
 
         var shown = objects
             .Where(each => each.InUse && !each.Hidden && each.Map == view.Map && each.Script != NoScript && each.Script != NeighboursScript)
-            .Select(each => (Record: each, Name: Looks.ExaminedName(each.Looks)))
+            .Select(each => (Record: each, Name: ObjectLooks.ExaminedName(each.Looks)))
             .Where(each => each.Name is not null)
             .OrderBy(each => each.Record.Tile.X)
             .ThenBy(each => each.Record.Tile.Z)
@@ -35,7 +35,7 @@ internal static class ExaminedObjects
         var things = new List<(MessageId Name, List<MapObjectRecord> Records)>();
         foreach (var (record, name) in shown)
         {
-            var door = Looks.IsInnerDoor(record.Looks)
+            var door = ObjectLooks.IsInnerDoor(record.Looks)
                 ? things.Find(thing => thing.Name == name && thing.Records.Any(other => other.Tile.StepsFrom(record.Tile) == 1))
                 : default;
             if (door.Records is not null)

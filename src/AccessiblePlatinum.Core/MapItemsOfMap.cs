@@ -19,7 +19,7 @@ internal static class MapItemsOfMap
         }
 
         var shown = objects
-            .Where(each => each.InUse && !each.Hidden && each.Map == view.Map && Looks.IsPokeBall(each.Looks))
+            .Where(each => each.InUse && !each.Hidden && each.Map == view.Map && ObjectLooks.IsPokeBall(each.Looks))
             .ToList();
         numbers.Remember(shown.Select(Thing));
         return shown.Select(each => new NumberedThing(new PointKey(PointKind.MapItem, each.LocalId), MessageId.PokeBall, numbers.Of(Thing(each)), each.Tile)).ToList();
