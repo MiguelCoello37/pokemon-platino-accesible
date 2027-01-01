@@ -48,7 +48,7 @@ $results = "$runs\$(Get-Date -Format 'yyyyMMdd-HHmmss-fff')"
 New-Item -ItemType Directory $results | Out-Null
 New-Item -ItemType Junction -Path $out -Target $results | Out-Null
 # One that an earlier run asked for and no tool pressed.
-if (Test-Path "$Work\key.txt") { Remove-Item "$Work\key.txt" }
+foreach ($request in "$Work\key.txt", "$Work\why.txt") { if (Test-Path $request) { Remove-Item $request } }
 
 if (-not $Rom) {
     $folders = @((Resolve-Path (Join-Path $here '..\..')).ProviderPath)

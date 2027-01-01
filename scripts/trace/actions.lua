@@ -418,6 +418,20 @@ local function key(name)
   frames(2)
 end
 
+-- Asks the traced tool to report the next frame. It answers within it, so one more is room enough.
+local function why(name)
+  local report = dir .. "/out/" .. name .. ".txt"
+  -- One of the same name, from earlier in the run, would pass for this one.
+  os.remove(report)
+  local f = io.open(dir .. "/why.txt", "w")
+  f:write(name)
+  f:close()
+  frames(2)
+  f = io.open(report, "r")
+  if not f then fail("the tool left no report: build it again with build-tool.ps1, or read WHY failed above") end
+  f:close()
+end
+
 local function load(name)
   local read, loaded = pcall(savestate.load, dir .. "/" .. name)
   if not read or not loaded then fail("BizHawk didn't load " .. name) end
@@ -547,6 +561,11 @@ local ACTIONS = {
     return function() for _ = 1, times do frames(4, pad); frames(rest) end end
   end },
   key = { most = 1, read = function(name) needsTool(); word(name, "a key's name"); return function() key(name) end end },
+  why = { most = 1, read = function(name)
+    needsTool()
+    if not (name or ""):match("^[%w_-]+$") or name:lower() == "log" then fail("it needs a name of letters, digits, _ and -") end
+    return function() why(name) end
+  end },
   team = { most = 3, read = function(mode, item, move)
     mode, item, move = count(mode, "a mode", 255), count(item, "an item", 65535), count(move, "a move", 65535)
     return function() openTeamAs(mode, item, move) end

@@ -66,7 +66,7 @@ function Start-Build([string] $Side, [string] $Version) {
     }
     # Gone until the build is good, so a failed one is never taken for this commit.
     if (Test-Path $stamp) { Remove-Item $stamp }
-    $arguments = "-ExecutionPolicy Bypass -File `"$PSScriptRoot\build-tool.ps1`" -Checkout `"$checkout`" -Target `"$target`""
+    $arguments = "-ExecutionPolicy Bypass -File `"$PSScriptRoot\build-tool.ps1`" -Checkout `"$checkout`" -Target `"$target`" -WithoutWhy"
     $build.Process = Start-Process powershell -PassThru -WindowStyle Hidden -ArgumentList $arguments -RedirectStandardOutput $build.Log -RedirectStandardError "$($build.Log).err"
     # Without reading it now, ExitCode is empty later.
     $null = $build.Process.Handle

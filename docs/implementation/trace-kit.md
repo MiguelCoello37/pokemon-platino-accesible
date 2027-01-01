@@ -92,6 +92,7 @@ One per line in a text file; blank lines and lines starting with `#` are skipped
 | `dump name` | `out\name.bin`: the 4 MiB of main RAM, from `0x02000000`. |
 | `save name.State` | Saves the state in the work folder, to load it in a later run. |
 | `track 60 [Down+B]` | Holds the buttons (joined with `+`; none if left out) for 60 frames and logs, each frame, the player's map object tile and the location in `out\log.txt`. |
+| `why bag-open` | [Reports](#why-is-nothing-heard) why each screen is or isn't heard in that frame, and what each key would do, in the log and in `out\bag-open.txt`; only with `-Tool`. |
 | `team 6 328 264` | After the press that uses an item on a Pokémon, makes the [team screen](party-screen.md) open for another mode, item and move: to hear what a person far away in the story asks. What the game does with the answer isn't that person's. |
 | `put 587 642` | Writes the player's tile in its map object and in the location, then two frames. The screen's camera doesn't follow it, so a picture right after shows the old place. |
 
@@ -195,6 +196,68 @@ powershell -ExecutionPolicy Bypass -File scripts\trace\run.ps1 -Tool -Actions C:
 - To this tool the speech is never busy: what depends on a text still being said must be checked by ear.
 - `run-all.ps1 -Folder C:\path [-Tool]` plays all the `.txt` files of a folder at once and prints their logs. Three or
   four at a time: each is a BizHawk going as fast as it can.
+
+## Why is nothing heard?
+
+When something is silent or the wrong screen answers, `why <name>` in the list of actions, at the moment it happens, gives the
+reason in one run, with no probe to write (ST-96 put the screens in one list; before, [ISSUE-11](../issues/issue-11-battle-bag-silent-when-first-opened.md)
+took a dump and a watch of each opening):
+
+```
+wait 600
+load battle-ninja-boy-torterra.State
+wait 60
+press Down
+wait 30
+press Down
+wait 30
+press A
+wait 150
+why bag-open
+```
+
+With the code that had that bug, the log says (shortened):
+
+```
+WHY   no        BattleBagSpeech: gave up after BattleBagScreen.Find:58, 3 reads: 021BF880=0x022BFCD0, 022BFE6C=0x022D40D8, 022D40D8=0x004D004D
+WHY   ON SCREEN page of a text box "¿Qué debería hacer TORTERRA?"
+WHY   RepeatPage: no screen answers; TextBoxSpeech says "¿Qué debería hacer TORTERRA?"
+```
+
+The third read of the line 58 is the Bag's context, and it holds no pointer: the battle's pointer, `0x022D40D8`, doesn't
+lead to the Bag. `out\bag-open.txt` has the same lines with the code of each check under them:
+
+```
+BattleBagScreen.Find:58, 3 reads: 021BF880=0x022BFCD0, 022BFE6C=0x022D40D8, 022D40D8=0x004D004D
+    | if (!MainRam.TryReadPointer(memory, addresses.ScreenData, out var battle)
+    |     || !MainRam.TryReadPointer(memory, battle + SubscreenOffset, out var bag)
+    |     || !MainRam.TryReadPointer(memory, bag + ContextOffset, out var context)
+    |     || !MainRam.TryReadPointer(memory, context + BattleOffset, out var owner)
+```
+
+How to read it:
+
+- **The screens** go in the order of `GameSpeech`, which is the one the keys ask them in. `ON SCREEN` is recognised, with what it
+  remembers; `no` isn't, with the check furthest on in its search and, when another ran after it, the last one too; `no keys` is heard by itself and takes no key. A `no` that also
+  shows what it remembers was found, but is between two of its moments, as a Bag that is still opening.
+- **The reads** are in the order of the code. How many a check made is how far it got: the one that failed is the last, or a
+  comparison after it that reads nothing. In a search through a list, `28 times (1 got to 3 reads, ...)` shows the candidate
+  that came closest, not the last. The line of the log is a summary: when it isn't clear, the `.txt` has every check.
+- **The keys** say which screen answers, which ones on screen don't take the key or have nothing for it at that moment, and what
+  would be said and by whom. Each is pressed on a copy of the tool's session, so the run goes on as if nobody had asked: no walk
+  starts and no datum moves. With 58 of them in the battle's tour, what was said was the same (2027-01-01).
+- **Recognised and silent**: the screen is there but had nothing new to say. What it remembers is in the `.txt`.
+- **A state saved with a text on screen** shows no page and `_previousWaiting=True`: the text waits for A, and its page began
+  before the tool was listening, so T says nothing. In the game, where the tool saw it begin, T says it.
+- It reports the frame after the action before it, and takes two frames. What was said in that frame is in the log, as always.
+
+It knows no screen by name: `scripts/trace/why/`, which only the trace's build has, listens to what the core's own code reads,
+so a new screen in `GameSpeech` is reported without touching it. What it does need is the list of screens, `_screens`, and the
+other fields of `GameSpeech` it names: if they move on, `why` fails saying which one is missing.
+
+`compare.ps1` builds without it, as it also builds older versions: a list for it has no `why`.
+
+What it can't tell: the value of what was worked out without reading the memory, and why a text was not the right one.
 
 ## Comparing two versions
 

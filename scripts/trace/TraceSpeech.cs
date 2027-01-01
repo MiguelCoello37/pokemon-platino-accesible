@@ -11,7 +11,7 @@ namespace AccessiblePlatinum.Tool;
 /// </summary>
 public sealed class TraceSpeech : ISpeech, IDisposable
 {
-    private static readonly string Work = Environment.GetEnvironmentVariable("AP_TRACE") ?? throw new InvalidOperationException("AP_TRACE is unset: start BizHawk with run.ps1.");
+    internal static readonly string Work = Environment.GetEnvironmentVariable("AP_TRACE") ?? throw new InvalidOperationException("AP_TRACE is unset: start BizHawk with run.ps1.");
 
     private int _frame;
 
@@ -51,7 +51,7 @@ public sealed class TraceSpeech : ISpeech, IDisposable
         }
     }
 
-    private void Log(string line)
+    internal void Log(string line)
     {
         // actions.lua keeps the same file open.
         using var stream = new FileStream(Work + "/out/log.txt", FileMode.Append, FileAccess.Write, FileShare.ReadWrite);
