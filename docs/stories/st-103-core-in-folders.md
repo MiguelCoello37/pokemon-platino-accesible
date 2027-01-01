@@ -1,7 +1,6 @@
 ---
 id: ST-103
-state: pending
-holder: st-103-core-in-folders
+state: ready
 kind: technical
 plan: docs/plans/core/st-103-core-in-folders.md
 ---
