@@ -349,7 +349,7 @@ powershell -ExecutionPolicy Bypass -File scripts\trace\compare.ps1
   is the same, 1 if something differs, and 2 if a list could not be compared: a build that fails, a run that times out or a
   tool that says nothing is never taken as "the same".
 - Frame numbers are left out: the tool's second start comes some frames sooner or later in each run, and nobody hears it.
-- The fourteen tours take some five minutes. One comparison runs at a time; a second one waits for it.
+- The fifteen tours take some five minutes. One comparison runs at a time; a second one waits for it.
 - It compares what is said, not where the character ends up.
 
 ## Long walks over water

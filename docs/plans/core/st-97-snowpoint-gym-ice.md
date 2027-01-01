@@ -209,12 +209,12 @@ the character turns. So nothing is kept from one search to the next (D3).
 
 Each ends with `scripts/check` green, and is a commit. The scenarios keep `@pending` until the story closes.
 
-- [ ] 1 — The suite's floor and snowballs, slopes from north to south, and the steps of the scenarios: the eight are red for the right reason.
-- [ ] 2 — The slope 4 units ahead, `IceFloor`, `SlideFinder`, `IMapWithIce`, `SnowpointGym`, `MoveKind.Slide` and its words: G says the
+- [x] 1 — The suite's floor and snowballs, slopes from north to south, and the steps of the scenarios: the eight are red for the right reason.
+- [x] 2 — The slope 4 units ahead, `IceFloor`, `SlideFinder`, `IMapWithIce`, `SnowpointGym`, `MoveKind.Slide` and its words: G says the
   ways (criteria 1 to 4).
-- [ ] 3 — `ReadMotion`, `TryReadSliding` and "Ahora no" (criterion 8).
-- [ ] 4 — The suite's slides, and `Sliding` in the walk (criteria 5 to 7).
-- [ ] 5 — The real game, hidden and silent, with the [trace kit](../../implementation/trace-kit.md) and `-Tool`, from
+- [x] 3 — `ReadMotion`, `TryReadSliding` and "Ahora no" (criterion 8).
+- [x] 4 — The suite's slides, and `Sliding` in the walk (criteria 5 to 7).
+- [x] 5 — The real game, hidden and silent, with the [trace kit](../../implementation/trace-kit.md) and `-Tool`, from
   `snowpoint-gym-ice-edge`: G to everyone; the walk to 17,3; the walk to the Leader with `calm on`, each rest against the simulation's;
   the exit; a direction in mid-slide. The time of the search is measured there. A tour of the gym joins `scripts/trace/tours/`, and
   `compare.ps1` shows that the other tours say the same.
@@ -240,6 +240,30 @@ They fit the 2 days: the rule is known, the floor of the tests is drawn and chec
 - **D7** — No check of heights 20 apart: no two open neighbours of the gym are, and `Terrain` doesn't check it either.
 
 ## 9. Implementation
+
+As designed, in the steps' order. What differs:
+
+- **Three scenarios passed before any code**, because a walk that looks for its way again on every tile also gets to some
+  places over the ice. They were changed so that they fail without it, and ask the same of the walk: "Shift+G slides to a
+  trainer" goes to the one at 3,6, "Shift+G leaves the gym over the ice" starts at 11,4, next to the Leader, and "A direction
+  during a slide stops the walk" starts at 11,25.
+- **`SlideFinder` doesn't sort its layers.** Taken in order, a layer gives the next one in order; a way replaced by one over
+  fewer tiles is left out when its turn comes. The first version, which sorted, took 50 ms in the tool.
+- **`AvatarMotion`** is what `ReadMotion` gives: forced, moving and under way.
+- `HeightsAt` and `LandHeights.At` take the offset from the centre as two numbers of units.
+- "The character has left the gym", a step of ST-91's, now asks for the map the exit leads to: it passed in any other gym.
+
+**In the real game** (hidden and silent, `snowpoint-gym-ice-edge`, 2027-01-01):
+
+- G's ways to the six trainers and the Leader are, word for word, the scenarios'.
+- The walk to the Leader, with `calm on` (altered: nobody challenges): each of its 33 rests is on the simulation's tile, and it
+  ends next to her with "Has llegado". From there, the walk to the exit ends outdoors.
+- Without `calm`, the trainer at 3,6 stops that walk at 4,6, in silence.
+- G in the middle of a slide of Shift+G says "Ahora no" and the walk goes on; during a slide of the player's own, both keys do.
+- A direction at 17,15 says "Parado" and the slide ends at 17,6; Shift+G from there ends at 17,4.
+- The search to the Leader takes 30 ms in the tool, and 80 the first time after BizHawk opens; the ones to a trainer, under 1.
+
+**Not checked there**: a battle won in the middle of the ice. The check by ear goes through it.
 
 ## 10. Review
 

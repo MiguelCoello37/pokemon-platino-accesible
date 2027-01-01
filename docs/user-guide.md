@@ -210,6 +210,16 @@ now").
   takes it, as in the Canalave Gym. You ride it by stepping on it, so to go
   back from on top of it the character steps off and on again. An arrow during
   the ride says "Parado" ("Stopped"); the lift finishes and you stay on it.
+- The Snowpoint Gym: almost all its floor is ice, and a push sends the
+  character sliding until something stops them. G says each slide by its
+  direction alone, "desliza arriba" ("slide up"; also down, left and right),
+  and the steps that don't slide as always. Slides in a row in the same
+  direction, each with its own push, are said once: "desliza arriba 6 veces"
+  ("slide up 6 times"). Shift+G goes that way, one push after another, and
+  breaks the snowballs it needs to. An arrow during a slide says "Parado"
+  ("Stopped"), and the character stops where that slide ends. During a slide G
+  says "Ahora no" ("Not now"). The way doesn't avoid the trainers: when one
+  stops you to battle, press Shift+G again afterwards to go on.
 
 ## What isn't heard yet
 

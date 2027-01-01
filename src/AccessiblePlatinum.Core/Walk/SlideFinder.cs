@@ -19,30 +19,38 @@ internal static class SlideFinder
         IReadOnlyDictionary<Tile, IReadOnlyCollection<Heading>> ends,
         Func<Spot, Heading, MoveKind?> lastStep)
     {
-        // The ways of one number of pushes, in the order that breaks their ties.
-        var layer = new List<Way> { new(new IceState(IceFloor.Start, 0), 0, null, null) };
-        var reached = new HashSet<IceState> { layer[0].At };
+        var isLast = LastPushes(floor, ends, lastStep);
+
+        // The ways of one number of pushes, in the order that breaks their ties: taken in that order, they give the next in it.
+        var layer = new List<Way> { new(new IceState(IceFloor.Start, 0), 0, 0, null, null) };
+        var found = new Dictionary<IceState, Way> { [layer[0].At] = layer[0] };
         while (layer.Count > 0)
         {
-            var longer = new Dictionary<IceState, Way>();
+            var longer = new List<Way>();
             Way? best = null;
             foreach (var way in layer)
             {
-                var tile = floor.TileOf(way.At);
+                // One over fewer tiles came after it.
+                if (found[way.At] != way)
+                {
+                    continue;
+                }
+
                 foreach (var heading in Headings.All)
                 {
-                    if (ends.TryGetValue(tile.Step(heading), out var entries) && entries.Contains(heading)
-                        && lastStep(new Spot(tile, OnBridge: false), heading) is not null)
+                    if (isLast[(way.At.Tile * Headings.All.Count) + (int)heading])
                     {
                         if (best is null || way.Tiles + 1 < best.Tiles)
                         {
-                            best = new Way(way.At, way.Tiles + 1, heading, way);
+                            best = way.Then(way.At, 1, heading);
                         }
                     }
-                    else if (floor.Push(way.At, heading) is { } push && !reached.Contains(push.To)
-                        && (!longer.TryGetValue(push.To, out var other) || way.Tiles + push.Tiles < other.Tiles))
+                    else if (floor.Push(way.At, heading) is { } push
+                        && (!found.TryGetValue(push.To, out var other) || (other.Pushes > way.Pushes && way.Tiles + push.Tiles < other.Tiles)))
                     {
-                        longer[push.To] = new Way(push.To, way.Tiles + push.Tiles, heading, way);
+                        var next = way.Then(push.To, push.Tiles, heading);
+                        found[push.To] = next;
+                        longer.Add(next);
                     }
                 }
             }
@@ -52,16 +60,18 @@ internal static class SlideFinder
                 return StretchesOf(best, floor);
             }
 
-            layer = longer.Values.OrderBy(way => way.Before!.Order).ThenBy(way => way.Heading).ToList();
-            for (var order = 0; order < layer.Count; order++)
-            {
-                layer[order].Order = order;
-                reached.Add(layer[order].At);
-            }
+            layer = longer;
         }
 
         return null;
     }
+
+    // For each tile of the floor and each heading, whether a push there is the way's last.
+    private static bool[] LastPushes(IceFloor floor, IReadOnlyDictionary<Tile, IReadOnlyCollection<Heading>> ends, Func<Spot, Heading, MoveKind?> lastStep) =>
+        (from tile in floor.Tiles
+         from heading in Headings.All
+         select ends.TryGetValue(tile.Step(heading), out var entries) && entries.Contains(heading)
+            && lastStep(new Spot(tile, OnBridge: false), heading) is not null).ToArray();
 
     // Pushes of a kind in a row in the same heading are one stretch. The last one is a press or a step onto the end.
     private static IReadOnlyList<Stretch> StretchesOf(Way last, IceFloor floor)
@@ -69,7 +79,7 @@ internal static class SlideFinder
         var stretches = new List<Stretch>();
         for (var way = last; way.Heading is { } heading; way = way.Before!)
         {
-            var onNextTile = way == last || floor.TileOf(way.At) == floor.TileOf(way.Before!.At).Step(heading);
+            var onNextTile = way == last || floor.Tiles[way.At.Tile] == floor.Tiles[way.Before!.At.Tile].Step(heading);
             var kind = onNextTile ? MoveKind.Step : MoveKind.Slide;
             if (stretches.Count > 0 && stretches[0].Kind == kind && stretches[0].Heading == heading)
             {
@@ -86,9 +96,10 @@ internal static class SlideFinder
 
     private sealed class Way
     {
-        public Way(IceState at, int tiles, Heading? heading, Way? before)
+        public Way(IceState at, int pushes, int tiles, Heading? heading, Way? before)
         {
             At = at;
+            Pushes = pushes;
             Tiles = tiles;
             Heading = heading;
             Before = before;
@@ -96,12 +107,14 @@ internal static class SlideFinder
 
         public IceState At { get; }
 
+        public int Pushes { get; }
+
         public int Tiles { get; }
 
         public Heading? Heading { get; }
 
         public Way? Before { get; }
 
-        public int Order { get; set; }
+        public Way Then(IceState to, int tiles, Heading heading) => new(to, Pushes + 1, Tiles + tiles, heading, this);
     }
 }

@@ -58,7 +58,8 @@ internal sealed class IceFloor
         }
     }
 
-    public Tile TileOf(IceState state) => _tiles[state.Tile];
+    /// <summary>The floor's tiles, each at its number.</summary>
+    public IReadOnlyList<Tile> Tiles => _tiles;
 
     /// <summary>
     /// Where a push leaves the character at rest, and how many tiles they go over, those back included; null when they don't
@@ -114,6 +115,15 @@ internal sealed class IceFloor
 }
 
 /// <summary>The character at rest: the tile's number in its floor, and a bit for each object broken.</summary>
-internal readonly record struct IceState(int Tile, uint Broken);
+internal readonly record struct IceState(int Tile, uint Broken)
+{
+    // Spreads the bits of what is broken over the whole hash (Knuth's multiplicative one).
+    private const uint Spread = 2654435761;
+
+    // A search asks for these a hundred thousand times, and those a record writes take several times longer.
+    public bool Equals(IceState other) => Tile == other.Tile && Broken == other.Broken;
+
+    public override int GetHashCode() => unchecked((int)(Broken * Spread)) ^ Tile;
+}
 
 internal readonly record struct IcePush(IceState To, int Tiles);

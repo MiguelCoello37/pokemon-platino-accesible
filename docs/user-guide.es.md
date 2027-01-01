@@ -201,6 +201,16 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   Ciudad Canal. Se usa pisándolo, así que para volver estando encima el
   personaje baja de él y vuelve a subir. Una flecha durante el trayecto dice
   «Parado»; el ascensor termina y te quedas en él.
+- El gimnasio de Ciudad Puntaneva: casi todo su suelo es hielo, y un empujón
+  hace que el personaje se deslice hasta que algo lo para. G dice cada
+  deslizamiento solo con su dirección, «desliza arriba» (o abajo, a la
+  izquierda, a la derecha), y los pasos que no deslizan, como siempre. Varios
+  seguidos hacia el mismo lado, cada uno con su empujón, se dicen una vez:
+  «desliza arriba 6 veces». Mayúsculas+G hace ese camino, un empujón tras
+  otro, y rompe las bolas de nieve que haga falta. Una flecha durante un
+  deslizamiento dice «Parado», y el personaje se queda donde termine. Mientras
+  se desliza, G dice «Ahora no». El camino no esquiva a los entrenadores: si
+  uno te para para combatir, pulsa después Mayúsculas+G otra vez para seguir.
 
 ## Lo que todavía no se oye
 
