@@ -278,7 +278,7 @@ Fixed point: `0521e74`. No review found the tool doing anything wrong.
 | 4 | generic-standards | judgement | `Walk/SlideFinder.cs`, `StretchesOf` | Repeats the shape of `WayFinder`'s. | Kept: that one also joins rides, and never a move that isn't a step |
 | 5 | generic-standards | judgement | `Map/Terrain.cs`, `SlopeTowards` | A `Tile` holds an offset in units, and two numbers travel together. | Kept: one use, private to two methods |
 | 6 | generic-standards | judgement | `Stretch.Steps` | It counts slides too. | Kept: its summary says so |
-| 7 | generic-spec | judgement | section 4 | The first search after BizHawk opens takes 80 ms, over the limit of 50. | Asked to the user |
+| 7 | generic-spec | judgement | section 4 | The first search after BizHawk opens takes 80 ms, over the limit of 50. | Kept: accepted by the user (2027-01-01); it is once per session, and only to the farthest goal |
 | 8 | standards-core | hard | `SnowpointGymTests.cs` | G during a slide of Shift+G, which the player hears, has only a unit test. | Fixed: a scenario in its place, red without the "Ahora no"; also found by spec |
 | 9 | standards-core | judgement | `MapsWithRules/IMapWithIce.cs` | `Breaks` takes a whole record and reads one field. | Kept: what breaks is a map object |
 | 10 | spec | judgement | `SnowpointGymGame.cs` | Its comment says the fake's rule hides no mistake of the core's, but both come from one note. | Fixed: the comment says what proves them |
