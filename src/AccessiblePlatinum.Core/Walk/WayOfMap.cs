@@ -33,6 +33,30 @@ internal sealed class WayOfMap
         return terrain is { Unreadable: false };
     }
 
+    /// <summary>
+    /// Whether the character is sliding over ice, from the first frame of the push; never on a map without it. False when the
+    /// memory or the cartridge can't be read.
+    /// </summary>
+    public bool TryReadSliding(OverworldView view, LandCells cells, out bool sliding)
+    {
+        sliding = false;
+        if (_maps.Of<IMapWithIce>(view.Map) is null)
+        {
+            return true;
+        }
+
+        if (view.ReadMotion() is not { } motion || view.ReadPlayerObject() is not { } player
+            || Terrain.Of(view, _rom, _landDataFile, cells) is not { } terrain)
+        {
+            return false;
+        }
+
+        // The game forces nothing until the second tile, and the first frame is told only by the location, still behind.
+        sliding = motion.Moving
+            && (motion.Forced || (terrain.IsIce(player.Tile) && (motion.UnderWay || view.Player != player.Tile)));
+        return !terrain.Unreadable;
+    }
+
     /// <summary>False when the map's memory, the saved game or the cartridge can't be read.</summary>
     public bool TryFind(OverworldView view, Tile from, IPointOfInterest point, LandCells cells, out FoundWay way)
     {

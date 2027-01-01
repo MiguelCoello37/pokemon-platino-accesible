@@ -59,6 +59,45 @@ public sealed class SnowpointGymTests
     [TestCase(MessageId.SlideDownTimes, "slide down 6 times")]
     public void TheSlidesInEnglish(MessageId message, string text) => Assert.That(Messages.Text(message, "en", 6), Is.EqualTo(text));
 
+    // The words of the avatar the game leaves with the character at rest, or not going anywhere (plan core/st-97, section 2).
+    [TestCase(true, 0, 0, TestName = "AfterATrainerStopsASlideGSaysTheWay")]
+    [TestCase(false, 2, 2, TestName = "TurningOnTheIceIsntSliding")]
+    [TestCase(false, 1, 0, TestName = "PushingAgainstAWallOnTheIceIsntSliding")]
+    public void ACharacterWhoDoesntSlideHearsTheWay(bool forced, int moveState, int playerMoveState)
+    {
+        _gym.ShowFloor("iiG", (X, Z), (X, Z));
+        (_places.ForcedMovement, _places.MoveState, _places.PlayerMoveState) = (forced, moveState, playerMoveState);
+        _walking.Frame();
+
+        Press(Shortcut.Way);
+
+        Assert.That(Heard, Is.EqualTo("2 a la derecha"));
+    }
+
+    [Test]
+    public void ThePushIsASlideFromItsFirstFrame()
+    {
+        Show("@iiii.G");
+
+        _tool.Pad.PlayerDirection = Heading.Right;
+        _walking.WaitUntil(() => _gym.Sliding, "the character isn't pushed");
+        Press(Shortcut.Way);
+
+        Assert.That(Heard, Is.EqualTo("Ahora no"));
+    }
+
+    [TestCase(Shortcut.Way)]
+    [TestCase(Shortcut.Walk)]
+    public void MotionThatCantBeReadIsSaid(Shortcut key)
+    {
+        Show("@ii.G");
+        _places.ForgetTheMotion();
+
+        Press(key);
+
+        Assert.That(Heard, Is.EqualTo(Messages.Text(MessageId.MemoryUnreadable, "es")));
+    }
+
     private string Heard => _tool.Speech.Said.Last().Text;
 
     private void Press(Shortcut shortcut) => _tool.Press(shortcut, held: false);

@@ -54,7 +54,11 @@ internal sealed class OverworldView
     // Also of PlayerAvatar: its movement flags, its speed and its PlayerData, which starts with the bike's gear
     // (docs/implementation/riding-the-bike.md).
     private const uint MovementFlagsOffset = 0x00;
+    private const uint ForcedMovementFlag = 0x1;
     private const uint CyclingRoadFlag = 0x8;
+    private const uint MoveStateOffset = 0x14;
+    private const uint Moving = 1;
+    private const uint PlayerMoveStateOffset = 0x18;
     private const uint SpeedOffset = 0x24;
     private const uint PlayerDataOffset = 0x38;
     private const int WordSize = 4;
@@ -147,6 +151,26 @@ internal sealed class OverworldView
             SurfingState => AvatarState.Surfing,
             _ => AvatarState.Other,
         };
+    }
+
+    /// <summary>What the player's avatar is doing; null when it can't be read.</summary>
+    public AvatarMotion? ReadMotion()
+    {
+        var flags = new byte[WordSize];
+        var move = new byte[WordSize];
+        var playerMove = new byte[WordSize];
+        if (!MainRam.Contains(_avatar)
+            || !_memory.TryReadBytes(_avatar + MovementFlagsOffset, flags)
+            || !_memory.TryReadBytes(_avatar + MoveStateOffset, move)
+            || !_memory.TryReadBytes(_avatar + PlayerMoveStateOffset, playerMove))
+        {
+            return null;
+        }
+
+        return new AvatarMotion(
+            (LittleEndian.UInt32(flags, 0) & ForcedMovementFlag) != 0,
+            LittleEndian.UInt32(move, 0) == Moving,
+            LittleEndian.UInt32(playerMove, 0) != 0);
     }
 
     /// <summary>How the bike goes, for a player on it; null when it can't be read.</summary>

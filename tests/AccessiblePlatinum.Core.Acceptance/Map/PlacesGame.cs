@@ -224,6 +224,9 @@ public sealed class PlacesGame
     /// <summary>How the player moves can't be read any more, until the screen is written again.</summary>
     public void ForgetTheAvatarState() => _memory.Forget(_avatarAddress + AvatarStateOffset);
 
+    /// <summary>What the avatar does can't be read any more, until the screen is written again.</summary>
+    public void ForgetTheMotion() => _memory.Forget(_avatarAddress + PlayerMoveStateOffset);
+
     /// <summary>Whether the overworld runs a task: a conversation, the start menu, a door.</summary>
     public bool Busy
     {

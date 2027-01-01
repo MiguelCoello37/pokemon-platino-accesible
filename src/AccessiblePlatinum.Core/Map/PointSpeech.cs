@@ -88,7 +88,7 @@ internal sealed class PointSpeech
     /// </summary>
     public bool PressWay()
     {
-        if (!TryReadMap(out var view, out var all, out var refusal))
+        if (!TryReadMapAtRest(out var view, out var all, out var refusal))
         {
             return Say(refusal);
         }
@@ -113,7 +113,7 @@ internal sealed class PointSpeech
     /// </summary>
     public bool PressWalk()
     {
-        if (!TryReadMap(out var view, out var all, out var refusal))
+        if (!TryReadMapAtRest(out var view, out var all, out var refusal))
         {
             return Say(refusal);
         }
@@ -222,6 +222,24 @@ internal sealed class PointSpeech
         view = read;
         places = found;
         return true;
+    }
+
+    /// <summary>The same, and what to say instead while the character slides: there is no way from where nobody stops.</summary>
+    private bool TryReadMapAtRest(out OverworldView view, out IReadOnlyList<IPointOfInterest> places, out string refusal)
+    {
+        if (!TryReadMap(out view, out places, out refusal))
+        {
+            return false;
+        }
+
+        if (!_ways.TryReadSliding(view, new LandCells(), out var sliding))
+        {
+            refusal = Messages.Text(MessageId.MemoryUnreadable, _language);
+            return false;
+        }
+
+        refusal = Messages.Text(MessageId.NotNow, _language);
+        return !sliding;
     }
 
     // A person the game stops showing is forgotten at once, not at the next press, so that one who comes back isn't still the selected.
