@@ -1,6 +1,6 @@
 ---
 id: ISSUE-08
-state: open
+state: in progress
 date: 2026-12-26
 ---
 # ISSUE-08 — `Looks` changes for more than one reason (god-module)
