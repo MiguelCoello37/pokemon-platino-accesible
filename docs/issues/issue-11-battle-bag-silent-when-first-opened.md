@@ -1,6 +1,6 @@
 ---
 id: ISSUE-11
-state: open
+state: in progress
 date: 2026-12-31
 ---
 # ISSUE-11 — In a battle, the Bag says nothing until the player goes back and opens it again
