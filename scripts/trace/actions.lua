@@ -1,8 +1,12 @@
--- Plays actions.txt, one per line, on the game BizHawk opened, then closes BizHawk.
+-- Plays actions.txt, one per line, on the game BizHawk opened, then closes BizHawk. For live.ps1 it then plays what comes in
+-- live.txt, each time something comes, with the game standing still in between.
 -- See docs/implementation/trace-kit.md for each action. All the lines are read before the first one is played;
 -- one that is wrong, or that fails later, ends the run with a line starting with FAILED, which run.ps1 turns into an error.
 local dir = os.getenv("AP_TRACE")
 local withTool = os.getenv("AP_TRACE_TOOL") == "1"
+-- For live.ps1: the minutes with nothing asked after which the game is closed, and the seconds a command can take.
+local idleMinutes, seconds = (os.getenv("AP_TRACE_LIVE") or ""):match("^(%d+) (%d+)$")
+local live = idleMinutes and { idle = tonumber(idleMinutes) * 60000, seconds = tonumber(seconds), began = os.time(), signed = 0, resting = false }
 -- Appends, because the traced tool writes what it says into the same file.
 local log = io.open(dir .. "/out/log.txt", "a")
 
@@ -253,6 +257,10 @@ local fields = {
   repel = REPEL,
 }
 
+-- The ones every list has, which none can name again.
+local OWN_FIELDS = {}
+for name in pairs(fields) do OWN_FIELDS[name] = true end
+
 local function findField(text)
   if text == nil then fail("it needs a field") end
   if fields[text] then return fields[text] end
@@ -271,13 +279,15 @@ local function listen()
   local read = heard.file:read("a") or ""
   if read == "" then return end
   heard.at = heard.at + #read
-  heard.rest = heard.rest .. read
-  for line in heard.rest:gmatch("([^\r\n]*)\r?\n") do
+  local whole = heard.rest .. read
+  heard.rest = whole:match("[^\n]*$")
+  local unknown
+  for line in whole:gmatch("([^\r\n]*)\r?\n") do
     local said = line:match("^%[%d+%] SAY[!+] (.*)$")
     if said then heard.texts[#heard.texts + 1] = said end
-    if line:match("^%[%d+%] unknown key: ") then fail(line:match("unknown key: .*$")) end
+    unknown = unknown or line:match("^%[%d+%] (unknown key: .*)$")
   end
-  heard.rest = heard.rest:match("[^\n]*$")
+  if unknown then fail(unknown) end
 end
 
 local watched, onlyChanges, lastValues = nil, false, {}
@@ -326,10 +336,45 @@ local function holdCalm()
   end
 end
 
+-- Tells run.ps1 that BizHawk still answers.
+local function signIn()
+  if os.time() - live.signed < 5 then return end
+  local f = io.open(dir .. "/alive.txt", "w")
+  -- Another program may have it for a moment: the next frame tries again.
+  if not f then return end
+  live.signed = os.time()
+  f:write(live.signed)
+  f:close()
+end
+
+-- Stops the game until the next command, past what the tool does after the last frame: it may come after this script's turn.
+local function rest()
+  if live.resting then return end
+  client.pause()
+  emu.yield()
+  live.resting, live.frame = true, emu.framecount()
+end
+
+-- From a rest, a button only reaches the next frame if BizHawk takes the input once more before it runs (2.11.1,
+-- MainForm.ProgramRunLoop: the scripts that yielded go on after RunControllerChain, and the frame clears what they pressed).
+local function wake()
+  emu.yield()
+  local before, now = live.frame, emu.framecount()
+  live.frame = now
+  if now ~= before then fail("the game moved by itself while it waited, from frame " .. before) end
+  client.unpause()
+  live.resting = false
+end
+
 -- A frame: every action passes its own through here.
 local function advance()
   holdRepel()
   holdCalm()
+  if live then
+    signIn()
+    if os.time() - live.began > live.seconds then fail("it took more than " .. live.seconds .. " seconds, and was left there") end
+    if live.resting then wake() end
+  end
   emu.frameadvance()
   listen()
   look()
@@ -437,6 +482,7 @@ local function load(name)
   if not read or not loaded then fail("BizHawk didn't load " .. name) end
   -- Another game's memory: what was altered in the last one is gone.
   repel.before, calm.before = nil, {}
+  if live then live.frame = emu.framecount() end
   frames(2)
 end
 
@@ -538,6 +584,12 @@ end
 
 local function word(text, what) return text or fail("it needs " .. what) end
 
+-- A file's name, which can't lead out of the run's own folders, to the player's.
+local function fileName(text, what)
+  if word(text, what):find("[/\\:]") then fail("it needs a name without a folder, not " .. text) end
+  return text
+end
+
 local function onOrOff(text)
   if text ~= "on" and text ~= "off" then fail("it needs on or off") end
   return text == "on"
@@ -547,7 +599,7 @@ local function needsTool() if not withTool then fail("only with -Tool") end end
 
 -- Each takes the words after its name and gives back what to do, or fails; `most` is how many words it takes.
 local ACTIONS = {
-  load = { most = 1, read = function(name) word(name, "a state"); return function() load(name) end end },
+  load = { most = 1, read = function(name) fileName(name, "a state"); return function() load(name) end end },
   wait = { most = 1, read = function(n) n = count(n, "a number of frames"); return function() frames(n) end end },
   -- A short hold, then two frames with nothing pressed, so the next press is a new one.
   press = { most = 2, read = function(button, n)
@@ -585,15 +637,15 @@ local ACTIONS = {
     return function() track(n, pad) end
   end },
   probe = { most = 1, read = function(name) return function() write("PROBE " .. (name or "") .. " " .. probe()) end end },
-  shot = { most = 1, read = function(name) word(name, "a name"); return function() client.screenshot(dir .. "/out/" .. name .. ".png") end end },
-  dump = { most = 1, read = function(name) word(name, "a name"); return function() dump(name) end end },
-  save = { most = 1, read = function(name) word(name, "a name"); return function() savestate.save(dir .. "/" .. name) end end },
+  shot = { most = 1, read = function(name) fileName(name, "a name"); return function() client.screenshot(dir .. "/out/" .. name .. ".png") end end },
+  dump = { most = 1, read = function(name) fileName(name, "a name"); return function() dump(name) end end },
+  save = { most = 1, read = function(name) fileName(name, "a name"); return function() savestate.save(dir .. "/" .. name) end end },
 
   field = { most = 2, read = function(name, spec)
     if not (name or ""):match("^%a[%w_]*$") or name == "stop" or name == "changes" or name == "said" or name == "free" then
       fail("it needs a name of letters, digits and _")
     end
-    if fields[name] then fail("there is already a field named " .. name) end
+    if OWN_FIELDS[name] then fail("there is already a field named " .. name) end
     fields[name] = simple(word(spec, "an address"))
     return function() end
   end },
@@ -651,28 +703,102 @@ local function attempt(at, line, run, ...)
   return nil, true
 end
 
-local function play()
+-- Plays the lines, all read before the first is played, and says whether it got to their end.
+-- `played` keeps what was done, to do it again in a run with nobody at it.
+local function play(lines, played)
+  local known = {}
+  for name, made in pairs(fields) do known[name] = made end
   local program, at = {}, 0
-  for line in io.lines(dir .. "/actions.txt") do
+  for line in lines do
     at = at + 1
     -- The mark some Windows editors put first in a file.
     if at == 1 then line = line:gsub("^\239\187\191", "") end
     if line:match("%S") and not line:match("^%s*#") then
       local run, failed = attempt(at, line, readLine, line)
-      if failed then return end
+      if failed then
+        -- Nothing was played, so no name given by these lines stays either.
+        fields = known
+        return false
+      end
       program[#program + 1] = { at = at, line = line, run = run }
     end
   end
   for _, step in ipairs(program) do
     local texts, frame = #heard.texts, emu.framecount()
     local _, failed = attempt(step.at, step.line, step.run)
-    if failed then return end
     if emu.framecount() ~= frame then textsBefore = texts end
+    if failed then
+      if played then
+        -- Waiting is all that these do; of another, its frames alone are not the same.
+        local same = step.line:match("^%s*until ") or step.line:match("^%s*wait ")
+        played:write("# ", same and "" or "NOT THE SAME FROM HERE ON, ", "failed: ", step.line, "\nwait ", emu.framecount() - frame, "\n")
+      end
+      return false
+    end
     write(step.line .. " @" .. emu.framecount())
+    if played then played:write(step.line, "\n") end
   end
-  write("END @" .. emu.framecount())
+  return true
 end
 
-play()
+-- Where the game is, in one line, without a frame passing.
+local function whereabouts()
+  if screen() ~= "overworld" then return "not on a map: screen " .. screen() end
+  local function of(name) return fields[name].read() or "-" end
+  local busy = application() and "another screen open" or task() == "none" and "free" or "task " .. of("task")
+  return string.format("map %s tile %s facing %s, %s, %s", of("map"), of("tile"), of("facing"), of("avatar"), busy)
+end
+
+local POLL = 30
+local function playLive()
+  local request, played = dir .. "/live.txt", io.open(dir .. "/out/played.txt", "w")
+  local function answer(id)
+    rest()
+    played:flush()
+    local read, place = pcall(whereabouts)
+    write("DONE " .. id .. " @" .. emu.framecount() .. " " .. (read and place or "not on a map"))
+  end
+
+  play(io.lines(dir .. "/actions.txt"), played)
+  answer("start")
+  -- Counted in waits and not by the clock, which goes on while the computer sleeps.
+  local idle, last = 0, nil
+  while idle < live.idle do
+    signIn()
+    local f, id, limit = io.open(request, "r"), nil, nil
+    local lines = {}
+    if f then
+      id, limit = (f:read("l") or ""):match("^(%S+) (%d+)")
+      for line in f:lines() do lines[#lines + 1] = line end
+      f:close()
+      os.remove(request)
+      if id == "stop" then return played:close() end
+    end
+    -- One that Windows didn't let go yet is still there: it was played already.
+    if id and id ~= last then
+      last = id
+      live.began, live.seconds = os.time(), tonumber(limit)
+      local at = 0
+      play(function() at = at + 1; return lines[at] end, played)
+      answer(id)
+      idle = 0
+    else
+      client.sleep(POLL)
+      idle = idle + POLL
+    end
+  end
+  savestate.save(dir .. "/abandoned.State")
+  write("ABANDONED: nothing was asked for too long; the game is saved as abandoned.State")
+  played:close()
+end
+
+if live then
+  -- Whatever goes wrong, BizHawk is closed.
+  local done, problem = pcall(playLive)
+  if done then write("END @" .. emu.framecount())
+  else write("FAILED line 0, the live game: " .. tostring(type(problem) == "table" and problem.reason or problem)) end
+elseif play(io.lines(dir .. "/actions.txt")) then
+  write("END @" .. emu.framecount())
+end
 log:close()
 client.exit()

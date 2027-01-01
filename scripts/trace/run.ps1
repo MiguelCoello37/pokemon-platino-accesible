@@ -19,6 +19,9 @@ param(
     # Save states by place, for the ones the actions load.
     [string] $States = "$env:USERPROFILE\AccessiblePlatinum-states",
     [int] $TimeoutSeconds = 240,
+    # live.ps1's: after the actions the game waits for more, until it is told to stop or nobody asks for anything.
+    [switch] $Live,
+    [int] $IdleMinutes = 20,
     # How many runs' results stay in $Work, this one's among them; a dump is 4 MiB.
     [ValidateRange(1, 1000)] [int] $Keep = 10
 )
@@ -27,6 +30,8 @@ $player = "$env:USERPROFILE\AccessiblePlatinum\BizHawk"
 $bizhawk = if ($Tool) { "$ToolBuild\BizHawk" } else { $player }
 $dll = "$bizhawk\ExternalTools\AccessiblePlatinum.Tool.dll"
 if ($Tool -and -not (Test-Path $dll)) { throw 'No tool to trace with: run build-tool.ps1 first.' }
+# A build of the project with this BizHawk as its home leaves there the tool that speaks (2027-01-01).
+if ($Tool -and -not [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($dll)).Contains('TraceSpeech')) { throw "The tool in $bizhawk would speak aloud: run build-tool.ps1 again." }
 $exe = "$bizhawk\EmuHawk.exe"
 $here = $PSScriptRoot
 
@@ -48,7 +53,7 @@ $results = "$runs\$(Get-Date -Format 'yyyyMMdd-HHmmss-fff')"
 New-Item -ItemType Directory $results | Out-Null
 New-Item -ItemType Junction -Path $out -Target $results | Out-Null
 # One that an earlier run asked for and no tool pressed.
-foreach ($request in "$Work\key.txt", "$Work\why.txt") { if (Test-Path $request) { Remove-Item $request } }
+foreach ($request in "$Work\key.txt", "$Work\why.txt", "$Work\live.txt", "$Work\alive.txt") { if (Test-Path $request) { Remove-Item $request } }
 
 if (-not $Rom) {
     $folders = @((Resolve-Path (Join-Path $here '..\..')).ProviderPath)
@@ -86,6 +91,7 @@ if ($Tool) {
     $config = [regex]::Replace($config, '(?s)"TrustedExtTools": \{.*?\}', [Text.RegularExpressions.MatchEvaluator] { $trusted })
     $openTool = '--open-ext-tool-dll AccessiblePlatinum.Tool '
 }
+if ($config -notmatch '"SoundEnabled": false') { throw 'The sound could not be turned off in the config: nothing was started.' }
 [IO.File]::WriteAllText("$Work\config.ini", $config, $utf8)
 Copy-Item "$here\actions.lua" "$Work\actions.lua" -Force
 Copy-Item $Actions "$Work\actions.txt" -Force
@@ -104,6 +110,7 @@ $missing = @($loaded | Where-Object { -not (Test-Path "$Work\$_") } | Select-Obj
 if ($missing) { throw "No state $($missing -join ', '): not next to the actions, in $States or in $Work." }
 $env:AP_TRACE = $Work -replace '\\', '/'
 $env:AP_TRACE_TOOL = if ($Tool) { '1' } else { '0' }
+$env:AP_TRACE_LIVE = if ($Live) { "$IdleMinutes $TimeoutSeconds" } else { '' }
 
 Add-Type -TypeDefinition @"
 using System; using System.Runtime.InteropServices;
@@ -129,7 +136,25 @@ if (-not [HiddenDesktop]::CreateProcess($exe, $cmd, [IntPtr]::Zero, [IntPtr]::Ze
     throw 'BizHawk did not start.'
 }
 $problem = $null
-if ([HiddenDesktop]::WaitForSingleObject($pi.p, $TimeoutSeconds * 1000) -ne 0) {
+if ($Live) {
+    $started = (Get-Process -Id $pi.pid).StartTime.ToFileTimeUtc()
+    # Moved, so that live.ps1 never reads half of it.
+    @{ pid = $pi.pid; started = $started; results = $results } | ConvertTo-Json | Set-Content "$Work\session.new" -Encoding UTF8
+    Move-Item "$Work\session.new" "$Work\session.json" -Force
+    # actions.lua closes an abandoned game by itself and signs in alive.txt every few seconds; this is for when it can't.
+    # Counted in looks and not by the clock, which goes on while the computer sleeps.
+    $silent, $signed = 0, $null
+    while ([HiddenDesktop]::WaitForSingleObject($pi.p, 2000) -ne 0) {
+        $now = (Get-Item "$Work\alive.txt" -ErrorAction SilentlyContinue).LastWriteTimeUtc
+        if ($now -ne $signed) { $silent, $signed = 0, $now } else { $silent++ }
+        if ($silent -ge 60) {
+            [void][HiddenDesktop]::TerminateProcess($pi.p, 1)
+            $problem = "BizHawk (pid $($pi.pid)) gave no sign of life for two minutes and was stopped."
+            break
+        }
+    }
+}
+elseif ([HiddenDesktop]::WaitForSingleObject($pi.p, $TimeoutSeconds * 1000) -ne 0) {
     [void][HiddenDesktop]::TerminateProcess($pi.p, 1)
     $problem = "Timed out after $TimeoutSeconds s; BizHawk (pid $($pi.pid)) was stopped."
 }

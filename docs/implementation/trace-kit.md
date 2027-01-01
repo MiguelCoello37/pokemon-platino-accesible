@@ -10,6 +10,8 @@ same scripts in a temporary folder (2026-12-19).
 
 Ask the player first: it is hidden and silent, but it runs their BizHawk.
 
+When each step depends on what the last one showed, [play it live](#playing-live) instead of writing the list beforehand.
+
 ## Running it
 
 From PowerShell on Windows:
@@ -196,6 +198,54 @@ powershell -ExecutionPolicy Bypass -File scripts\trace\run.ps1 -Tool -Actions C:
 - To this tool the speech is never busy: what depends on a text still being said must be checked by ear.
 - `run-all.ps1 -Folder C:\path [-Tool]` plays all the `.txt` files of a folder at once and prints their logs. Three or
   four at a time: each is a BizHawk going as fast as it can.
+
+## Playing live
+
+`live.ps1` opens the game hidden and silent, with the tool, and leaves it standing still: each command plays some actions, prints
+what happened and stops it again, so the next step is decided with the last one's answer. It needs `build-tool.ps1`, as `-Tool` does.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\trace\live.ps1 start -State hearthome-pokecenter-counter
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\trace\live.ps1 do "press A" "wait 60"
+```
+
+```
+SAY! Hola, te doy la bienvenida al Centro Pokémon.
+= @255995 map 101 tile 8,6 facing up, walking, task script:1
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\trace\live.ps1 store hearthome-nurse-talking "The nurse's first message."
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\trace\live.ps1 stop
+```
+
+- **`start`** takes some 13 seconds. Without `-State` the game is at its title, with a copy of the player's saved game. `-Actions`
+  plays a list first and goes on from its end, or from the line that failed.
+- **`do`** takes any of [the actions](#the-actions), each in quotes. All are read before the first is played; if one fails, the rest
+  aren't played, it exits with 1 and the game stays open where it was. Without actions, it says where the game is.
+- **What it prints** is what was said, what the actions log and, after `=`, the frame and where the game is; of `shot` and `why`, the
+  file's path. Of `why`, only what is on screen, T and the keys a screen takes: the rest is in its `.txt`. Over 40 lines, the middle
+  is left out. Everything is in `log.txt`, in the folder `stop` names.
+- **States**: `save name.State` keeps one in the work folder, for `load` in this game or a later one of the same `-Name`.
+  `store name "what for"` adds it to the [collection](#the-collection-of-states), after playing it in another hidden BizHawk, and
+  writes down if the game was [altered](#altering-the-game) before it. Names don't say a folder, and `save` refuses one that the
+  collection has.
+- **`stop`** closes the game and names `played.txt`: the list of all that was played, for `run.ps1 -Tool -Actions`. The one of a
+  trial through a menu, a conversation, a Yes/No, a walk, a touch and a reloaded state gave the same log, frame by frame, and the same
+  4 MiB of RAM (2027-01-01). An action that failed half way is written as the frames it waited; if it wasn't an `until` or a
+  `wait`, a comment warns that from there on it isn't the same.
+- **A command that takes over `-TimeoutSeconds`** (100) fails, and the game waits there. Long ones go in several, or with a higher limit.
+- **A forgotten game** closes after `-IdleMinutes` (20) without commands, and leaves itself as `abandoned.State`: `start -State
+  abandoned` goes on from it. A BizHawk that no longer answers is stopped after two minutes by the hidden PowerShell that `start`
+  leaves looking after it. Traced with each of the two missing.
+- **Two games at once** need a `-Name` each, in all their commands. Without it, `main`: if `start` says it is open already, it may be
+  another session's.
 
 ## Why is nothing heard?
 
