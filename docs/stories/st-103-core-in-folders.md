@@ -1,6 +1,6 @@
 ---
 id: ST-103
-state: ready
+state: planned
 kind: technical
 plan: docs/plans/core/st-103-core-in-folders.md
 ---
