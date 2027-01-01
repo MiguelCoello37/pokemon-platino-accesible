@@ -16,15 +16,16 @@ public sealed class SnowpointGymTests
     private PlacesGame _places = null!;
     private WalkingGame _walking = null!;
     private SnowpointGymGame _gym = null!;
+    private GameFrames _frames = null!;
 
     [SetUp]
     public void SetUp()
     {
         _tool = ToolSession.WithNewFakes();
-        var frames = new GameFrames(_tool.Memory, _tool);
-        _places = new PlacesGame(_tool.Memory, frames, new FieldSystem(_tool.Memory), new SaveData(_tool.Memory));
+        _frames = new GameFrames(_tool.Memory, _tool);
+        _places = new PlacesGame(_tool.Memory, _frames, new FieldSystem(_tool.Memory), new SaveData(_tool.Memory));
         var map = new DrawnMap(_places, _tool.Rom);
-        _walking = new WalkingGame(_places, map, _tool.Pad, frames);
+        _walking = new WalkingGame(_places, map, _tool.Pad, _frames);
         _gym = new SnowpointGymGame(_places, map, _walking);
         _tool.Start();
     }
@@ -95,6 +96,70 @@ public sealed class SnowpointGymTests
 
         Press(key);
 
+        Assert.That(Heard, Is.EqualTo(Messages.Text(MessageId.MemoryUnreadable, "es")));
+    }
+
+    [Test]
+    public void NothingIsHeldWhileTheCharacterSlides()
+    {
+        Show("@irrriiiiii.iiG");
+
+        Press(Shortcut.Walk);
+        var topSpeed = 0;
+        for (var frame = 0; _tool.Pad.Holding || frame < 10; frame++)
+        {
+            Assert.That(frame, Is.LessThan(600), "the walk doesn't end");
+            _walking.Frame();
+            topSpeed = System.Math.Max(topSpeed, _gym.Speed);
+            if (_gym.Sliding)
+            {
+                Assert.That((_tool.Pad.Holding, _tool.Pad.Wanted), Is.EqualTo((true, (Heading?)null)), $"held in frame {frame}");
+            }
+        }
+
+        Assert.That(topSpeed, Is.EqualTo(3));
+        Assert.That(Heard, Is.EqualTo("Has llegado"));
+    }
+
+    [Test]
+    public void AStateLoadedDuringASlideEndsTheWalkInSilence()
+    {
+        Show("@iiiiii.G");
+
+        Press(Shortcut.Walk);
+        _walking.WaitUntil(() => _places.X >= X + 4, "the character doesn't slide");
+        _places.StandAt(X, Z);
+
+        Assert.That(_tool.Pad.Holding, Is.False);
+        Assert.That(Heard, Is.EqualTo("Caminando hasta Chica"));
+    }
+
+    [Test]
+    public void GDuringASlideOfTheWalkSaysNotNowAndTheWalkGoesOn()
+    {
+        Show("@iiiiii.G");
+
+        Press(Shortcut.Walk);
+        _walking.WaitUntil(() => _gym.SlidesTowards is not null, "the character doesn't slide");
+        Press(Shortcut.Way);
+        Assert.That(Heard, Is.EqualTo("Ahora no"));
+        _walking.WalkToTheEnd();
+
+        Assert.That(_places.PlayerObject, Is.EqualTo((X + 7, Z)));
+        Assert.That(Heard, Is.EqualTo("Has llegado"));
+    }
+
+    [Test]
+    public void MotionThatCantBeReadDuringTheWalkEndsItSayingSo()
+    {
+        Show("@iiiiii.G");
+
+        Press(Shortcut.Walk);
+        _walking.WaitUntil(() => _gym.SlidesTowards is not null, "the character doesn't slide");
+        _frames.BeforeTheToolLooks = _places.ForgetTheMotion;
+        _walking.Frame();
+
+        Assert.That(_tool.Pad.Holding, Is.False);
         Assert.That(Heard, Is.EqualTo(Messages.Text(MessageId.MemoryUnreadable, "es")));
     }
 
