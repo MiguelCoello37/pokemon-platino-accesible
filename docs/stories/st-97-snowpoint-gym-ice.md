@@ -21,6 +21,8 @@ back. With speed, the character breaks the [snowballs](../glossary/snowball.md)
 they run into and goes on. No order of slides shuts the player in. What the game
 does was read in its code and traced in the player's game: [the Snowpoint Gym](../implementation/snowpoint-gym.md).
 
+**Plans:** [core](../plans/core/st-97-snowpoint-gym-ice.md)
+
 ## Gherkin
 
 - [tests/features/snowpoint-gym.feature](../../tests/features/snowpoint-gym.feature)
@@ -47,7 +49,7 @@ does was read in its code and traced in the player's game: [the Snowpoint Gym](.
 7. A direction of the D-pad during a slide stops the walk: the player hears
    "Parado", and the character stops where that slide ends.
 8. While the character slides without Shift+G, G and Shift+G say "Ahora no" ("Not
-   now").
+   now"). G says it also while Shift+G slides them, and the walk goes on.
 9. (no scenario: checked by ear, it depends on Windows, BizHawk and NVDA) With the
    player's Spanish Platinum, in the gym, the player selects the Leader, presses
    Shift+G, again after each battle, until next to her.

@@ -9,7 +9,7 @@ Feature: Snowpoint Gym
     Given the game's memory holds a ROM header with game code "CPUS" and revision 0
     And the tool has started
 
-  # The tiles are the real gym's, and "as it is on coming in" has its 19 snowballs standing. The exit is at 11,28 and the
+  # The people, the exit and the snowballs are on the real gym's tiles; the floor of the tests is made up. And "as it is on coming in" has its 19 snowballs standing. The exit is at 11,28 and the
   # Leader at 11,3. The trainers are at 17,3, 21,9, 3,6, 18,15, 5,16 and 2,13. The ways are those the real game slides
   # (docs/implementation/snowpoint-gym.md).
 

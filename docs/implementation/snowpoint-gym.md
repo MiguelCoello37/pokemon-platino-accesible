@@ -33,6 +33,26 @@ the first step: ten slides were the same with it.
 A slide going up from rest at the foot of a slope therefore ends where it started. A character at rest on a slope who is
 pushed down gets no speed from it.
 
+## A slide in memory
+
+Traced per frame planning [ST-97](../stories/st-97-snowpoint-gym-ice.md) (2027-01-01, `snowpoint-gym-ice-edge`), in `PlayerAvatar`:
+
+| Moment | Flags (`0x00`), bit 0 | Move state (`0x14`) | Player move state (`0x18`) |
+|---|---|---|---|
+| At rest | 0 | 0 | 0 |
+| Turning | 0 | 2 | 2, then 3 |
+| First tile of a push, a step | 0 | 1 | 0 for one frame, then 1 or 2 |
+| From the second tile on, sliding back too | 1 | 1 | 2 |
+| The frame it stops | 0 | 0 | 3, and 0 on the next |
+| Stopped by a trainer | still 1 | 0 | 0, and the task is a script |
+| Pushing against a wall | 0 | 1 | 0 |
+
+- Bit 0 is `AVATAR_MOVE_FORCED`, which the game asks itself (`PlayerAvatar_CheckForcedMovement`). No task runs during a slide.
+- The map object takes each tile as it is entered and the location follows 2 frames later, never more than one tile behind.
+- A tile takes 8 frames at speed 0, 6 at speed 1 and 4 at 2 and 3. Sliding back takes 32 and keeps the way the character looks.
+- A direction pressed during a slide does nothing. One still held when it stops starts the next push at once, without rest.
+- X during a slide doesn't open the menu. Opened and closed at rest on the ice, the next push is as any other.
+
 ## The snowballs
 
 19 map objects with looks 118 and local ids 8 to 26: (9,4) (9,8) (10,8) (10,15) (10,21) (11,8) (11,11) (11,14) (11,16) (12,8)

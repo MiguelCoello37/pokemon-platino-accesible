@@ -83,3 +83,4 @@ core, or the project's CI; one plan per story, named after it.
 | [st-96-screens-by-registering](st-96-screens-by-registering.md) | [ST-96](../../stories/st-96-screens-by-registering.md) |
 | [st-101-walk-by-what-takes-it-over](st-101-walk-by-what-takes-it-over.md) | [ST-101](../../stories/st-101-walk-by-what-takes-it-over.md) |
 | [st-103-core-in-folders](st-103-core-in-folders.md) | [ST-103](../../stories/st-103-core-in-folders.md) |
+| [st-97-snowpoint-gym-ice](st-97-snowpoint-gym-ice.md) | [ST-97](../../stories/st-97-snowpoint-gym-ice.md) |
