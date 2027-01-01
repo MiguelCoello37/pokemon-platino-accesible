@@ -6,17 +6,17 @@
 
 ## 1. Current state
 
-- `RegionMapScreen.Find` (`src/AccessiblePlatinum.Core/RegionMapScreen.cs:42`) gives the square under the cursor, or a
+- `RegionMapScreen.Find` (`src/AccessiblePlatinum.Core/RegionMap/RegionMapScreen.cs:42`) gives the square under the cursor, or a
   null square while the game writes it, and then not even where the cursor is.
-- `RegionMapSpeech.AfterFrame` (`src/AccessiblePlatinum.Core/RegionMapSpeech.cs:31`) says each square the cursor
+- `RegionMapSpeech.AfterFrame` (`src/AccessiblePlatinum.Core/RegionMap/RegionMapSpeech.cs:31`) says each square the cursor
   settles on, and stops the speech on one with no name: on the way of Shift+G it would cut "Caminando hasta…".
 - With the region map open, J, K, L, G, Shift+G and the category keys go to `PointSpeech`
   (`src/AccessiblePlatinum.Core/GameSpeech.cs`), which finds no overworld and says "Ahora no"
-  (`src/AccessiblePlatinum.Core/PointSpeech.cs:208`). Its category and selection stay as they were.
-- `Category` (`src/AccessiblePlatinum.Core/Category.cs:9`) sorts points of the overworld by their kind, and
-  `Walking` (`src/AccessiblePlatinum.Core/Walking.cs:11`) walks over tiles, doors, water and lifts: neither fits a grid
+  (`src/AccessiblePlatinum.Core/Map/PointSpeech.cs:208`). Its category and selection stay as they were.
+- `Category` (`src/AccessiblePlatinum.Core/Map/Category.cs:9`) sorts points of the overworld by their kind, and
+  `Walking` (`src/AccessiblePlatinum.Core/Walk/Walking.cs:11`) walks over tiles, doors, water and lifts: neither fits a grid
   with no walls.
-- `FlyDestinations.TryReadAt` (`src/AccessiblePlatinum.Core/FlyDestinations.cs:35`) reads the whole list for one square.
+- `FlyDestinations.TryReadAt` (`src/AccessiblePlatinum.Core/RegionMap/FlyDestinations.cs:35`) reads the whole list for one square.
 - `IPad.Hold` (`src/AccessiblePlatinum.Core/IPad.cs:13`) already holds a direction, or none, and leaves A and B to the
   player.
 - **Everything the list needs is in memory while the map is open**, but the names: the block list, the main matrix's map

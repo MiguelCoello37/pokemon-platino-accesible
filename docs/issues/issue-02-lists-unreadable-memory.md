@@ -28,9 +28,9 @@ since ST-86 the team screen's (`TeamYesNo.Find`).
 
 `RowanLists.Find` returns no list both when the running screen has none and
 when `RowanScreen.TryRead` can't read the memory
-(`src/AccessiblePlatinum.Core/RowanLists.cs`). `StartMenu.Find` returns no
-menu in both cases too (`src/AccessiblePlatinum.Core/StartMenu.cs`), and
-`OverworldYesNo.Find` no Yes/No (`src/AccessiblePlatinum.Core/OverworldYesNo.cs`).
+(`src/AccessiblePlatinum.Core/GameStart/RowanLists.cs`). `StartMenu.Find` returns no
+menu in both cases too (`src/AccessiblePlatinum.Core/Menus/StartMenu.cs`), and
+`OverworldYesNo.Find` no Yes/No (`src/AccessiblePlatinum.Core/Menus/OverworldYesNo.cs`).
 
 ## Workaround
 

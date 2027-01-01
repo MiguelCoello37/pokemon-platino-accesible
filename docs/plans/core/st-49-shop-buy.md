@@ -7,11 +7,11 @@ plans:** none; T and N are already bound by the tool
 
 ## 1. Current state
 
-- `ShopScreen.Find` (`src/AccessiblePlatinum.Core/ShopScreen.cs:37`) reads the clerk's menu in state 1 and the list in
+- `ShopScreen.Find` (`src/AccessiblePlatinum.Core/Items/ShopScreen.cs:37`) reads the clerk's menu in state 1 and the list in
   state 4. Nothing reads the quantity, the Bag or the shop's Yes or No. `ShopView.IsBuying`
-  (`src/AccessiblePlatinum.Core/ShopView.cs:22`) covers states 5 to 11.
+  (`src/AccessiblePlatinum.Core/Items/ShopView.cs:22`) covers states 5 to 11.
 - `ShopSpeech` already stops the list when it goes and, coming back from buying, says the entry without the money
-  (`src/AccessiblePlatinum.Core/ShopSpeech.cs:33`). N needs the list on screen (`:66`), and so does T (`:62`).
+  (`src/AccessiblePlatinum.Core/Items/ShopSpeech.cs:33`). N needs the list on screen (`:66`), and so does T (`:62`).
 - The clerk's messages of a purchase are written by text printers (`src/overlay007/shop_menu.c`): the text boxes say
   them, and T repeats the page (`src/AccessiblePlatinum.Core/GameSpeech.cs`). The quantity, the total and what is
   in the Bag are drawn with no printer slot.
