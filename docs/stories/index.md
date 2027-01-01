@@ -68,6 +68,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-44](st-44-way-down-ledges.md) — The way G says and the walk of Shift+G jump down ledges | functional | implemented |
 | [ST-45](st-45-way-through-obstacles.md) — G and Shift+G cut trees and break rocks on the way | functional | implemented |
 | [ST-94](st-94-way-that-pushes-rocks.md) — The way G says and the walk of Shift+G push rocks | functional | pending |
+| [ST-106](st-106-walk-to-a-locked-door.md) — Hear that the door Shift+G walked to is locked | functional | pending |
 | [ST-48](st-48-shop-items.md) — Hear a shop's menu and the items on sale | functional | implemented |
 | [ST-49](st-49-shop-buy.md) — Buy in a shop, hearing how many and for how much | functional | planned |
 | [ST-50](st-50-shop-sell.md) — Sell to a shop from the Bag | functional | ready |
@@ -78,6 +79,8 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-69](st-69-battle-switch.md) — Hear the team in a battle and change Pokémon | functional | implemented |
 | [ST-72](st-72-battle-bag.md) — Hear the Bag in a battle and choose an item | functional | implemented |
 | [ST-102](st-102-battle-item-target.md) — Hear the team when choosing whom to use an item on in a battle | functional | pending |
+| [ST-104](st-104-battle-two-button-questions.md) — Hear the two answers of a battle's questions | functional | pending |
+| [ST-105](st-105-level-up-stats.md) — Hear what a Pokémon gains when it levels up in a battle | functional | pending |
 | [ST-51](st-51-battle-experience.md) — Hear how much experience my Pokémon has toward its next level | functional | implemented |
 | [ST-11](st-11-boy-or-girl.md) — Hear whether the boy or the girl is selected | functional | pending |
 | [ST-12](st-12-write-a-name.md) — Write a name on the game's keyboard | functional | pending |
