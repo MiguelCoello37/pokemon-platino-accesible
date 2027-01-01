@@ -232,12 +232,12 @@ water, a connection entered by surfing, and a locked door. The suite covers them
 
 Each step ends with `scripts/check` green and the recording compared, and is a commit.
 
-- [ ] 1 — The units of section 5, the two tours, and the recording and the tours run on `main`.
-- [ ] 2 — `Takeover`, `WalkFrame`, `WalkPush` and the list, asked before today's code; `Landing` moves to it.
-- [ ] 3 — `StartingToSurf` and `ClearingTheWay`; `MoveFrame` and `MoveFor` go.
-- [ ] 4 — `LiftWatch`, with the boarding and the ride; `Rides` goes.
-- [ ] 5 — `GoingThrough`; the list is made in `GameSpeech` for each walk, and `Start` keeps nothing of the last one.
-- [ ] 6 — The glossary's "takeover"; a search that no takeover is named in `Walking`, in code or in comments; `scripts/check --no-pending`; and
+- [x] 1 — The units of section 5, the two tours, and the recording and the tours run on `main`.
+- [x] 2 — `Takeover`, `WalkFrame`, `WalkPush` and the list, asked before today's code; `Landing` moves to it.
+- [x] 3 — `StartingToSurf` and `ClearingTheWay`; `MoveFrame` and `MoveFor` go.
+- [x] 4 — `LiftWatch`, with the boarding and the ride; `Rides` goes.
+- [x] 5 — `GoingThrough`; the list is made in `GameSpeech` for each walk, and `Start` keeps nothing of the last one.
+- [x] 6 — The glossary's "takeover"; a search that no takeover is named in `Walking`, in code or in comments; `scripts/check --no-pending`; and
   `compare.ps1` against `main`, hidden and silent. Ask the player before running it.
 
 The takeovers move in the list's order, so in every step the list is asked before what is left of today's code, and the order holds.
@@ -273,7 +273,47 @@ in the commit that shortens the file (D6). No code is kept or padded for a citat
 
 ## 9. Implementation
 
+Built in the order of section 6. Against the plan:
+
+- **The list is given to `Walking` from step 2**, not from step 5: with it injected from the first takeover, no step had to move it.
+- **`WalkFrame` carries a `WalkAction`**, the words of section 2's table, with the text to say first, if any. The lift's announcement is the
+  only one today.
+- **A takeover is told its script by the kind of the push** (`ScriptFor`), so `UsingAMove` holds no kind of its own. `LiftRide` didn't change.
+- **The tour through a rock uses only `mt-coronet-b1f-rocks`**: from `mt-coronet-b1f-rock-ahead` every way through a rock is over 70 steps, in a
+  cave with wild Pokémon.
+- **The walk into the water is stopped 260 frames after it starts**, once the character moves over it: a wild Pokémon came up later in every run.
+- **`PlacesGame.ObjectsReadable`** and a hook between the game's frame and the tool's look: no step of a test came between the two.
+- **ST-45's plan** lost the number of the line it cited and went to `plans.legacy`, as ST-86's did. This plan lost one of its own.
+- `Walking` ends with 461 lines, a little over the 400 to 450 expected.
+
+**What was checked:**
+
+- Each new unit was green on `main`'s code and failed with its own mutation (11 mutations). The one of D5 was red until step 5: 25 frames against 26.
+- The recording: 1894 tests and 51132 frames, the same pad and speech in steps 2 to 4. From step 5, and again after the review's changes,
+  the only difference is D5's one frame, in its own test.
+- `OverworldReadsTests` wasn't touched and passes.
+- The real game, hidden and silent, on copies of the save states: the fourteen tours say the same as `main`'s, on step 5's code, and the eight
+  that walk again on the final one. Their logs show the city's door, the rock broken, the surf, going ashore, and lifts that go up and down in
+  the gym and the cave. The walk of `hearthome-gym` ends at a mark, not at a door, so the door is only the city's.
+- Not compared there: a platform that slides, which no tour rides; and, with no save state, a real tree to cut, a door straight from the
+  water, a connection entered by surfing and a locked door. The suite covers them.
+
 ## 10. Review
+
+Fixed point: `4ff8b4e`. Neither review found a difference in what is heard or held, other than D5's frame.
+
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| 1 | generic-standards | judgement | `Landing.cs`, `LiftWatch.cs` | Both find the player's map object, or that it can't be read, by themselves. | Fixed: `OverworldView.ReadPlayerObject` |
+| 2 | generic-standards | judgement | `Walking.cs`, `Go` | No takeover answers `LookAgain` to a free frame yet. | Kept: it is the design's answer for the slides of ST-97 (section 2) |
+| 3 | generic-standards | judgement | `Walking.cs` | `Ask` also changes what each one keeps, and `_holder` doesn't say of what. | Fixed: `AskAll`, `_hadTheCharacter` |
+| 4 | generic-standards | judgement | `WalkTests.cs`, `CanalaveGymTests.cs` | The hook before the tool looks is written twice. | Fixed: `GameFrames.BeforeTheToolLooks` |
+| 5 | standards-core | judgement | `Walking.cs`, `LiftWatch.cs` | Three comments say what, not why. | Fixed |
+| 6 | standards-core | judgement | `LiftWatch.cs` | It watches the lifts and has the ride announced. | Kept: criterion 1 asks each to say what is said as it begins; the words stay in `WaySentence` |
+| 7 | generic-spec | judgement | `Walking.cs`, `Pass` | What follows a door is in the walk, not in its module, against the letter of criterion 1. | Kept: D2 |
+| 8 | spec | judgement | `UsingAMove.cs`, `OnPush` | The turns of A would advance during the rest before turning. | Kept: that rest is only before a bag or a bookshelf, where no move is used |
+| 9 | spec | judgement | `GameSpeech.cs` | No new test fails if the takeovers were kept from one walk to the next. | Fixed: a unit on the turns of A; with that mutation it fails, and so does an older one of the lifts |
+| 10 | spec | judgement | `WalkTests.Takeovers.cs` | With the avatar unreadable, a null taken as "worked" passes the test. | Kept: the push of that same frame reads the avatar and says the same, so nothing tells them apart; a null taken as "No" fails it |
 
 ## 11. Retro
 
@@ -287,8 +327,8 @@ in the commit that shortens the file (D6). No code is kept or padded for a citat
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: the plan expected `plans.legacy` to be enough for ST-45's citation; the line number had to go too, as in ST-96.
+- Gates: `scripts/sanchin check` failed twice on a cited line past the end of `Walking.cs`: ST-45's plan and this one.
+- Friction: a test couldn't act between the game's frame and the tool's look, which four of the new units needed.

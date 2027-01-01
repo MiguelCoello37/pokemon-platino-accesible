@@ -109,4 +109,4 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-34](st-34-menus-by-registering.md) — A new menu uses the suite's menu steps by being registered | technical | implemented |
 | [ST-95](st-95-maps-with-rules-of-their-own.md) — A map with rules of its own is added in one place | technical | implemented |
 | [ST-96](st-96-screens-by-registering.md) — A new screen is heard by being added to one list | technical | implemented |
-| [ST-101](st-101-walk-by-what-takes-it-over.md) — What takes the character over during a walk is added in one place | technical | in progress |
+| [ST-101](st-101-walk-by-what-takes-it-over.md) — What takes the character over during a walk is added in one place | technical | implemented |

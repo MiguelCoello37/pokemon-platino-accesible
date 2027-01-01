@@ -1,6 +1,7 @@
 ---
 id: ST-101
-state: in progress
+state: implemented
+date: 2027-01-01
 kind: technical
 plan: docs/plans/core/st-101-walk-by-what-takes-it-over.md
 ---
@@ -57,6 +58,6 @@ the rocks to push of [ST-94](st-94-way-that-pushes-rocks.md) may be another.
 
 - Corrections: none.
 - Repeated questions: none.
-- Escaped:
-- Gates:
-- Friction:
+- Escaped: none.
+- Gates: none.
+- Friction: none.
