@@ -81,7 +81,7 @@ Checked in the real game on 2027-01-01, hidden, with the same lists before and a
 | Wild, `battle-wild-onix-2`: both openings, and a ball thrown | read | read |
 | Double, `battle-double-bag-pockets`: open, and two more openings | read | read |
 
-Not checked by ear.
+Checked by ear by the user on 2027-01-01, in their own game: it is read the first time.
 
 Review findings:
 
