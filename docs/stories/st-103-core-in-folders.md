@@ -2,10 +2,13 @@
 id: ST-103
 state: pending
 kind: technical
+plan: docs/plans/core/st-103-core-in-folders.md
 ---
 # ST-103 — The core and its tests are in folders by what they are about
 
 [Docs](../index.md) · [Stories](index.md)
+
+**Plans:** [core](../plans/core/st-103-core-in-folders.md)
 
 The core keeps its 325 files in one folder, and its acceptance suite its 189 in
 another. What belongs together is only told by the first word of its name, and a new
