@@ -95,7 +95,7 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-91](st-91-canalave-gym-lifts.md) — In the Canalave Gym, Shift+G and G take the lifts that lead to what is selected | functional | implemented |
 | [ST-92](st-92-iron-island-lifts.md) — In Iron Island's cave, Shift+G and G take the lifts that lead to what is selected | functional | implemented |
 | [ST-93](st-93-pokemon-league-lifts.md) — In the Pokémon League, Shift+G and G take the lift that leads to the next room | functional | pending |
-| [ST-97](st-97-snowpoint-gym-ice.md) — In the Snowpoint Gym, Shift+G and G take the slides that lead to what is selected | functional | ready |
+| [ST-97](st-97-snowpoint-gym-ice.md) — In the Snowpoint Gym, Shift+G and G take the slides that lead to what is selected | functional | planned |
 | [ST-98](st-98-snowpoint-gym-snowballs.md) — Find the snowballs of the Snowpoint Gym and hear when they break | functional | ready |
 | [ST-99](st-99-snowpoint-gym-hint.md) — Ask for a hint in the Snowpoint Gym | functional | ready |
 | [ST-100](st-100-snowpoint-temple-ice.md) — In Snowpoint Temple, Shift+G and G take the slides that lead to what is selected | functional | pending |
