@@ -27,6 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TESTS = ROOT / "tests" / "AccessiblePlatinum.Core.Acceptance"
 FEATURES = ROOT / "tests" / "features"
+BUILD_OUTPUT = {"bin", "obj"}
 TRX = {"t": "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"}
 RUN_PENDING = "ACCESSIBLE_PLATINUM_RUN_PENDING"
 PENDING = "pending"
@@ -45,7 +46,8 @@ Result = collections.namedtuple("Result", "group test_class name outcome message
 def class_weights():
     """How long each class may take: only to share them out evenly."""
     weights = collections.Counter()
-    for path in [*TESTS.glob("*Tests*.cs"), *FEATURES.glob("*.feature.cs")]:
+    suite = [path for path in TESTS.rglob("*Tests*.cs") if not BUILD_OUTPUT & set(path.relative_to(TESTS).parts)]
+    for path in [*suite, *FEATURES.glob("*.feature.cs")]:
         text = path.read_text(encoding="utf-8")
         namespace = re.search(r"\bnamespace ([\w.]+)", text)
         name = re.search(r"\bclass (\w+(?:Tests|Feature))\b", text)
