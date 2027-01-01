@@ -94,6 +94,30 @@ public enum MessageId
     /// <summary>Starting to surf down (ST-84); no arguments.</summary>
     SurfDown,
 
+    /// <summary>A slide over ice to the left, said as a stretch of the way, without its tiles (ST-97); no arguments.</summary>
+    SlideLeft,
+
+    /// <summary>A slide over ice to the right (ST-97); no arguments.</summary>
+    SlideRight,
+
+    /// <summary>A slide over ice going up (ST-97); no arguments.</summary>
+    SlideUp,
+
+    /// <summary>A slide over ice going down (ST-97); no arguments.</summary>
+    SlideDown,
+
+    /// <summary>Slides to the left in a row, each with its own push (ST-97). Arguments: how many.</summary>
+    SlideLeftTimes,
+
+    /// <summary>Slides to the right in a row (ST-97). Arguments: how many.</summary>
+    SlideRightTimes,
+
+    /// <summary>Slides going up in a row (ST-97). Arguments: how many.</summary>
+    SlideUpTimes,
+
+    /// <summary>Slides going down in a row (ST-97). Arguments: how many.</summary>
+    SlideDownTimes,
+
     /// <summary>A gym lift that takes the player to a floor above (ST-91); no arguments.</summary>
     LiftGoesUp,
 

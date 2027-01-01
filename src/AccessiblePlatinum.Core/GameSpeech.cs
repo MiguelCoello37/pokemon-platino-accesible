@@ -56,7 +56,7 @@ internal sealed class GameSpeech
         var maps = new MapsWithRules(new IMapWithRules[]
         {
             new HearthomeGym(), new VeilstoneGym(numbers), new PastoriaGym(),
-            new CanalaveGym(memory, addresses), new RoomLifts(IronIslandLifts.Rooms),
+            new CanalaveGym(memory, addresses), new RoomLifts(IronIslandLifts.Rooms), new SnowpointGym(),
         });
         var ways = new WayOfMap(rom, version.Rom.LandDataFile, maps);
         _walking = new Walking(pad, ways, takeovers: () => new Takeover[]

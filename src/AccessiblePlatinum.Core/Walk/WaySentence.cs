@@ -24,7 +24,7 @@ internal static class WaySentence
         {
             said.Add(stretch.Ride is { } ride
                 ? Messages.Text(Riding(ride), language)
-                : Messages.Text(Wording(stretch.Kind, stretch.Heading, facing), language, stretch.Steps));
+                : Messages.Text(Wording(stretch, facing), language, stretch.Steps));
             // Where a stretch leaves the player looking, for the obstacle after it.
             facing = stretch.Heading.Facing();
         }
@@ -66,14 +66,15 @@ internal static class WaySentence
         _ => MessageId.PlatformDown,
     };
 
-    private static MessageId Wording(MoveKind kind, Heading heading, int facing) => kind switch
+    private static MessageId Wording(Stretch stretch, int facing) => stretch.Kind switch
     {
-        MoveKind.Cut => Cutting(heading, facing),
-        MoveKind.Break => Breaking(heading, facing),
-        MoveKind.Jump => Jumping(heading),
-        MoveKind.Ashore => GoingAshore(heading),
-        MoveKind.Surf => StartingToSurf(heading),
-        _ => Stepping(heading),
+        MoveKind.Cut => Cutting(stretch.Heading, facing),
+        MoveKind.Break => Breaking(stretch.Heading, facing),
+        MoveKind.Jump => Jumping(stretch.Heading),
+        MoveKind.Ashore => GoingAshore(stretch.Heading),
+        MoveKind.Surf => StartingToSurf(stretch.Heading),
+        MoveKind.Slide => stretch.Steps == 1 ? Sliding(stretch.Heading) : SlidingTimes(stretch.Heading),
+        _ => Stepping(stretch.Heading),
     };
 
     // Where the obstacle is, is said only when the player has to turn to it (plan core/st-45, D2).
@@ -115,6 +116,22 @@ internal static class WaySentence
         Heading.Right => MessageId.SurfRight,
         Heading.Up => MessageId.SurfUp,
         _ => MessageId.SurfDown,
+    };
+
+    private static MessageId Sliding(Heading heading) => heading switch
+    {
+        Heading.Left => MessageId.SlideLeft,
+        Heading.Right => MessageId.SlideRight,
+        Heading.Up => MessageId.SlideUp,
+        _ => MessageId.SlideDown,
+    };
+
+    private static MessageId SlidingTimes(Heading heading) => heading switch
+    {
+        Heading.Left => MessageId.SlideLeftTimes,
+        Heading.Right => MessageId.SlideRightTimes,
+        Heading.Up => MessageId.SlideUpTimes,
+        _ => MessageId.SlideDownTimes,
     };
 
     private static MessageId Stepping(Heading heading) => heading switch

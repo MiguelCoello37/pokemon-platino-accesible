@@ -23,9 +23,12 @@ internal enum MoveKind
 
     /// <summary>Breaking the rock in front, without leaving the tile (ST-45).</summary>
     Break,
+
+    /// <summary>A push over ice that leaves the character further than the next tile (ST-97).</summary>
+    Slide,
 }
 
-/// <summary>Moves in a row in the same direction: steps, or a single move of another kind. A ride is one of 0 steps, after those onto its lift.</summary>
+/// <summary>Moves in a row in the same direction: steps, slides, each with its own push, or a single move of another kind. A ride is one of 0 steps, after those onto its lift.</summary>
 internal readonly record struct Stretch(Heading Heading, int Steps, MoveKind Kind = MoveKind.Step, Ride? Ride = null);
 
 /// <summary>One move of a way: where it leaves the walker, what it does, and the ride of the lift it steps onto.</summary>

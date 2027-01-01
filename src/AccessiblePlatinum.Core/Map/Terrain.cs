@@ -58,6 +58,11 @@ internal sealed class Terrain : IGround
     private const int LastBridge = 0x7D;
     private static readonly HashSet<int> BridgesOverWater = new() { 0x73, 0x78, 0x7C };
     private const int Counter = 0x80;
+    private const int Ice = 0x20;
+
+    // How far ahead of a tile's centre the game looks to tell a slope, in units of 16 a tile (PlayerAvatar_TileMove_Ice,
+    // src/player_move.c): the centres of two tiles don't tell it (plan core/st-97, section 1).
+    private const int SlopeReach = 4;
 
     // Warps that lead out only when pushed one way from their tile: entrances, warp tiles and stairs. North entrances,
     // escalators and warp panels lead out on being stepped on (src/overlay005/field_control.c,
@@ -125,8 +130,20 @@ internal sealed class Terrain : IGround
     /// <summary>The behaviour of a tile; null outside the map and where it can't be read.</summary>
     public int? BehaviourAt(Tile tile) => Read(tile) is { } found ? found & BehaviourMask : null;
 
-    /// <summary>The ground's own heights at a tile; none where it has none, and where they can't be read.</summary>
-    public IReadOnlyList<int> HeightsAt(Tile tile)
+    public bool IsIce(Tile tile) => BehaviourAt(tile) == Ice;
+
+    /// <summary>Whether a slide over a tile in a heading goes up, 1, down, -1, or neither, 0.</summary>
+    public int SlopeTowards(Tile tile, Heading heading)
+    {
+        var ahead = default(Tile).Step(heading, SlopeReach);
+        var (here, there) = (HeightsAt(tile), HeightsAt(tile, ahead.X, ahead.Z));
+        return here.Count == 0 || there.Count == 0 ? 0 : System.Math.Sign(there[0] - here[0]);
+    }
+
+    /// <summary>
+    /// The ground's own heights at the centre of a tile, or so many units from it; none where it has none, and where they can't be read.
+    /// </summary>
+    public IReadOnlyList<int> HeightsAt(Tile tile, int fromCentreX = 0, int fromCentreZ = 0)
     {
         if (Read(tile) is null)
         {
@@ -142,7 +159,7 @@ internal sealed class Terrain : IGround
             _cells.Heights[cell] = heights;
         }
 
-        return heights?.At(tile.X % LandData.TilesPerSide, tile.Z % LandData.TilesPerSide) ?? (IReadOnlyList<int>)System.Array.Empty<int>();
+        return heights?.At(tile.X % LandData.TilesPerSide, tile.Z % LandData.TilesPerSide, fromCentreX, fromCentreZ) ?? (IReadOnlyList<int>)System.Array.Empty<int>();
     }
 
     /// <summary>Where a step in a heading takes the walker; null when the ground doesn't let them take it.</summary>

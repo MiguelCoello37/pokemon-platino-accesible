@@ -54,11 +54,15 @@ internal sealed class WayOfMap
             return !ground.Unreadable;
         }
 
-        IReadOnlyList<Stretch>? Search(Func<ObstacleMove, bool> removes) => WayFinder.Find(
-            start,
-            ends,
-            (from, heading) => MoveOf(ground, blocked, obstacles, removes, from, heading),
-            (from, heading) => LastStepOf(ground, terrain, point.WalkEnd is WalkEnd.On or WalkEnd.Through, from, heading));
+        MoveKind? LastStep(Spot before, Heading heading) =>
+            LastStepOf(ground, terrain, point.WalkEnd is WalkEnd.On or WalkEnd.Through, before, heading);
+
+        IReadOnlyList<Stretch>? Search(Func<ObstacleMove, bool> removes) => _maps.Of<IMapWithIce>(view.Map) is { } ice
+            ? SlideFinder.Find(
+                new IceFloor(terrain, start.Tile, blocked.Concat(obstacles.Keys), Standing(view, objects).Where(ice.Breaks).Select(each => each.Tile)),
+                ends,
+                LastStep)
+            : WayFinder.Find(start, ends, (before, heading) => MoveOf(ground, blocked, obstacles, removes, before, heading), LastStep);
 
         var stretches = Search(move => missing[move].Count == 0);
         IReadOnlyList<MessageId> lacking = Array.Empty<MessageId>();

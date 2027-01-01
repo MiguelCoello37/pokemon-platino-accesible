@@ -81,13 +81,15 @@ internal sealed class LandHeights
         return rom.TryReadBytes(offset + (uint)start, bytes) ? Parse(bytes) : null;
     }
 
-    /// <summary>The heights the game weighs at the centre of a tile of the land, none where no plate covers it.</summary>
-    public IReadOnlyList<int> At(int x, int z)
+    /// <summary>
+    /// The heights the game weighs at the centre of a tile of the land, or so many units from it; none where no plate covers it.
+    /// </summary>
+    public IReadOnlyList<int> At(int x, int z, int fromCentreX = 0, int fromCentreZ = 0)
     {
-        var centreX = (x * UnitsPerTile) + (UnitsPerTile / 2) - Middle;
-        var centreZ = (z * UnitsPerTile) + (UnitsPerTile / 2) - Middle;
+        var pointX = (x * UnitsPerTile) + (UnitsPerTile / 2) - Middle + fromCentreX;
+        var pointZ = (z * UnitsPerTile) + (UnitsPerTile / 2) - Middle + fromCentreZ;
         var heights = new List<int>();
-        if (StripOf(centreZ) is not { } strip)
+        if (StripOf(pointZ) is not { } strip)
         {
             return heights;
         }
@@ -95,10 +97,10 @@ internal sealed class LandHeights
         foreach (var index in strip.Plates)
         {
             var plate = _plates[index];
-            if (centreX >= plate.Left && centreX <= plate.Right && centreZ >= plate.Up && centreZ <= plate.Down)
+            if (pointX >= plate.Left && pointX <= plate.Right && pointZ >= plate.Up && pointZ <= plate.Down)
             {
                 // As the game does, a slope too: the plane's equation solved for y.
-                var height = -((plate.NormalX * centreX) + (plate.NormalZ * centreZ) + plate.Constant) / plate.NormalY;
+                var height = -((plate.NormalX * pointX) + (plate.NormalZ * pointZ) + plate.Constant) / plate.NormalY;
                 heights.Add((int)Math.Round(height));
                 if (heights.Count == MostCandidates)
                 {
