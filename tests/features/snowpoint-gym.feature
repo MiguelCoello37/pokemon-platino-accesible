@@ -14,7 +14,6 @@ Feature: Snowpoint Gym
   # (docs/implementation/snowpoint-gym.md).
 
   # ST-97: AC 1, 2, 3
-  @pending
   Scenario Outline: G says the way with its slides
     Given the player is in the Snowpoint Gym as it is on coming in, at <player>
     And the player has selected the <goal>
@@ -30,7 +29,6 @@ Feature: Snowpoint Gym
       | 11,25  | Leader           | 1 a la derecha, desliza arriba, desliza a la izquierda, desliza arriba, 1 a la derecha, desliza abajo, desliza a la derecha, desliza a la izquierda, desliza abajo, desliza a la derecha 2 veces, desliza abajo, desliza a la izquierda 2 veces, desliza abajo, 1 a la izquierda, desliza a la izquierda, desliza abajo, 3 a la izquierda, desliza arriba, desliza a la derecha, desliza a la izquierda, desliza abajo, desliza a la derecha, desliza arriba 6 veces, 2 arriba |
 
   # ST-97: AC 4
-  @pending
   Scenario: The way counts on the snowballs already broken
     Given the player is in the Snowpoint Gym, at 11,10, with the snowball at 11,8 broken
     And the player has selected the Leader
@@ -38,7 +36,6 @@ Feature: Snowpoint Gym
     Then the last thing the player hears is "desliza arriba 2 veces, 2 arriba"
 
   # ST-97: AC 5
-  @pending
   Scenario: Shift+G slides to a trainer
     Given the player is in the Snowpoint Gym as it is on coming in, at 11,25
     And the player has selected the trainer at 3,6
@@ -48,7 +45,6 @@ Feature: Snowpoint Gym
     And the last thing the player hears is "Has llegado"
 
   # ST-97: AC 4, 5
-  @pending
   Scenario: Shift+G breaks the snowballs of its way
     Given the player is in the Snowpoint Gym as it is on coming in, at 11,25
     And the player has selected the trainer at 17,3
@@ -59,7 +55,6 @@ Feature: Snowpoint Gym
     And the last thing the player hears is "Has llegado"
 
   # ST-97: AC 5
-  @pending
   Scenario: Shift+G leaves the gym over the ice
     Given the player is in the Snowpoint Gym as it is on coming in, at 11,4
     And the player has selected the exit
@@ -68,7 +63,6 @@ Feature: Snowpoint Gym
     Then the character has left the gym
 
   # ST-97: AC 6
-  @pending
   Scenario: After a trainer stops the walk on the ice, Shift+G goes on
     Given the player is in the Snowpoint Gym as it is on coming in, at 11,25
     And the player has selected the Leader
@@ -80,7 +74,6 @@ Feature: Snowpoint Gym
     And the last thing the player hears is "Has llegado"
 
   # ST-97: AC 7
-  @pending
   Scenario: A direction during a slide stops the walk
     Given the player is in the Snowpoint Gym as it is on coming in, at 11,25
     And the player has selected the trainer at 17,3
@@ -91,7 +84,6 @@ Feature: Snowpoint Gym
     And the last thing the player hears is "Parado"
 
   # ST-97: AC 8
-  @pending
   Scenario Outline: No way is said while sliding
     Given the player is in the Snowpoint Gym as it is on coming in, at 17,25
     And the player has selected the trainer at 17,3
@@ -105,7 +97,6 @@ Feature: Snowpoint Gym
       | Shift+G |
 
   # ST-97: AC 8
-  @pending
   Scenario: G during a slide of Shift+G doesn't stop the walk
     Given the player is in the Snowpoint Gym as it is on coming in, at 11,25
     And the player has selected the trainer at 17,3

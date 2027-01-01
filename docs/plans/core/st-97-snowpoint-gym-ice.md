@@ -218,7 +218,7 @@ Each ends with `scripts/check` green, and is a commit. The scenarios keep `@pend
   `snowpoint-gym-ice-edge`: G to everyone; the walk to 17,3; the walk to the Leader with `calm on`, each rest against the simulation's;
   the exit; a direction in mid-slide. The time of the search is measured there. A tour of the gym joins `scripts/trace/tours/`, and
   `compare.ps1` shows that the other tours say the same.
-- [ ] 6 — The user guide in both languages, the glossary's "way" and "takeover", and the check by ear of criterion 9.
+- [x] 6 — The user guide in both languages, the glossary's "way" and "takeover", and the check by ear of criterion 9.
 
 They fit the 2 days: the rule is known, the floor of the tests is drawn and checked, and the walk already has the place for it.
 
@@ -264,7 +264,15 @@ As designed, in the steps' order. What differs:
 - `compare.ps1` over the fifteen tours: the fourteen that were there say the same as `main`; only the gym's differs.
 - The search to the Leader takes 30 ms in the tool, and 80 the first time after BizHawk opens; a way to a trainer takes about 4.
 
-**Not checked there**: a battle won in the middle of the ice. The check by ear goes through it.
+**Criterion 9 was played by Claude, at the user's request, instead of heard by the user** (2027-01-01), with the kit's `live.ps1`
+from the same state:
+
+- Shift+G to the Leader, unaltered, was stopped at 4,6 by the trainer at 3,6, and her two Pokémon were beaten there, on the ice.
+- After it the character rests: the forced flag is off, and the move state and the speed are 0, as the scenario of criterion 6 supposes.
+  G says the way from 4,6, and Shift+G goes on from there to 11,4, next to the Leader, with "Has llegado".
+- That second walk was played with `calm on` (altered), as the user said that the other battles could be skipped: a second trainer who stops the same walk
+  wasn't played.
+- What was read is the text the tool gives to be spoken. Nobody has heard it through NVDA in this gym.
 
 ## 10. Review
 
@@ -299,8 +307,10 @@ Fixed point: `0521e74`. No review found the tool doing anything wrong.
 
 ### Delivery
 
-- Corrections:
-- Repeated questions:
-- Escaped:
-- Gates:
-- Friction:
+- Corrections: none.
+- Repeated questions: none.
+- Escaped: three scenarios passed before any code, because a walk that looks for its way again on each tile gets to some places over
+  the ice anyway; and the half of criterion 8 that the plan's grill added had no scenario, which the review found.
+- Gates: none failed.
+- Friction: the battle on the ice was left for the check by ear because a list of actions can't be written for it beforehand; played live,
+  one command after another, it took a few minutes.

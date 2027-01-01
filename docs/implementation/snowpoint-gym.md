@@ -70,5 +70,6 @@ From (11,25) with all of them standing, there is no way to stop next to eight of
   (3,6), who stops the character at (4,6). Another of 33 pushes, starting left, breaks 8 and meets nobody: it was slid
   whole in the real game, and each push ended on the tile the simulation said.
 - With ST-97's tool, Shift+G slid the first of those ways to the Leader and then the way out, with `calm on`, and each rest
-  was on the tile the simulation said (2027-01-01). Without it, the trainer at (3,6) stopped the character at (4,6).
+  was on the tile the simulation said (2027-01-01). Without it, the trainer at (3,6) stopped the character at (4,6);
+  once beaten, the forced flag was off and the next walk went on from there.
 - Trainers see one tile ahead. Those at (3,6), (17,3), (21,9), (18,15), (5,16) and (2,13) are 6, and the guide is at (12,27).

@@ -1,6 +1,7 @@
 ---
 id: ST-97
-state: in progress
+state: implemented
+date: 2027-01-01
 scenarios: tests/features/snowpoint-gym.feature
 plan: docs/plans/core/st-97-snowpoint-gym-ice.md
 ---
