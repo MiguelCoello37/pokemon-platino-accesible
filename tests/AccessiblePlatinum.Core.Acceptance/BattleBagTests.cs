@@ -44,6 +44,25 @@ public sealed class BattleBagTests
     }
 
     [Test]
+    public void ABagInThePlaceOfTheSubscreenIsReadToo()
+    {
+        _bag.TakesTheSubscreensPlace = true;
+        _bag.AppearFirst(0);
+
+        Assert.That(Heard("Restaurar PS y PP"), Is.EqualTo(1));
+    }
+
+    [Test]
+    public void AnotherTaskThatReachesTheBattleThroughItsSubscreenIsNotTheBag()
+    {
+        _bag.AppearFirst(0);
+        _bag.BecomeATaskOfTheSubscreen();
+        _bag.Press(Pad.Right, 2);
+
+        Assert.That(Heard("Poké Balls"), Is.Zero);
+    }
+
+    [Test]
     public void NothingWhileTheStateIsOutOfTheTable()
     {
         _bag.AppearFirst(0);

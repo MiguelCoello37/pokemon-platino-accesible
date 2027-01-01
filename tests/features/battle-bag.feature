@@ -31,6 +31,14 @@ Feature: The Bag in a battle
     Then the last thing the player hears is "Restaurar PS y PP"
     And the player has heard "Restaurar PS y PP" 1 time
 
+  # ISSUE-11
+  Scenario: The battle Bag is heard the first time it is opened in a battle
+    Given the game asks "¿Qué hará Turtwig?" and the actions menu appears with "bottom left" selected
+    When the battle Bag appears with the pocket "Restaurar PS/PP" selected
+    Then the last thing the player hears is "Restaurar PS y PP"
+    When the player presses T
+    Then the player has heard "Restaurar PS y PP" 2 times
+
   # ST-72: AC 2, 3
   Scenario Outline: The buttons of the battle Bag are heard by their whole names
     Given no item has been used in this battle

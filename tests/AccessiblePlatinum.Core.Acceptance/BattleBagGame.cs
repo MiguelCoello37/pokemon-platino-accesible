@@ -5,8 +5,9 @@ using System.Linq;
 namespace AccessiblePlatinum.Core.Acceptance;
 
 /// <summary>
-/// The battle's Bag as the game keeps it: the `BattleBag` the battle's subscreen pointer points to while it is open, its
-/// context pointing back to the battle, its pockets of items, the cursor and the states of its three screens. The
+/// The battle's Bag as the game keeps it: a task of the main task manager whose argument is the `BattleBag`, with the
+/// battle's background settings and its context pointing back to the battle. The battle's subscreen pointer stays as it was,
+/// over memory already freed. It also keeps its pockets of items, the cursor and the states of its three screens. The
 /// words come from the cartridge. Plain numbers, as in every fake (docs/implementation/battle-bag-screen.md).
 /// </summary>
 public sealed class BattleBagGame
@@ -25,6 +26,7 @@ public sealed class BattleBagGame
     private const int PlacesPerPage = 6;
     private const int BagLength = 0x1160;
 
+    private const uint BackgroundOffset = 0x04;
     private const uint ItemsOffset = 0x3C;
     private const uint StateOffset = 0x114A;
     private const uint PocketOffset = 0x114D;
@@ -35,6 +37,9 @@ public sealed class BattleBagGame
     private const uint LastUsedItemOffset = 0x20;
     private const uint PlacesOffset = 0x27;
     private const uint PagesOffset = 0x2C;
+
+    // What the trace found where the subscreen had its battle.
+    private const uint FreedMemory = 0x004D004D;
 
     private const byte SetUpState = 0;
     private const byte FirstState = 1;
@@ -66,6 +71,8 @@ public sealed class BattleBagGame
     private readonly BattleSystem _battle;
     private readonly TextBoxGame _textBox;
     private readonly GameFrames _frames;
+    private readonly uint _manager;
+    private readonly uint[] _tasks;
     private readonly uint _bag;
     private readonly uint _context;
     private readonly uint _cursor;
@@ -88,12 +95,17 @@ public sealed class BattleBagGame
         _battle = battle;
         _textBox = textBox;
         _frames = frames;
+        _manager = memory.Allocate(0x40);
+        _tasks = BattleScreenTasks.Allocate(memory);
         _bag = memory.Allocate(BagLength);
         _context = memory.Allocate(0x40);
         _cursor = memory.Allocate(0x10);
     }
 
     public bool IsOnScreen { get; private set; }
+
+    /// <summary>The heap gives the Bag the very place the battle's subscreen had, so the pointer left behind leads to it.</summary>
+    public bool TakesTheSubscreensPlace { get; set; }
 
     /// <summary>The position the cursor is on.</summary>
     public int Cursor => _cursorPosition;
@@ -237,6 +249,7 @@ public sealed class BattleBagGame
         Step(FirstClosingState, _screen);
         Step(LastClosingState, _screen);
         IsOnScreen = false;
+        LinkTasks(withScreen: false);
         _battle.LinkSubscreen();
         _memory.WriteUInt32(_battle.Address + 0x19C, _battle.SubscreenAddress);
         _frames.Frame();
@@ -286,24 +299,43 @@ public sealed class BattleBagGame
         }
     }
 
-    /// <summary>The Bag's address is a `BattleSubscreen` of the battle, as it is once the Bag is gone.</summary>
+    /// <summary>The Bag's task is gone, and the game has already put the battle's subscreen in its place.</summary>
     public void BecomeTheSubscreen()
     {
+        LinkTasks(withScreen: false);
         _memory.WriteUInt32(_battle.Address + 0x19C, _bag);
         _memory.WriteUInt32(_bag, _battle.Address);
         _frames.Frame();
     }
 
+    /// <summary>The task is another of the battle's, which reaches it through its subscreen, as one of the actions menu's does.</summary>
+    public void BecomeATaskOfTheSubscreen()
+    {
+        _battle.LinkSubscreen();
+        _memory.WriteUInt32(_bag, _battle.SubscreenAddress);
+        _memory.WriteUInt32(_bag + BackgroundOffset, _battle.ContextAddress);
+    }
+
     private void Start()
     {
         _subscreen.Start(keepPage: false);
-        _memory.WriteUInt32(_battle.Address + 0x19C, _bag);
+        _memory.WriteUInt32(_battle.SubscreenAddress, FreedMemory);
+        if (TakesTheSubscreensPlace)
+        {
+            _memory.WriteUInt32(_battle.Address + 0x19C, _bag);
+        }
+
+        BattleScreenTasks.WriteManager(_memory, _manager);
+        LinkTasks(withScreen: true);
         WriteWords();
         IsOnScreen = true;
         _cursorShown = true;
         Write(SetUpState, SetUpState, 0);
         _frames.Frame();
     }
+
+    private void LinkTasks(bool withScreen) =>
+        BattleScreenTasks.Link(_memory, _manager, _tasks, _battle.ContextAddress, _bag, withScreen);
 
     private void Show(byte state, byte screen, int? position)
     {
@@ -360,6 +392,7 @@ public sealed class BattleBagGame
     private void Write(byte state, byte next, byte screen)
     {
         _memory.WriteUInt32(_bag, _context);
+        _memory.WriteUInt32(_bag + BackgroundOffset, _battle.BackgroundAddress);
         _memory.WriteUInt32(_bag + CursorPointerOffset, _cursor);
         _memory.WriteUInt32(_context, _battle.Address);
         _memory.Write(_bag + StateOffset, state);

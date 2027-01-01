@@ -4,17 +4,20 @@ namespace AccessiblePlatinum.Core;
 
 /// <summary>
 /// The Bag opened from a battle's actions menu, on the touch screen (src/battle_sub_menus/battle_bag*.c in
-/// pret/pokeplatinum, commit 79f40c4). The battle's subscreen pointer points to it while it is open. Offsets traced in
-/// the Spanish Platinum (docs/implementation/battle-bag-screen.md).
+/// pret/pokeplatinum, commit 79f40c4). It is found through the main task manager, by its argument: the battle's subscreen
+/// pointer isn't written when it opens, and leads to it only when the heap gives it the place the subscreen had. Offsets
+/// traced in the Spanish Platinum (docs/implementation/battle-bag-screen.md).
 /// </summary>
 internal static class BattleBagScreen
 {
-    // BattleSystem: its subscreen pointer, which points to the Bag while it is open.
-    private const uint SubscreenOffset = 0x19C;
+    // BattleSystem: the background settings (`BgConfig`, a pointer) that its screens draw with.
+    private const uint BattleBackgroundOffset = 0x04;
 
-    // BattleBag: its context (a pointer); its cursor (a pointer); the items, five pockets of 36 of four bytes each; then the
-    // state, the one it is changing to, the screen and the pocket shown, the pockets' item counts and last pages.
+    // BattleBag: its context, the battle's background settings and its cursor (pointers); the items, five pockets of 36 of
+    // four bytes each; then the state, the one it is changing to, the screen and the pocket shown, the pockets' item counts
+    // and last pages.
     private const uint ContextOffset = 0x00;
+    private const uint BackgroundOffset = 0x04;
     private const uint CursorPointerOffset = 0x34;
     private const uint ItemsOffset = 0x3C;
     private const uint StateOffset = 0x114A;
@@ -56,15 +59,26 @@ internal static class BattleBagScreen
     public static BattleBagView? Find(IMemory memory, AddressTable addresses)
     {
         if (!MainRam.TryReadPointer(memory, addresses.ScreenData, out var battle)
-            || !MainRam.TryReadPointer(memory, battle + SubscreenOffset, out var bag)
-            || !MainRam.TryReadPointer(memory, bag + ContextOffset, out var context)
-            || !MainRam.TryReadPointer(memory, context + BattleOffset, out var owner)
-            || owner != battle)
+            || !MainRam.TryReadPointer(memory, battle + BattleBackgroundOffset, out var background))
         {
             return null;
         }
 
-        return Read(memory, bag, context);
+        foreach (var bag in MainTasks.Arguments(memory, addresses))
+        {
+            // The context alone doesn't tell the Bag: another task's argument starts with the battle's subscreen, which
+            // points back to the battle too.
+            if (MainRam.TryReadPointer(memory, bag + ContextOffset, out var context)
+                && MainRam.TryReadPointer(memory, context + BattleOffset, out var owner)
+                && owner == battle
+                && MainRam.TryReadPointer(memory, bag + BackgroundOffset, out var bagBackground)
+                && bagBackground == background)
+            {
+                return Read(memory, bag, context);
+            }
+        }
+
+        return null;
     }
 
     // A frame that can't be read, as the game rewrites its memory, is not the screen going away.

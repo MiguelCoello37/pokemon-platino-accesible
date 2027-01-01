@@ -9,12 +9,23 @@ the user's slot 3 (Grotle against a wild Bibarel, the Bag open on its first scre
 
 ## Finding it
 
-The battle's subscreen pointer, `BattleSystem` +0x19C (the one `BattleSubscreen`
-reads), points to the `BattleBag` while the Bag is open, so `BattleSubscreen.Find`
-finds nothing then (its owner check fails). The `BattleBag` is also the argument of
-a task of the main task manager. It is told by its context: `BattleBag` +0x00 points
-to the `BattleBagContext`, whose +0x00 points back to the battle. In the trace the
-`BattleBag` was at `0x022D3A50` and the context at `0x022CE84C`.
+The `BattleBag` is the argument of a task of the main task manager. Two things tell it from the other tasks:
+
+- `BattleBag` +0x00 points to the `BattleBagContext`, whose +0x00 points back to the battle.
+- `BattleBag` +0x04 is the battle's background settings (`BgConfig`), the same pointer as `BattleSystem` +0x04.
+
+The first alone isn't enough. As the actions menu appears, another task lives for ten frames whose argument starts with the
+battle's `BattleSubscreen`, which points back to the battle too; its +0x04 is another of the battle's pointers (+0x24).
+Traced against a wild Onix; no other task passed the first check in the traces of 2027-01-01, with a turn, a ball thrown
+and healers used.
+
+**The battle's subscreen pointer, `BattleSystem` +0x19C, doesn't lead to the Bag.** The game frees the `BattleSubscreen`
+when the Bag opens and leaves the pointer as it was. Reading it seems to work because the heap often gives the Bag the same place:
+always from the second opening on in the traces, and from the first in some battles. In the battle of
+[ISSUE-11](../issues/issue-11-battle-bag-silent-when-first-opened.md) the first Bag was at `0x022D3B28` and the pointer
+still at `0x022D40D8`.
+
+In the first trace the `BattleBag` was at `0x022D3A50` and the context at `0x022CE84C`.
 
 ## What the trace showed
 
@@ -59,10 +70,9 @@ items, so "Curación estados" has a last page of 1):
   state 7 for five (the page written in the third of them), then state 2 with the
   page 1 and the cursor still on 7. A again went round to page 0, the cursor on 7.
 - **Closing:** B on the first screen gave state 14 two frames later; eight frames
-  later the task was gone and the battle's subscreen pointer (+0x19C) held a
-  `BattleSubscreen` again **at the same address** the `BattleBag` had. Telling them
-  apart is the owner check: the subscreen's +0x00 is the battle, the Bag's +0x00 is
-  its context.
+  later the task was gone and the battle's subscreen pointer (+0x19C) led to a
+  `BattleSubscreen` again, allocated **at the same address** the `BattleBag` had. The
+  subscreen's +0x00 is the battle; the Bag's +0x00 is its context.
 
 Traced a third time on 2026-12-20, one dump per frame, from the same slot 3 (pockets
 of 0, 7, 5 and 4 items; the battle items are four, each ×1; the Poké Balls hold

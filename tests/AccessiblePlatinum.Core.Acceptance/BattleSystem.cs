@@ -36,6 +36,7 @@ public sealed class BattleSystem
         ContextAddress = memory.Allocate(ContextLength);
         SubscreenAddress = memory.Allocate(SubscreenLength);
         _battlers = memory.Allocate(Battlers * BattlerLength);
+        BackgroundAddress = memory.Allocate(0x10);
     }
 
     public uint Address { get; }
@@ -43,6 +44,9 @@ public sealed class BattleSystem
     public uint ContextAddress { get; }
 
     public uint SubscreenAddress { get; }
+
+    /// <summary>The background settings (`BgConfig`) every screen of the battle draws with.</summary>
+    public uint BackgroundAddress { get; }
 
     /// <summary>The battle's type; none until whoever knows it says so.</summary>
     public uint Type { get; set; }
@@ -55,6 +59,7 @@ public sealed class BattleSystem
     /// <summary>The battle runs: the only way it comes on screen, and the same each time.</summary>
     public void Show()
     {
+        _memory.WriteUInt32(Address + 0x04, BackgroundAddress);
         _memory.WriteUInt32(Address + 0x2C, SafariZoneWords ? Type | Safari : Type);
         _memory.WriteUInt32(Address + 0x30, ContextAddress);
         _memory.WriteUInt32(Address + 0x19C, SubscreenAddress);

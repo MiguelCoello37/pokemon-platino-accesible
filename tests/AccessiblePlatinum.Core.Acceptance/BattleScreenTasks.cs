@@ -1,11 +1,11 @@
 namespace AccessiblePlatinum.Core.Acceptance;
 
 /// <summary>
-/// The main task manager's list as the battle's party screens leave it, shared by their fakes: two other tasks of
+/// The main task manager's list as the battle's party screens and its Bag leave it, shared by their fakes: two other tasks of
 /// the battle first, one with no argument and one whose argument isn't the screen's, and then the screen's, which
 /// is gone when the screen closes (docs/implementation/forget-move-screen.md).
 /// </summary>
-internal static class BattlePartyTasks
+internal static class BattleScreenTasks
 {
     private const uint TaskManagerPointer = 0x021BF894;
     private const int MaximumTasks = 160;
@@ -27,7 +27,7 @@ internal static class BattlePartyTasks
         memory.WriteUInt16(manager, MaximumTasks);
     }
 
-    public static void Link(FakeMemory memory, uint manager, uint[] tasks, uint battleContext, uint party, bool withScreen)
+    public static void Link(FakeMemory memory, uint manager, uint[] tasks, uint battleContext, uint screen, bool withScreen)
     {
         var sentinel = manager + 0x04;
         var linked = withScreen ? tasks : tasks[..2];
@@ -41,6 +41,6 @@ internal static class BattlePartyTasks
         memory.WriteUInt32(previous + 0x08, sentinel);
         memory.WriteUInt32(tasks[0] + 0x10, 0);
         memory.WriteUInt32(tasks[1] + 0x10, battleContext);
-        memory.WriteUInt32(tasks[2] + 0x10, party);
+        memory.WriteUInt32(tasks[2] + 0x10, screen);
     }
 }

@@ -73,7 +73,7 @@ public sealed class BattleSwitchGame
         _frames = frames;
         _team = team;
         _manager = memory.Allocate(0x40);
-        _tasks = BattlePartyTasks.Allocate(memory);
+        _tasks = BattleScreenTasks.Allocate(memory);
 
         _party = memory.Allocate(0x2090);
         _context = memory.Allocate(0x40);
@@ -243,7 +243,7 @@ public sealed class BattleSwitchGame
 
     private void WriteStructures()
     {
-        BattlePartyTasks.WriteManager(_memory, _manager);
+        BattleScreenTasks.WriteManager(_memory, _manager);
 
         _memory.WriteUInt32(_party, _context);
         _memory.WriteUInt32(_party + 0x2088, _cursor);
@@ -301,7 +301,7 @@ public sealed class BattleSwitchGame
     }
 
     private void LinkTasks(bool withScreen) =>
-        BattlePartyTasks.Link(_memory, _manager, _tasks, _battle.ContextAddress, _party, withScreen);
+        BattleScreenTasks.Link(_memory, _manager, _tasks, _battle.ContextAddress, _party, withScreen);
 
     private void WriteWords()
     {
