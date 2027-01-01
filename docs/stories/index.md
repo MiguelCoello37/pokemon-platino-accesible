@@ -111,3 +111,4 @@ own, from the main menu until their character appears in the bedroom.
 | [ST-95](st-95-maps-with-rules-of-their-own.md) — A map with rules of its own is added in one place | technical | implemented |
 | [ST-96](st-96-screens-by-registering.md) — A new screen is heard by being added to one list | technical | implemented |
 | [ST-101](st-101-walk-by-what-takes-it-over.md) — What takes the character over during a walk is added in one place | technical | implemented |
+| [ST-103](st-103-core-in-folders.md) — The core and its tests are in folders by what they are about | technical | pending |
