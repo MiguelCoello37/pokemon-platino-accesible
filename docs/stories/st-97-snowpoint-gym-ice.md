@@ -54,8 +54,9 @@ does was read in its code and traced in the player's game: [the Snowpoint Gym](.
    player's Spanish Platinum, in the gym, the player selects the Leader, presses
    Shift+G, again after each battle, until next to her.
 
-**Supersedes:** criterion 3 of [ST-43](st-43-way-to-selected.md), on which way is
-the shortest, only in this gym
+**Supersedes:** criteria 1, 2 and 3 of [ST-43](st-43-way-to-selected.md), on
+saying the steps of each stretch, going round all that stands on a tile, now but
+the snowballs, and which way is the shortest, only in this gym
 
 ## Scenario delta
 
@@ -67,6 +68,7 @@ the shortest, only in this gym
 - + tests/features/snowpoint-gym.feature: After a trainer stops the walk on the ice, Shift+G goes on
 - + tests/features/snowpoint-gym.feature: A direction during a slide stops the walk
 - + tests/features/snowpoint-gym.feature: No way is said while sliding
+- + tests/features/snowpoint-gym.feature: G during a slide of Shift+G doesn't stop the walk
 
 ## Out of scope
 

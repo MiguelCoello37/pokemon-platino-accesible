@@ -135,21 +135,6 @@ public sealed class SnowpointGymTests
     }
 
     [Test]
-    public void GDuringASlideOfTheWalkSaysNotNowAndTheWalkGoesOn()
-    {
-        Show("@iiiiii.G");
-
-        Press(Shortcut.Walk);
-        _walking.WaitUntil(() => _gym.SlidesTowards is not null, "the character doesn't slide");
-        Press(Shortcut.Way);
-        Assert.That(Heard, Is.EqualTo("Ahora no"));
-        _walking.WalkToTheEnd();
-
-        Assert.That(_places.PlayerObject, Is.EqualTo((X + 7, Z)));
-        Assert.That(Heard, Is.EqualTo("Has llegado"));
-    }
-
-    [Test]
     public void MotionThatCantBeReadDuringTheWalkEndsItSayingSo()
     {
         Show("@iiiiii.G");

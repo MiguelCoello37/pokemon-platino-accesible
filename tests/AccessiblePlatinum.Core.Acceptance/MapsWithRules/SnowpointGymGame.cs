@@ -5,8 +5,8 @@ namespace AccessiblePlatinum.Core.Acceptance;
 
 /// <summary>
 /// The Snowpoint Gym as the game keeps it, and a slide over its ice with the frames and the words of the trace
-/// (docs/implementation/snowpoint-gym.md). Where a slide goes is said here by a rule of the suite's own, tile by tile, so a
-/// wrong one in the core doesn't hide.
+/// (docs/implementation/snowpoint-gym.md). Its rule for where a slide goes is written apart from the core's but from the same
+/// note: what tells that both are right is the ways of the scenarios, which the real game slid.
 /// </summary>
 public sealed class SnowpointGymGame : IWalkingGym
 {

@@ -104,6 +104,17 @@ Feature: Snowpoint Gym
       | G       |
       | Shift+G |
 
+  # ST-97: AC 8
+  @pending
+  Scenario: G during a slide of Shift+G doesn't stop the walk
+    Given the player is in the Snowpoint Gym as it is on coming in, at 11,25
+    And the player has selected the trainer at 17,3
+    And the player has pressed Shift+G
+    When the player presses G while the character slides up
+    And the walk ends
+    Then the player has heard, in this order, "Ahora no" and "Has llegado"
+    And the character is at 17,4, facing 17,3
+
   # ST-98: AC 1
   @pending
   Scenario Outline: The snowballs are obstacles of the gym

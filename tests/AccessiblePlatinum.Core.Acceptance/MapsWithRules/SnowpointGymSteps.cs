@@ -112,6 +112,13 @@ public sealed class SnowpointGymSteps
         _tool.Pad.PlayerDirection = null;
     }
 
+    [When("the player presses G while the character slides up")]
+    public void WhenThePlayerPressesGDuringASlide()
+    {
+        WaitToSlideUp();
+        _placesSteps.Press("G", held: false);
+    }
+
     [When("the slide ends")]
     public void WhenTheSlideEnds()
     {

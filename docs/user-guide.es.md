@@ -207,9 +207,10 @@ Cuando una tecla no tiene nada que decir en ese momento, oyes «Ahora no».
   izquierda, a la derecha), y los pasos que no deslizan, como siempre. Varios
   seguidos hacia el mismo lado, cada uno con su empujón, se dicen una vez:
   «desliza arriba 6 veces». Mayúsculas+G hace ese camino, un empujón tras
-  otro, y rompe las bolas de nieve que haga falta. Una flecha durante un
-  deslizamiento dice «Parado», y el personaje se queda donde termine. Mientras
-  se desliza, G dice «Ahora no». El camino no esquiva a los entrenadores: si
+  otro, y rompe las bolas de nieve que haga falta. Una flecha mientras te
+  lleva deslizando dice «Parado», y el personaje se queda donde termine ese
+  deslizamiento. Mientras se desliza, G dice «Ahora no», y también Mayúsculas+G
+  si el deslizamiento es tuyo. El camino no esquiva a los entrenadores: si
   uno te para para combatir, pulsa después Mayúsculas+G otra vez para seguir.
 
 ## Lo que todavía no se oye

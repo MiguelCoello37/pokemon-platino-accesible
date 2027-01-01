@@ -255,17 +255,36 @@ As designed, in the steps' order. What differs:
 
 **In the real game** (hidden and silent, `snowpoint-gym-ice-edge`, 2027-01-01):
 
-- G's ways to the six trainers and the Leader are, word for word, the scenarios'.
+- G's ways to the six trainers and the Leader are, word for word, the scenarios' or, for the trainers without one, the simulation's.
 - The walk to the Leader, with `calm on` (altered: nobody challenges): each of its 33 rests is on the simulation's tile, and it
   ends next to her with "Has llegado". From there, the walk to the exit ends outdoors.
 - Without `calm`, the trainer at 3,6 stops that walk at 4,6, in silence.
 - G in the middle of a slide of Shift+G says "Ahora no" and the walk goes on; during a slide of the player's own, both keys do.
 - A direction at 17,15 says "Parado" and the slide ends at 17,6; Shift+G from there ends at 17,4.
+- `compare.ps1` over the fifteen tours: the fourteen that were there say the same as `main`; only the gym's differs.
 - The search to the Leader takes 30 ms in the tool, and 80 the first time after BizHawk opens; a way to a trainer takes about 4.
 
 **Not checked there**: a battle won in the middle of the ice. The check by ear goes through it.
 
 ## 10. Review
+
+Fixed point: `0521e74`. No review found the tool doing anything wrong.
+
+| # | Source | Kind | Where | Finding | Outcome |
+|---|---|---|---|---|---|
+| 1 | generic-standards | hard | `Map/OverworldView.cs` | The avatar's flags and states stand under a citation that doesn't hold them. | Fixed: a group of their own, with theirs |
+| 2 | generic-standards | hard | `Map/Terrain.cs`, `Ice` | No source beside it. | Kept: the header of the behaviours cites it, as the others |
+| 3 | generic-standards | judgement | `Walk/WayOfMap.cs`, `TryReadSliding` | A second reason to change. | Kept: section 2 puts it there |
+| 4 | generic-standards | judgement | `Walk/SlideFinder.cs`, `StretchesOf` | Repeats the shape of `WayFinder`'s. | Kept: that one also joins rides, and never a move that isn't a step |
+| 5 | generic-standards | judgement | `Map/Terrain.cs`, `SlopeTowards` | A `Tile` holds an offset in units, and two numbers travel together. | Kept: one use, private to two methods |
+| 6 | generic-standards | judgement | `Stretch.Steps` | It counts slides too. | Kept: its summary says so |
+| 7 | generic-spec | judgement | section 4 | The first search after BizHawk opens takes 80 ms, over the limit of 50. | Asked to the user |
+| 8 | standards-core | hard | `SnowpointGymTests.cs` | G during a slide of Shift+G, which the player hears, has only a unit test. | Fixed: a scenario in its place, red without the "Ahora no"; also found by spec |
+| 9 | standards-core | judgement | `MapsWithRules/IMapWithIce.cs` | `Breaks` takes a whole record and reads one field. | Kept: what breaks is a map object |
+| 10 | spec | judgement | `SnowpointGymGame.cs` | Its comment says the fake's rule hides no mistake of the core's, but both come from one note. | Fixed: the comment says what proves them |
+| 11 | spec | judgement | the story, "Supersedes" | Criteria 1 and 2 of ST-43 stop holding in the gym too. | Fixed |
+| 12 | spec | judgement | section 9 | It says that all the ways are the scenarios'; three trainers have none. | Fixed |
+| 13 | spec | judgement | `docs/user-guide.md`, both languages | "Parado" is only for a slide of Shift+G, and Shift+G also says "Ahora no". | Fixed |
 
 ## 11. Retro
 

@@ -216,9 +216,10 @@ now").
   and the steps that don't slide as always. Slides in a row in the same
   direction, each with its own push, are said once: "desliza arriba 6 veces"
   ("slide up 6 times"). Shift+G goes that way, one push after another, and
-  breaks the snowballs it needs to. An arrow during a slide says "Parado"
-  ("Stopped"), and the character stops where that slide ends. During a slide G
-  says "Ahora no" ("Not now"). The way doesn't avoid the trainers: when one
+  breaks the snowballs it needs to. An arrow while it slides you says
+  "Parado" ("Stopped"), and the character stops where that slide ends. During a
+  slide G says "Ahora no" ("Not now"), and so does Shift+G when the slide is
+  your own. The way doesn't avoid the trainers: when one
   stops you to battle, press Shift+G again afterwards to go on.
 
 ## What isn't heard yet

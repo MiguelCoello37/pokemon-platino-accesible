@@ -54,13 +54,16 @@ internal sealed class OverworldView
     // Also of PlayerAvatar: its movement flags, its speed and its PlayerData, which starts with the bike's gear
     // (docs/implementation/riding-the-bike.md).
     private const uint MovementFlagsOffset = 0x00;
-    private const uint ForcedMovementFlag = 0x1;
     private const uint CyclingRoadFlag = 0x8;
+    private const uint SpeedOffset = 0x24;
+    private const uint PlayerDataOffset = 0x38;
+
+    // And what it is doing (docs/implementation/snowpoint-gym.md, "A slide in memory").
+    private const uint ForcedMovementFlag = 0x1;
     private const uint MoveStateOffset = 0x14;
     private const uint Moving = 1;
     private const uint PlayerMoveStateOffset = 0x18;
-    private const uint SpeedOffset = 0x24;
-    private const uint PlayerDataOffset = 0x38;
+
     private const int WordSize = 4;
     private const int GearSize = 2;
     private const int FastGear = 1;
