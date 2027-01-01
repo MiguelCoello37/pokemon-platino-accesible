@@ -25,6 +25,6 @@ $runs.Process | Wait-Process
 foreach ($run in $runs) {
     "##### $($run.Name)"
     Get-Content "$($run.Work).err"
-    Get-Content "$($run.Work).log" | Where-Object { $_ -like 'Timed out*' }
+    Get-Content "$($run.Work).log" | Where-Object { $_ -like 'Results: *' }
     Get-Content "$($run.Work)\out\log.txt" -Encoding UTF8 -ErrorAction SilentlyContinue | Where-Object { $_ -notmatch '^wait ' }
 }

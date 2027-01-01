@@ -1,7 +1,7 @@
 ﻿<#
 Installs the tool's two DLLs, built from a checkout, in the player's own BizHawk for a by-ear check:
 builds the launcher (which builds the tool), keeps the DLLs there under a dated folder, copies the new ones and
-records which checkout and commit they came from in installed.json next to them.
+records which checkout and commit they came from, and whether it had uncommitted changes, in installed.json next to them.
 
 If the DLLs there are not the ones the last install recorded, another session or the launcher replaced them:
 it says whose and stops, unless -Force. docs/stack/tool.md says why this matters (ST-56 and ST-68 lost a check to it).
@@ -46,7 +46,23 @@ if ($last -and -not $Force) {
     }
 }
 
-dotnet build (Join-Path $Checkout 'src\AccessiblePlatinum.Launcher') -v q -nologo
+# Windows' git refuses a checkout inside WSL ("dubious ownership"), so git runs where the checkout is.
+$Checkout = (Resolve-Path $Checkout).ProviderPath.TrimEnd('\')
+function Invoke-Git([string[]] $Arguments) {
+    if ($Checkout -match '^\\\\wsl(?:\.localhost|\$)\\([^\\]+)(\\.*)$') {
+        $distribution = $Matches[1]
+        & wsl.exe -d $distribution --cd ($Matches[2] -replace '\\', '/') -e git @Arguments
+    }
+    else { & git -C $Checkout @Arguments }
+    if ($LASTEXITCODE -ne 0) { throw "git $($Arguments -join ' ') failed in $Checkout." }
+}
+# Before building: a commit made meanwhile isn't what was built.
+$commit = Invoke-Git @('rev-parse', '--short', 'HEAD')
+$uncommitted = [bool](Invoke-Git @('status', '--porcelain'))
+$version = if ($uncommitted) { "$commit, with uncommitted changes" } else { $commit }
+
+# The launcher's project copies itself to the player's own folder unless it is told another, which has to end in a slash.
+dotnet build (Join-Path $Checkout 'src\AccessiblePlatinum.Launcher') -v q -nologo "-p:LauncherDir=$($Install.TrimEnd('\'))/"
 if ($LASTEXITCODE -ne 0) { 'The launcher did not build.'; exit 1 }
 
 $built = Join-Path $Install 'Tool'
@@ -63,12 +79,14 @@ if (-not $same) {
     }
 }
 
-$commit = try { (git -C $Checkout rev-parse --short HEAD) } catch { 'unknown commit' }
 [pscustomobject]@{
-    checkout = $Checkout
-    commit   = $commit
-    date     = (Get-Date -Format 'yyyy-MM-dd HH:mm')
-    hashes   = (Get-Hashes $target)
+    checkout    = $Checkout
+    commit      = $commit
+    uncommitted = $uncommitted
+    date        = (Get-Date -Format 'yyyy-MM-dd HH:mm')
+    hashes      = (Get-Hashes $target)
 } | ConvertTo-Json | Set-Content $record -Encoding utf8
 
-if ($same) { "These DLLs already were this build; recorded as installed from $Checkout at $commit." } else { "Installed from $Checkout at $commit; the previous DLLs are in $kept." }
+if ($same) { "These DLLs already were this build; recorded as installed from $Checkout at $version." } else { "Installed from $Checkout at $version; the previous DLLs are in $kept." }
+# Or the exit code is that of the last program it ran.
+exit 0

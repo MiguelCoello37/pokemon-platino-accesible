@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
 Runs the player's game in a hidden, silent BizHawk and plays a list of actions on it: load a save
-state, press buttons, touch the screen, take pictures and dump the main RAM (docs/implementation/trace-kit.md).
+state, press buttons, touch the screen, take pictures, dump the main RAM, log fields of it in every frame and
+wait for what happens (docs/implementation/trace-kit.md). Fails, saying which line, when an action can't be done.
 
 .EXAMPLE
 powershell -ExecutionPolicy Bypass -File scripts\trace\run.ps1 -Actions C:\temp\actions.txt
@@ -17,7 +18,9 @@ param(
     [string] $ToolBuild = "$env:TEMP\ap-trace-tool",
     # Save states by place, for the ones the actions load.
     [string] $States = "$env:USERPROFILE\AccessiblePlatinum-states",
-    [int] $TimeoutSeconds = 240
+    [int] $TimeoutSeconds = 240,
+    # How many runs' results stay in $Work, this one's among them; a dump is 4 MiB.
+    [ValidateRange(1, 1000)] [int] $Keep = 10
 )
 $ErrorActionPreference = 'Stop'
 $player = "$env:USERPROFILE\AccessiblePlatinum\BizHawk"
@@ -27,8 +30,25 @@ if ($Tool -and -not (Test-Path $dll)) { throw 'No tool to trace with: run build-
 $exe = "$bizhawk\EmuHawk.exe"
 $here = $PSScriptRoot
 
-New-Item -ItemType Directory -Force "$Work\out", "$Work\saveram" | Out-Null
-Remove-Item "$Work\out\*" -Force -ErrorAction SilentlyContinue
+# Each run's results are in a folder of their own, and "out" is a link to the last one's.
+$out = "$Work\out"
+$runs = "$Work\runs"
+New-Item -ItemType Directory -Force $runs, "$Work\saveram" | Out-Null
+if (Test-Path $out) {
+    $old = Get-Item $out
+    # Deletes the link alone; Remove-Item would go into the folder it leads to.
+    if ($old.Attributes -band [IO.FileAttributes]::ReparsePoint) { [IO.Directory]::Delete($out) }
+    else { Move-Item $out "$runs\$($old.LastWriteTime.ToString('yyyyMMdd-HHmmss-fff'))" }
+}
+# Runs that failed before playing anything left theirs empty.
+$earlier = @(Get-ChildItem $runs -Directory | Sort-Object Name -Descending)
+$empty = @($earlier | Where-Object { -not (Get-ChildItem $_.FullName -Force | Select-Object -First 1) })
+@($empty) + @($earlier | Where-Object { $empty -notcontains $_ } | Select-Object -Skip ($Keep - 1)) | ForEach-Object { Remove-Item $_.FullName -Recurse -Force }
+$results = "$runs\$(Get-Date -Format 'yyyyMMdd-HHmmss-fff')"
+New-Item -ItemType Directory $results | Out-Null
+New-Item -ItemType Junction -Path $out -Target $results | Out-Null
+# One that an earlier run asked for and no tool pressed.
+if (Test-Path "$Work\key.txt") { Remove-Item "$Work\key.txt" }
 
 if (-not $Rom) {
     $folders = @((Resolve-Path (Join-Path $here '..\..')).ProviderPath)
@@ -83,6 +103,7 @@ Get-ChildItem (Split-Path (Resolve-Path $Actions).ProviderPath -Parent) -Filter 
 $missing = @($loaded | Where-Object { -not (Test-Path "$Work\$_") } | Select-Object -Unique)
 if ($missing) { throw "No state $($missing -join ', '): not next to the actions, in $States or in $Work." }
 $env:AP_TRACE = $Work -replace '\\', '/'
+$env:AP_TRACE_TOOL = if ($Tool) { '1' } else { '0' }
 
 Add-Type -TypeDefinition @"
 using System; using System.Runtime.InteropServices;
@@ -107,8 +128,18 @@ $cmd = "`"$exe`" --config `"$Work\config.ini`" $openTool--lua `"$Work\actions.lu
 if (-not [HiddenDesktop]::CreateProcess($exe, $cmd, [IntPtr]::Zero, [IntPtr]::Zero, $false, 0, [IntPtr]::Zero, $bizhawk, [ref]$si, [ref]$pi)) {
     throw 'BizHawk did not start.'
 }
+$problem = $null
 if ([HiddenDesktop]::WaitForSingleObject($pi.p, $TimeoutSeconds * 1000) -ne 0) {
     [void][HiddenDesktop]::TerminateProcess($pi.p, 1)
-    "Timed out after $TimeoutSeconds s; BizHawk (pid $($pi.pid)) was stopped."
+    $problem = "Timed out after $TimeoutSeconds s; BizHawk (pid $($pi.pid)) was stopped."
 }
-Get-Content "$Work\out\log.txt" -Encoding UTF8 -ErrorAction SilentlyContinue
+$log = @(Get-Content "$results\log.txt" -Encoding UTF8 -ErrorAction SilentlyContinue)
+$log
+"Results: $results"
+if (-not $problem) {
+    $problem = $log | Where-Object { $_ -clike 'FAILED line *' } | Select-Object -First 1
+    if (-not $problem -and -not ($log -cmatch '^END @')) { $problem = 'BizHawk closed before the end of the actions.' }
+}
+# Not a throw, which would bury it under where in this script it happened.
+if ($problem) { [Console]::Error.WriteLine($problem); exit 1 }
+exit 0

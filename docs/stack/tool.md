@@ -47,9 +47,12 @@ WSL gate can't see.
 
 `scripts\install-tool.ps1 [-Checkout <worktree>]`, with EmuHawk closed: it builds the launcher, keeps the DLLs of
 `AccessiblePlatinum\BizHawk\ExternalTools` in a `previous-<date>` folder, copies the new ones and writes `installed.json`
-there (checkout, commit, date, hashes). If the DLLs are not the ones the last install recorded, another session or the
+there: checkout, commit, whether it had uncommitted changes, date and hashes. It exits with 0 when it installed. If the DLLs are not the ones the last install recorded, another session or the
 launcher replaced them: it says from where and stops, unless `-Force`. *Why:* several sessions install builds for their
 own checks, and one overwrote another's (ST-56, ST-68).
+
+`-Install <folder>` installs into another folder, such as a copy to try the script on. The build also writes to
+`BIZHAWK_HOME`, as any build of the tool.
 
 ## Open the tool
 
